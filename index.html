@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="手機工具站">
+<title>📱 我的手機工具站</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23161b26'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='60'>📱</text></svg>">
+<style>
+  :root {
+    --bg: #0e1117;
+    --card: #161b24;
+    --card-hover: #1c2230;
+    --line: #273041;
+    --text: #edf1f8;
+    --muted: #98a4b8;
+    --accent: #ff865c;
+    --accent-2: #6ec3ff;
+    --ok: #5cd69a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at top center, #182032 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: calc(28px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom));
+  }
+  header {
+    margin-bottom: 22px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ok);
+    background: rgba(92, 214, 154, 0.12);
+    border: 1px solid rgba(92, 214, 154, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    letter-spacing: 0.3px;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+  .tool-card:hover, .tool-card:active {
+    background: var(--card-hover);
+    border-color: #3f4f6b;
+    transform: translateY(-1px);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .icon-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    flex: none;
+  }
+  .icon-photo { background: linear-gradient(135deg, #ff7a59, #ffb36b); }
+  .icon-booth { background: linear-gradient(135deg, #e04444, #ff8585); }
+  .card-head {
+    flex: 1;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 2px;
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .card-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: #cdd5e3;
+  }
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #212938;
+    color: #bfd7f5;
+    border: 1px solid #2f3b50;
+  }
+  .open-btn {
+    font-size: 13px;
+    font-weight: 700;
+    color: #11151d;
+    background: linear-gradient(90deg, var(--accent), #ffb36b);
+    padding: 7px 14px;
+    border-radius: 999px;
+  }
+  .open-btn.blue {
+    background: linear-gradient(90deg, #6ec3ff, #9be0ff);
+  }
+  .tip-box {
+    margin-top: 22px;
+    background: rgba(22, 27, 36, 0.72);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tip-box h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #e6ecf6;
+  }
+  .tip-box ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .tip-box li {
+    margin-bottom: 6px;
+  }
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    color: #6f7b90;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pill">● 純網頁獨立版・手機直接點開就能用</div>
+      <h1>📱 我的手機工具站</h1>
+      <p>點卡片即可直接使用，不需開啟電腦、不影響原本電腦上的 Antigravity 工具總覽。</p>
+    </header>
+
+    <main class="list">
+      <a class="tool-card" href="./photo-wall-story.html">
+        <div class="card-top">
+          <div class="icon-box icon-photo">📸</div>
+          <div class="card-head">
+            <div class="card-title">Photo Wall Story</div>
+            <div class="card-sub">擬真照片牆限動生成器（已優化手機直式介面）</div>
+          </div>
+        </div>
+        <p class="card-desc">從手機相簿挑選照片，套用 6 款實體拍立得／底片相紙、麻繩串燈或藝廊牆面、自動對拍配樂，直接輸出直式 IG 限動影片。</p>
+        <div class="card-foot">
+          <div class="tags">
+            <span class="tag">相簿選圖</span>
+            <span class="tag">IG 限動影片</span>
+            <span class="tag">離線本機運算</span>
+          </div>
+          <span class="open-btn">立即開啟 →</span>
+        </div>
+      </a>
+
+      <a class="tool-card" href="./photobooth-studio.html">
+        <div class="card-top">
+          <div class="icon-box icon-booth">🎞️</div>
+          <div class="card-head">
+            <div class="card-title">SNAP BOOTH 人生四格拍貼機</div>
+            <div class="card-sub">韓式四格拍貼・濾鏡美肌・動態 GIF</div>
+          </div>
+        </div>
+        <p class="card-desc">直接開啟手機前／後鏡頭連拍（支援拍 8 挑 4 或從相簿上傳），套用 12 款相框與 10 款濾鏡，一鍵下載高清拍貼與動態 GIF。</p>
+        <div class="card-foot">
+          <div class="tags">
+            <span class="tag">手機鏡頭連拍</span>
+            <span class="tag">12 款相框</span>
+            <span class="tag">高清 PNG / GIF</span>
+          </div>
+          <span class="open-btn blue">立即開啟 →</span>
+        </div>
+      </a>
+    </main>
+
+    <section class="tip-box">
+      <h2>💡 把這個網站變成手機桌面 App</h2>
+      <ul>
+        <li><b>iPhone（Safari）</b>：點下方「分享」按鈕 → 選擇「<b>加入主畫面</b>」。</li>
+        <li><b>Android（Chrome）</b>：點右上角「⋮」→ 選擇「<b>加到主畫面</b>」或「安裝應用程式」。</li>
+        <li><b>拍照權限提醒</b>：拍貼機需要透過 <code>https://</code> 網址開啟（例如 GitHub Pages），手機才會允許啟用相機鏡頭。</li>
+      </ul>
+    </section>
+
+    <footer>Antigravity 手機獨立工具站 · 2026-11-30</footer>
+  </div>
+</body>
+</html>

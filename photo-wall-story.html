@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Wall Story · 擬真照片牆限動生成器</title>
+<style>
+  :root{
+    --bg:#0f0f12; --panel:#17171c; --card:#1e1e25; --line:#2b2b35; --text:#ecebf0; --dim:#9a99a8;
+    --accent:#ff7a59; --accent2:#ffb36b; --ok:#5fd39a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:"Inter","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:14px}
+  .app{display:grid;grid-template-columns:400px 1fr;height:100vh}
+  aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:18px 18px 40px}
+  h1{font-size:20px;margin:0 0 2px;letter-spacing:.3px}
+  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:12px;margin-bottom:14px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  section h2{font-size:13px;margin:0 0 10px;color:#fff;display:flex;align-items:center;gap:8px}
+  section h2 .n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#1a1a1a;font-size:11px;display:grid;place-items:center;font-weight:700}
+  .drop{border:1.5px dashed #444456;border-radius:12px;padding:16px;text-align:center;color:var(--dim);cursor:pointer;transition:.15s}
+  .drop:hover,.drop.hot{border-color:var(--accent);color:#fff;background:#ff7a5910}
+  .drop b{color:#fff}
+  .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;max-height:220px;overflow-y:auto;padding-right:2px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;cursor:grab;border:2px solid transparent;background:#111}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .thumb .num{position:absolute;left:3px;top:2px;font-size:10px;background:#000a;padding:0 4px;border-radius:4px}
+  .thumb .x{position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer;display:none}
+  .thumb:hover .x{display:block}
+  .thumb.over{border-color:var(--accent)} .thumb.dragging{opacity:.35}
+  .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .row label.k{width:74px;color:var(--dim);font-size:12px;flex:none}
+  .row input[type=range]{flex:1;accent-color:var(--accent)}
+  .row .v{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:#fff;font-size:12px}
+  button,.btn{background:#2a2a34;color:#fff;border:1px solid #3a3a46;border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer;transition:.12s}
+  button:hover{background:#34343f} button:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{flex:1 1 auto}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#1a1a1a;font-weight:600}
+  select,input[type=text],textarea{background:#121217;color:#fff;border:1px solid #3a3a46;border-radius:9px;padding:7px 9px;font:inherit;font-size:13px;flex:1;min-width:0}
+  textarea{resize:vertical;min-height:54px;width:100%}
+  input[type=color]{width:38px;height:30px;border:1px solid #3a3a46;border-radius:8px;background:none;padding:2px}
+  .chk{display:flex;gap:6px;align-items:center;color:#ddd;font-size:12px;cursor:pointer}
+  .chk input{accent-color:var(--accent)}
+  .hint{color:var(--dim);font-size:11.5px;line-height:1.55;margin-top:8px}
+  .big{width:100%;padding:13px;font-size:15px;font-weight:700;border:0;border-radius:12px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));color:#1b1b1b}
+  .big:hover{filter:brightness(1.07);background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .prog{height:6px;background:#2a2a34;border-radius:6px;overflow:hidden;margin-top:10px;display:none}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .result{margin-top:10px;font-size:12.5px}
+  .result a{color:var(--ok);font-weight:600}
+  main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;min-width:0;
+    background:radial-gradient(circle at 50% 40%,#1c1c24,#0b0b0e 70%)}
+  .phone{position:relative;height:calc(100vh - 130px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;
+    box-shadow:0 30px 80px #000a,0 0 0 8px #222229,0 0 0 9px #333}
+  .phone canvas{width:100%;height:100%;display:block}
+  .safe{position:absolute;inset:0;pointer-events:none;display:none}
+  .safe.on{display:block}
+  .safe .top,.safe .bot{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#00e5ff22 0 8px,#00e5ff10 8px 16px);
+    border:1px dashed #00e5ff88;color:#bff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .safe .top{top:0;height:14%} .safe .bot{bottom:0;height:20%}
+  .transport{display:flex;align-items:center;gap:12px;width:min(560px,100%)}
+  .play{width:44px;height:44px;border-radius:50%;font-size:16px;background:var(--accent);border:0;color:#1a1a1a;flex:none}
+  .play:hover{background:var(--accent2)}
+  .scrub{position:relative;flex:1;height:30px}
+  .scrub input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--accent)}
+  .marks{position:absolute;left:8px;right:8px;top:0;height:6px;pointer-events:none}
+  .marks i{position:absolute;top:0;width:2px;height:6px;background:var(--accent2);border-radius:1px;opacity:.85}
+  .marks i.note{background:var(--ok)}
+  .time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;width:84px;text-align:right}
+  .badge{font-size:11px;color:var(--dim)}
+  .badge b{color:var(--ok);font-weight:600}
+  .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    color:#fff;text-shadow:0 2px 10px #000;pointer-events:none;text-align:center;padding:30px}
+  .empty .t{font-size:20px;font-weight:700}
+  .empty button{pointer-events:auto;background:#000a;border-color:#fff5;font-size:13px;padding:9px 14px}
+  .hidden{display:none!important}
+  #busy{position:absolute;right:10px;top:10px;font-size:11px;background:#000a;padding:4px 8px;border-radius:8px;color:#fff;display:none}
+  .hub-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:6px 11px;border-radius:999px;background:#23232c;border:1px solid #353544;color:#d6d5e0;font-size:12px;text-decoration:none}
+  .hub-back:hover{background:#2d2d38;color:#fff}
+  @media (max-width: 860px){
+    html,body{height:auto;min-height:100%}
+    .app{display:flex;flex-direction:column;height:auto;min-height:100vh}
+    main{order:-1;padding:14px 12px 12px;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+    .phone{height:auto;width:min(54vw,220px);max-height:46vh;border-radius:18px;box-shadow:0 16px 40px #000a,0 0 0 5px #222229,0 0 0 6px #333}
+    .transport{gap:8px}
+    .play{width:38px;height:38px;font-size:14px}
+    .time{width:70px;font-size:11px}
+    aside{width:100%;border-right:0;overflow:visible;padding:14px 12px 48px}
+    .thumbs{grid-template-columns:repeat(4,1fr);max-height:200px}
+    .thumb .x{display:block;width:22px;height:22px;line-height:22px}
+    button,.btn{padding:9px 12px;font-size:13px}
+    .big{padding:15px;font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <a class="hub-back" href="./index.html">← 返回手機工具站</a>
+  <h1>📸 <span>Photo Wall Story</span></h1>
+  <div class="sub">丟進照片 → 一張張貼滿擬真照片牆或掛上麻繩串燈 → 配上音樂 → 匯出 IG 限動 (1080×1920)。全程在瀏覽器本機處理。</div>
+
+  <section>
+    <h2><span class="n">1</span>照片 <span class="badge" id="count">0 / 100</span></h2>
+    <div class="drop" id="drop"><b>點擊或拖入照片</b><br><span style="font-size:12px">最多 100 張（建議 12–45 張）· JPG / PNG / WebP</span></div>
+    <input type="file" id="file" accept="image/*" multiple class="hidden">
+    <div class="thumbs" id="thumbs"></div>
+    <div class="row">
+      <button id="shuffleOrder">🔀 打亂出場順序</button>
+      <button id="demo">✨ 示範照片</button>
+      <button id="clear">清空</button>
+    </div>
+    <div class="hint">拖曳縮圖可調整出場順序；點擊縮圖可跳到該張貼上的瞬間。</div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>擬真背景與光影</h2>
+    <div class="seg" id="wallSeg">
+      <button data-v="brick" class="on">紅磚牆</button>
+      <button data-v="whitebrick">白磚牆</button>
+      <button data-v="plaster">侘寂微水泥</button>
+      <button data-v="sunlight">午後窗影</button>
+      <button data-v="molding">法式石膏線</button>
+      <button data-v="wiregrid">鐵絲網格架</button>
+      <button data-v="pegboard">洞洞板</button>
+      <button data-v="cork">軟木板</button>
+      <button data-v="concrete">清水模</button>
+      <button data-v="wood">暖木牆板</button>
+      <button data-v="linen">亞麻布板</button>
+      <button data-v="wallpaper">復古壁紙</button>
+      <button data-v="chalkboard">復古黑板</button>
+      <button data-v="solid">純色</button>
+      <button data-v="custom">📷 自訂背景</button>
+    </div>
+    <input type="file" id="wallFile" accept="image/*" class="hidden">
+    <div class="row hidden" id="solidRow"><label class="k">牆面顏色</label><input type="color" id="wallColor" value="#e8dfd3"></div>
+    <div class="row hidden" id="customWallRow"><button id="pickWall">選擇背景圖片</button><span class="badge" id="wallName">尚未選擇</span></div>
+    <div class="row"><label class="k">環境光影</label>
+      <select id="ambient">
+        <option value="auto">自動搭配真實環境光</option>
+        <option value="window">☀️ 午後窗格樹影灑落</option>
+        <option value="warm">🕯️ 暖黃房間氛圍光</option>
+        <option value="soft">☁️ 柔和自然窗邊散光</option>
+        <option value="none">關閉額外光影</option>
+      </select>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>照片樣式與排列方式</h2>
+    <div class="row" style="margin-top:0"><label class="k">排列方式</label>
+      <div class="seg" id="layoutSeg" style="flex:1">
+        <button data-v="wall" class="on">隨性照片牆</button>
+        <button data-v="string">🪢 麻繩掛牆</button>
+        <button data-v="gallery">整齊藝廊格</button>
+        <button data-v="scatter">隨手散落</button>
+        <button data-v="heart">❤️ 愛心拼貼</button>
+      </div>
+    </div>
+    <div class="row hidden" id="stringOpts">
+      <label class="chk"><input type="checkbox" id="fairyLights" checked> ✨ 加上暖黃小串燈</label>
+      <label class="chk"><input type="checkbox" id="swayChk" checked> 🍃 掛繩微風搖晃</label>
+    </div>
+    <div class="row"><label class="k">相紙樣式</label>
+      <div class="seg" id="frameSeg" style="flex:1">
+        <button data-v="polaroid" class="on">經典拍立得</button>
+        <button data-v="instax">Instax Mini</button>
+        <button data-v="blackframe">暗夜黑拍立得</button>
+        <button data-v="film">35mm 底片</button>
+        <button data-v="vintage">復古鋸齒</button>
+        <button data-v="border">厚磅白邊</button>
+        <button data-v="mixed">🎲 混搭相紙</button>
+      </div>
+    </div>
+    <div class="row"><label class="k">固定配件</label>
+      <select id="fastener">
+        <option value="mixed">紙膠帶 + 圖釘混搭</option>
+        <option value="clip">🪵 原木小木夾</option>
+        <option value="binder">📎 復古金屬長尾夾</option>
+        <option value="tape">🩹 和紙膠帶</option>
+        <option value="pin">📌 立體圖釘</option>
+        <option value="none">無配件</option>
+      </select>
+    </div>
+    <div class="row"><label class="k">出場順序</label>
+      <select id="order">
+        <option value="random">隨機到處貼</option>
+        <option value="center">由中心向外</option>
+        <option value="rows">由上往下 / 沿繩依序</option>
+      </select>
+    </div>
+    <div class="row"><label class="k">相片色調</label>
+      <select id="filter">
+        <option value="none">原色沖印（含真實紙光澤）</option>
+        <option value="warm">🎞️ 柯達暖調底片</option>
+        <option value="fuji">🌿 富士日系清透</option>
+        <option value="vintage">🕰️ 復古褪色老相片</option>
+        <option value="bw">🖤 經典黑白銀鹽</option>
+      </select>
+    </div>
+    <div class="row"><label class="k">相紙印記</label>
+      <select id="stamp">
+        <option value="none">無（乾淨留白）</option>
+        <option value="handwriting">✍️ 手寫編號（拍立得下緣）</option>
+        <option value="date">🟠 復古底片橘色日期碼</option>
+      </select>
+    </div>
+    <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="25" value="9"><span class="v" id="tiltV">9°</span></div>
+    <div class="row"><label class="k">鋪滿程度</label><input type="range" id="density" min="85" max="145" value="112"><span class="v" id="densityV">112%</span></div>
+    <div class="row">
+      <button id="relayout">🎲 重新排版</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>音樂與音效</h2>
+    <div class="row" style="margin-top:0">
+      <select id="music">
+        <option value="house">🏖️ Reels 熱門：夏日 Deep House (122 BPM)</option>
+        <option value="citypop">🌆 Reels 熱門：復古 City Pop (112 BPM)</option>
+        <option value="indie">🎞️ Reels 熱門：膠片 Dream Pop (104 BPM)</option>
+        <option value="phonk">⚡ Reels 卡點：節奏 Trap-Pop (128 BPM)</option>
+        <option value="piano">🎹 Reels 療癒：暖調鋼琴 Vlog (90 BPM)</option>
+        <option value="lofi">🎧 經典：Lo-fi 午後 (82 BPM)</option>
+        <option value="pop">☀️ 經典：Sunny Pop (118 BPM)</option>
+        <option value="acoustic">🎸 經典：木吉他小清新 (96 BPM)</option>
+        <option value="upload">📁 上傳我的音樂 (MP3…)</option>
+        <option value="none">🔇 不要音樂</option>
+      </select>
+    </div>
+    <input type="file" id="audioFile" accept="audio/*" class="hidden">
+    <div id="uploadBox" class="hidden">
+      <div class="row"><button id="pickAudio">選擇音樂檔</button><span class="badge" id="audioName">尚未選擇</span></div>
+      <div class="row"><label class="k">從第幾秒</label><input type="range" id="offset" min="0" max="0" step="0.1" value="0"><span class="v" id="offsetV">0s</span></div>
+    </div>
+    <div class="row"><label class="k">音樂音量</label><input type="range" id="volume" min="0" max="100" value="80"><span class="v" id="volumeV">80%</span></div>
+    <div class="row"><label class="k">貼上音效</label>
+      <select id="sfxType">
+        <option value="slap">🖐️ 拍貼上牆（啪）</option>
+        <option value="shutter">📷 相機快門（喀擦）</option>
+        <option value="polaroid">🎞️ 拍立得吐紙聲</option>
+        <option value="tape">🩹 撕膠帶壓平</option>
+        <option value="pin">📌 圖釘按入聲</option>
+        <option value="pop">🫧 清脆卡點 Pop</option>
+        <option value="typewriter">⌨️ 復古打字機</option>
+        <option value="none">🔇 無音效</option>
+      </select>
+      <button id="testSfx" title="試聽音效">🔊 試聽</button>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="sync" checked> 貼上節奏對齊節拍</label>
+    </div>
+    <div class="hint" id="beatInfo"></div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>影片設定</h2>
+    <div class="row" style="margin-top:0"><label class="k">長度</label><input type="range" id="duration" min="10" max="60" value="15"><span class="v" id="durationV">15s</span></div>
+    <div class="row"><label class="k" style="align-self:flex-start;padding-top:6px">結尾文字</label>
+      <textarea id="title" placeholder="選填，例如：2026 夏天 ☀️&#10;（最多 3 行，會寫在便條紙貼到牆上）"></textarea></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="safeChk"> 預覽顯示 IG 介面遮擋區</label></div>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>匯出影片</h2>
+    <div class="row" style="margin-top:0"><label class="k">輸出畫質</label>
+      <select id="quality">
+        <option value="1080">1080×1920（IG 限動標準 · 18 Mbps）</option>
+        <option value="1440">1440×2560（2K 超清 · 30 Mbps）</option>
+        <option value="2160">2160×3840（4K 原畫級 · 50 Mbps）</option>
+      </select>
+    </div>
+    <button class="big" id="export" style="margin-top:10px">⬇️ 匯出高畫質影片</button>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="result" id="result"></div>
+    <div class="hint">即時錄製（15 秒影片約需 15 秒），<b>錄製時請保持此分頁在前景</b>。IG 上傳後通常會再壓到 1080p，但用 2K/4K 匯出能保留更多照片細節，也適合本機收藏或發其他平台。</div>
+  </section>
+</aside>
+
+<main>
+  <div class="phone" id="phone">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div class="safe" id="safe"><div class="top">IG 頂部資訊區</div><div class="bot">IG 底部回覆區</div></div>
+    <div class="empty" id="empty"><div class="t">把照片拖進來</div><div>或</div><button id="demo2">✨ 先用 20 張示範照片試試</button></div>
+    <div id="busy">處理中…</div>
+  </div>
+  <div class="transport">
+    <button class="play" id="play">▶</button>
+    <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="scrub" min="0" max="15" step="0.01" value="0"></div>
+    <div class="time" id="time">0.0 / 15.0s</div>
+  </div>
+</main>
+</div>
+
+<script>
+'use strict';
+/* ================= constants & utils ================= */
+const W = 1080, H = 1920, M = 90, WK = 1.6;          // frame, wall margin, wall texture scale
+const MAX_PHOTOS = 100;
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+const easeOutQuad = p => 1 - (1 - p) * (1 - p);
+const easeInOutCubic = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mkCanvas(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+function addNoise(g, w, h, amt, seed = 99){
+  const id = g.getImageData(0, 0, w, h), d = id.data; let s = seed | 1;
+  for (let i = 0; i < d.length; i += 4){ s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+    const n = ((s >>> 0) / 4294967296 - .5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(id, 0, 0);
+}
+function shuffle(arr, r){ for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+/* ================= state ================= */
+const S = {
+  photos: [], wall: 'brick', wallColor: '#e8dfd3', customWallBmp: null, ambient: 'auto',
+  layout: 'wall', fairyLights: true, sway: true,
+  frame: 'polaroid', fastener: 'mixed', order: 'random', filter: 'none', stamp: 'none',
+  tilt: 9, density: 1.12, seed: 20261124,
+  music: 'house', upload: null, uploadName: '', offset: 0, volume: .8, sync: true, sfxType: 'slap',
+  duration: 15, title: '', quality: '1080',
+  places: [], ropes: [], times: [], flight: .5, camKeys: [], outroMove: 1.5, noteT: 0, synced: false,
+  detect: null, mix: null, note: null, trackCache: {},
+};
+const TRACKS = {
+  house: { name: '夏日 Deep House', bpm: 122 },
+  citypop: { name: '復古 City Pop', bpm: 112 },
+  indie: { name: '膠片 Dream Pop', bpm: 104 },
+  phonk: { name: '節奏 Trap-Pop', bpm: 128 },
+  piano: { name: '暖調鋼琴 Vlog', bpm: 90 },
+  lofi: { name: 'Lo-fi 午後', bpm: 82 },
+  pop: { name: 'Sunny Pop', bpm: 118 },
+  acoustic: { name: '木吉他小清新', bpm: 96 },
+};
+
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let wallCanvas = null, ambientCanvas = null, ambientWarmCanvas = null, grainCanvas = null, vignette = null, tapes = [];
+
+/* ================= wall textures ================= */
+function lighting(g, w, h, dark = false){
+  g.save();
+  g.globalCompositeOperation = 'soft-light';
+  let gr = g.createRadialGradient(w * .36, h * .18, 0, w * .36, h * .18, h * .85);
+  gr.addColorStop(0, dark ? 'rgba(255,244,225,0.32)' : 'rgba(255,240,212,0.58)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'multiply';
+  gr = g.createRadialGradient(w / 2, h * .46, h * .24, w / 2, h * .46, h * .76);
+  gr.addColorStop(0, 'rgb(255,255,255)');
+  gr.addColorStop(1, dark ? 'rgb(168,166,172)' : 'rgb(198,191,182)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.restore();
+}
+function makeWall(type, color, seed){
+  const cw = Math.round((W + 2 * M) * WK), ch = Math.round((H + 2 * M) * WK);
+  const c = mkCanvas(cw, ch), g = c.getContext('2d', { willReadFrequently: true }), r = mulberry32(seed);
+  if (type === 'brick' || type === 'whitebrick'){
+    const white = type === 'whitebrick';
+    // gritty mortar bed
+    g.fillStyle = white ? '#cfc9bf' : '#8e8476'; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 6500; i++){
+      g.fillStyle = r() < .5 ? `rgba(40,32,26,${r() * .16})` : `rgba(255,252,245,${r() * .12})`;
+      const s = (1 + r() * 2.2) * WK; g.fillRect(r() * cw, r() * ch, s, s);
+    }
+    const bw = 152 * WK, bh = 54 * WK, mo = 9 * WK;
+    let row = 0;
+    for (let y = -r() * bh; y < ch; y += bh + mo, row++){
+      const off = (row % 2) ? (bw + mo) / 2 : 0;
+      for (let x = -off; x < cw; x += bw + mo){
+        const bx = x + (r() - .5) * 2.2 * WK, by = y + (r() - .5) * 1.8 * WK;
+        const w2 = bw - (1 + r() * 2.4) * WK, h2 = bh - (1 + r() * 2) * WK;
+        // recessed mortar cast shadow
+        g.fillStyle = white ? 'rgba(70,64,56,0.28)' : 'rgba(32,22,16,0.45)';
+        rr(g, bx + 2.6 * WK, by + 3.2 * WK, w2, h2, 3.5 * WK); g.fill();
+        let col, r0, g0, b0;
+        if (white){
+          const v = 232 + r() * 18 | 0, wShift = r() * 7 | 0;
+          r0 = v; g0 = v - 2 - (wShift >> 1); b0 = v - 7 - wShift;
+          col = `rgb(${r0},${g0},${b0})`;
+        } else {
+          const k = r(), d = k < .11 ? .68 : (k < .24 ? .84 : (k > .9 ? 1.12 : 1));
+          const warmShift = (r() - .5) * 18;
+          r0 = clamp((136 + r() * 38 + warmShift) * d, 45, 210) | 0;
+          g0 = clamp((62 + r() * 24 + warmShift * .4) * d, 28, 130) | 0;
+          b0 = clamp((44 + r() * 18) * d, 22, 100) | 0;
+          col = `rgb(${r0},${g0},${b0})`;
+        }
+        g.fillStyle = col; rr(g, bx, by, w2, h2, 3.5 * WK); g.fill();
+        // clay gradient + top highlight + bottom bevel
+        const gr = g.createLinearGradient(bx, by, bx + w2 * .25, by + h2);
+        gr.addColorStop(0, white ? 'rgba(255,255,255,0.22)' : 'rgba(255,228,200,0.16)');
+        gr.addColorStop(.5, 'rgba(0,0,0,0)');
+        gr.addColorStop(1, white ? 'rgba(80,75,68,0.12)' : 'rgba(25,10,5,0.24)');
+        g.fillStyle = gr; rr(g, bx, by, w2, h2, 3.5 * WK); g.fill();
+        // kiln mottling & pores inside brick
+        g.save(); rr(g, bx, by, w2, h2, 3.5 * WK); g.clip();
+        for (let m = 0; m < 4; m++){
+          const mx = bx + r() * w2, my = by + r() * h2, mr = (12 + r() * 32) * WK;
+          const mg = g.createRadialGradient(mx, my, 0, mx, my, mr);
+          mg.addColorStop(0, r() < .5 ? `rgba(0,0,0,${white ? .04 : .14})` : `rgba(255,245,230,${white ? .12 : .08})`);
+          mg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = mg; g.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+        }
+        // horizontal clay striations
+        g.strokeStyle = white ? 'rgba(130,124,116,0.06)' : 'rgba(30,12,8,0.09)'; g.lineWidth = 1.2 * WK;
+        for (let l = 0; l < 4; l++){
+          const ly = by + r() * h2; g.beginPath(); g.moveTo(bx, ly); g.lineTo(bx + w2, ly + (r() - .5) * 3 * WK); g.stroke();
+        }
+        for (let s = 0; s < 30; s++){
+          g.fillStyle = r() < .55 ? `rgba(20,10,5,${r() * (white ? .09 : .2)})` : `rgba(255,250,242,${r() * (white ? .35 : .1)})`;
+          g.beginPath(); g.arc(bx + r() * w2, by + r() * h2, (.5 + r() * 2.1) * WK, 0, 6.283); g.fill();
+        }
+        if (white && r() < .32){
+          g.fillStyle = `rgba(155,95,72,${.05 + r() * .11})`;
+          g.beginPath(); g.ellipse(bx + r() * w2, by + r() * h2, (10 + r() * 26) * WK, (4 + r() * 9) * WK, (r() - .5) * .3, 0, 6.283); g.fill();
+        }
+        g.restore();
+      }
+    }
+    addNoise(g, cw, ch, white ? 12 : 20, seed);
+  } else if (type === 'plaster'){
+    // Wabi-sabi Venetian limewash / microcement plaster
+    g.fillStyle = '#ddd5c8'; g.fillRect(0, 0, cw, ch);
+    const tones = ['rgba(239,233,223,0.16)', 'rgba(204,193,178,0.14)', 'rgba(182,170,154,0.11)', 'rgba(246,241,234,0.12)', 'rgba(165,152,138,0.08)'];
+    for (let i = 0; i < 420; i++){
+      const x = r() * cw, y = r() * ch, rx = (90 + r() * 340) * WK, ry = (45 + r() * 190) * WK, ang = (r() - .5) * 1.4;
+      g.save(); g.translate(x, y); g.rotate(ang);
+      const gr = g.createRadialGradient(0, 0, rx * .1, 0, 0, rx);
+      gr.addColorStop(0, tones[r() * tones.length | 0]); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.scale(1, ry / rx); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.283); g.fill();
+      g.restore();
+    }
+    // subtle trowel arc edges
+    for (let i = 0; i < 160; i++){
+      const x = r() * cw, y = r() * ch, rad = (60 + r() * 180) * WK, a0 = r() * 6.283;
+      g.strokeStyle = r() < .5 ? 'rgba(255,252,246,0.09)' : 'rgba(110,98,85,0.07)';
+      g.lineWidth = (2 + r() * 6) * WK;
+      g.beginPath(); g.arc(x, y, rad, a0, a0 + .6 + r() * .9); g.stroke();
+    }
+    // fine mineral flecks
+    for (let i = 0; i < 12000; i++){
+      g.fillStyle = r() < .5 ? `rgba(90,80,70,${r() * .11})` : `rgba(255,252,246,${r() * .14})`;
+      const s = (.6 + r() * 1.5) * WK; g.fillRect(r() * cw, r() * ch, s, s);
+    }
+    addNoise(g, cw, ch, 15, seed);
+  } else if (type === 'sunlight'){
+    // Gallery plaster wall + realistic golden-hour Venetian window blind shadows
+    g.fillStyle = '#ece6dc'; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 240; i++){
+      const x = r() * cw, y = r() * ch, rad = (80 + r() * 280) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .5 ? 'rgba(255,252,245,0.12)' : 'rgba(175,165,152,0.09)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    addNoise(g, cw, ch, 11, seed);
+    // render soft window light/shadow map on small blurred canvas for realistic penumbra
+    const lw = Math.round(cw / 6), lh = Math.round(ch / 6);
+    const lc = mkCanvas(lw, lh), lg = lc.getContext('2d');
+    lg.fillStyle = '#a9b3c0'; lg.fillRect(0, 0, lw, lh); // cool ambient shadow
+    lg.save();
+    lg.filter = 'blur(11px)';
+    lg.translate(lw * .5, lh * .45); lg.rotate(-0.32);
+    // sunlit window panes with horizontal blind slats
+    lg.fillStyle = '#fff3de';
+    for (let s = -lh; s < lh; s += 38){
+      lg.fillRect(-lw * .72, s, lw * 1.44, 21);
+    }
+    // window frame mullion crossbars
+    lg.fillStyle = '#9aa6b5';
+    lg.fillRect(-lw * .03, -lh, lw * .07, lh * 2);
+    lg.fillRect(-lw, -lh * .04, lw * 2, lh * .07);
+    // soft organic plant shadow silhouette in bottom-left
+    lg.fillStyle = 'rgba(130,140,155,0.55)';
+    for (let f = 0; f < 5; f++){
+      lg.save(); lg.translate(-lw * .42 + f * 22, lh * .25 + f * 18); lg.rotate(-0.6 + f * .22);
+      lg.beginPath(); lg.ellipse(0, 0, 56, 16, 0, 0, 6.283); lg.fill(); lg.restore();
+    }
+    lg.restore();
+    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .88;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(lc, 0, 0, cw, ch);
+    g.globalCompositeOperation = 'screen'; g.globalAlpha = .24;
+    const wg = g.createLinearGradient(0, 0, cw, ch * .8);
+    wg.addColorStop(0, '#ffdfa8'); wg.addColorStop(.6, '#ffd296'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = wg; g.fillRect(0, 0, cw, ch);
+    g.restore();
+    return c;
+  } else if (type === 'cork'){
+    g.fillStyle = '#b48350'; g.fillRect(0, 0, cw, ch);
+    const cols = ['#8a5a30', '#a27140', '#c79966', '#d8b282', '#704421', '#e4c497', '#966537', '#bc8d5b'];
+    const count = Math.round(cw * ch / 75);
+    for (let i = 0; i < count; i++){
+      const x = r() * cw, y = r() * ch, rx = (1.4 + r() * r() * 5.2) * WK, ry = rx * (.45 + r() * .75);
+      g.fillStyle = cols[r() * cols.length | 0]; g.globalAlpha = .45 + r() * .5;
+      g.beginPath(); g.ellipse(x, y, rx, ry, r() * 3.14, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
+    // dark organic cork crevices
+    for (let i = 0; i < 4200; i++){
+      g.fillStyle = `rgba(48,26,10,${.16 + r() * .26})`;
+      const x = r() * cw, y = r() * ch, w2 = (1.5 + r() * 4) * WK, h2 = (.8 + r() * 1.8) * WK;
+      g.fillRect(x, y, w2, h2);
+    }
+    // realistic old pin holes with subtle highlight rim
+    for (let i = 0; i < 180; i++){
+      const x = r() * cw, y = r() * ch, rad = (1.2 + r() * 1.1) * WK;
+      g.fillStyle = 'rgba(255,232,200,0.22)'; g.beginPath(); g.arc(x + .8 * WK, y + .8 * WK, rad * 1.3, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(32,18,6,0.68)'; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+    }
+    addNoise(g, cw, ch, 18, seed);
+  } else if (type === 'concrete'){
+    g.fillStyle = '#a7a59f'; g.fillRect(0, 0, cw, ch);
+    const pw = 420 * WK, ph = 210 * WK;
+    for (let py = 0; py < ch; py += ph) for (let px = 0; px < cw; px += pw){
+      g.fillStyle = r() < .5 ? `rgba(0,0,0,${r() * .055})` : `rgba(255,255,255,${r() * .065})`; g.fillRect(px, py, pw, ph);
+      // subtle formwork horizontal grain
+      for (let ly = py + 8 * WK; ly < py + ph; ly += (14 + r() * 18) * WK){
+        g.fillStyle = r() < .5 ? 'rgba(40,38,35,0.035)' : 'rgba(255,255,255,0.035)';
+        g.fillRect(px, ly, pw, (2 + r() * 4) * WK);
+      }
+    }
+    for (let i = 0; i < 620; i++){
+      const x = r() * cw, y = r() * ch, rad = (45 + r() * 270) * WK, dark = r() < .5;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, dark ? 'rgba(48,46,44,0.08)' : 'rgba(255,255,255,0.075)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    // tiny air-bubble pinholes
+    for (let i = 0; i < 11000; i++){
+      g.fillStyle = `rgba(45,44,42,${r() * .42})`;
+      const s = (.6 + r() * 1.9) * WK; g.beginPath(); g.arc(r() * cw, r() * ch, s * .6, 0, 6.283); g.fill();
+    }
+    // crisp panel seam grooves with edge highlight
+    for (let py = 0; py <= ch; py += ph){
+      g.strokeStyle = 'rgba(35,35,34,0.28)'; g.lineWidth = 2.2 * WK; g.beginPath(); g.moveTo(0, py); g.lineTo(cw, py); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1.2 * WK; g.beginPath(); g.moveTo(0, py + 2.2 * WK); g.lineTo(cw, py + 2.2 * WK); g.stroke();
+    }
+    for (let px = 0; px <= cw; px += pw){
+      g.strokeStyle = 'rgba(35,35,34,0.28)'; g.lineWidth = 2.2 * WK; g.beginPath(); g.moveTo(px, 0); g.lineTo(px, ch); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1.2 * WK; g.beginPath(); g.moveTo(px + 2.2 * WK, 0); g.lineTo(px + 2.2 * WK, ch); g.stroke();
+    }
+    // beveled architectural tie-rod cone holes
+    for (let py = 0; py < ch; py += ph) for (let px = 0; px < cw; px += pw)
+      for (const fx of [1 / 6, .5, 5 / 6]) for (const fy of [.25, .75]){
+        const x = px + pw * fx, y = py + ph * fy, rad = 9 * WK;
+        g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(x + 1.2 * WK, y + 1.4 * WK, rad * 1.12, 0, 6.283); g.fill();
+        const gr = g.createRadialGradient(x - rad * .28, y - rad * .28, 0, x, y, rad);
+        gr.addColorStop(0, '#3e3d3a'); gr.addColorStop(.68, '#62605c'); gr.addColorStop(1, '#c3c0ba');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+      }
+    addNoise(g, cw, ch, 24, seed);
+  } else if (type === 'wood'){
+    // Realistic warm oak / walnut vertical wall planks
+    const planks = 6, pw = cw / planks;
+    for (let p = 0; p < planks; p++){
+      const x0 = p * pw, tone = (r() - .5) * 24;
+      const baseR = clamp(154 + tone, 110, 190) | 0, baseG = clamp(106 + tone * .75, 72, 140) | 0, baseB = clamp(68 + tone * .5, 42, 95) | 0;
+      g.save(); g.beginPath(); g.rect(x0, 0, pw, ch); g.clip();
+      const bg = g.createLinearGradient(x0, 0, x0 + pw, 0);
+      bg.addColorStop(0, `rgb(${baseR - 12},${baseG - 10},${baseB - 8})`);
+      bg.addColorStop(.15, `rgb(${baseR + 6},${baseG + 5},${baseB + 3})`);
+      bg.addColorStop(.85, `rgb(${baseR},${baseG},${baseB})`);
+      bg.addColorStop(1, `rgb(${baseR - 16},${baseG - 13},${baseB - 10})`);
+      g.fillStyle = bg; g.fillRect(x0, 0, pw, ch);
+      // flowing organic wood grain fibers
+      const ph = r() * 6.283, freq = .0016 + r() * .0014, center = x0 + (.2 + r() * .6) * pw;
+      for (let i = 0; i < 65; i++){
+        const gx = x0 + (i / 65) * pw + (r() - .5) * 6 * WK;
+        g.strokeStyle = i % 3 === 0 ? `rgba(52,28,12,${.07 + r() * .13})` : `rgba(225,180,128,${.04 + r() * .07})`;
+        g.lineWidth = (1 + r() * 3.8) * WK;
+        g.beginPath();
+        for (let y = 0; y <= ch; y += 36 * WK){
+          const sway = Math.sin(y * freq + ph + (gx - center) * .012) * 14 * WK;
+          if (y === 0) g.moveTo(gx + sway, y); else g.lineTo(gx + sway, y);
+        }
+        g.stroke();
+      }
+      // occasional natural wood knot
+      if (r() < .65){
+        const kx = x0 + (.22 + r() * .56) * pw, ky = (.12 + r() * .76) * ch, kr = (12 + r() * 18) * WK;
+        for (let ring = 4; ring >= 1; ring--){
+          g.strokeStyle = `rgba(48,24,10,${.14 + (5 - ring) * .06})`; g.lineWidth = 2.2 * WK;
+          g.beginPath(); g.ellipse(kx, ky, kr * ring * .42, kr * ring * .95, (r() - .5) * .12, 0, 6.283); g.stroke();
+        }
+        g.fillStyle = 'rgba(42,20,8,0.55)'; g.beginPath(); g.ellipse(kx, ky, kr * .35, kr * .7, 0, 0, 6.283); g.fill();
+      }
+      // fine wood pores
+      for (let i = 0; i < 900; i++){
+        g.fillStyle = `rgba(40,20,8,${r() * .18})`;
+        g.fillRect(x0 + r() * pw, r() * ch, 1.2 * WK, (6 + r() * 18) * WK);
+      }
+      g.restore();
+      // plank V-groove seam
+      if (p > 0){
+        g.fillStyle = 'rgba(24,12,5,0.68)'; g.fillRect(x0 - 2.5 * WK, 0, 4.5 * WK, ch);
+        g.fillStyle = 'rgba(255,220,175,0.16)'; g.fillRect(x0 + 2 * WK, 0, 2 * WK, ch);
+      }
+    }
+    addNoise(g, cw, ch, 12, seed);
+  } else if (type === 'linen'){
+    // Tactile woven oatmeal linen pinboard
+    g.fillStyle = '#d7cec0'; g.fillRect(0, 0, cw, ch);
+    const step = Math.round(5.5 * WK);
+    for (let x = 0; x < cw; x += step){
+      const d = (r() - .5) * 18;
+      g.fillStyle = d > 0 ? `rgba(255,250,242,${.14 + r() * .14})` : `rgba(110,98,82,${.09 + r() * .12})`;
+      g.fillRect(x, 0, Math.max(1.5, step * (.42 + r() * .2)), ch);
+    }
+    for (let y = 0; y < ch; y += step){
+      const d = (r() - .5) * 18;
+      g.fillStyle = d > 0 ? `rgba(255,248,238,${.14 + r() * .14})` : `rgba(105,94,78,${.09 + r() * .12})`;
+      g.fillRect(0, y, cw, Math.max(1.5, step * (.42 + r() * .2)));
+    }
+    // natural linen slub fibers
+    for (let i = 0; i < 1600; i++){
+      const horiz = r() < .5;
+      g.fillStyle = r() < .5 ? 'rgba(92,80,66,0.15)' : 'rgba(255,252,245,0.22)';
+      const x = r() * cw, y = r() * ch, len = (18 + r() * 65) * WK;
+      if (horiz) g.fillRect(x, y, len, 1.8 * WK); else g.fillRect(x, y, 1.8 * WK, len);
+    }
+    addNoise(g, cw, ch, 14, seed);
+  } else if (type === 'chalkboard'){
+    // Matte cafe slate chalkboard with subtle chalk dust smudges
+    g.fillStyle = '#22282a'; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 320; i++){
+      const x = r() * cw, y = r() * ch, rad = (60 + r() * 260) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .65 ? 'rgba(225,232,235,0.032)' : 'rgba(0,0,0,0.08)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    // diagonal eraser dust wipes
+    for (let i = 0; i < 70; i++){
+      const x = r() * cw, y = r() * ch, len = (160 + r() * 340) * WK, ang = -0.45 + (r() - .5) * .35;
+      g.save(); g.translate(x, y); g.rotate(ang);
+      g.fillStyle = `rgba(235,240,242,${.012 + r() * .022})`;
+      g.fillRect(-len / 2, -28 * WK, len, 56 * WK);
+      g.restore();
+    }
+    addNoise(g, cw, ch, 16, seed);
+    lighting(g, cw, ch, true);
+    return c;
+  } else if (type === 'molding'){
+    // 法式奶油白石膏線牆（Wainscoting & Wall Molding）
+    g.fillStyle = '#efeae0'; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 280; i++){
+      const x = r() * cw, y = r() * ch, rad = (70 + r() * 260) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .5 ? 'rgba(255,253,248,0.14)' : 'rgba(175,165,150,0.08)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    const drawMoldingFrame = (x, y, w, h) => {
+      // 外圈立體石膏線投射陰影
+      g.save();
+      g.shadowColor = 'rgba(65,54,42,0.24)'; g.shadowBlur = 14 * WK; g.shadowOffsetX = 6 * WK; g.shadowOffsetY = 9 * WK;
+      g.strokeStyle = '#f5f1e8'; g.lineWidth = 18 * WK; g.strokeRect(x, y, w, h);
+      g.restore();
+      // 石膏線受光高光（左上）與暗面（右下）
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4 * WK;
+      g.beginPath(); g.moveTo(x - 7 * WK, y + h + 7 * WK); g.lineTo(x - 7 * WK, y - 7 * WK); g.lineTo(x + w + 7 * WK, y - 7 * WK); g.stroke();
+      g.strokeStyle = 'rgba(130,118,104,0.34)'; g.lineWidth = 4 * WK;
+      g.beginPath(); g.moveTo(x + w + 7 * WK, y - 7 * WK); g.lineTo(x + w + 7 * WK, y + h + 7 * WK); g.lineTo(x - 7 * WK, y + h + 7 * WK); g.stroke();
+      // 內圈細凹槽
+      const ins = 13 * WK;
+      g.strokeStyle = 'rgba(145,134,120,0.32)'; g.lineWidth = 2.5 * WK; g.strokeRect(x + ins, y + ins, w - ins * 2, h - ins * 2);
+      g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 2 * WK; g.strokeRect(x + ins + 2.5 * WK, y + ins + 2.5 * WK, w - ins * 2 - 5 * WK, h - ins * 2 - 5 * WK);
+    };
+    const padX = 110 * WK, gapX = 56 * WK, colW = (cw - padX * 2 - gapX) / 2;
+    const chairY = ch * .66;
+    // 上方兩大法式線框
+    drawMoldingFrame(padX, 110 * WK, colW, chairY - 190 * WK);
+    drawMoldingFrame(padX + colW + gapX, 110 * WK, colW, chairY - 190 * WK);
+    // 橫向腰線（Chair Rail）
+    g.save();
+    g.shadowColor = 'rgba(58,48,38,0.28)'; g.shadowBlur = 16 * WK; g.shadowOffsetY = 10 * WK;
+    g.fillStyle = '#f6f2ea'; g.fillRect(0, chairY, cw, 28 * WK);
+    g.restore();
+    g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, chairY, cw, 5 * WK);
+    g.fillStyle = 'rgba(130,118,104,0.28)'; g.fillRect(0, chairY + 23 * WK, cw, 5 * WK);
+    // 下方兩小法式線框
+    drawMoldingFrame(padX, chairY + 75 * WK, colW, ch - chairY - 175 * WK);
+    drawMoldingFrame(padX + colW + gapX, chairY + 75 * WK, colW, ch - chairY - 175 * WK);
+    addNoise(g, cw, ch, 10, seed);
+  } else if (type === 'wiregrid'){
+    // IG 超紅鐵絲網格照片架（奶油白牆 + 消光黑立體鐵絲格網與真實落影）
+    g.fillStyle = '#f0ece4'; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 200; i++){
+      const x = r() * cw, y = r() * ch, rad = (80 + r() * 240) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .5 ? 'rgba(255,253,248,0.16)' : 'rgba(165,158,148,0.08)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    addNoise(g, cw, ch, 9, seed);
+    const step = 112 * WK, ox = (cw % step) / 2, oy = (ch % step) / 2;
+    // 鐵絲投射在白牆上的柔焦斜影
+    g.save();
+    g.strokeStyle = 'rgba(42,38,34,0.24)'; g.lineWidth = 6.5 * WK;
+    g.filter = `blur(${3.5 * WK}px)`;
+    const sx = 12 * WK, sy = 18 * WK;
+    for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + sx, 0); g.lineTo(x + sx, ch); g.stroke(); }
+    for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + sy); g.lineTo(cw, y + sy); g.stroke(); }
+    g.restore();
+    // 鐵絲本體（消光深鐵灰 + 左上細微金屬反光）
+    const drawWires = (col, lw, dx = 0, dy = 0) => {
+      g.strokeStyle = col; g.lineWidth = lw;
+      for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + dx, 0); g.lineTo(x + dx, ch); g.stroke(); }
+      for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + dy); g.lineTo(cw, y + dy); g.stroke(); }
+    };
+    drawWires('#26272b', 5.2 * WK, 0, 0);
+    drawWires('rgba(255,255,255,0.26)', 1.5 * WK, -1.2 * WK, -1.2 * WK);
+    // 十字焊點微高光
+    g.fillStyle = '#1b1c20';
+    for (let x = ox; x <= cw; x += step) for (let y = oy; y <= ch; y += step){
+      g.beginPath(); g.arc(x, y, 3.6 * WK, 0, 6.283); g.fill();
+    }
+  } else if (type === 'pegboard'){
+    // IKEA 風格米白洞洞板（Skådis 膠囊孔洞 + 立體內影）
+    g.fillStyle = '#e7e2d8'; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 200; i++){
+      const x = r() * cw, y = r() * ch, rad = (60 + r() * 190) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .5 ? 'rgba(255,255,255,0.08)' : 'rgba(130,122,110,0.06)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    const sx = 86 * WK, sy = 96 * WK, hw = 10.5 * WK, hh = 34 * WK;
+    for (let row = 0, y = 40 * WK; y < ch; y += sy, row++){
+      const off = (row % 2) ? sx / 2 : 0;
+      for (let x = off + 30 * WK; x < cw; x += sx){
+        // 下緣受光高光
+        g.fillStyle = 'rgba(255,255,255,0.75)';
+        rr(g, x - hw / 2 + 1.5 * WK, y - hh / 2 + 2 * WK, hw, hh, hw / 2); g.fill();
+        // 孔洞內部立體深影
+        const hg = g.createLinearGradient(x - hw / 2, y - hh / 2, x + hw / 2, y + hh / 2);
+        hg.addColorStop(0, '#5a554d'); hg.addColorStop(.45, '#7e786e'); hg.addColorStop(1, '#aaa397');
+        g.fillStyle = hg;
+        rr(g, x - hw / 2, y - hh / 2, hw, hh, hw / 2); g.fill();
+      }
+    }
+    addNoise(g, cw, ch, 10, seed);
+  } else if (type === 'wallpaper'){
+    // 法式復古莫蘭迪細條紋織布壁紙
+    g.fillStyle = '#d9ddd5'; g.fillRect(0, 0, cw, ch);
+    const sw = 44 * WK;
+    for (let x = 0, idx = 0; x < cw; x += sw, idx++){
+      if (idx % 2 === 0){
+        g.fillStyle = 'rgba(142,155,140,0.22)'; g.fillRect(x, 0, sw * .58, ch);
+        g.fillStyle = 'rgba(255,252,246,0.28)'; g.fillRect(x + sw * .58, 0, sw * .08, ch);
+      } else {
+        g.fillStyle = 'rgba(115,128,116,0.12)'; g.fillRect(x + sw * .2, 0, sw * .14, ch);
+      }
+    }
+    // 細緻織紋
+    for (let y = 0; y < ch; y += 5 * WK){
+      g.fillStyle = y % 10 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(60,70,60,0.04)';
+      g.fillRect(0, y, cw, 2 * WK);
+    }
+    // 柔和歲月感雲紋
+    for (let i = 0; i < 180; i++){
+      const x = r() * cw, y = r() * ch, rad = (90 + r() * 260) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .5 ? 'rgba(255,250,240,0.08)' : 'rgba(85,95,82,0.06)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    addNoise(g, cw, ch, 12, seed);
+  } else if (type === 'custom' && S.customWallBmp){
+    const bmp = S.customWallBmp, ia = bmp.width / bmp.height, wa = cw / ch;
+    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+    if (ia > wa){ sw = sh * wa; sx = (bmp.width - sw) / 2; }
+    else { sh = sw / wa; sy = (bmp.height - sh) / 2; }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, sx, sy, sw, sh, 0, 0, cw, ch);
+    return c;
+  } else {
+    g.fillStyle = color; g.fillRect(0, 0, cw, ch);
+    // matte paint roller micro-texture
+    for (let i = 0; i < 240; i++){
+      const x = r() * cw, y = r() * ch, rad = (70 + r() * 220) * WK;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, r() < .5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.04)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    addNoise(g, cw, ch, 10, seed);
+  }
+  lighting(g, cw, ch, false);
+  return c;
+}
+function makeVignette(){
+  const c = mkCanvas(W, H), g = c.getContext('2d');
+  const gr = g.createRadialGradient(W / 2, H * .48, H * .28, W / 2, H * .48, H * .78);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.34)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H); return c;
+}
+function makeFilmGrain(){
+  const c = mkCanvas(360, 640), g = c.getContext('2d');
+  const id = g.createImageData(360, 640), d = id.data;
+  let s = 13579;
+  for (let i = 0; i < d.length; i += 4){
+    s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+    const v = (s >>> 24) & 255;
+    d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 14;
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+function buildAmbientOverlays(){
+  // 疊加於「整個場景（包含貼上的照片）」之上的真實環境光影，讓照片與牆面融為一體
+  const mode = S.ambient === 'auto' ? (S.wall === 'sunlight' ? 'window' : (S.wall === 'chalkboard' ? 'warm' : 'soft')) : S.ambient;
+  ambientCanvas = null; ambientWarmCanvas = null;
+  if (mode === 'none') return;
+  if (mode === 'window'){
+    const lw = 240, lh = 420;
+    const c = mkCanvas(lw, lh), g = c.getContext('2d');
+    g.fillStyle = '#c2cad4'; g.fillRect(0, 0, lw, lh);
+    g.save();
+    g.filter = 'blur(9px)';
+    g.translate(lw * .5, lh * .45); g.rotate(-0.32);
+    g.fillStyle = '#fffaf0';
+    for (let s = -lh; s < lh; s += 32) g.fillRect(-lw * .75, s, lw * 1.5, 19);
+    g.fillStyle = '#b4bfcc';
+    g.fillRect(-lw * .03, -lh, lw * .065, lh * 2);
+    g.fillRect(-lw, -lh * .04, lw * 2, lh * .065);
+    g.fillStyle = 'rgba(135,145,160,0.52)';
+    for (let f = 0; f < 5; f++){
+      g.save(); g.translate(-lw * .4 + f * 18, lh * .24 + f * 15); g.rotate(-0.6 + f * .22);
+      g.beginPath(); g.ellipse(0, 0, 48, 13, 0, 0, 6.283); g.fill(); g.restore();
+    }
+    g.restore();
+    ambientCanvas = c;
+    const wc = mkCanvas(240, 420), wg = wc.getContext('2d');
+    const gr = wg.createLinearGradient(0, 0, 240, 340);
+    gr.addColorStop(0, 'rgba(255,222,168,0.22)'); gr.addColorStop(.55, 'rgba(255,208,145,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    wg.fillStyle = gr; wg.fillRect(0, 0, 240, 420);
+    ambientWarmCanvas = wc;
+  } else if (mode === 'warm'){
+    const wc = mkCanvas(240, 420), wg = wc.getContext('2d');
+    const gr = wg.createRadialGradient(120, 90, 10, 120, 140, 310);
+    gr.addColorStop(0, 'rgba(255,204,132,0.24)'); gr.addColorStop(.55, 'rgba(255,175,95,0.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    wg.fillStyle = gr; wg.fillRect(0, 0, 240, 420);
+    ambientWarmCanvas = wc;
+  } else if (mode === 'soft'){
+    const wc = mkCanvas(240, 420), wg = wc.getContext('2d');
+    const gr = wg.createRadialGradient(60, 50, 10, 90, 130, 340);
+    gr.addColorStop(0, 'rgba(255,248,235,0.16)'); gr.addColorStop(.6, 'rgba(255,244,228,0.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    wg.fillStyle = gr; wg.fillRect(0, 0, 240, 420);
+    ambientWarmCanvas = wc;
+  }
+}
+
+/* ================= photo sprites ================= */
+const QUALITIES = {
+  '1080': { scale: 1, bps: 18_000_000, spriteBase: 1100, label: '1080p' },
+  '1440': { scale: 4 / 3, bps: 30_000_000, spriteBase: 1400, label: '2K' },
+  '2160': { scale: 2, bps: 50_000_000, spriteBase: 1800, label: '4K' },
+};
+const MIXED_FRAMES = ['polaroid', 'polaroid', 'instax', 'vintage', 'border', 'blackframe', 'film'];
+function applyPhotoFilter(g, filter, x, y, w, h, fnDraw){
+  g.save();
+  if (filter === 'warm') g.filter = 'sepia(0.24) saturate(1.16) contrast(1.06) brightness(1.03)';
+  else if (filter === 'fuji') g.filter = 'saturate(1.14) contrast(1.04) brightness(1.04) hue-rotate(-4deg)';
+  else if (filter === 'vintage') g.filter = 'sepia(0.38) contrast(0.92) brightness(1.04) saturate(0.82)';
+  else if (filter === 'bw') g.filter = 'grayscale(1) contrast(1.18) brightness(1.02)';
+  fnDraw();
+  g.filter = 'none';
+  // 色調氛圍暗角與微光
+  if (filter === 'warm'){
+    const vg = g.createRadialGradient(x + w / 2, y + h / 2, Math.min(w, h) * .32, x + w / 2, y + h / 2, Math.max(w, h) * .76);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(65,30,5,0.22)'); g.fillStyle = vg; g.fillRect(x, y, w, h);
+  } else if (filter === 'fuji'){
+    g.fillStyle = 'rgba(205,240,235,0.07)'; g.fillRect(x, y, w, h);
+  } else if (filter === 'vintage'){
+    g.fillStyle = 'rgba(220,190,140,0.12)'; g.fillRect(x, y, w, h);
+    const vg = g.createRadialGradient(x + w / 2, y + h / 2, Math.min(w, h) * .28, x + w / 2, y + h / 2, Math.max(w, h) * .74);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(55,32,12,0.28)'); g.fillStyle = vg; g.fillRect(x, y, w, h);
+  } else if (filter === 'bw'){
+    const vg = g.createRadialGradient(x + w / 2, y + h / 2, Math.min(w, h) * .35, x + w / 2, y + h / 2, Math.max(w, h) * .76);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.26)'); g.fillStyle = vg; g.fillRect(x, y, w, h);
+  }
+  g.restore();
+}
+function drawPhotoStamp(g, stamp, index, x, y, w, h, bottomY, bottomH, darkFrame){
+  if (stamp === 'none') return;
+  g.save();
+  if (stamp === 'date'){
+    // 經典復古相機橘紅發光日期碼（印在照片右下角）
+    const now = new Date();
+    const yr = String(now.getFullYear()).slice(2);
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+    const dy = String(Math.max(1, (now.getDate() - (index % 14) + 28) % 28 + 1)).padStart(2, '0');
+    const txt = `'${yr} ${mo} ${dy}`;
+    const fs = Math.round(Math.min(w, h) * .058);
+    g.font = `700 ${fs}px "Courier New",monospace`;
+    g.textAlign = 'right'; g.textBaseline = 'bottom';
+    g.shadowColor = 'rgba(255,95,20,0.85)'; g.shadowBlur = fs * .35;
+    g.fillStyle = 'rgba(255,138,52,0.92)';
+    g.fillText(txt, x + w - fs * .55, y + h - fs * .4);
+  } else if (stamp === 'handwriting' && bottomH >= w * .14){
+    // 拍立得下緣手寫簽字筆編號
+    const fs = Math.round(bottomH * .34);
+    const font = '"Segoe Print","Bradley Hand","Chalkboard SE","Kaiti TC","STKaiti","DFKai-SB",cursive';
+    g.font = `600 ${fs}px ${font}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.translate(x + w / 2, bottomY + bottomH * .52);
+    g.rotate(((index % 5) - 2) * .014);
+    g.fillStyle = darkFrame ? 'rgba(235,235,240,0.82)' : 'rgba(46,48,58,0.78)';
+    g.fillText(`#${String(index + 1).padStart(2, '0')} · memory`, 0, 0);
+  }
+  g.restore();
+}
+function drawPhotoEmulsion(g, x, y, w, h, innerShadow = true, radius = 0){
+  // 1. 內凹相紙框槽陰影（真實拍立得照片表面凹在白紙框裡面）
+  g.save();
+  if (radius > 0){ rr(g, x, y, w, h, radius); g.clip(); }
+  else { g.beginPath(); g.rect(x, y, w, h); g.clip(); }
+  if (innerShadow){
+    // 上緣與左緣凹槽深影
+    let ig = g.createLinearGradient(x, y, x, y + h * .045);
+    ig.addColorStop(0, 'rgba(0,0,0,0.34)'); ig.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = ig; g.fillRect(x, y, w, h * .045);
+    ig = g.createLinearGradient(x, y, x + w * .04, y);
+    ig.addColorStop(0, 'rgba(0,0,0,0.26)'); ig.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = ig; g.fillRect(x, y, w * .04, h);
+    // 下緣與右緣微弱凹槽亮邊
+    ig = g.createLinearGradient(x, y + h * .975, x, y + h);
+    ig.addColorStop(0, 'rgba(255,255,255,0)'); ig.addColorStop(1, 'rgba(255,255,255,0.24)');
+    g.fillStyle = ig; g.fillRect(x, y + h * .975, w, h * .025);
+  }
+  // 2. 實體相紙斜向微光澤（glossy emulsion sheen）
+  const gl = g.createLinearGradient(x, y, x + w * .85, y + h * .85);
+  gl.addColorStop(0, 'rgba(255,255,255,0.18)');
+  gl.addColorStop(.28, 'rgba(255,255,255,0.06)');
+  gl.addColorStop(.46, 'rgba(255,255,255,0)');
+  gl.addColorStop(.72, 'rgba(255,255,255,0.04)');
+  gl.addColorStop(1, 'rgba(0,0,0,0.07)');
+  g.fillStyle = gl; g.fillRect(x, y, w, h);
+  g.restore();
+  // 3. 銳利內框裁切細線
+  g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 1.6;
+  if (radius > 0){ rr(g, x + .8, y + .8, w - 1.6, h - 1.6, radius); g.stroke(); }
+  else g.strokeRect(x + .8, y + .8, w - 1.6, h - 1.6);
+}
+function addPaperTexture(g, cw, ch, seed, dark = false){
+  const r = mulberry32(seed);
+  // 細緻紙張纖維與微粒
+  for (let i = 0; i < 650; i++){
+    g.fillStyle = dark
+      ? (r() < .5 ? `rgba(255,255,255,${r() * .035})` : `rgba(0,0,0,${r() * .18})`)
+      : (r() < .55 ? `rgba(120,108,90,${r() * .055})` : `rgba(255,255,255,${r() * .14})`);
+    const s = 1 + r() * 1.8;
+    g.fillRect(r() * cw, r() * ch, s, s);
+  }
+  // 極細微紙漿橫向短纖
+  for (let i = 0; i < 120; i++){
+    g.fillStyle = dark ? `rgba(255,255,255,${r() * .025})` : `rgba(135,120,100,${r() * .04})`;
+    g.fillRect(r() * cw, r() * ch, 6 + r() * 18, 1);
+  }
+}
+function drawPaperBevel(g, cw, ch, radius = 0, dark = false){
+  // 實體厚卡紙切面反光（左上微亮、右下微暗）
+  g.save();
+  if (radius > 0){
+    rr(g, 1, 1, cw - 2, ch - 2, radius);
+    g.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.15)';
+    g.lineWidth = 2; g.stroke();
+    rr(g, 2.5, 2.5, cw - 5, ch - 5, Math.max(0, radius - 1.5));
+    g.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.72)';
+    g.lineWidth = 1.5; g.stroke();
+  } else {
+    g.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.85)'; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(1.2, ch - 1.2); g.lineTo(1.2, 1.2); g.lineTo(cw - 1.2, 1.2); g.stroke();
+    g.strokeStyle = dark ? 'rgba(0,0,0,0.55)' : 'rgba(90,82,70,0.28)'; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(cw - 1.2, 1.2); g.lineTo(cw - 1.2, ch - 1.2); g.lineTo(1.2, ch - 1.2); g.stroke();
+  }
+  g.restore();
+}
+function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
+  const rSeed = mulberry32(S.seed + index * 137 + 19);
+  const frame = frameMode === 'mixed' ? MIXED_FRAMES[Math.floor(rSeed() * MIXED_FRAMES.length)] : frameMode;
+  const qCfg = QUALITIES[S.quality] || QUALITIES['1080'];
+  const base = Math.max(680, Math.min(qCfg.spriteBase, Math.max(bmp.width, bmp.height)));
+  const ia = bmp.width / bmp.height;
+
+  // 依據不同實體相紙決定感光區比例
+  let a = clamp(ia, .75, 4 / 3);
+  if (frame === 'polaroid' || frame === 'blackframe') a = clamp(ia, .92, 1.06); // 真實 Polaroid 近正方形
+  else if (frame === 'instax') a = .74;                                         // 真實 Instax Mini 46×62mm
+  else if (frame === 'film') a = clamp(ia, 1.18, 1.5);                          // 35mm 橫幅底片感
+
+  let PW, PH;
+  if (a >= 1){ PW = base; PH = Math.round(base / a); } else { PH = base; PW = Math.round(base * a); }
+  const drawCropped = (g, dx, dy, dw, dh) => {
+    let sx, sy, sw, sh;
+    if (ia > a){ sh = bmp.height; sw = sh * a; sx = (bmp.width - sw) / 2; sy = 0; }
+    else { sw = bmp.width; sh = sw / a; sx = 0; sy = (bmp.height - sh) / 2; }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, sx, sy, sw, sh, dx, dy, dw, dh);
+  };
+
+  const u = Math.round((PW + PH) / 2 * .068);
+
+  if (frame === 'polaroid' || frame === 'blackframe'){
+    const dark = frame === 'blackframe';
+    const side = Math.round(u * 1.05), top = Math.round(u * 1.12), bottom = Math.round(u * 3.85);
+    const cw = PW + side * 2, ch = PH + top + bottom;
+    const c = mkCanvas(cw, ch), g = c.getContext('2d');
+    // 每一張相紙帶有極微小的自然色溫差（真實相紙批次差異）
+    const warmDrift = Math.round((rSeed() - .5) * 6);
+    const gr = g.createLinearGradient(0, 0, cw * .9, ch);
+    if (dark){
+      gr.addColorStop(0, '#242428'); gr.addColorStop(.55, '#19191d'); gr.addColorStop(1, '#121215');
+    } else {
+      gr.addColorStop(0, `rgb(${253 + warmDrift},${251 + warmDrift},${246})`);
+      gr.addColorStop(.55, `rgb(${246 + warmDrift},${243 + warmDrift},${236})`);
+      gr.addColorStop(1, `rgb(${235 + warmDrift},${231 + warmDrift},${222})`);
+    }
+    g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
+    addPaperTexture(g, cw, ch, cw * 7 + ch + index * 31, dark);
+    // 實體拍立得下緣藥水包微壓痕（極細微的橫向弧影）
+    const podY = ch - bottom * .26;
+    const pg = g.createLinearGradient(0, podY - 12, 0, podY + 12);
+    pg.addColorStop(0, 'rgba(0,0,0,0)');
+    pg.addColorStop(.5, dark ? 'rgba(255,255,255,0.035)' : 'rgba(130,120,105,0.065)');
+    pg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = pg; g.fillRect(side * .5, podY - 12, cw - side, 24);
+    applyPhotoFilter(g, filter, side, top, PW, PH, () => drawCropped(g, side, top, PW, PH));
+    drawPhotoEmulsion(g, side, top, PW, PH, true, 0);
+    drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, dark);
+    drawPaperBevel(g, cw, ch, 0, dark);
+    return c;
+  }
+
+  if (frame === 'instax'){
+    const side = Math.round(u * .95), top = Math.round(u * 1.15), bottom = Math.round(u * 3.15);
+    const cw = PW + side * 2, ch = PH + top + bottom, rad = Math.round(u * .65);
+    const c = mkCanvas(cw, ch), g = c.getContext('2d');
+    g.save(); rr(g, 0, 0, cw, ch, rad); g.clip();
+    const gr = g.createLinearGradient(0, 0, cw, ch);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#f6f6f4'); gr.addColorStop(1, '#eaeae6');
+    g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
+    addPaperTexture(g, cw, ch, cw * 11 + ch + index * 17, false);
+    applyPhotoFilter(g, filter, side, top, PW, PH, () => {
+      g.save(); rr(g, side, top, PW, PH, Math.round(rad * .25)); g.clip();
+      drawCropped(g, side, top, PW, PH); g.restore();
+    });
+    drawPhotoEmulsion(g, side, top, PW, PH, true, Math.round(rad * .25));
+    drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, false);
+    g.restore();
+    drawPaperBevel(g, cw, ch, rad, false);
+    return c;
+  }
+
+  if (frame === 'film'){
+    // 實體 35mm 柯達底片格（上下真正透明挖空齒孔 + 琥珀橘片碼）
+    const rail = Math.round(PH * .165), side = Math.round(PW * .065);
+    const cw = PW + side * 2, ch = PH + rail * 2;
+    const c = mkCanvas(cw, ch), g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, cw, ch);
+    gr.addColorStop(0, '#1f1b18'); gr.addColorStop(.5, '#151210'); gr.addColorStop(1, '#0e0c0b');
+    g.fillStyle = gr; rr(g, 0, 0, cw, ch, 8); g.fill();
+    addPaperTexture(g, cw, ch, cw * 5 + index * 41, true);
+    // 畫出照片本體（微圓角）
+    const ir = Math.round(Math.min(PW, PH) * .022);
+    applyPhotoFilter(g, filter, side, rail, PW, PH, () => {
+      g.save(); rr(g, side, rail, PW, PH, ir); g.clip();
+      drawCropped(g, side, rail, PW, PH); g.restore();
+    });
+    drawPhotoEmulsion(g, side, rail, PW, PH, false, ir);
+    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, rail, PW, PH, rail + PH, rail, true);
+    // 上下復古琥珀橘底片編號文字
+    const fs = Math.round(rail * .22);
+    g.fillStyle = 'rgba(242,162,72,0.88)';
+    g.font = `700 ${fs}px "Courier New",monospace`;
+    g.textBaseline = 'middle'; g.textAlign = 'left';
+    const codes = ['KODAK PORTRA 400', 'FUJI SUPERIA 400', 'ILFORD HP5 PLUS', 'CINESTILL 800T'];
+    g.fillText(codes[index % codes.length], side + 8, rail * .21);
+    g.textAlign = 'right';
+    g.fillText(`▸ ${index + 1}A`, cw - side - 8, ch - rail * .21);
+    g.textAlign = 'left';
+    g.fillText(`${index + 1}`, side + 8, ch - rail * .21);
+    // 真正挖空上下圓角齒孔（讓底下真實牆面透出來！）
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    const holeCount = 8, step = (cw - side * 1.4) / holeCount;
+    const hw = step * .52, hh = rail * .44, hr = Math.round(hw * .18);
+    for (let i = 0; i < holeCount; i++){
+      const hx = side * .7 + i * step + (step - hw) / 2;
+      rr(g, hx, rail * .38, hw, hh, hr); g.fill();
+      rr(g, hx, ch - rail * .38 - hh, hw, hh, hr); g.fill();
+    }
+    g.restore();
+    // 齒孔內緣細微反光
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1.2;
+    for (let i = 0; i < holeCount; i++){
+      const hx = side * .7 + i * step + (step - hw) / 2;
+      rr(g, hx, rail * .38, hw, hh, hr); g.stroke();
+      rr(g, hx, ch - rail * .38 - hh, hw, hh, hr); g.stroke();
+    }
+    drawPaperBevel(g, cw, ch, 8, true);
+    return c;
+  }
+
+  if (frame === 'vintage'){
+    // 1960s 實體復古波浪鋸齒花邊老相紙（Scalloped Deckled Edge）
+    const pad = Math.round(u * 1.35);
+    const cw = PW + pad * 2, ch = PH + pad * 2;
+    const c = mkCanvas(cw, ch), g = c.getContext('2d');
+    const tooth = Math.max(18, Math.round(Math.min(cw, ch) * .034));
+    const amp = Math.round(tooth * .26);
+    const traceScallop = () => {
+      g.beginPath();
+      const nx = Math.max(6, Math.round((cw - amp * 2) / tooth));
+      const ny = Math.max(6, Math.round((ch - amp * 2) / tooth));
+      const dx = (cw - amp * 2) / nx, dy = (ch - amp * 2) / ny;
+      g.moveTo(amp, amp);
+      for (let i = 0; i < nx; i++) g.quadraticCurveTo(amp + (i + .5) * dx, 0, amp + (i + 1) * dx, amp);
+      for (let i = 0; i < ny; i++) g.quadraticCurveTo(cw, amp + (i + .5) * dy, cw - amp, amp + (i + 1) * dy);
+      for (let i = nx - 1; i >= 0; i--) g.quadraticCurveTo(amp + (i + .5) * dx, ch, amp + i * dx, ch - amp);
+      for (let i = ny - 1; i >= 0; i--) g.quadraticCurveTo(0, amp + (i + .5) * dy, amp, amp + i * dy);
+      g.closePath();
+    };
+    g.save(); traceScallop(); g.clip();
+    // 泛黃陳舊相紙底色
+    const gr = g.createLinearGradient(0, 0, cw, ch);
+    gr.addColorStop(0, '#f8f0dc'); gr.addColorStop(.55, '#efe3c6'); gr.addColorStop(1, '#e1d1ae');
+    g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
+    addPaperTexture(g, cw, ch, cw * 13 + index * 29, false);
+    // 紙緣微茶色氧化暈染
+    const eg = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .36, cw / 2, ch / 2, Math.max(cw, ch) * .72);
+    eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(138,102,52,0.18)');
+    g.fillStyle = eg; g.fillRect(0, 0, cw, ch);
+    const effFilter = filter === 'none' ? 'vintage' : filter;
+    applyPhotoFilter(g, effFilter, pad, pad, PW, PH, () => drawCropped(g, pad, pad, PW, PH));
+    drawPhotoEmulsion(g, pad, pad, PW, PH, true, 0);
+    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, pad, pad, PW, PH, pad + PH, pad, false);
+    g.restore();
+    traceScallop(); g.strokeStyle = 'rgba(110,88,58,0.28)'; g.lineWidth = 2; g.stroke();
+    return c;
+  }
+
+  // border: 美術館厚磅沖印白邊相紙
+  const side = Math.round(u * .85), top = side, bottom = side;
+  const cw = PW + side * 2, ch = PH + top + bottom;
+  const c = mkCanvas(cw, ch), g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, cw, ch);
+  gr.addColorStop(0, '#fdfcf9'); gr.addColorStop(1, '#ede9e0');
+  g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
+  addPaperTexture(g, cw, ch, cw * 7 + ch + index * 23, false);
+  applyPhotoFilter(g, filter, side, top, PW, PH, () => drawCropped(g, side, top, PW, PH));
+  drawPhotoEmulsion(g, side, top, PW, PH, false, 0);
+  drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, top, PW, PH, top + PH, bottom, false);
+  drawPaperBevel(g, cw, ch, 0, false);
+  return c;
+}
+function makeShadow(sprite){
+  // 依真實相紙外型（含圓角、鋸齒、底片齒孔）產生雙層立體陰影 + 微翹紙角效果
+  const w = sprite.width, h = sprite.height;
+  const k = .2, pad = 34, sw = Math.max(1, Math.round(w * k)), sh = Math.max(1, Math.round(h * k));
+  const sil = mkCanvas(sw, sh), sg = sil.getContext('2d');
+  sg.drawImage(sprite, 0, 0, sw, sh);
+  sg.globalCompositeOperation = 'source-in';
+  sg.fillStyle = '#0e0b08'; sg.fillRect(0, 0, sw, sh);
+
+  const c = mkCanvas(sw + pad * 2, sh + pad * 2), g = c.getContext('2d');
+  // 1. 寬柔方向性環境落影
+  g.save();
+  g.shadowColor = 'rgba(12,8,4,0.82)'; g.shadowBlur = 14; g.shadowOffsetX = 5000;
+  g.drawImage(sil, pad - 5000, pad);
+  g.restore();
+  // 2. 底部左右微翹紙角加深（讓相紙像貼在牆上有自然微弧度）
+  g.save();
+  g.globalAlpha = .42;
+  g.shadowColor = 'rgba(10,6,2,0.9)'; g.shadowBlur = 9; g.shadowOffsetX = 5000;
+  g.beginPath(); g.ellipse(pad + sw * .15 - 5000, pad + sh * .96, sw * .2, sh * .07, -.08, 0, 6.283); g.fill();
+  g.beginPath(); g.ellipse(pad + sw * .85 - 5000, pad + sh * .96, sw * .2, sh * .07, .08, 0, 6.283); g.fill();
+  g.restore();
+  // 3. 近距銳利接觸陰影（Contact AO Shadow）
+  g.save();
+  g.globalAlpha = .45;
+  g.shadowColor = 'rgba(8,5,2,0.95)'; g.shadowBlur = 3.5; g.shadowOffsetX = 5000;
+  g.drawImage(sil, pad - 5000, pad);
+  g.restore();
+  c.k = k; return c;
+}
+function makeTape(color, pattern, seed){
+  const r = mulberry32(seed), w = 300, h = 86, P = 12;
+  const c = mkCanvas(w + P * 2, h + P * 2), g = c.getContext('2d');
+  g.translate(P, P);
+  g.beginPath(); g.moveTo(8, 0); g.lineTo(w - 8, 0);
+  for (let i = 1; i <= 8; i++) g.lineTo(w - 8 + (i % 2 ? 6 : -2) * (.5 + r()), i * h / 8);
+  g.lineTo(8, h);
+  for (let i = 7; i >= 0; i--) g.lineTo(8 + (i % 2 ? -6 : 2) * (.5 + r()), i * h / 8);
+  g.closePath();
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.22)'; g.shadowBlur = 5; g.shadowOffsetY = 2;
+  g.fillStyle = color; g.globalAlpha = .86; g.fill(); g.restore();
+  g.save(); g.clip(); g.globalAlpha = .38;
+  if (pattern === 'stripes'){ g.strokeStyle = '#fff'; g.lineWidth = 11; for (let x = -h; x < w + h; x += 30){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); } }
+  if (pattern === 'dots'){ g.fillStyle = '#fff'; for (let y = 12; y < h; y += 24) for (let x = 12 + (y / 24 % 2) * 12; x < w; x += 24){ g.beginPath(); g.arc(x, y, 4.5, 0, 6.283); g.fill(); } }
+  if (pattern === 'grid'){ g.strokeStyle = '#fff'; g.lineWidth = 3; for (let x = 0; x < w; x += 22){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 22){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }
+  g.globalAlpha = 1;
+  const gl = g.createLinearGradient(0, 0, 0, h); gl.addColorStop(0, 'rgba(255,255,255,0.25)'); gl.addColorStop(1, 'rgba(0,0,0,0.06)');
+  g.fillStyle = gl; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 300; i++){ g.fillStyle = `rgba(0,0,0,${r() * .05})`; g.fillRect(r() * w, r() * h, 2, 2); }
+  g.restore();
+  return c;
+}
+function buildTapes(){
+  const defs = [['#efe0b4', 'plain'], ['#e9d8a8', 'plain'], ['#f6bfc3', 'stripes'], ['#b9dfd2', 'dots'], ['#c6d5f2', 'plain'],
+    ['#fbe38a', 'stripes'], ['rgba(245,245,245,0.75)', 'plain'], ['#d8c8ef', 'dots'], ['#f2c9a0', 'grid']];
+  tapes = defs.map((d, i) => makeTape(d[0], d[1], 77 + i * 13));
+}
+const PINS = [['#ff9c90', '#e53935', '#7d1612'], ['#fff3a0', '#f9bf1f', '#7f5c00'], ['#9fd0fb', '#1e88e5', '#0b3a73'],
+  ['#a8ecb4', '#2fae4b', '#125224'], ['#ffffff', '#e4e4e4', '#888'], ['#ffb3e1', '#e84aa6', '#7a1c55']];
+
+function makeNote(text){
+  const lines = text.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
+  if (!lines.length) return null;
+  const w = 760, h = 190 + lines.length * 120;
+  const c = mkCanvas(w, h), g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#fffdf2'); gr.addColorStop(1, '#f1ecdc');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(90,140,200,0.28)'; g.lineWidth = 2;
+  for (let y = 70; y < h - 20; y += 52){ g.beginPath(); g.moveTo(24, y); g.lineTo(w - 24, y); g.stroke(); }
+  g.strokeStyle = 'rgba(220,80,80,0.35)'; g.beginPath(); g.moveTo(80, 0); g.lineTo(80, h); g.stroke();
+  const font = '"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Kaiti TC","STKaiti","KaiTi","DFKai-SB",cursive';
+  let fs = 110; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const fits = () => { g.font = `700 ${fs}px ${font}`; return lines.every(l => g.measureText(l).width < w - 150); };
+  while (!fits() && fs > 30) fs -= 4;
+  g.fillStyle = '#2a2a38';
+  const lh = fs * 1.18, y0 = h / 2 - (lines.length - 1) * lh / 2 + 6;
+  lines.forEach((l, i) => g.fillText(l, w / 2 + 20, y0 + i * lh));
+  g.strokeStyle = 'rgba(0,0,0,0.1)'; g.strokeRect(1, 1, w - 2, h - 2);
+  return { canvas: c, shadow: makeShadow(c) };
+}
+
+/* ================= layout & ropes ================= */
+function ropeY(rope, x){
+  const u = (x - W / 2) / (W / 2 + M);
+  return rope.y0 + rope.sag * (1 - u * u) + rope.slope * u * 38;
+}
+function ropeSlopeAng(rope, x){
+  const dx = 12;
+  return Math.atan2(ropeY(rope, x + dx) - ropeY(rope, x - dx), dx * 2);
+}
+function rebuildLayout(){
+  const n = S.photos.length; S.places = []; S.ropes = [];
+  if (!n) return;
+  const r = mulberry32(S.seed);
+  const slots = [];
+
+  if (S.layout === 'string'){
+    // 麻繩掛牆：依照片數量計算最自然的繩子排數（2–6 條）
+    const rows = clamp(Math.round(Math.sqrt(n * 0.72)), 2, 6);
+    const base = Math.floor(n / rows), extra = n % rows;
+    const counts = new Array(rows).fill(base);
+    for (let i = 0; i < extra; i++) counts[Math.floor((i + .5) * rows / extra)]++;
+    const topM = 150, botM = 170, usableH = H - topM - botM;
+    const rowStep = usableH / rows;
+    const marginX = 76;
+    counts.forEach((k, ri) => {
+      const y0 = topM + ri * rowStep + (r() - .5) * 16;
+      const sag = clamp(rowStep * .18, 28, 68) * (.85 + r() * .3);
+      const slope = (r() - .5) * .65;
+      const rope = { y0, sag, slope, lights: [] };
+      const lightCount = 11 + (ri % 2);
+      for (let li = 0; li < lightCount; li++){
+        const lx = lerp(-M + 40, W + M - 40, (li + .5) / lightCount) + (r() - .5) * 28;
+        rope.lights.push({ x: lx, y: ropeY(rope, lx) + 6 + r() * 14, phase: r() * 6.283, size: .85 + r() * .35 });
+      }
+      S.ropes.push(rope);
+      const spanW = W - marginX * 2;
+      for (let j = 0; j < k; j++){
+        const frac = k === 1 ? .5 : (j + .5) / k;
+        const x = marginX + frac * spanW + (r() - .5) * Math.min(34, (spanW / k) * .18);
+        const ry = ropeY(rope, x);
+        const ang = ropeSlopeAng(rope, x);
+        const cellW = spanW / Math.max(k, 2.2);
+        const box = Math.min(cellW * 1.05, rowStep * .82) * S.density * (.92 + r() * .12);
+        slots.push({ x, y: ry, ropeY: ry, ropeAng: ang, onRope: true, box, row: ri, col: j });
+      }
+    });
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
+  } else if (S.layout === 'gallery'){
+    // 整齊藝廊格：留白均勻、對齊俐落、極微自然傾斜
+    let rows = 1, bestErr = 1e9;
+    for (let k = 1; k <= n; k++){
+      const per = Math.ceil(n / k), cw = (W - 110) / per, ch = (H - 180) / k;
+      const err = Math.abs(Math.log((ch / cw) / 1.22));
+      if (err < bestErr){ bestErr = err; rows = k; }
+    }
+    const cols = Math.ceil(n / rows);
+    const padX = 56, padY = 90, cw = (W - padX * 2) / cols, ch = (H - padY * 2) / rows;
+    for (let ri = 0; ri < rows; ri++){
+      const inRow = Math.min(cols, n - ri * cols);
+      const rowOff = (cols - inRow) * cw / 2;
+      for (let j = 0; j < inRow; j++){
+        const box = Math.min(cw * .86, ch * .84 / 1.15) * clamp(S.density, .88, 1.14);
+        slots.push({ x: padX + rowOff + (j + .5) * cw, y: padY + (ri + .5) * ch, box, gallery: true });
+      }
+    }
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
+  } else if (S.layout === 'scatter'){
+    // 桌面隨手散落堆疊：自然重疊交錯在中央視覺區
+    const baseBox = clamp(520 - n * 4.5, 250, 440) * S.density;
+    for (let i = 0; i < n; i++){
+      const ang = i * 2.39996 + (r() - .5) * .6; // 黃金角螺旋自然散開
+      const rad = Math.sqrt((i + .5) / n);
+      const rx = W * .39 * rad, ry = H * .38 * rad;
+      const x = W / 2 + Math.cos(ang) * rx + (r() - .5) * 70;
+      const y = H / 2 + Math.sin(ang) * ry + (r() - .5) * 90;
+      slots.push({ x: clamp(x, 120, W - 120), y: clamp(y, 170, H - 170), box: baseBox * (.88 + r() * .24), scatter: true });
+    }
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
+  } else if (S.layout === 'heart'){
+    // 愛心形狀拼貼
+    const outerN = Math.max(8, Math.round(n * .64)), innerN = n - outerN;
+    const heartPt = (th, sc) => {
+      const hx = 16 * Math.pow(Math.sin(th), 3);
+      const hy = -(13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th));
+      return { x: W / 2 + hx * 29.5 * sc, y: H * .48 + hy * 33 * sc };
+    };
+    const boxBase = clamp(380 - n * 3.2, 185, 310) * S.density;
+    for (let i = 0; i < outerN; i++){
+      const th = (i / outerN) * Math.PI * 2;
+      const pt = heartPt(th, .98 + (r() - .5) * .08);
+      slots.push({ x: pt.x, y: pt.y, box: boxBase * (.92 + r() * .16) });
+    }
+    for (let i = 0; i < innerN; i++){
+      const th = (i / Math.max(1, innerN)) * Math.PI * 2 + .25;
+      const sc = .22 + .52 * Math.sqrt((i + .5) / Math.max(1, innerN));
+      const pt = heartPt(th, sc);
+      slots.push({ x: pt.x + (r() - .5) * 30, y: pt.y + (r() - .5) * 30, box: boxBase * (.94 + r() * .16) });
+    }
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, a.y - H * .48) - Math.hypot(b.x - W / 2, b.y - H * .48));
+    else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
+  } else {
+    // 隨性照片牆（預設）
+    let rows = 1, bestErr = 1e9;
+    for (let k = 1; k <= n; k++){
+      const per = n / k, cw = W / per, ch = H / k, err = Math.abs(Math.log((ch / cw) / 1.2));
+      if (err < bestErr){ bestErr = err; rows = k; }
+    }
+    const base = Math.floor(n / rows), extra = n % rows;
+    const counts = new Array(rows).fill(base);
+    shuffle([...Array(rows).keys()], r).slice(0, extra).forEach(i => counts[i]++);
+    const ch = H / rows;
+    counts.forEach((k, ri) => {
+      const cw = W / k;
+      for (let j = 0; j < k; j++){
+        const box = Math.min(cw, ch / 1.2) * S.density * (.93 + r() * .14);
+        slots.push({ x: (j + .5) * cw + (r() - .5) * cw * .2, y: (ri + .5) * ch + (r() - .5) * ch * .16, box });
+      }
+    });
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
+  }
+
+  S.photos.forEach((p, i) => {
+    const sl = slots[i], sp = p.sprite;
+    const scale = Math.min(sl.box * 1.12 / sp.width, sl.box * 1.25 / sp.height);
+    const fw = sp.width * scale, fh = sp.height * scale;
+    let fast = S.fastener;
+    if (fast === 'mixed') fast = sl.onRope ? 'clip' : (r() < .58 ? 'tape' : 'pin');
+    let rot;
+    if (sl.onRope) rot = sl.ropeAng + (r() * 2 - 1) * Math.min(S.tilt, 12) * .45 * Math.PI / 180;
+    else if (sl.gallery) rot = (r() * 2 - 1) * Math.min(S.tilt, 2.5) * Math.PI / 180;
+    else if (sl.scatter) rot = (r() * 2 - 1) * Math.max(S.tilt, 18) * 1.35 * Math.PI / 180;
+    else rot = (r() * 2 - 1) * S.tilt * Math.PI / 180;
+    // 麻繩模式時，座標 y 要讓照片頂端剛好夾在繩子上
+    const py = sl.onRope ? sl.ropeY + fh * .47 : sl.y;
+    const place = {
+      x: sl.x, y: py, w: fw, rot, onRope: !!sl.onRope,
+      fast, tapeMode: r() < .55 ? 'top' : 'corners', tape: Math.floor(r() * tapes.length), tape2: Math.floor(r() * tapes.length),
+      tapeAng: (r() * 2 - 1) * .14, pin: Math.floor(r() * PINS.length),
+      clipTone: r(), swayPhase: r() * 6.283,
+      flyAng: sl.onRope ? (Math.PI / 2 + (r() - .5) * .9) : r() * Math.PI * 2,
+      flyRot: (r() < .5 ? -1 : 1) * (.32 + r() * .42), flyDist: 900,
+    };
+    S.places.push(place);
+  });
+  const nr = mulberry32(S.seed + 5);
+  S.notePlace = { x: W / 2, y: H * .56, w: 640, rot: (nr() * 2 - 1) * .06, fast: 'tape', tapeMode: 'top', tape: 0, tape2: 0,
+    tapeAng: .05, pin: 0, flyAng: Math.PI / 2 + (nr() - .5) * .8, flyRot: .4, flyDist: 1500 };
+}
+
+/* ================= timeline & camera ================= */
+function getBeats(){
+  const D = S.duration;
+  if (TRACKS[S.music]){ const p = 60 / TRACKS[S.music].bpm, b = []; for (let t = 0; t <= D + 1e-6; t += p) b.push(t); return b; }
+  if (S.music === 'upload' && S.detect) return S.detect.beats;
+  return null;
+}
+function clampCam(x, y, z){
+  const hw = W / (2 * z), hh = H / (2 * z);
+  x = hw * 2 >= W + 2 * M ? W / 2 : clamp(x, -M + hw, W + M - hw);
+  y = hh * 2 >= H + 2 * M ? H / 2 : clamp(y, -M + hh, H + M - hh);
+  return { x, y };
+}
+function rebuildTimeline(){
+  const n = S.photos.length, D = S.duration;
+  const outro = clamp(D * .2, 2.4, 4.5), start = .6, end = D - outro, span = end - start;
+  const T = []; let synced = false;
+  const beats = getBeats();
+  if (n === 1) T.push(start + .4);
+  else if (n > 1){
+    if (S.sync && beats && beats.length > 3){
+      const p = (beats[beats.length - 1] - beats[0]) / (beats.length - 1), hp = p / 2;
+      const h = [16, 12, 8, 6, 4, 3, 2, 1].find(h => (n - 1) * h * hp <= span + hp * .5);
+      if (h){
+        let bi = beats.findIndex(b => b >= start - .05); if (bi < 0) bi = 0;
+        for (let i = 0; i < n; i++){
+          const k = i * h, idx = bi + Math.floor(k / 2), half = k % 2;
+          const tb = idx < beats.length ? beats[idx] : beats[bi] + Math.floor(k / 2) * p;
+          T.push(tb + half * hp);
+        }
+        synced = true;
+      }
+    }
+    if (!synced) for (let i = 0; i < n; i++) T.push(start + span * i / (n - 1));
+  }
+  S.times = T; S.synced = synced;
+  const sp = n > 1 ? (T[n - 1] - T[0]) / (n - 1) : 1;
+  S.flight = clamp(sp * .85, .2, .6);
+  const zs = clamp(1.4 + n * .07, 1.5, 2.8), ze = 1.2;
+  S.camKeys = T.map((t, i) => {
+    const z = n > 1 ? zs * Math.pow(ze / zs, i / (n - 1)) : 1.6;
+    const P = S.places[i], c = clampCam(P.x, P.y, z);
+    P.flyDist = W / z * .75 + P.w * .9;
+    return { t, x: c.x, y: c.y, z };
+  });
+  const tl = n ? T[n - 1] : 0;
+  S.outroMove = clamp((D - tl - .35) * .5, .8, 1.8);
+  S.noteT = tl + .35 + S.outroMove * .85;
+  updateMarkers(); updateBeatInfo();
+}
+function cameraAt(t){
+  const K = S.camKeys, n = K.length;
+  if (!n) return { x: W / 2, y: H / 2, z: 1 };
+  let x, y, lz;
+  if (t <= K[0].t){ x = K[0].x; y = K[0].y; lz = Math.log(K[0].z); }
+  else if (t >= K[n - 1].t){
+    const L = K[n - 1], o0 = L.t + .35, o1 = o0 + S.outroMove;
+    if (t < o0){ x = L.x; y = L.y; lz = Math.log(L.z); }
+    else if (t < o1){ const e = easeInOutCubic((t - o0) / (o1 - o0)); x = lerp(L.x, W / 2, e); y = lerp(L.y, H / 2, e); lz = lerp(Math.log(L.z), 0, e); }
+    else { const e = easeOutQuad(clamp((t - o1) / Math.max(.1, S.duration - o1), 0, 1)); x = W / 2; y = H / 2; lz = lerp(0, Math.log(.955), e); }
+  } else {
+    let i = 0; while (i < n - 2 && K[i + 1].t <= t) i++;
+    const a = K[i], b = K[i + 1], u = (t - a.t) / (b.t - a.t), e = easeInOutCubic(clamp((u - .2) / .8, 0, 1));
+    x = lerp(a.x, b.x, e); y = lerp(a.y, b.y, e); lz = lerp(Math.log(a.z), Math.log(b.z), e);
+  }
+  let z = Math.exp(lz);
+  x += Math.sin(t * .83) * 5 / z; y += Math.cos(t * .61) * 5 / z;
+  // impact shake
+  let last = -1e9;
+  for (const T of S.times){ if (T <= t) last = T; else break; }
+  if (S.note && S.noteT <= t) last = Math.max(last, S.noteT);
+  const dt = t - last;
+  if (dt >= 0 && dt < .5){
+    const amp = 7 * Math.exp(-dt * 13);
+    x += amp * Math.sin(dt * 70) / z; y += amp * Math.cos(dt * 55) / z; z *= 1 + .016 * Math.exp(-dt * 10);
+  }
+  const c = clampCam(x, y, z);
+  return { x: c.x, y: c.y, z };
+}
+
+/* ================= rendering ================= */
+function drawTape(g, tape, x, y, L, ang, alpha, s){
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s); g.globalAlpha = alpha;
+  const hgt = L * tape.height / tape.width; g.drawImage(tape, -L / 2, -hgt / 2, L, hgt); g.restore();
+}
+function drawPin(g, x, y, R, cols, alpha, s){
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
+  g.fillStyle = 'rgba(0,0,0,0.34)'; g.beginPath(); g.ellipse(R * .55, R * .78, R * .98, R * .74, .3, 0, 6.283); g.fill();
+  const gr = g.createRadialGradient(-R * .35, -R * .4, R * .08, 0, 0, R);
+  gr.addColorStop(0, cols[0]); gr.addColorStop(.55, cols[1]); gr.addColorStop(1, cols[2]);
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.78)'; g.beginPath(); g.ellipse(-R * .35, -R * .4, R * .28, R * .18, -.6, 0, 6.283); g.fill();
+  g.restore();
+}
+function drawClip(g, x, y, cw, ch, tone, alpha, s){
+  // 擬真原木小木夾（立體雙側斜角、木紋、金屬彈簧圈與投射陰影）
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
+  const w = cw, h = ch;
+  // 投射在相紙與牆面上的立體軟影
+  g.save();
+  g.fillStyle = 'rgba(18,10,4,0.36)';
+  rr(g, -w * .36 + w * .22, -h * .62 + h * .1, w * .92, h * 1.02, w * .18); g.fill();
+  g.restore();
+  // 原木夾身底色（隨 tone 略有樺木/暖橡木深淺變化）
+  const r0 = Math.round(196 + tone * 24), g0 = Math.round(150 + tone * 20), b0 = Math.round(98 + tone * 16);
+  const wg = g.createLinearGradient(-w / 2, 0, w / 2, 0);
+  wg.addColorStop(0, `rgb(${r0 - 28},${g0 - 24},${b0 - 18})`);
+  wg.addColorStop(.28, `rgb(${r0 + 18},${g0 + 16},${b0 + 12})`);
+  wg.addColorStop(.68, `rgb(${r0},${g0},${b0})`);
+  wg.addColorStop(1, `rgb(${r0 - 36},${g0 - 30},${b0 - 22})`);
+  g.fillStyle = wg;
+  rr(g, -w / 2, -h * .65, w, h, w * .16); g.fill();
+  // 細緻直向木紋線
+  g.strokeStyle = 'rgba(72,42,16,0.22)'; g.lineWidth = Math.max(1, w * .045);
+  for (let i = -1; i <= 1; i++){
+    g.beginPath(); g.moveTo(i * w * .22, -h * .62); g.lineTo(i * w * .2, h * .32); g.stroke();
+  }
+  // 夾子上半部按壓凹槽與金屬彈簧圈
+  g.fillStyle = 'rgba(55,32,12,0.38)';
+  g.fillRect(-w * .52, -h * .18, w * 1.04, h * .09);
+  const mg = g.createLinearGradient(-w * .55, -h * .16, w * .55, -h * .1);
+  mg.addColorStop(0, '#5a5d62'); mg.addColorStop(.35, '#e8ebef'); mg.addColorStop(.7, '#9ea3ab'); mg.addColorStop(1, '#3d4045');
+  g.fillStyle = mg;
+  rr(g, -w * .56, -h * .18, w * 1.12, h * .085, w * .08); g.fill();
+  // 夾尖微高光
+  g.fillStyle = 'rgba(255,244,225,0.32)';
+  g.fillRect(-w * .32, -h * .62, w * .22, h * .92);
+  g.strokeStyle = 'rgba(65,38,14,0.32)'; g.lineWidth = 1.2;
+  rr(g, -w / 2, -h * .65, w, h, w * .16); g.stroke();
+  g.restore();
+}
+function drawBinder(g, x, y, sz, alpha, s){
+  // 復古消光黑金金屬長尾夾
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
+  const w = sz, h = sz * .82;
+  // 陰影
+  g.fillStyle = 'rgba(0,0,0,0.34)';
+  rr(g, -w * .45 + sz * .14, -h * .3 + sz * .16, w * .95, h * .75, 4); g.fill();
+  // 上方金屬銀線提柄
+  g.strokeStyle = '#d8dce2'; g.lineWidth = Math.max(2, sz * .075);
+  g.beginPath();
+  g.moveTo(-w * .22, -h * .25); g.lineTo(-w * .36, -h * .92);
+  g.quadraticCurveTo(0, -h * 1.18, w * .36, -h * .92); g.lineTo(w * .22, -h * .25);
+  g.stroke();
+  // 消光黑夾身梯形
+  const bg = g.createLinearGradient(-w / 2, -h * .3, w / 2, h * .45);
+  bg.addColorStop(0, '#3e4047'); bg.addColorStop(.35, '#25262b'); bg.addColorStop(1, '#121316');
+  g.fillStyle = bg;
+  g.beginPath();
+  g.moveTo(-w * .42, -h * .32); g.lineTo(w * .42, -h * .32);
+  g.lineTo(w * .52, h * .42); g.lineTo(-w * .52, h * .42); g.closePath(); g.fill();
+  // 夾底金色金屬捲邊
+  g.fillStyle = '#d4b26f';
+  rr(g, -w * .54, h * .34, w * 1.08, h * .14, h * .07); g.fill();
+  g.restore();
+}
+function drawFastener(g, P, fw, fh, dt){
+  const q = clamp((dt - .03) / .12, 0, 1); if (q <= 0 || P.fast === 'none') return;
+  const s = 1 + (1 - easeOutCubic(q)) * .35;
+  if (P.fast === 'pin'){ drawPin(g, 0, -fh / 2 + fh * .055, fw * .045, PINS[P.pin], q, s); return; }
+  if (P.fast === 'clip'){
+    drawClip(g, 0, -fh / 2 + fw * .035, fw * .092, fw * .26, P.clipTone || .5, q, s); return;
+  }
+  if (P.fast === 'binder'){
+    drawBinder(g, 0, -fh / 2 + fw * .02, fw * .17, q, s); return;
+  }
+  if (P.tapeMode === 'top'){
+    drawTape(g, tapes[P.tape], 0, -fh / 2 + fw * .02, fw * .42, P.tapeAng, q, s);
+  } else {
+    const L = fw * .32, o = L * .2;
+    drawTape(g, tapes[P.tape], -fw / 2 + o, -fh / 2 + o, L, -Math.PI / 4 + P.tapeAng, q, s);
+    drawTape(g, tapes[P.tape2], fw / 2 - o, -fh / 2 + o, L, Math.PI / 4 + P.tapeAng, q, s);
+  }
+}
+function drawRopes(g){
+  if (S.layout !== 'string' || !S.ropes.length) return;
+  for (const rope of S.ropes){
+    const trace = (dx, dy) => {
+      g.beginPath();
+      for (let x = -M; x <= W + M; x += 24){
+        const y = ropeY(rope, x);
+        if (x === -M) g.moveTo(x + dx, y + dy); else g.lineTo(x + dx, y + dy);
+      }
+    };
+    // 1. 麻繩投射在牆面上的真實柔和斜影
+    g.save();
+    g.strokeStyle = 'rgba(18,12,6,0.28)'; g.lineWidth = 8; g.lineCap = 'round';
+    g.filter = 'blur(4px)';
+    trace(7, 19); g.stroke();
+    g.restore();
+    // 2. 編織麻繩本體（深底色 + 麻棕中層 + 螺旋纖維斜紋 + 頂緣微高光）
+    g.save();
+    g.lineCap = 'round';
+    g.strokeStyle = '#5c4228'; g.lineWidth = 6.2; trace(0, 0); g.stroke();
+    g.strokeStyle = '#9c7850'; g.lineWidth = 4.6; trace(0, -.5); g.stroke();
+    g.strokeStyle = '#c9a97c'; g.lineWidth = 2.6; g.setLineDash([7, 7]); trace(0, -1); g.stroke();
+    g.strokeStyle = 'rgba(255,240,210,0.35)'; g.lineWidth = 1.2; g.setLineDash([4, 10]); trace(0, -2); g.stroke();
+    g.setLineDash([]);
+    // 若開啟串燈，沿麻繩畫出極細纏繞銅線
+    if (S.fairyLights){
+      g.strokeStyle = 'rgba(198,158,92,0.58)'; g.lineWidth = 1.4;
+      g.beginPath();
+      for (let x = -M; x <= W + M; x += 14){
+        const y = ropeY(rope, x) + Math.sin(x * .085) * 4.5;
+        if (x === -M) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+}
+function drawFairyLights(g, t, glowOnly = false){
+  if (S.layout !== 'string' || !S.fairyLights || !S.ropes.length) return;
+  g.save();
+  for (const rope of S.ropes){
+    for (const L of rope.lights){
+      const pulse = .84 + .16 * Math.sin(t * 2.4 + L.phase);
+      const R = 36 * L.size * pulse;
+      if (glowOnly){
+        // 柔和暖光暈疊在照片上，讓燈光照亮旁邊拍立得白框
+        g.globalCompositeOperation = 'screen';
+        const gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, R * 2.1);
+        gr.addColorStop(0, `rgba(255,222,145,${.34 * pulse})`);
+        gr.addColorStop(.38, `rgba(255,186,88,${.14 * pulse})`);
+        gr.addColorStop(1, 'rgba(255,150,40,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(L.x, L.y, R * 2.1, 0, 6.283); g.fill();
+      } else {
+        // 實體微型 LED 燈泡與短銅絲
+        g.globalCompositeOperation = 'source-over';
+        g.strokeStyle = 'rgba(180,145,88,0.65)'; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(L.x, ropeY(rope, L.x)); g.lineTo(L.x, L.y - 3); g.stroke();
+        const gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+        gr.addColorStop(0, 'rgba(255,252,232,0.98)');
+        gr.addColorStop(.2, 'rgba(255,220,130,0.82)');
+        gr.addColorStop(.55, 'rgba(255,175,68,0.22)');
+        gr.addColorStop(1, 'rgba(255,150,40,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(L.x, L.y, R, 0, 6.283); g.fill();
+        g.fillStyle = '#fffef2'; g.beginPath(); g.arc(L.x, L.y, 3.6 * L.size, 0, 6.283); g.fill();
+      }
+    }
+  }
+  g.restore();
+}
+function drawItem(g, sprite, shadow, P, t, T, fl){
+  const fw = P.w, fh = P.w * sprite.height / sprite.width;
+  let x = P.x, y = P.y, rot = P.rot, sc = 1, h = 0, swayAng = 0;
+  const landed = t >= T;
+  if (!landed){
+    const p = clamp((t - (T - fl)) / fl, 0, 1), e = easeOutCubic(p);
+    h = 1 - p * p;
+    x += Math.cos(P.flyAng) * P.flyDist * (1 - e); y += Math.sin(P.flyAng) * P.flyDist * (1 - e);
+    rot += P.flyRot * (1 - e); sc = 1 + h * .85;
+  } else {
+    const dt = t - T;
+    sc = 1 - .042 * Math.exp(-dt * 16) * Math.cos(dt * 38);
+    // 麻繩模式：以頂端夾子為支點，真實單擺阻尼搖晃 + 柔和微風擺盪
+    if (P.onRope && S.sway){
+      const hitSwing = .14 * Math.exp(-dt * 2.8) * Math.sin(dt * 10.5);
+      const breeze = .018 * Math.sin(t * 1.45 + (P.swayPhase || 0));
+      swayAng = hitSwing + breeze;
+    }
+  }
+  const baseOff = P.onRope ? 12 : 7;
+  const so = baseOff + h * 72, sa = (P.onRope ? .46 : .48) * (1 - h * .52), ss = 1 + h * .24, k = fw / sprite.width;
+  const shw = shadow.width / shadow.k * k, shh = shadow.height / shadow.k * k;
+  const pivotY = P.onRope ? -fh * .47 : 0;
+
+  // 繪製陰影（與相紙同步繞支點旋轉）
+  g.save();
+  g.globalAlpha = sa;
+  g.translate(x + so * .62, y + so);
+  g.rotate(rot);
+  if (swayAng){ g.translate(0, pivotY); g.rotate(swayAng); g.translate(0, -pivotY); }
+  g.scale(sc * ss, sc * ss);
+  g.drawImage(shadow, -shw / 2, -shh / 2, shw, shh);
+  g.restore();
+
+  // 繪製相紙本體與固定配件
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  if (swayAng){ g.translate(0, pivotY); g.rotate(swayAng); g.translate(0, -pivotY); }
+  g.scale(sc, sc);
+  g.drawImage(sprite, -fw / 2, -fh / 2, fw, fh);
+  if (landed) drawFastener(g, P, fw, fh, t - T);
+  g.restore();
+}
+function render(t){
+  const g = ctx, q = cv.width / W;
+  g.setTransform(q, 0, 0, q, 0, 0);
+  g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  const cam = cameraAt(t);
+  g.setTransform(cam.z * q, 0, 0, cam.z * q, (W / 2 - cam.x * cam.z) * q, (H / 2 - cam.y * cam.z) * q);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (wallCanvas) g.drawImage(wallCanvas, -M, -M, W + 2 * M, H + 2 * M);
+  drawRopes(g);
+  drawFairyLights(g, t, false);
+  const fl = S.flight;
+  for (let i = 0; i < S.photos.length; i++){
+    const T = S.times[i]; if (T === undefined || t < T - fl) continue;
+    drawItem(g, S.photos[i].sprite, S.photos[i].shadow, S.places[i], t, T, fl);
+  }
+  if (S.note && S.photos.length && t >= S.noteT - .45) drawItem(g, S.note.canvas, S.note.shadow, S.notePlace, t, S.noteT, .45);
+  // 串燈暖光柔暈覆蓋於照片邊緣
+  drawFairyLights(g, t, true);
+  // 全局真實環境光影（讓午後窗格樹影 / 房間暖光自然落在照片上，融為一體）
+  if (ambientCanvas){
+    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = S.wall === 'sunlight' ? .36 : .42;
+    g.drawImage(ambientCanvas, -M, -M, W + 2 * M, H + 2 * M); g.restore();
+  }
+  if (ambientWarmCanvas){
+    g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = .72;
+    g.drawImage(ambientWarmCanvas, -M, -M, W + 2 * M, H + 2 * M); g.restore();
+  }
+  g.setTransform(q, 0, 0, q, 0, 0);
+  if (grainCanvas){
+    g.save(); g.globalAlpha = .35; g.drawImage(grainCanvas, 0, 0, W, H); g.restore();
+  }
+  if (vignette) g.drawImage(vignette, 0, 0);
+}
+
+/* ================= audio: built-in music synth ================= */
+function noiseBuffer(ac, sec = 1){
+  const b = ac.createBuffer(1, Math.floor(ac.sampleRate * sec), ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b;
+}
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+async function synthTrack(name, dur){
+  const sr = 44100, ac = new OfflineAudioContext(2, Math.ceil(sr * dur), sr);
+  const r = mulberry32(name.length * 991 + 7);
+  const master = ac.createGain(); master.gain.value = .75;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .2;
+  const tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = name === 'lofi' ? 3600 : 16000;
+  master.connect(tone).connect(comp).connect(ac.destination);
+  const nb = noiseBuffer(ac);
+  const panNode = p => { const s = ac.createStereoPanner(); s.pan.value = p; s.connect(master); return s; };
+  const busL = panNode(-.25), busR = panNode(.25), busC = master;
+
+  function env(gp, t, a, peak, dec){ gp.setValueAtTime(.0001, t); gp.exponentialRampToValueAtTime(peak, t + a); gp.exponentialRampToValueAtTime(.0001, t + a + dec); }
+  function kick(t, v = 1){ const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); env(g.gain, t, .003, v, .38);
+    o.connect(g).connect(busC); o.start(t); o.stop(t + .5); }
+  function snare(t, v = .45){ const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1400;
+    const g = ac.createGain(); env(g.gain, t, .002, v, .18); s.connect(f).connect(g).connect(busC); s.start(t, r() * .5); s.stop(t + .3);
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(140, t + .08);
+    const g2 = ac.createGain(); env(g2.gain, t, .002, v * .6, .1); o.connect(g2).connect(busC); o.start(t); o.stop(t + .2); }
+  function hat(t, v = .12, d = .04, bus = busR){ const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7500;
+    const g = ac.createGain(); env(g.gain, t, .001, v, d); s.connect(f).connect(g).connect(bus); s.start(t, r() * .5); s.stop(t + d + .05); }
+  function shaker(t, v = .06){ const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 5200; f.Q.value = 1.2;
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    s.connect(f).connect(g).connect(busL); s.start(t, r() * .5); s.stop(t + .12); }
+  function clap(t, v = .35){ const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.1;
+    const g = ac.createGain(); const gp = g.gain; gp.setValueAtTime(.0001, t);
+    [0, .011, .022].forEach(o => { gp.setValueAtTime(v, t + o); gp.exponentialRampToValueAtTime(v * .2, t + o + .009); });
+    gp.setValueAtTime(v, t + .03); gp.exponentialRampToValueAtTime(.0001, t + .2);
+    s.connect(f).connect(g).connect(busC); s.start(t, r() * .5); s.stop(t + .25); }
+  function voice(t, f, dur, o){
+    const { type = 'sine', v = .1, a = .01, rel = .25, cut = null, cutEnd = null, cutTime = .3, bus = busC, detune = 0, extra = null } = o || {};
+    const g = ac.createGain(); let out = g;
+    let flt = null;
+    if (cut){ flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(cut, t);
+      if (cutEnd) flt.frequency.exponentialRampToValueAtTime(cutEnd, t + cutTime); flt.connect(g); }
+    const dest = flt || g;
+    const oscs = [];
+    const mk = (tp, fr, dt, lvl) => { const os = ac.createOscillator(); os.type = tp; os.frequency.value = fr; os.detune.value = dt;
+      const og = ac.createGain(); og.gain.value = lvl; os.connect(og).connect(dest); oscs.push(os); };
+    mk(type, f, detune, 1);
+    if (extra) extra.forEach(e => mk(e[0], f * e[1], e[2] || 0, e[3]));
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a);
+    g.gain.setTargetAtTime(v * .35, t + a, dur * .5);
+    g.gain.setTargetAtTime(0, t + dur, rel / 3);
+    out.connect(bus);
+    oscs.forEach(os => { os.start(t); os.stop(t + dur + rel * 2); });
+  }
+
+  if (name === 'house'){
+    // IG Travel / Summer Deep House (122 BPM)
+    const b = 60 / 122, bar = b * 4;
+    const prog = [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59, 62]], roots = [45, 41, 43, 40];
+    const lead = [76, 79, 81, 79, 76, 74, 72, 74];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4];
+      for (let i = 0; i < 4; i++){
+        kick(t0 + i * b, 1.05);
+        hat(t0 + (i + .5) * b, .12, .08, busR);
+        shaker(t0 + (i + .25) * b, .04); shaker(t0 + (i + .75) * b, .045);
+      }
+      clap(t0 + b, .38); clap(t0 + 3 * b, .38);
+      // bouncy offbeat house bass
+      [0, .75, 1.5, 2, 2.75, 3.5].forEach(p => voice(t0 + p * b, mf(roots[k % 4]), b * .42,
+        { type: 'sawtooth', v: .14, a: .004, cut: 780, cutEnd: 180, cutTime: .22, rel: .08 }));
+      // rhythmic tropical pluck chords (classic Reels bounce)
+      [0, .75, 1.5, 2.25, 3, 3.5].forEach((p, idx) => ch.forEach((m, j) =>
+        voice(t0 + p * b + j * .005, mf(m + 12), b * .32,
+          { type: 'triangle', v: .034 * (idx % 2 ? .8 : 1), a: .004, cut: 3600, cutEnd: 800, cutTime: .2, rel: .14,
+            extra: [['sine', 2, 3, .2]], bus: j % 2 ? busL : busR })));
+      // sidechain-style warm pad swell
+      ch.forEach(m => voice(t0 + .15 * b, mf(m), bar * .85,
+        { type: 'sawtooth', v: .016, a: .32, cut: 950, rel: .35, extra: [['sawtooth', 1, 8, 1], ['sawtooth', 1, -8, 1]] }));
+      if (k % 2 === 1) for (let i = 0; i < 8; i++) if (i !== 3)
+        voice(t0 + i * .5 * b, mf(lead[i]), b * .35, { type: 'sine', v: .048, a: .005, rel: .18, extra: [['triangle', 2, 0, .18]], bus: busL });
+    }
+  } else if (name === 'citypop'){
+    // Retro Japanese City Pop / Nu-Disco (112 BPM)
+    const b = 60 / 112, bar = b * 4;
+    const prog = [[53, 57, 60, 64, 67], [52, 56, 59, 62, 64], [57, 60, 64, 67, 71], [55, 59, 62, 65, 69]], roots = [41, 40, 45, 43];
+    const mel = [76, 79, 81, 83, 81, 79, 76, 74];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4], rt = roots[k % 4];
+      for (let i = 0; i < 4; i++){
+        kick(t0 + i * b, .95);
+        hat(t0 + i * b, .05, .03, busR); hat(t0 + (i + .5) * b, .11, .11, busR);
+      }
+      snare(t0 + b, .36); snare(t0 + 3 * b, .36); clap(t0 + b, .2); clap(t0 + 3 * b, .2);
+      // funky octave slap bass
+      [[0, 0], [.5, 12], [1, 0], [1.5, 12], [1.75, 10], [2, 0], [2.5, 12], [3, 7], [3.5, 12]].forEach(([p, off]) =>
+        voice(t0 + p * b, mf(rt + off), b * .36, { type: 'sawtooth', v: .11, a: .003, cut: 1600, cutEnd: 340, cutTime: .16, rel: .06 }));
+      // sparkling FM Rhodes 9th chords
+      [0, 1.5, 2.5].forEach(p => ch.forEach((m, j) =>
+        voice(t0 + p * b + j * .01, mf(m), b * 1.1,
+          { type: 'sine', v: .036, a: .006, rel: .26, extra: [['sine', 3, 2, .12], ['triangle', 2, -3, .14]], bus: j % 2 ? busL : busR })));
+      // bright brassy synth hook
+      if (k % 2 === 0) [0, .75, 1.5, 2.5, 3.25].forEach((p, idx) =>
+        voice(t0 + p * b, mf(mel[(idx + k) % mel.length]), b * .42,
+          { type: 'sawtooth', v: .038, a: .012, cut: 3200, cutEnd: 1100, cutTime: .25, rel: .15, extra: [['sawtooth', 1, 10, .8]], bus: busL }));
+    }
+  } else if (name === 'indie'){
+    // Aesthetic Film / Dream Pop (104 BPM)
+    const b = 60 / 104, bar = b * 4;
+    const prog = [[52, 56, 59, 64], [49, 52, 56, 61], [57, 61, 64, 68], [59, 63, 66, 71]], roots = [40, 37, 45, 47];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4];
+      kick(t0, .82); kick(t0 + 1.5 * b, .6); kick(t0 + 2.5 * b, .78);
+      snare(t0 + b, .3); snare(t0 + 3 * b, .3);
+      for (let i = 0; i < 8; i++) hat(t0 + i * .5 * b, i % 2 ? .045 : .075, .04, busR);
+      voice(t0, mf(roots[k % 4]), b * 1.8, { type: 'triangle', v: .15, cut: 420, rel: .2 });
+      voice(t0 + 2 * b, mf(roots[k % 4]), b * 1.8, { type: 'triangle', v: .14, cut: 420, rel: .2 });
+      // chorus-drenched dream-pop guitar arpeggio
+      const pat = [0, 1, 2, 3, 2, 1, 3, 2];
+      for (let i = 0; i < 8; i++){
+        const m = ch[pat[i]] + 12;
+        voice(t0 + i * .5 * b, mf(m), b * .75,
+          { type: 'triangle', v: .048, a: .006, cut: 2800, cutEnd: 1000, cutTime: .35, rel: .35,
+            extra: [['sine', 1, 12, .7], ['sine', 1, -12, .7]], bus: i % 2 ? busL : busR });
+      }
+      // warm analog pad
+      ch.forEach(m => voice(t0, mf(m), bar * .95, { type: 'triangle', v: .022, a: .35, cut: 1200, rel: .5, extra: [['sawtooth', 1, 7, .35]] }));
+    }
+  } else if (name === 'phonk'){
+    // Fast Reels Photo-Dump Beat / Trap-Pop (128 BPM)
+    const b = 60 / 128, bar = b * 4;
+    const prog = [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 55, 59]], roots = [33, 29, 38, 40];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4], rt = roots[k % 4] + 12;
+      [0, .75, 1.5, 2.5, 3.25].forEach((p, idx) => kick(t0 + p * b, idx === 0 ? 1.1 : .85));
+      clap(t0 + b, .42); snare(t0 + b, .25); clap(t0 + 3 * b, .42); snare(t0 + 3 * b, .25);
+      // trap hi-hats with 32nd-note rolls on beat 4
+      for (let i = 0; i < 8; i++) hat(t0 + i * .5 * b, i % 2 ? .06 : .1, .03, busR);
+      for (let i = 0; i < 4; i++) hat(t0 + (3.25 + i * .125) * b, .08, .022, busL);
+      // punchy 808 sub bass
+      [0, 1.5, 2.5].forEach(p => voice(t0 + p * b, mf(rt), b * 1.1, { type: 'sine', v: .22, a: .005, rel: .15, extra: [['triangle', 2, 0, .18]] }));
+      // crisp synth stab hook
+      [0, .75, 1.5, 2.25, 3].forEach(p => ch.forEach((m, j) =>
+        voice(t0 + p * b, mf(m + 12), b * .22,
+          { type: 'sawtooth', v: .042, a: .003, cut: 4200, cutEnd: 900, cutTime: .15, rel: .09, bus: j % 2 ? busL : busR })));
+    }
+  } else if (name === 'piano'){
+    // Emotional Cinematic Felt Piano Vlog (90 BPM)
+    const b = 60 / 90, bar = b * 4;
+    const prog = [[53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59, 64], [57, 60, 64, 69]], roots = [41, 43, 40, 45];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4], arp = [ch[0], ch[1], ch[2], ch[3], ch[2], ch[1], ch[3], ch[2]];
+      // felt piano arpeggios
+      for (let i = 0; i < 8; i++)
+        voice(t0 + i * .5 * b, mf(arp[i]), b * 1.4,
+          { type: 'triangle', v: .062 * (i % 2 === 0 ? 1 : .78), a: .008, cut: 1800, cutEnd: 520, cutTime: .45, rel: .55,
+            extra: [['sine', 2, 1, .22]], bus: i % 2 ? busL : busR });
+      // warm piano bass octave
+      voice(t0, mf(roots[k % 4]), bar * .9, { type: 'sine', v: .14, a: .012, rel: .5, extra: [['triangle', 2, 0, .16]] });
+      // gentle string swell
+      ch.slice(0, 3).forEach(m => voice(t0, mf(m + 12), bar * .95, { type: 'sawtooth', v: .012, a: .55, cut: 1350, rel: .6, extra: [['sawtooth', 1, 6, .7]] }));
+      // subtle heartbeat pulse & shaker
+      kick(t0, .38); kick(t0 + 2 * b, .3);
+      for (let i = 0; i < 4; i++) shaker(t0 + (i + .5) * b, .032);
+    }
+  } else if (name === 'lofi'){
+    const b = 60 / 82, bar = b * 4;
+    const prog = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], roots = [41, 40, 38, 36];
+    const pent = [72, 74, 76, 79, 81, 84];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4];
+      ch.forEach((m, j) => voice(t0 + j * .012, mf(m), bar * .9, { v: .055, a: .015, rel: .4, extra: [['triangle', 2, 4, .12]], bus: j % 2 ? busL : busR }));
+      ch.forEach(m => voice(t0 + 2.5 * b, mf(m + 12), b * .8, { v: .022, a: .01, rel: .2 }));
+      voice(t0, mf(roots[k % 4]), b * 1.6, { type: 'triangle', v: .16, cut: 320 });
+      voice(t0 + 2.5 * b, mf(roots[k % 4]), b * 1.2, { type: 'triangle', v: .13, cut: 320 });
+      kick(t0, .9); kick(t0 + 1.75 * b, .55); kick(t0 + 2.5 * b, .75);
+      snare(t0 + b, .32); snare(t0 + 3 * b, .32);
+      for (let i = 0; i < 8; i++) hat(t0 + i * .5 * b + (i % 2 ? .09 * b : 0), i % 2 ? .05 : .08, .035);
+      if (k % 2 === 1) for (let i = 0; i < 5; i++) if (r() < .7) voice(t0 + (i * .75 + r() * .2) * b, mf(pent[r() * pent.length | 0]), b * .6, { v: .04, extra: [['triangle', 3, 0, .05]], bus: busL });
+    }
+    // vinyl crackle
+    const cb = ac.createBuffer(1, Math.ceil(sr * dur), sr), cd = cb.getChannelData(0);
+    for (let i = 0; i < cd.length; i++){ cd[i] = (Math.random() * 2 - 1) * .012; if (Math.random() < .0004) cd[i] += (Math.random() * 2 - 1) * .5; }
+    const cs = ac.createBufferSource(); cs.buffer = cb; const cf = ac.createBiquadFilter(); cf.type = 'highpass'; cf.frequency.value = 900;
+    const cg = ac.createGain(); cg.gain.value = .35; cs.connect(cf).connect(cg).connect(busC); cs.start(0);
+  } else if (name === 'pop'){
+    const b = 60 / 118, bar = b * 4;
+    const prog = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65]], roots = [36, 43, 45, 41];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4], arp = [ch[0], ch[1], ch[2], ch[0] + 12], seq = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 3, 2, 1, 2];
+      for (let i = 0; i < 4; i++){ kick(t0 + i * b, 1); hat(t0 + (i + .5) * b, .1, .12); hat(t0 + (i + .25) * b, .03, .025, busL); hat(t0 + (i + .75) * b, .03, .025, busL); }
+      clap(t0 + b, .33); clap(t0 + 3 * b, .33);
+      for (let i = 0; i < 8; i++) voice(t0 + i * .5 * b, mf(roots[k % 4]), b * .42, { type: 'sawtooth', v: .1, cut: 520, a: .005, rel: .08 });
+      if (k > 0 || true) for (let i = 0; i < 16; i++) voice(t0 + i * .25 * b, mf(arp[seq[i]] + 12), b * .22, { type: 'sawtooth', v: .045, a: .003, cut: 3800, cutEnd: 700, cutTime: .18, rel: .08, bus: i % 2 ? busL : busR });
+      ch.forEach(m => voice(t0, mf(m), bar * .95, { type: 'sawtooth', v: .018, a: .25, cut: 1100, rel: .4, extra: [['sawtooth', 1, 9, 1], ['sawtooth', 1, -9, 1]] }));
+    }
+  } else if (name === 'acoustic'){
+    const b = 60 / 96, bar = b * 4;
+    const prog = [[43, 47, 50, 55, 59, 67], [50, 57, 62, 66], [40, 47, 52, 55, 59, 64], [48, 52, 55, 60, 64]], roots = [43, 38, 40, 36];
+    const pattern = [[0, 'D', 1], [2, 'D', .8], [3, 'U', .55], [5, 'U', .55], [6, 'D', .75], [7, 'U', .5]];
+    for (let k = 0, t0 = 0; t0 < dur; k++, t0 = k * bar){
+      const ch = prog[k % 4];
+      pattern.forEach(([pos, dir, vel]) => {
+        const notes = dir === 'D' ? ch : [...ch].reverse().slice(0, 4);
+        notes.forEach((m, s) => voice(t0 + pos * .5 * b + s * .013, mf(m), b * (dir === 'D' ? 1.1 : .6),
+          { type: 'sawtooth', v: .028 * vel, a: .002, cut: 2600, cutEnd: 650, cutTime: .35, rel: .3, extra: [['triangle', 1, 0, .8]], bus: s % 2 ? busL : busR }));
+      });
+      voice(t0, mf(roots[k % 4]), b * 1.5, { type: 'sine', v: .16 }); voice(t0 + 2 * b, mf(roots[k % 4] + 7), b * 1.5, { type: 'sine', v: .12 });
+      kick(t0, .55); kick(t0 + 2 * b, .45); clap(t0 + b, .14); clap(t0 + 3 * b, .14);
+      for (let i = 0; i < 8; i++) shaker(t0 + i * .5 * b, i % 2 ? .035 : .06);
+      if (k % 2 === 1) [76, 79, 81, 79].forEach((m, i) => voice(t0 + (i * .5 + 2) * b, mf(m + (k % 4 === 3 ? -2 : 0)), b * .9, { v: .03, extra: [['sine', 4, 0, .3]], bus: busL }));
+    }
+  }
+  return await ac.startRendering();
+}
+async function getTrack(name, D){
+  const key = name + '-' + Math.ceil(D);
+  if (!S.trackCache[key]) S.trackCache[key] = synthTrack(name, Math.ceil(D) + .5);
+  return await S.trackCache[key];
+}
+function triggerSfx(ac, nb, t, type, v = .55){
+  if (type === 'none') return;
+  const out = ac.destination;
+  if (type === 'slap'){
+    const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = .85;
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .4); s.stop(t + .12);
+    const o = ac.createOscillator(); o.frequency.setValueAtTime(135, t); o.frequency.exponentialRampToValueAtTime(52, t + .08);
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v * .9, t + .003); g2.gain.exponentialRampToValueAtTime(.0001, t + .12);
+    o.connect(g2).connect(out); o.start(t); o.stop(t + .15);
+    const s2 = ac.createBufferSource(); s2.buffer = nb; const f2 = ac.createBiquadFilter(); f2.type = 'highpass'; f2.frequency.value = 4200;
+    const g3 = ac.createGain(); g3.gain.setValueAtTime(.0001, t); g3.gain.exponentialRampToValueAtTime(v * .38, t + .001); g3.gain.exponentialRampToValueAtTime(.0001, t + .025);
+    s2.connect(f2).connect(g3).connect(out); s2.start(t, Math.random() * .4); s2.stop(t + .05);
+  } else if (type === 'shutter'){
+    // Realistic DSLR / film camera double-curtain click ("ka-chak")
+    [[0, 3200, .022, v * .95], [.038, 4800, .035, v * .75]].forEach(([dt, freq, dec, amp]) => {
+      const s = ac.createBufferSource(); s.buffer = nb;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.6;
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t + dt); g.gain.exponentialRampToValueAtTime(amp, t + dt + .0015); g.gain.exponentialRampToValueAtTime(.0001, t + dt + dec);
+      s.connect(f).connect(g).connect(out); s.start(t + dt, Math.random() * .4); s.stop(t + dt + dec + .02);
+    });
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(110, t + .03);
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v * .55, t + .002); g2.gain.exponentialRampToValueAtTime(.0001, t + .045);
+    o.connect(g2).connect(out); o.start(t); o.stop(t + .06);
+  } else if (type === 'polaroid'){
+    // Crisp shutter click + short motorized paper slide
+    const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2600;
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .9, t + .0015); g.gain.exponentialRampToValueAtTime(.0001, t + .028);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .4); s.stop(t + .04);
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(240, t + .02); o.frequency.linearRampToValueAtTime(340, t + .14);
+    const f2 = ac.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1100; f2.Q.value = 2;
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.0001, t + .02); g2.gain.linearRampToValueAtTime(v * .28, t + .04); g2.gain.exponentialRampToValueAtTime(.0001, t + .17);
+    o.connect(f2).connect(g2).connect(out); o.start(t + .02); o.stop(t + .19);
+  } else if (type === 'tape'){
+    // Washi tape rip + soft press
+    const s = ac.createBufferSource(); s.buffer = nb;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(4800, t + .12); f.Q.value = 1.4;
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v * .65, t + .018); g.gain.exponentialRampToValueAtTime(.0001, t + .15);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .4); s.stop(t + .17);
+    const o = ac.createOscillator(); o.frequency.setValueAtTime(160, t + .06); o.frequency.exponentialRampToValueAtTime(75, t + .13);
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.0001, t + .06); g2.gain.exponentialRampToValueAtTime(v * .45, t + .068); g2.gain.exponentialRampToValueAtTime(.0001, t + .14);
+    o.connect(g2).connect(out); o.start(t + .06); o.stop(t + .16);
+  } else if (type === 'pin'){
+    // Push-pin pressing crisply into corkboard
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(140, t + .045);
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .8, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .055);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .07);
+    const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3400; f.Q.value = 2.4;
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v * .6, t + .001); g2.gain.exponentialRampToValueAtTime(.0001, t + .025);
+    s.connect(f).connect(g2).connect(out); s.start(t, Math.random() * .4); s.stop(t + .04);
+  } else if (type === 'pop'){
+    // Modern Reels bubble / beat-sync pop
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(860, t + .055);
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .85, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .075);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .09);
+  } else if (type === 'typewriter'){
+    // Vintage mechanical typewriter clack
+    const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 2.8;
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .95, t + .001); g.gain.exponentialRampToValueAtTime(.0001, t + .032);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .4); s.stop(t + .045);
+    const o = ac.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(980, t); o.frequency.exponentialRampToValueAtTime(280, t + .018);
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v * .32, t + .001); g2.gain.exponentialRampToValueAtTime(.0001, t + .022);
+    o.connect(g2).connect(out); o.start(t); o.stop(t + .03);
+  }
+}
+
+/* ================= beat detection for uploaded music ================= */
+function detectBeats(buf, offset, dur){
+  const sr = buf.sampleRate, s0 = Math.floor(offset * sr), s1 = Math.min(buf.length, Math.floor((offset + dur) * sr));
+  const c0 = buf.getChannelData(0), c1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c0;
+  const hop = Math.round(sr * .0058), fp = hop / sr, nF = Math.floor((s1 - s0) / hop);
+  if (nF < 200) return null;
+  const low = new Float32Array(nF), full = new Float32Array(nF);
+  const a = Math.exp(-2 * Math.PI * 160 / sr); let lp = 0;
+  for (let i = s0, f = 0, c = 0; i < s0 + nF * hop; i++){
+    const x = (c0[i] + c1[i]) * .5; lp = a * lp + (1 - a) * x;
+    low[f] += lp * lp; full[f] += x * x;
+    if (++c === hop){ c = 0; f++; }
+  }
+  const on = new Float32Array(nF);
+  for (let n = 1; n < nF; n++){
+    on[n] = Math.max(0, Math.log1p(low[n] * 1e3) - Math.log1p(low[n - 1] * 1e3)) + .5 * Math.max(0, Math.log1p(full[n] * 1e3) - Math.log1p(full[n - 1] * 1e3));
+  }
+  // remove local mean
+  const sm = new Float32Array(nF); let acc = 0; const Wm = 20;
+  for (let n = 0; n < nF; n++){ acc += on[n]; if (n >= Wm) acc -= on[n - Wm]; sm[n] = Math.max(0, on[n] - acc / Math.min(n + 1, Wm)); }
+  const minL = Math.floor(60 / 180 / fp), maxL = Math.ceil(60 / 70 / fp);
+  let bestL = minL, best = -1;
+  for (let L = minL; L <= maxL; L++){
+    let s = 0; for (let n = 0; n + L < nF; n++) s += sm[n] * sm[n + L];
+    s /= (nF - L);
+    const bpm = 60 / (L * fp), w = Math.exp(-.5 * Math.pow(Math.log2(bpm / 115) / .9, 2));
+    if (s * w > best){ best = s * w; bestL = L; }
+  }
+  const pk = idx => { const i = Math.round(idx); let m = 0; for (let j = i - 1; j <= i + 1; j++) if (j >= 0 && j < nF && sm[j] > m) m = sm[j]; return m; };
+  let bP = bestL, bPh = 0, bS = -1;
+  for (let P = bestL - 1.5; P <= bestL + 1.5; P += .05){
+    for (let ph = 0; ph < P; ph += .5){
+      let s = 0; for (let x = ph; x < nF; x += P) s += pk(x);
+      if (s > bS){ bS = s; bP = P; bPh = ph; }
+    }
+  }
+  const period = bP * fp, beats = [];
+  for (let t = bPh * fp; t <= dur + 1e-6; t += period) beats.push(t);
+  return { bpm: 60 / period, beats };
+}
+
+/* ================= audio mix + playback ================= */
+let actx = null;
+function getActx(){ if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+let mixVer = 0, mixTimer = null;
+function scheduleMix(){ clearTimeout(mixTimer); S.mix = null; showBusy(true); mixTimer = setTimeout(buildMix, 180); }
+async function buildMix(){
+  const v = ++mixVer, D = S.duration, sr = 44100;
+  let music = null, off = 0;
+  try {
+    if (TRACKS[S.music]) music = await getTrack(S.music, D);
+    else if (S.music === 'upload' && S.upload){ music = S.upload; off = S.offset; }
+  } catch (e){ console.error(e); }
+  if (v !== mixVer) return;
+  const ac = new OfflineAudioContext(2, Math.ceil(D * sr), sr);
+  if (music){
+    const s = ac.createBufferSource(); s.buffer = music; const g = ac.createGain(), vol = S.volume;
+    g.gain.setValueAtTime(off > 0 ? 0 : vol, 0); if (off > 0) g.gain.linearRampToValueAtTime(vol, .08);
+    g.gain.setValueAtTime(vol, Math.max(.1, D - 1.6)); g.gain.linearRampToValueAtTime(0, D);
+    s.connect(g).connect(ac.destination); s.start(0, off);
+  }
+  if (S.sfxType !== 'none' && S.photos.length){
+    const nb = noiseBuffer(ac, 1); const ts = [...S.times]; if (S.note) ts.push(S.noteT);
+    ts.forEach(t => triggerSfx(ac, nb, Math.max(0, t), S.sfxType, .55));
+  }
+  const out = await ac.startRendering();
+  if (v !== mixVer) return;
+  S.mix = out; showBusy(false);
+  if (mode === 'play') startAudio(curT);
+}
+let mode = 'idle', curT = 0, clockBase = 0, srcNode = null, needsDraw = true;
+function stopAudio(){ if (srcNode){ try { srcNode.stop(); } catch (e){} srcNode.disconnect(); srcNode = null; } }
+function startAudio(t0){
+  stopAudio(); const a = getActx(); clockBase = a.currentTime - t0;
+  if (!S.mix) return;
+  srcNode = a.createBufferSource(); srcNode.buffer = S.mix; srcNode.connect(a.destination); srcNode.start(0, Math.max(0, t0));
+}
+function play(){ if (!S.photos.length) return; if (curT >= S.duration - .05) curT = 0; mode = 'play'; startAudio(curT); $('#play').textContent = '❚❚'; }
+function pause(){ if (mode === 'play'){ mode = 'idle'; stopAudio(); $('#play').textContent = '▶'; needsDraw = true; } }
+
+/* ================= export ================= */
+let exp = null;
+function pickMime(hiRes = false){
+  const mp4Hi = ['video/mp4;codecs=avc1.640034,mp4a.40.2', 'video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.640032,mp4a.40.2'];
+  const mp4Std = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D4028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2'];
+  const list = [...(hiRes ? mp4Hi : []), ...mp4Std, 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4',
+    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+}
+async function exportVideo(){
+  if (!S.photos.length){ alert('請先加入照片'); return; }
+  if (!window.MediaRecorder || !cv.captureStream){ alert('此瀏覽器不支援錄製，請使用最新版 Chrome / Edge / Safari'); return; }
+  pause();
+  const qCfg = QUALITIES[S.quality] || QUALITIES['1080'];
+  const btn = $('#export'); btn.disabled = true; btn.textContent = '準備中…'; $('#result').innerHTML = '';
+  if (!S.mix){ clearTimeout(mixTimer); await buildMix(); }
+  const a = getActx(); await a.resume();
+  cv.width = Math.round(W * qCfg.scale); cv.height = Math.round(H * qCfg.scale);
+  const mime = pickMime(qCfg.scale > 1), ext = mime.includes('mp4') ? 'mp4' : 'webm';
+  const dest = a.createMediaStreamDestination();
+  const vstream = cv.captureStream(30);
+  const stream = new MediaStream([...vstream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: qCfg.bps, audioBitsPerSecond: 192_000 });
+  } catch (err){
+    cv.width = W; cv.height = H; vstream.getTracks().forEach(t => t.stop());
+    btn.disabled = false; btn.textContent = '⬇️ 匯出高畫質影片';
+    alert('此瀏覽器不支援目前解析度錄製，請改選 1080p 或 2K 試試。'); return;
+  }
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
+    const url = URL.createObjectURL(blob);
+    const name = `photowall-${qCfg.label}-${new Date().toISOString().slice(0, 10)}.${ext}`;
+    const al = document.createElement('a'); al.href = url; al.download = name; document.body.appendChild(al); al.click(); al.remove();
+    $('#result').innerHTML = `✅ 完成（${cv.width}×${cv.height}）！<a href="${url}" download="${name}">${name}</a>（${(blob.size / 1048576).toFixed(1)} MB）` +
+      (ext === 'webm' ? '<div class="hint" style="color:#ffb36b">⚠️ 此瀏覽器只能匯出 WebM，IG 可能不接受。建議改用最新版 Chrome / Edge / Safari 以匯出 MP4。</div>' : '');
+    vstream.getTracks().forEach(t => t.stop());
+    cv.width = W; cv.height = H;
+    btn.disabled = false; btn.textContent = '⬇️ 匯出高畫質影片'; $('#prog').style.display = 'none';
+    mode = 'idle'; curT = S.duration; needsDraw = true; exp = null;
+  };
+  render(0);
+  rec.start(500);
+  const src = a.createBufferSource(); src.buffer = S.mix; src.connect(dest); src.connect(a.destination);
+  const startAt = a.currentTime + .25; src.start(startAt);
+  exp = { rec, startAt, src, stopping: false };
+  mode = 'export'; btn.textContent = `錄製中 (${qCfg.label})… 請保持此分頁在前景`; $('#prog').style.display = 'block';
+}
+
+/* ================= main loop ================= */
+function tick(){
+  if (mode === 'play'){
+    curT = getActx().currentTime - clockBase;
+    if (curT >= S.duration){ curT = S.duration; pause(); }
+    render(curT); syncTransport();
+  } else if (mode === 'export' && exp){
+    const t = actx.currentTime - exp.startAt;
+    curT = clamp(t, 0, S.duration); render(curT); syncTransport();
+    $('#prog i').style.width = (clamp(t / S.duration, 0, 1) * 100) + '%';
+    if (t >= S.duration + .12 && !exp.stopping){ exp.stopping = true; setTimeout(() => exp && exp.rec.stop(), 150); }
+  } else if (needsDraw){ render(curT); syncTransport(); needsDraw = false; }
+  requestAnimationFrame(tick);
+}
+function syncTransport(){
+  $('#scrub').max = S.duration; $('#scrub').value = curT;
+  $('#time').textContent = `${curT.toFixed(1)} / ${S.duration.toFixed(1)}s`;
+}
+
+/* ================= UI ================= */
+function showBusy(on){ $('#busy').style.display = on ? 'block' : 'none'; }
+function updateMarkers(){
+  const box = $('#marks'); box.innerHTML = '';
+  S.times.forEach(t => { const i = document.createElement('i'); i.style.left = (t / S.duration * 100) + '%'; box.appendChild(i); });
+  if (S.note && S.photos.length){ const i = document.createElement('i'); i.className = 'note'; i.style.left = (S.noteT / S.duration * 100) + '%'; box.appendChild(i); }
+}
+function updateBeatInfo(){
+  let s = '';
+  if (TRACKS[S.music]) s = `節拍：<b style="color:#5fd39a">${TRACKS[S.music].bpm} BPM</b>`;
+  else if (S.music === 'upload') s = S.detect ? `偵測節拍：<b style="color:#5fd39a">約 ${S.detect.bpm.toFixed(0)} BPM</b>` : (S.upload ? '節拍偵測失敗，改用平均間隔' : '');
+  if (S.photos.length > 1){
+    const sp = (S.times[S.times.length - 1] - S.times[0]) / (S.times.length - 1);
+    s += `${s ? ' · ' : ''}每 ${sp.toFixed(2)} 秒貼一張${S.synced ? '（已對拍）' : ''}`;
+  }
+  $('#beatInfo').innerHTML = s;
+}
+function onPhotosChanged(){
+  $('#empty').classList.toggle('hidden', S.photos.length > 0);
+  $('#count').textContent = `${S.photos.length} / ${MAX_PHOTOS}`;
+  renderThumbs(); rebuildLayout(); rebuildTimeline(); scheduleMix(); needsDraw = true;
+}
+let dragFrom = null;
+function renderThumbs(){
+  const box = $('#thumbs'); box.innerHTML = '';
+  S.photos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'thumb'; d.draggable = true;
+    d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span><button class="x" title="移除">×</button>`;
+    d.querySelector('.x').onclick = e => { e.stopPropagation(); S.photos.splice(i, 1); onPhotosChanged(); };
+    d.onclick = () => { pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); needsDraw = true; };
+    d.addEventListener('dragstart', e => { dragFrom = i; d.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'reorder'); });
+    d.addEventListener('dragend', () => { d.classList.remove('dragging'); dragFrom = null; });
+    d.addEventListener('dragover', e => { if (dragFrom !== null){ e.preventDefault(); d.classList.add('over'); } });
+    d.addEventListener('dragleave', () => d.classList.remove('over'));
+    d.addEventListener('drop', e => {
+      if (dragFrom === null) return; e.preventDefault(); e.stopPropagation();
+      const [m] = S.photos.splice(dragFrom, 1); S.photos.splice(i, 0, m); dragFrom = null; onPhotosChanged();
+    });
+    box.appendChild(d);
+  });
+}
+function makeThumb(bmp){
+  const c = mkCanvas(120, 120), g = c.getContext('2d'), s = Math.min(bmp.width, bmp.height);
+  g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 120, 120); return c.toDataURL('image/jpeg', .75);
+}
+function addPhoto(bmp, name){
+  const idx = S.photos.length;
+  const sprite = makeSprite(bmp, S.frame, S.filter, S.stamp, idx);
+  S.photos.push({ id: Math.random().toString(36).slice(2), name, bmp, thumb: makeThumb(bmp), sprite, shadow: makeShadow(sprite) });
+}
+async function addFiles(files){
+  const list = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|heic|bmp)$/i.test(f.name));
+  if (!list.length) return;
+  showBusy(true); const failed = [];
+  for (const f of list){
+    if (S.photos.length >= MAX_PHOTOS) break;
+    try {
+      let bmp = await createImageBitmap(f);
+      const mx = Math.max(bmp.width, bmp.height);
+      if (mx > 2400){ const s = 2400 / mx;
+        const b2 = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * s), resizeHeight: Math.round(bmp.height * s), resizeQuality: 'high' });
+        bmp.close && bmp.close(); bmp = b2; }
+      addPhoto(bmp, f.name);
+    } catch (e){ failed.push(f.name); }
+  }
+  showBusy(false);
+  if (failed.length) alert('以下檔案無法讀取（HEIC 請先轉成 JPG）：\n' + failed.join('\n'));
+  onPhotosChanged();
+}
+async function makeDemoPhotos(n = 20){
+  const r = mulberry32(Date.now() & 0xffff);
+  const palettes = [
+    ['#5479a3', '#c8b6a6', '#4c5f58', '#2f3d39'],
+    ['#e09f7d', '#f5d0a9', '#6d597a', '#355070'],
+    ['#7a9eb1', '#e8dfd5', '#8f9e8b', '#526154'],
+    ['#c97b63', '#f2cfa8', '#7d5a50', '#4a3531'],
+    ['#4f6d7a', '#c0d6df', '#6b8f71', '#384e3d'],
+    ['#d4a373', '#faedcd', '#a98467', '#6c584c'],
+  ];
+  const emojis = ['☀️', '🌊', '☕', '🌸', '🏔️', '🐶', '🚲', '📷', '🎸', '🌅', '🍰', '🌴', '🐱', '🍓', '🏖️', '🌻', '🦋', '🎧', '🌷', '🐳'];
+  showBusy(true);
+  for (let i = 0; i < n && S.photos.length < MAX_PHOTOS; i++){
+    const kind = r(), w = kind < .5 ? 900 : (kind < .8 ? 1000 : 900), h = kind < .5 ? 1120 : (kind < .8 ? 750 : 900);
+    const c = mkCanvas(w, h), g = c.getContext('2d');
+    const pal = palettes[i % palettes.length];
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, pal[0]); sky.addColorStop(.58, pal[1]); sky.addColorStop(1, pal[2]);
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    // 柔和太陽與雲暈
+    const sx = w * (.22 + r() * .56), sy = h * (.2 + r() * .18), sr = 55 + r() * 55;
+    const sg = g.createRadialGradient(sx, sy, sr * .1, sx, sy, sr * 2.6);
+    sg.addColorStop(0, 'rgba(255,250,235,0.92)'); sg.addColorStop(.35, 'rgba(255,235,205,0.4)'); sg.addColorStop(1, 'rgba(255,235,205,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr * 2.6, 0, 6.283); g.fill();
+    // 層次遠山與地景
+    for (let l = 0; l < 3; l++){
+      g.fillStyle = l === 0 ? pal[2] : (l === 1 ? pal[3] : 'rgba(28,28,34,0.68)');
+      g.globalAlpha = l === 0 ? .65 : (l === 1 ? .82 : .92);
+      g.beginPath(); g.moveTo(0, h);
+      const by = h * (.56 + l * .12);
+      for (let x = 0; x <= w; x += w / 10) g.lineTo(x, by + Math.sin(x / w * 5.2 + i + l * 2) * (36 - l * 8) - r() * 26);
+      g.lineTo(w, h); g.closePath(); g.fill();
+    }
+    g.globalAlpha = 1;
+    g.font = `${Math.min(w, h) * .22}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(emojis[i % emojis.length], w / 2, h * .46);
+    addPhoto(await createImageBitmap(c), `demo-${i + 1}`);
+  }
+  showBusy(false); onPhotosChanged();
+}
+function rebuildSprites(){
+  S.photos.forEach((p, i) => { p.sprite = makeSprite(p.bmp, S.frame, S.filter, S.stamp, i); p.shadow = makeShadow(p.sprite); });
+  rebuildLayout(); rebuildTimeline(); needsDraw = true;
+}
+function setWall(){
+  wallCanvas = makeWall(S.wall, S.wallColor, 4242);
+  buildAmbientOverlays();
+  needsDraw = true;
+}
+function segInit(id, key, cb){
+  document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); S[key] = b.dataset.v; cb();
+  });
+}
+function setSegUI(id, val){
+  document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x.dataset.v === val));
+}
+function bindRange(id, fmt, cb){ const el = $('#' + id), lab = $('#' + id + 'V'); const upd = () => { if (lab) lab.textContent = fmt(+el.value); }; upd(); el.oninput = () => { upd(); cb(+el.value); }; }
+
+// photos
+$('#drop').onclick = () => $('#file').click();
+$('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { if (dragFrom === null && e.dataTransfer && [...e.dataTransfer.types].includes('Files')){ e.preventDefault(); $('#drop').classList.add('hot'); } }));
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, () => $('#drop').classList.remove('hot')));
+document.addEventListener('drop', e => { if (dragFrom === null && e.dataTransfer && e.dataTransfer.files.length){ e.preventDefault(); addFiles(e.dataTransfer.files); } });
+$('#demo').onclick = $('#demo2').onclick = () => makeDemoPhotos(20);
+$('#clear').onclick = () => { pause(); S.photos = []; curT = 0; onPhotosChanged(); };
+$('#shuffleOrder').onclick = () => { shuffle(S.photos, mulberry32(Date.now() & 0xffffff)); onPhotosChanged(); };
+// wall & ambient
+segInit('wallSeg', 'wall', () => {
+  $('#solidRow').classList.toggle('hidden', S.wall !== 'solid');
+  $('#customWallRow').classList.toggle('hidden', S.wall !== 'custom');
+  if (S.wall === 'custom' && !S.customWallBmp) $('#wallFile').click();
+  setWall();
+});
+$('#wallColor').oninput = e => { S.wallColor = e.target.value; clearTimeout(window._wc); window._wc = setTimeout(setWall, 80); };
+$('#pickWall').onclick = () => $('#wallFile').click();
+$('#wallFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    S.customWallBmp = await createImageBitmap(f);
+    $('#wallName').textContent = f.name;
+    S.wall = 'custom'; setSegUI('wallSeg', 'custom'); setWall();
+  } catch (err){ alert('無法讀取背景圖片：' + err.message); }
+};
+$('#ambient').onchange = e => { S.ambient = e.target.value; buildAmbientOverlays(); needsDraw = true; };
+// layout & style
+segInit('layoutSeg', 'layout', () => {
+  $('#stringOpts').classList.toggle('hidden', S.layout !== 'string');
+  // 智慧預設搭配最真實的固定配件
+  if (S.layout === 'string' && (S.fastener === 'mixed' || S.fastener === 'tape' || S.fastener === 'pin')){
+    S.fastener = 'clip'; $('#fastener').value = 'clip';
+  } else if (S.layout === 'scatter' && S.fastener === 'clip'){
+    S.fastener = 'none'; $('#fastener').value = 'none';
+  } else if (S.layout !== 'string' && S.layout !== 'scatter' && S.fastener === 'clip'){
+    S.fastener = 'mixed'; $('#fastener').value = 'mixed';
+  }
+  rebuildLayout(); rebuildTimeline(); needsDraw = true;
+});
+$('#fairyLights').onchange = e => { S.fairyLights = e.target.checked; needsDraw = true; };
+$('#swayChk').onchange = e => { S.sway = e.target.checked; needsDraw = true; };
+segInit('frameSeg', 'frame', rebuildSprites);
+$('#fastener').onchange = e => { S.fastener = e.target.value; rebuildLayout(); rebuildTimeline(); needsDraw = true; };
+$('#order').onchange = e => { S.order = e.target.value; rebuildLayout(); rebuildTimeline(); needsDraw = true; };
+$('#filter').onchange = e => { S.filter = e.target.value; rebuildSprites(); };
+$('#stamp').onchange = e => { S.stamp = e.target.value; rebuildSprites(); };
+bindRange('tilt', v => v + '°', v => { S.tilt = v; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
+bindRange('density', v => v + '%', v => { S.density = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
+$('#relayout').onclick = () => { S.seed = (Math.random() * 1e9) | 0; rebuildSprites(); };
+// music
+function musicChanged(){
+  $('#uploadBox').classList.toggle('hidden', S.music !== 'upload');
+  $('#sync').disabled = S.music === 'none';
+  rebuildTimeline(); scheduleMix(); needsDraw = true;
+}
+$('#music').onchange = e => { S.music = e.target.value; musicChanged(); if (S.music === 'upload' && !S.upload) $('#audioFile').click(); };
+$('#pickAudio').onclick = () => $('#audioFile').click();
+$('#audioFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  showBusy(true);
+  try {
+    const buf = await getActx().decodeAudioData(await f.arrayBuffer());
+    S.upload = buf; S.uploadName = f.name; S.offset = 0;
+    $('#audioName').textContent = `${f.name}（${buf.duration.toFixed(0)}s）`;
+    updateOffsetRange(); redetect();
+  } catch (err){ alert('無法讀取這個音樂檔：' + err.message); }
+  showBusy(false); musicChanged();
+};
+function updateOffsetRange(){
+  const el = $('#offset'), mx = S.upload ? Math.max(0, S.upload.duration - S.duration) : 0;
+  el.max = mx.toFixed(1); if (S.offset > mx) S.offset = mx; el.value = S.offset; $('#offsetV').textContent = S.offset.toFixed(1) + 's';
+}
+function redetect(){ S.detect = S.upload ? detectBeats(S.upload, S.offset, S.duration) : null; }
+$('#offset').oninput = e => { S.offset = +e.target.value; $('#offsetV').textContent = S.offset.toFixed(1) + 's';
+  clearTimeout(window._ot); window._ot = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true; }, 150); };
+bindRange('volume', v => v + '%', v => { S.volume = v / 100; scheduleMix(); });
+$('#sync').onchange = e => { S.sync = e.target.checked; rebuildTimeline(); scheduleMix(); needsDraw = true; };
+$('#sfxType').onchange = e => { S.sfxType = e.target.value; scheduleMix(); };
+$('#testSfx').onclick = () => {
+  if (S.sfxType === 'none') return;
+  const a = getActx();
+  triggerSfx(a, noiseBuffer(a, 1), a.currentTime + .02, S.sfxType, .7);
+};
+// video
+bindRange('duration', v => v + 's', v => { S.duration = v; if (curT > v) curT = v; updateOffsetRange();
+  clearTimeout(window._dt); window._dt = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true; }, 120); });
+$('#title').oninput = e => { S.title = e.target.value; S.note = makeNote(S.title); updateMarkers(); scheduleMix(); needsDraw = true; };
+$('#safeChk').onchange = e => $('#safe').classList.toggle('on', e.target.checked);
+// transport
+$('#play').onclick = () => { getActx(); mode === 'play' ? pause() : play(); };
+$('#scrub').oninput = e => { const wasPlaying = mode === 'play'; curT = +e.target.value; if (wasPlaying) startAudio(curT); else needsDraw = true; };
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#play').click(); } });
+$('#quality').onchange = e => { S.quality = e.target.value; if (S.photos.length) rebuildSprites(); };
+$('#export').onclick = exportVideo;
+
+/* ================= boot ================= */
+vignette = makeVignette(); grainCanvas = makeFilmGrain(); buildTapes(); setWall(); rebuildTimeline(); scheduleMix();
+requestAnimationFrame(tick);
+// dev hooks: ?demo=16&wall=molding&layout=string&frame=mixed&t=14
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('wall')){ S.wall = q.get('wall'); setSegUI('wallSeg', S.wall); setWall(); }
+  if (q.get('ambient')){ S.ambient = q.get('ambient'); $('#ambient').value = S.ambient; buildAmbientOverlays(); }
+  if (q.get('layout')){
+    S.layout = q.get('layout'); setSegUI('layoutSeg', S.layout);
+    $('#stringOpts').classList.toggle('hidden', S.layout !== 'string');
+    if (S.layout === 'string'){ S.fastener = 'clip'; $('#fastener').value = 'clip'; }
+  }
+  if (q.get('frame')){ S.frame = q.get('frame'); setSegUI('frameSeg', S.frame); }
+  if (q.get('fastener')){ S.fastener = q.get('fastener'); $('#fastener').value = S.fastener; }
+  if (q.get('stamp')){ S.stamp = q.get('stamp'); $('#stamp').value = S.stamp; }
+  if (q.get('title')){ S.title = q.get('title'); $('#title').value = S.title; S.note = makeNote(S.title); }
+  if (q.get('demo')){ await makeDemoPhotos(+q.get('demo') > 1 ? +q.get('demo') : 16); }
+  if (q.get('t')){ curT = +q.get('t'); needsDraw = true; render(curT); }
+})();
+</script>
+
+</body>
+</html>

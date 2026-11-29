@@ -1,0 +1,17 @@
+{
+  "name": "我的手機工具站",
+  "short_name": "手機工具站",
+  "description": "專屬手機瀏覽器開啟的照片牆限動生成器與人生四格拍貼機",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e1117",
+  "theme_color": "#0e1117",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%23161b26'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='104'>📱</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SNAP BOOTH｜人生四格拍貼機</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23171717'/><circle cx='50' cy='50' r='24' fill='none' stroke='%23ffffff' stroke-width='8'/></svg>">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --surface-soft: #efece6;
+    --ink: #171717;
+    --ink-2: #525252;
+    --muted: #8a867e;
+    --line: #e4e0d8;
+    --line-strong: #cfc9be;
+    --shutter: #e04444;
+    --shutter-hover: #c93636;
+    --radius: 16px;
+    --shadow-sm: 0 2px 8px rgba(23, 23, 23, 0.05);
+    --shadow-md: 0 12px 32px rgba(23, 23, 23, 0.09);
+    --shadow-print: 0 20px 48px rgba(23, 23, 23, 0.16), 0 2px 8px rgba(23, 23, 23, 0.08);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== HEADER ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 60px;
+    padding: 0 24px;
+    background: rgba(245, 243, 238, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--ink);
+  }
+  .brand-mark { font-size: 16px; font-weight: 800; letter-spacing: 2.2px; }
+  .brand-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.4px; }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    gap: 4px;
+  }
+  .step-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .step-btn .num { font-size: 11px; font-weight: 700; opacity: 0.65; }
+  .step-btn.active { background: var(--ink); color: #fff; }
+  .step-btn.active .num { opacity: 0.85; }
+
+  .top-right { display: flex; align-items: center; gap: 8px; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-soft); border-color: #b8b1a5; }
+  .btn:active { transform: translateY(1px); }
+  .btn.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.solid:hover { background: #2f2f2f; }
+  .btn.red { background: var(--shutter); border-color: var(--shutter); color: #fff; }
+  .btn.red:hover { background: var(--shutter-hover); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn.ghost:hover { background: var(--surface-soft); color: var(--ink); }
+  .btn.danger-text { border-color: #ebc9c9; background: #fff6f6; color: #b93838; }
+  .btn.danger-text:hover { background: #fdeaea; }
+  .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+  .btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== VIEW 1: CENTERED CAMERA BOOTH ===== */
+  .booth-shell {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 18px 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .booth-meta-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .seg {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .seg-btn.active { background: var(--ink); color: #fff; }
+
+  /* Viewfinder */
+  .viewfinder-card {
+    width: 100%;
+    background: #111111;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(23, 23, 23, 0.12);
+    display: grid;
+    place-items: center;
+  }
+  .viewfinder-card video { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .viewfinder-card video.mirrored { transform: scaleX(-1); }
+
+  .grid-guide {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  }
+  .grid-guide.show { opacity: 1; }
+  .grid-guide::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to right, transparent 33.2%, rgba(255,255,255,0.22) 33.3%, transparent 33.6%, transparent 66.5%, rgba(255,255,255,0.22) 66.6%, transparent 66.9%),
+      linear-gradient(to bottom, transparent 33.2%, rgba(255,255,255,0.22) 33.3%, transparent 33.6%, transparent 66.5%, rgba(255,255,255,0.22) 66.6%, transparent 66.9%);
+  }
+
+  .vf-top-hud {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; z-index: 4; gap: 8px;
+  }
+  .vf-pill {
+    pointer-events: auto;
+    background: rgba(17, 17, 17, 0.62);
+    backdrop-filter: blur(8px);
+    color: #f5f5f5;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .vf-dot { width: 7px; height: 7px; border-radius: 50%; background: #888; }
+  .vf-dot.live { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.8); }
+  .vf-dot.rec { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.9); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .vf-empty {
+    text-align: center; color: #e5e5e5; padding: 28px 24px; max-width: 390px; z-index: 2;
+  }
+  .vf-empty-title { font-size: 19px; font-weight: 700; margin: 0 0 8px; }
+  .vf-empty-desc { font-size: 13px; color: #a8a8a8; margin: 0 0 20px; line-height: 1.6; }
+  .vf-empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .vf-start-btn {
+    background: #ffffff; color: #171717; border: none; border-radius: 999px;
+    padding: 11px 22px; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer;
+  }
+  .vf-start-btn:hover { background: #eceae4; }
+  .vf-start-btn.secondary {
+    background: rgba(255, 255, 255, 0.12); color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .vf-start-btn.secondary:hover { background: rgba(255, 255, 255, 0.2); }
+
+  .countdown-overlay {
+    position: absolute; inset: 0; display: none; place-items: center;
+    background: rgba(0, 0, 0, 0.24); color: #fff; font-size: 112px; font-weight: 800;
+    text-shadow: 0 8px 36px rgba(0, 0, 0, 0.55); z-index: 8; pointer-events: none;
+  }
+  .countdown-overlay.show { display: grid; }
+  .flash-overlay {
+    position: absolute; inset: 0; background: #ffffff; opacity: 0;
+    pointer-events: none; z-index: 9; transition: opacity 0.32s ease-out;
+  }
+  .flash-overlay.flash { opacity: 0.96; transition: none; }
+
+  /* Live Filter Chips */
+  .quick-filter-row {
+    width: 100%; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+  }
+  .quick-filter-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+    border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 600;
+    font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.14s;
+  }
+  .chip:hover { border-color: var(--line-strong); color: var(--ink); }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  /* Shutter Deck */
+  .shutter-deck {
+    width: 100%; display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 14px; padding: 6px 4px;
+  }
+  .deck-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .deck-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+  .shutter-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .shutter-btn {
+    width: 74px; height: 74px; border-radius: 50%; border: 4px solid var(--ink);
+    background: var(--surface); padding: 5px; cursor: pointer; display: grid; place-items: center;
+    transition: transform 0.12s ease; box-shadow: var(--shadow-sm);
+  }
+  .shutter-btn:hover:not(:disabled) { transform: scale(1.04); }
+  .shutter-btn:active:not(:disabled) { transform: scale(0.95); }
+  .shutter-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shutter-core { width: 100%; height: 100%; border-radius: 50%; background: var(--shutter); }
+  .shutter-label { font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+
+  /* Shot Pool & Selected Filmstrip */
+  .filmstrip-card {
+    width: 100%; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm);
+  }
+  .filmstrip-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; gap: 10px; flex-wrap: wrap;
+  }
+  .filmstrip-head strong { font-size: 13px; }
+  .filmstrip-head span { font-size: 12px; color: var(--muted); }
+
+  .slots-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .slot-tile {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--surface-soft);
+    border: 2px solid transparent; overflow: hidden; cursor: pointer; display: grid; place-items: center;
+    transition: all 0.15s;
+  }
+  .slot-tile:hover { border-color: var(--line-strong); }
+  .slot-tile.selected { border-color: var(--ink); }
+  .slot-tile.picked { border-color: var(--shutter); }
+  .slot-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slot-placeholder { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .slot-badge {
+    position: absolute; top: 6px; left: 6px; background: rgba(23, 23, 23, 0.78);
+    color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+  }
+  .slot-badge.pick-order { background: var(--shutter); }
+  .slot-remove {
+    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+    border: none; background: rgba(23, 23, 23, 0.72); color: #fff; font-size: 13px;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .slot-remove:hover { background: var(--shutter); }
+
+  .pool-divider {
+    margin: 14px 0 10px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+  }
+
+  .filmstrip-foot {
+    margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .filmstrip-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ===== VIEW 2: STUDIO EDITOR ===== */
+  .editor-shell {
+    max-width: 1240px; margin: 0 auto; padding: 20px 20px 40px;
+    display: grid; grid-template-columns: minmax(320px, 1fr) 420px; gap: 24px; align-items: start;
+  }
+
+  .preview-stage {
+    background: var(--surface-soft); border: 1px solid var(--line); border-radius: 20px;
+    padding: 22px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    position: sticky; top: 78px;
+  }
+  .preview-stage-top, .preview-stage-foot {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: var(--ink-2); gap: 8px; flex-wrap: wrap;
+  }
+  .preview-stage-foot { font-size: 12px; color: var(--muted); }
+  .canvas-frame {
+    box-shadow: var(--shadow-print); border-radius: 3px; line-height: 0;
+    user-select: none; background: #fff;
+  }
+  #previewCanvas {
+    display: block; max-height: calc(100vh - 240px); max-width: 100%;
+    width: auto; height: auto; cursor: default; touch-action: none;
+  }
+  #previewCanvas.draw-mode { cursor: crosshair; }
+
+  /* Editor Panel */
+  .editor-panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .editor-tabs {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid var(--line); background: #faf9f6;
+  }
+  .etab {
+    border: none; background: transparent; color: var(--muted); padding: 13px 2px;
+    font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.14s;
+  }
+  .etab:hover { color: var(--ink); }
+  .etab.active { color: var(--ink); border-bottom-color: var(--ink); background: var(--surface); }
+  .editor-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .tab-pane { display: none; flex-direction: column; gap: 14px; }
+  .tab-pane.active { display: flex; }
+
+  .group-label {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.6px; margin-bottom: 8px;
+  }
+  .style-grid, .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .style-card {
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 9px; background: var(--surface);
+    cursor: pointer; text-align: left; font-family: inherit; color: var(--ink); transition: all 0.14s;
+  }
+  .style-card:hover { border-color: var(--line-strong); }
+  .style-card.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .style-swatch {
+    height: 36px; border-radius: 7px; margin-bottom: 7px; display: flex; align-items: center;
+    justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .style-name { font-size: 13px; font-weight: 700; display: block; }
+  .style-desc { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .choice-card {
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: center;
+    font-family: inherit; transition: all 0.14s;
+  }
+  .choice-card:hover { border-color: var(--line-strong); }
+  .choice-card.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .choice-card .lbl { font-size: 12.5px; font-weight: 700; display: block; }
+  .choice-card .sub { font-size: 11px; opacity: 0.68; display: block; margin-top: 2px; }
+
+  .color-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .color-dot {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.14);
+    cursor: pointer; transition: transform 0.12s;
+  }
+  .color-dot:hover { transform: scale(1.1); }
+  .color-dot.active { border-color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+
+  .block-card {
+    background: #faf9f6; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  }
+  .block-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; font-size: 12.5px; font-weight: 700; gap: 8px;
+  }
+
+  .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .field input[type="text"], .field select {
+    background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+    border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .field input[type="text"]:focus, .field select:focus { border-color: var(--ink); }
+
+  .sticker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .sticker-btn {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 9px;
+    padding: 6px 4px; font-size: 20px; cursor: pointer; min-height: 42px;
+    display: grid; place-items: center; font-family: inherit; transition: all 0.12s;
+  }
+  .sticker-btn.text-badge { font-size: 10px; font-weight: 800; }
+  .sticker-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+  .selected-sticker-bar {
+    display: none; margin-top: 10px; background: var(--surface); border: 1.5px solid var(--ink);
+    border-radius: 10px; padding: 10px; flex-direction: column; gap: 8px;
+  }
+  .selected-sticker-bar.show { display: flex; }
+
+  /* GIF Preview box */
+  .gif-preview-box {
+    background: var(--surface-soft); border-radius: 10px; padding: 12px;
+    min-height: 150px; display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 12.5px; margin-bottom: 10px;
+  }
+  .gif-preview-box img { max-width: 100%; max-height: 260px; border-radius: 6px; box-shadow: var(--shadow-sm); }
+
+  .export-bar {
+    padding: 14px 16px; border-top: 1px solid var(--line); background: #faf9f6;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .export-row { display: flex; gap: 8px; align-items: center; }
+  .export-row select {
+    background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+    border-radius: 9px; padding: 9px 10px; font-size: 12.5px; font-family: inherit; font-weight: 600;
+  }
+
+  /* ===== QR MODAL ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(23, 23, 23, 0.56);
+    backdrop-filter: blur(6px); display: none; place-items: center; z-index: 60; padding: 16px;
+  }
+  .modal-backdrop.show { display: grid; }
+  .modal-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+    width: 100%; max-width: 420px; padding: 22px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+    text-align: center;
+  }
+  .modal-card h3 { margin: 0 0 6px; font-size: 18px; }
+  .modal-card p { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .qr-box {
+    background: #ffffff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px; display: inline-block; margin-bottom: 12px;
+  }
+  #qrModalCanvas { display: block; width: 220px; height: 220px; image-rendering: pixelated; }
+  .qr-url-box {
+    background: var(--surface-soft); border-radius: 10px; padding: 8px 10px;
+    font-size: 12px; font-family: "Consolas", monospace; word-break: break-all;
+    color: var(--ink); margin-bottom: 12px;
+  }
+  .qr-ip-select {
+    width: 100%; margin-bottom: 12px; padding: 7px 10px; border-radius: 9px;
+    border: 1px solid var(--line-strong); font-family: inherit; font-size: 12.5px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all 0.2s ease; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25); z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 960px) {
+    .editor-shell { grid-template-columns: 1fr; padding: 14px 14px 36px; gap: 16px; }
+    .preview-stage { position: static; padding: 16px 14px; }
+    #previewCanvas { max-height: 62vh; }
+  }
+  @media (max-width: 680px) {
+    .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+    .brand-sub { display: none; }
+    .stepper { order: 3; width: 100%; justify-content: space-between; }
+    .step-btn { flex: 1; justify-content: center; padding: 7px 8px; font-size: 12.5px; }
+    .booth-shell { padding: 12px 12px 32px; gap: 12px; }
+    .viewfinder-card { aspect-ratio: 3 / 4; border-radius: 16px; }
+    .shutter-deck { grid-template-columns: 1fr; justify-items: center; gap: 10px; }
+    .deck-left, .deck-right { justify-content: center; }
+    .slots-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .countdown-overlay { font-size: 88px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a href="./index.html" class="btn sm ghost" style="text-decoration:none;padding:5px 9px;" title="返回手機工具站">← 工具站</a>
+    <span class="brand-mark">SNAP BOOTH</span>
+    <span class="brand-sub">人生四格拍貼機</span>
+  </div>
+
+  <nav class="stepper" aria-label="拍貼步驟">
+    <button class="step-btn active" data-view="booth" type="button"><span class="num">01</span> 拍攝照片</button>
+    <button class="step-btn" data-view="editor" type="button"><span class="num">02</span> 風格與成品</button>
+  </nav>
+
+  <div class="top-right">
+    <button class="btn sm ghost" id="btnDemoTop" type="button">範例照</button>
+    <button class="btn sm solid" id="btnNextTop" type="button">製作拍貼 →</button>
+  </div>
+</header>
+
+<!-- ================= VIEW 1: CENTERED CAMERA BOOTH ================= -->
+<section class="view active" id="view-booth">
+  <div class="booth-shell">
+    <div class="booth-meta-bar">
+      <div class="seg" id="boothLayoutSeg" title="選擇拍貼版型">
+        <button class="seg-btn active" data-layout="1x4" type="button">四格直條</button>
+        <button class="seg-btn" data-layout="2x2" type="button">2×2 方格</button>
+        <button class="seg-btn" data-layout="1x3" type="button">三格膠捲</button>
+        <button class="seg-btn" data-layout="1x2" type="button">雙格</button>
+        <button class="seg-btn" data-layout="1x1" type="button">單張拍立得</button>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="seg" id="shootModeSeg" title="連拍模式">
+          <button class="seg-btn active" data-mode="exact" type="button">標準連拍</button>
+          <button class="seg-btn" data-mode="pick8" type="button">拍 8 挑 4</button>
+        </div>
+        <div class="seg" id="timerSeg" title="倒數秒數">
+          <button class="seg-btn" data-sec="0" type="button">即時</button>
+          <button class="seg-btn active" data-sec="3" type="button">3秒</button>
+          <button class="seg-btn" data-sec="5" type="button">5秒</button>
+        </div>
+        <button class="btn sm" id="btnGridToggle" type="button">構圖線</button>
+        <button class="btn sm" id="btnMirror" type="button">鏡像：開</button>
+        <button class="btn sm" id="btnSound" type="button">音效：開</button>
+      </div>
+    </div>
+
+    <!-- Centered Large Camera Viewfinder -->
+    <div class="viewfinder-card">
+      <video id="cameraVideo" autoplay playsinline muted class="mirrored"></video>
+      <div class="grid-guide" id="gridGuide"></div>
+
+      <div class="vf-top-hud">
+        <div class="vf-pill">
+          <span class="vf-dot" id="camDot"></span>
+          <span id="camStatusText">準備就緒</span>
+        </div>
+        <div class="vf-pill" id="vfSlotProgress">第 1 / 4 張</div>
+      </div>
+
+      <div class="vf-empty" id="cameraPlaceholder">
+        <h2 class="vf-empty-title">走進拍貼機，和朋友一起開拍</h2>
+        <p class="vf-empty-desc">支援倒數自動連拍、拍 8 挑 4、同步側錄動態花絮 GIF，拍完可產生 QR Code 讓朋友直接掃碼領圖。</p>
+        <div class="vf-empty-actions">
+          <button class="vf-start-btn" id="btnStartCamBig" type="button">開啟鏡頭拍攝</button>
+          <button class="vf-start-btn secondary" id="btnUploadBig" type="button">從相簿選照片</button>
+        </div>
+      </div>
+
+      <div class="countdown-overlay" id="countdownOverlay">3</div>
+      <div class="flash-overlay" id="flashOverlay"></div>
+    </div>
+
+    <!-- Live Filter Strip -->
+    <div class="quick-filter-row" id="quickFilterRow"></div>
+
+    <!-- Shutter Control Deck -->
+    <div class="shutter-deck">
+      <div class="deck-left">
+        <button class="btn sm" id="btnToggleCam" type="button">開啟鏡頭</button>
+        <button class="btn sm" id="btnSingleShoot" type="button" disabled>單拍這格</button>
+      </div>
+
+      <div class="shutter-wrap">
+        <button class="shutter-btn" id="btnAutoShoot" type="button" disabled aria-label="開始自動連拍">
+          <span class="shutter-core"></span>
+        </button>
+        <span class="shutter-label" id="shutterLabel">自動連拍全部</span>
+      </div>
+
+      <div class="deck-right">
+        <button class="btn sm" id="btnUploadDeck" type="button">相簿上傳</button>
+        <button class="btn sm solid" id="btnGoEditor" type="button">挑風格與領圖 →</button>
+      </div>
+    </div>
+
+    <!-- Bottom Filmstrip & Pick-from-8 Pool -->
+    <div class="filmstrip-card">
+      <div class="filmstrip-head">
+        <strong>目前入選拍貼的照片（點任一格可重拍或替換）</strong>
+        <span id="slotCountLabel">0 / 4 張</span>
+      </div>
+
+      <div class="slots-strip" id="slotsGrid"></div>
+
+      <!-- Pick-from-8 Pool (shown whenever pool has photos) -->
+      <div id="shotPoolWrap" class="pool-divider" style="display:none;">
+        <div class="filmstrip-head">
+          <strong>本次連拍相片池（點擊挑選最喜歡的放進拍貼格）</strong>
+          <span id="poolCountLabel">0 張已拍</span>
+        </div>
+        <div class="slots-strip" id="poolGrid"></div>
+      </div>
+
+      <div class="filmstrip-foot">
+        <div class="filmstrip-tools">
+          <button class="btn sm" id="btnSwapPrev" type="button">← 前移</button>
+          <button class="btn sm" id="btnSwapNext" type="button">後移 →</button>
+          <button class="btn sm" id="btnReplaceSlot" type="button">換這格照片</button>
+          <button class="btn sm ghost" id="btnClearPhotos" type="button">全部重拍</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="timelapseCountLabel" style="font-size:12px;color:var(--muted);">花絮側錄：0 格</span>
+          <button class="btn sm ghost" id="btnDemoInline" type="button">填入範例照</button>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+    <input type="file" id="singleFileInput" accept="image/*" style="display:none">
+  </div>
+</section>
+
+<!-- ================= VIEW 2: STUDIO EDITOR ================= -->
+<section class="view" id="view-editor">
+  <div class="editor-shell">
+    <!-- Left / Center: Live Printed Strip Preview -->
+    <div class="preview-stage">
+      <div class="preview-stage-top">
+        <div>
+          <strong id="activeStyleBadge" style="color:var(--ink);">極簡純白</strong>
+          <span style="margin:0 6px;color:var(--line-strong);">/</span>
+          <span id="activeLayoutBadge">1×4 經典四格</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" id="btnBackToBooth" type="button">← 回去重拍</button>
+          <button class="btn sm" id="btnToggleDrawTop" type="button">手繪筆：關</button>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <div class="preview-stage-foot">
+        <span id="stageStatusHint">點貼紙可拖曳位置；開啟手繪筆可直接在照片上簽名。</span>
+        <span id="canvasSizeInfo">1152 × 3140 px</span>
+      </div>
+    </div>
+
+    <!-- Right: Clean Controls Panel -->
+    <div class="editor-panel">
+      <div class="editor-tabs" id="editorTabs">
+        <button class="etab active" data-tab="styles" type="button">風格</button>
+        <button class="etab" data-tab="layout" type="button">版型</button>
+        <button class="etab" data-tab="filter" type="button">濾鏡</button>
+        <button class="etab" data-tab="sticker" type="button">貼紙</button>
+        <button class="etab" data-tab="text" type="button">文字</button>
+        <button class="etab" data-tab="gif" type="button">GIF動圖</button>
+      </div>
+
+      <div class="editor-body">
+        <!-- TAB: STYLES -->
+        <div class="tab-pane active" id="tab-styles">
+          <div>
+            <div class="group-label">韓式人生四格</div>
+            <div class="style-grid" id="styleGridKorean"></div>
+          </div>
+          <div>
+            <div class="group-label">Y2K · 拍立得 · 像素 · 報紙</div>
+            <div class="style-grid" id="styleGridRetro"></div>
+          </div>
+          <div>
+            <div class="group-label">日系大頭貼 · 可愛拼貼</div>
+            <div class="style-grid" id="styleGridJapan"></div>
+          </div>
+        </div>
+
+        <!-- TAB: LAYOUT -->
+        <div class="tab-pane" id="tab-layout">
+          <div>
+            <div class="group-label">拍貼版型</div>
+            <div class="choice-grid" id="layoutGrid"></div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head">
+              <span>相框底色</span>
+              <button class="btn sm ghost" id="btnResetFrameColor" type="button">還原預設</button>
+            </div>
+            <div class="color-row" id="frameColorSwatches"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--ink-2);">
+              <span>自訂色票</span>
+              <input type="color" id="customFrameColor" value="#ffffff" style="width:42px;height:28px;border:none;background:none;cursor:pointer;">
+            </div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head"><span>邊框細節</span></div>
+            <div class="slider-row">
+              <div class="slider-head"><span>照片圓角</span><span id="valRadius">4 px</span></div>
+              <input type="range" id="rangeRadius" min="0" max="44" value="4">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>格子間距</span><span id="valGap">28 px</span></div>
+              <input type="range" id="rangeGap" min="10" max="56" value="28">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: FILTER -->
+        <div class="tab-pane" id="tab-filter">
+          <div>
+            <div class="group-label">底片與人像濾鏡</div>
+            <div class="choice-grid" id="filterGrid"></div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head"><span>韓式半半濾鏡（彩色＋黑白混搭）</span></div>
+            <div class="choice-grid" id="splitModeGrid">
+              <button class="choice-card active" data-split="none" type="button"><span class="lbl">全部統一</span><span class="sub">套用同款濾鏡</span></button>
+              <button class="choice-card" data-split="alt" type="button"><span class="lbl">黑白交錯</span><span class="sub">彩／黑／彩／黑</span></button>
+              <button class="choice-card" data-split="top-color" type="button"><span class="lbl">前彩後黑</span><span class="sub">前兩格彩・後黑白</span></button>
+              <button class="choice-card" data-split="top-bw" type="button"><span class="lbl">前黑後彩</span><span class="sub">前兩格黑白・後彩</span></button>
+            </div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head">
+              <span>光影與美肌柔光</span>
+              <button class="btn sm ghost" id="btnResetAdjust" type="button">重設</button>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>人像美肌柔光</span><span id="valGlow">0%</span></div>
+              <input type="range" id="rangeGlow" min="0" max="60" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>亮度</span><span id="valBright">100%</span></div>
+              <input type="range" id="rangeBright" min="70" max="135" value="100">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>對比</span><span id="valContrast">100%</span></div>
+              <input type="range" id="rangeContrast" min="70" max="145" value="100">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>飽和度</span><span id="valSaturate">100%</span></div>
+              <input type="range" id="rangeSaturate" min="0" max="165" value="100">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>底片顆粒</span><span id="valGrain">0%</span></div>
+              <input type="range" id="rangeGrain" min="0" max="55" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>暗角</span><span id="valVignette">0%</span></div>
+              <input type="range" id="rangeVignette" min="0" max="75" value="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: STICKERS & DRAW -->
+        <div class="tab-pane" id="tab-sticker">
+          <div class="block-card">
+            <div class="block-head">
+              <span>點擊加入貼紙</span>
+              <button class="btn sm danger-text" id="btnClearStickers" type="button">清空</button>
+            </div>
+            <div class="sticker-grid" id="stickerGrid"></div>
+
+            <div class="selected-sticker-bar" id="selectedStickerBar">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                <strong>調整選取貼紙</strong>
+                <button class="btn sm danger-text" id="btnDeleteSelectedSticker" type="button">刪除</button>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>大小</span><span id="valStickerSize">100%</span></div>
+                <input type="range" id="rangeStickerSize" min="35" max="230" value="100">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>旋轉</span><span id="valStickerRot">0°</span></div>
+                <input type="range" id="rangeStickerRot" min="-180" max="180" value="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head">
+              <span>手繪塗鴉筆</span>
+              <button class="btn sm" id="btnToggleDraw" type="button">開啟手繪</button>
+            </div>
+            <div class="color-row" id="brushColors" style="margin-bottom:10px;"></div>
+            <div class="slider-row">
+              <div class="slider-head"><span>筆刷粗細</span><span id="valBrushSize">10 px</span></div>
+              <input type="range" id="rangeBrushSize" min="3" max="32" value="10">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px;font-size:12px;color:var(--ink-2);">
+              <span>筆觸效果</span>
+              <div class="seg" id="glowSeg">
+                <button class="seg-btn active" data-glow="0" type="button">實色麥克筆</button>
+                <button class="seg-btn" data-glow="1" type="button">霓虹發光</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn sm" id="btnUndoDraw" type="button" style="flex:1;">復原一筆</button>
+              <button class="btn sm danger-text" id="btnClearDraw" type="button" style="flex:1;">清除手繪</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: TEXT & DATE -->
+        <div class="tab-pane" id="tab-text">
+          <div class="block-card">
+            <div class="block-head"><span>底部文字</span></div>
+            <div class="field">
+              <label for="inputTitle">主標語</label>
+              <input type="text" id="inputTitle" value="LIFE 4 CUTS" maxlength="32" placeholder="輸入底部標語">
+            </div>
+            <div class="field">
+              <label for="inputSub">副標語／地點</label>
+              <input type="text" id="inputSub" value="SNAP BOOTH · EDITION" maxlength="44" placeholder="例如：TAIPEI · 2026">
+            </div>
+            <div class="field">
+              <label for="selectFont">字體</label>
+              <select id="selectFont">
+                <option value="sans">現代無襯線</option>
+                <option value="serif">文青襯線體</option>
+                <option value="hand">手寫簽名感</option>
+                <option value="mono">復古底片等寬</option>
+                <option value="cute">日系圓體</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head">
+              <span>日期戳記</span>
+              <div class="seg" id="dateToggleSeg">
+                <button class="seg-btn active" data-show="1" type="button">顯示</button>
+                <button class="seg-btn" data-show="0" type="button">隱藏</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="selectDateFmt">日期格式</label>
+              <select id="selectDateFmt">
+                <option value="dot">2026.11.29（簡約點狀）</option>
+                <option value="film">'26 11 29（底片橘紅日期）</option>
+                <option value="slash">2026 / 11 / 29（斜線）</option>
+                <option value="jp">2026年11月29日（日系）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="block-card">
+            <div class="block-head">
+              <span>照片右下角印上 QR Code</span>
+              <div class="seg" id="printQrSeg">
+                <button class="seg-btn active" data-qr="1" type="button">印上</button>
+                <button class="seg-btn" data-qr="0" type="button">不印</button>
+              </div>
+            </div>
+            <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.5;">
+              像韓國人生四格實體照一樣，產生分享連結後會自動把 QR Code 印在拍貼右下角。
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB: GIF MOTION -->
+        <div class="tab-pane" id="tab-gif">
+          <div class="block-card">
+            <div class="block-head">
+              <span>動態 GIF 製作（與朋友一起動起來）</span>
+            </div>
+
+            <div class="gif-preview-box" id="gifPreviewBox">
+              點擊下方「生成動態 GIF」，即可預覽並下載動圖，或放進 QR Code 讓朋友掃描領取。
+            </div>
+
+            <div class="field">
+              <label>GIF 類型</label>
+              <div class="seg" id="gifTypeSeg" style="width:100%;">
+                <button class="seg-btn active" data-gtype="slideshow" type="button" style="flex:1;">四格輪播動圖</button>
+                <button class="seg-btn" data-gtype="timelapse" type="button" style="flex:1;">拍攝花絮縮時</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>播放速度</label>
+              <div class="seg" id="gifSpeedSeg" style="width:100%;">
+                <button class="seg-btn" data-ms="700" type="button" style="flex:1;">慢速</button>
+                <button class="seg-btn active" data-ms="450" type="button" style="flex:1;">適中</button>
+                <button class="seg-btn" data-ms="220" type="button" style="flex:1;">快節奏</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn solid" id="btnBuildGif" type="button" style="flex:1;">生成動態 GIF</button>
+              <button class="btn" id="btnDownloadGif" type="button" disabled>下載 GIF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Export Bar -->
+      <div class="export-bar">
+        <div class="export-row">
+          <select id="exportFormat" aria-label="匯出格式">
+            <option value="png">PNG 高畫質</option>
+            <option value="jpeg">JPG 輕量</option>
+          </select>
+          <button class="btn solid" id="btnDownload" type="button" style="flex:1;padding:10px 14px;">儲存拍貼成品</button>
+        </div>
+        <button class="btn red" id="btnShareQr" type="button" style="width:100%;padding:10px 14px;">產生 QR Code 給朋友掃碼下載（含 GIF）</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QR CODE MODAL ================= -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal-card">
+    <h3>掃描 QR Code 領取照片與 GIF</h3>
+    <p id="qrModalDesc">請朋友連上同一個 Wi-Fi，打開手機相機掃描下方條碼，就能直接下載高清拍貼與動態 GIF。</p>
+    <div class="qr-box">
+      <canvas id="qrModalCanvas" width="220" height="220"></canvas>
+    </div>
+    <select id="qrIpSelect" class="qr-ip-select" style="display:none;"></select>
+    <div class="qr-url-box" id="qrUrlText"></div>
+    <div style="display:flex;gap:8px;">
+      <a class="btn" id="qrOpenLink" href="#" target="_blank" style="flex:1;text-decoration:none;">預覽領取頁</a>
+      <button class="btn solid" id="btnCloseQrModal" type="button" style="flex:1;">完成關閉</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. PURE JS STANDARD QR CODE GENERATOR (Model 2, Byte Mode, EC Level M)
+     Supports URLs up to 106 UTF-8 bytes (Versions 1 to 6), zero dependencies.
+     ========================================================================= */
+  const QRGen = (() => {
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    const gfMul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+
+    function rsGenPoly(deg) {
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], EXP[i]);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsRemainder(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const res = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ res[0];
+        res.copyWithin(0, 1);
+        res[ecLen - 1] = 0;
+        if (factor) {
+          for (let j = 0; j < ecLen; j++) res[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+      return res;
+    }
+
+    // Version specs for EC Level M: [version, size, totalDataCW, ecPerBlock, blocks, alignPositions]
+    const VERSIONS = [
+      { v: 1, sz: 21, data: 16, ec: 10, blocks: 1, align: [] },
+      { v: 2, sz: 25, data: 28, ec: 16, blocks: 1, align: [6, 18] },
+      { v: 3, sz: 29, data: 44, ec: 26, blocks: 1, align: [6, 22] },
+      { v: 4, sz: 33, data: 64, ec: 18, blocks: 2, align: [6, 26] },
+      { v: 5, sz: 37, data: 86, ec: 24, blocks: 2, align: [6, 30] },
+      { v: 6, sz: 41, data: 108, ec: 16, blocks: 4, align: [6, 34] }
+    ];
+
+    function makeMatrix(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const spec = VERSIONS.find(s => bytes.length + 2 <= s.data);
+      if (!spec) throw new Error('URL too long for QR');
+
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+
+      // Byte mode (0100), char count (8 bits for v1-9), payload, terminator
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      bytes.forEach(b => pushBits(b, 8));
+      const capBits = spec.data * 8;
+      for (let i = 0; i < 4 && bits.length < capBits; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCW = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) v = (v << 1) | bits[i + b];
+        dataCW.push(v);
+      }
+      const padBytes = [0xec, 0x11];
+      let pi = 0;
+      while (dataCW.length < spec.data) dataCW.push(padBytes[pi++ & 1]);
+
+      // Split into blocks & compute RS EC
+      const blkSize = spec.data / spec.blocks;
+      const dataBlocks = [], ecBlocks = [];
+      for (let b = 0; b < spec.blocks; b++) {
+        const slice = dataCW.slice(b * blkSize, (b + 1) * blkSize);
+        dataBlocks.push(slice);
+        ecBlocks.push(rsRemainder(slice, spec.ec));
+      }
+
+      const finalBytes = [];
+      for (let i = 0; i < blkSize; i++) for (let b = 0; b < spec.blocks; b++) finalBytes.push(dataBlocks[b][i]);
+      for (let i = 0; i < spec.ec; i++) for (let b = 0; b < spec.blocks; b++) finalBytes.push(ecBlocks[b][i]);
+
+      const sz = spec.sz;
+      const mat = Array.from({ length: sz }, () => new Int8Array(sz).fill(-1));
+      const isFunc = Array.from({ length: sz }, () => new Uint8Array(sz));
+
+      const setMod = (r, c, v, fn = true) => {
+        if (r < 0 || c < 0 || r >= sz || c >= sz) return;
+        mat[r][c] = v ? 1 : 0;
+        if (fn) isFunc[r][c] = 1;
+      };
+
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r < 0 || c < 0 || r >= sz || c >= sz) continue;
+            const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+              (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setMod(r, c, on, true);
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, sz - 7);
+      drawFinder(sz - 7, 0);
+
+      // Alignment patterns
+      const ap = spec.align;
+      for (let i = 0; i < ap.length; i++) {
+        for (let j = 0; j < ap.length; j++) {
+          const r = ap[i], c = ap[j];
+          if ((r === 6 && c === 6) || (r === 6 && c === sz - 7) || (r === sz - 7 && c === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
+            }
+          }
+        }
+      }
+
+      // Timing patterns
+      for (let i = 8; i < sz - 8; i++) {
+        setMod(6, i, i % 2 === 0, true);
+        setMod(i, 6, i % 2 === 0, true);
+      }
+
+      // Reserve format info areas + dark module
+      for (let i = 0; i <= 8; i++) {
+        if (i !== 6) {
+          isFunc[8][i] = 1; isFunc[i][8] = 1;
+        }
+      }
+      for (let i = sz - 8; i < sz; i++) {
+        isFunc[8][i] = 1; isFunc[i][8] = 1;
+      }
+      setMod(sz - 8, 8, 1, true);
+
+      // Place data bits (zigzag)
+      let bitIdx = 0;
+      const totalBits = finalBytes.length * 8;
+      for (let right = sz - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        const upward = ((right + 1) & 2) === 0;
+        for (let v = 0; v < sz; v++) {
+          const r = upward ? sz - 1 - v : v;
+          for (let j = 0; j < 2; j++) {
+            const c = right - j;
+            if (!isFunc[r][c]) {
+              const bit = bitIdx < totalBits ? ((finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) : 0;
+              mat[r][c] = bit;
+              bitIdx++;
+            }
+          }
+        }
+      }
+
+      // Apply Mask 0 ((r + c) % 2 === 0) — clean & standard; evaluate all 8 masks for best scannability
+      const maskFns = [
+        (r, c) => (r + c) % 2 === 0,
+        (r, c) => r % 2 === 0,
+        (r, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+        (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+      ];
+
+      function writeFormat(grid, maskId) {
+        // EC Level M = 00
+        const data5 = (0b00 << 3) | maskId;
+        let rem = data5 << 10;
+        const poly = 0b10100110111;
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >> i) & 1) rem ^= (poly << (i - 10));
+        }
+        const fmt = ((data5 << 10) | rem) ^ 0b101010000010010;
+        const getB = i => (fmt >> i) & 1;
+
+        for (let i = 0; i <= 5; i++) grid[8][i] = getB(14 - i);
+        grid[8][7] = getB(8);
+        grid[8][8] = getB(7);
+        grid[7][8] = getB(6);
+        for (let i = 9; i <= 14; i++) grid[14 - i][8] = getB(14 - i);
+
+        for (let i = 0; i <= 7; i++) grid[sz - 1 - i][8] = getB(i);
+        for (let i = 8; i <= 14; i++) grid[8][sz - 15 + i] = getB(i);
+      }
+
+      let bestGrid = null, bestScore = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const g = mat.map(row => Int8Array.from(row));
+        for (let r = 0; r < sz; r++) {
+          for (let c = 0; c < sz; c++) {
+            if (!isFunc[r][c] && maskFns[m](r, c)) g[r][c] ^= 1;
+          }
+        }
+        writeFormat(g, m);
+        // Simple balance + run penalty
+        let score = 0, dark = 0;
+        for (let r = 0; r < sz; r++) {
+          let run = 1;
+          for (let c = 0; c < sz; c++) {
+            if (g[r][c]) dark++;
+            if (c > 0) {
+              if (g[r][c] === g[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score++; }
+              else run = 1;
+            }
+          }
+        }
+        score += Math.abs(dark * 2 - sz * sz);
+        if (score < bestScore) { bestScore = score; bestGrid = g; }
+      }
+      return bestGrid;
+    }
+
+    function drawToCanvas(targetCtx, text, x, y, drawSize, fg = '#171717', bg = '#ffffff') {
+      const grid = makeMatrix(text);
+      const n = grid.length;
+      const quiet = 2;
+      const total = n + quiet * 2;
+      const cell = drawSize / total;
+      targetCtx.save();
+      targetCtx.fillStyle = bg;
+      targetCtx.fillRect(x, y, drawSize, drawSize);
+      targetCtx.fillStyle = fg;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) {
+            targetCtx.fillRect(
+              Math.floor(x + (c + quiet) * cell),
+              Math.floor(y + (r + quiet) * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+      targetCtx.restore();
+    }
+
+    return { makeMatrix, drawToCanvas };
+  })();
+
+  /* =========================================================================
+     2. PURE JS GIF89a ENCODER (3-3-2 Uniform Palette + LZW Compression)
+     Fast, reliable, zero external dependencies, works on iOS / Android / PC.
+     ========================================================================= */
+  const GifEncoder = (() => {
+    // 256-color 6x8x5 RGB palette (richer skin tones & colors than 3-3-2) + 16 grays
+    const palette = new Uint8Array(256 * 3);
+    let idx = 0;
+    for (let r = 0; r < 6; r++) {
+      for (let g = 0; g < 7; g++) {
+        for (let b = 0; b < 6; b++) {
+          if (idx >= 252) break;
+          palette[idx * 3] = Math.round(r * 255 / 5);
+          palette[idx * 3 + 1] = Math.round(g * 255 / 6);
+          palette[idx * 3 + 2] = Math.round(b * 255 / 5);
+          idx++;
+        }
+      }
+    }
+    while (idx < 256) {
+      const v = Math.round((idx - 252) * 255 / 3);
+      palette[idx * 3] = v; palette[idx * 3 + 1] = v; palette[idx * 3 + 2] = v;
+      idx++;
+    }
+
+    function quantizeFrame(rgba, w, h) {
+      const out = new Uint8Array(w * h);
+      for (let i = 0, p = 0; i < out.length; i++, p += 4) {
+        const r = Math.min(5, Math.round(rgba[p] * 5 / 255));
+        const g = Math.min(6, Math.round(rgba[p + 1] * 6 / 255));
+        const b = Math.min(5, Math.round(rgba[p + 2] * 5 / 255));
+        out[i] = (r * 7 + g) * 6 + b;
+      }
+      return out;
+    }
+
+    function lzwEncode(indices, minCodeSize) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      const out = [];
+      let bitBuf = 0, bitCnt = 0;
+
+      const emit = (code, size) => {
+        bitBuf |= (code << bitCnt);
+        bitCnt += size;
+        while (bitCnt >= 8) {
+          out.push(bitBuf & 0xff);
+          bitBuf >>= 8;
+          bitCnt -= 8;
+        }
+      };
+
+      let codeSize = minCodeSize + 1;
+      let nextCode = eoiCode + 1;
+      let dict = new Map();
+
+      emit(clearCode, codeSize);
+      let prefix = indices[0];
+
+      for (let i = 1; i < indices.length; i++) {
+        const k = indices[i];
+        const key = (prefix << 8) | k;
+        const found = dict.get(key);
+        if (found !== undefined) {
+          prefix = found;
+        } else {
+          emit(prefix, codeSize);
+          if (nextCode < 4096) {
+            dict.set(key, nextCode++);
+            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+          } else {
+            emit(clearCode, codeSize);
+            dict = new Map();
+            codeSize = minCodeSize + 1;
+            nextCode = eoiCode + 1;
+          }
+          prefix = k;
+        }
+      }
+      emit(prefix, codeSize);
+      emit(eoiCode, codeSize);
+      if (bitCnt > 0) out.push(bitBuf & 0xff);
+      return out;
+    }
+
+    function encode(framesRGBA, width, height, delayMs) {
+      const bytes = [];
+      const pushStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+      const push16 = v => { bytes.push(v & 0xff, (v >> 8) & 0xff); };
+
+      // Header + Logical Screen Descriptor
+      pushStr('GIF89a');
+      push16(width);
+      push16(height);
+      bytes.push(0xf7, 0x00, 0x00); // Global color table 256 colors
+      for (let i = 0; i < palette.length; i++) bytes.push(palette[i]);
+
+      // NETSCAPE2.0 Infinite Loop
+      bytes.push(0x21, 0xff, 0x0b);
+      pushStr('NETSCAPE2.0');
+      bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+      const delayCs = Math.max(2, Math.round(delayMs / 10));
+
+      for (const rgba of framesRGBA) {
+        // Graphic Control Extension
+        bytes.push(0x21, 0xf9, 0x04, 0x00);
+        push16(delayCs);
+        bytes.push(0x00, 0x00);
+
+        // Image Descriptor
+        bytes.push(0x2c);
+        push16(0); push16(0); push16(width); push16(height);
+        bytes.push(0x00);
+
+        // Image Data
+        const minCode = 8;
+        bytes.push(minCode);
+        const idxData = quantizeFrame(rgba, width, height);
+        const compressed = lzwEncode(idxData, minCode);
+        for (let i = 0; i < compressed.length; i += 255) {
+          const chunkLen = Math.min(255, compressed.length - i);
+          bytes.push(chunkLen);
+          for (let j = 0; j < chunkLen; j++) bytes.push(compressed[i + j]);
+        }
+        bytes.push(0x00);
+      }
+      bytes.push(0x3b); // Trailer
+      return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
+    }
+
+    return { encode };
+  })();
+
+  /* ================= STYLES, LAYOUTS, FILTERS ================= */
+
+  const STYLES = [
+    {
+      id: 'minimal-white', group: 'korean',
+      name: '極簡純白', desc: '經典人生四格白框',
+      swatchBg: '#ffffff', swatchText: '#171717', swatchLabel: 'LIFE 4 CUTS',
+      bg: '#ffffff', text: '#171717', subText: '#7a7a7a',
+      filter: 'korean-clean', radius: 4, gap: 28, font: 'sans',
+      title: 'LIFE 4 CUTS', sub: 'SNAP BOOTH · EDITION',
+      grain: 0, vignette: 0, dateFmt: 'dot', deco: 'minimal'
+    },
+    {
+      id: 'cream-latte', group: 'korean',
+      name: '奶油文青', desc: '燕麥紙紋＋暖棕字體',
+      swatchBg: '#f4ecdf', swatchText: '#5e4b3c', swatchLabel: 'CREAM LAB',
+      bg: '#f5ede0', text: '#574435', subText: '#9a8470',
+      filter: 'warm-film', radius: 10, gap: 30, font: 'serif',
+      title: 'Atelier Moments', sub: 'WARM AFTERNOON · FILM',
+      grain: 12, vignette: 10, dateFmt: 'slash', deco: 'cream'
+    },
+    {
+      id: 'noir-mono', group: 'korean',
+      name: '經典黑白', desc: '純黑粗框＋銀鹽高對比',
+      swatchBg: '#141518', swatchText: '#ffffff', swatchLabel: 'NOIR 4CUT',
+      bg: '#121214', text: '#f4f4f6', subText: '#8b909e',
+      filter: 'bw-silver', radius: 0, gap: 26, font: 'sans',
+      title: 'NOIR ARCHIVE', sub: 'MONOCHROME · 400 ISO',
+      grain: 20, vignette: 24, dateFmt: 'dot', deco: 'noir'
+    },
+    {
+      id: 'film-35mm', group: 'korean',
+      name: '35mm 底片', desc: '真實齒孔＋橘紅底片編號',
+      swatchBg: '#1c1815', swatchText: '#ff8a4c', swatchLabel: 'KODAK 400',
+      bg: '#161412', text: '#ff8a4c', subText: '#c88c66',
+      filter: 'fuji-teal', radius: 6, gap: 34, font: 'mono',
+      title: 'KODAK PORTRA 400', sub: 'SAFETY FILM 5063 · 35MM',
+      grain: 24, vignette: 20, dateFmt: 'film', deco: 'film'
+    },
+    {
+      id: 'y2k-cyber', group: 'retro',
+      name: 'Y2K 千禧銀', desc: '金屬網格＋視窗邊條',
+      swatchBg: 'linear-gradient(135deg,#c9d6ff,#eef1ff,#ffccf2)', swatchText: '#232859', swatchLabel: '★ Y2K ★',
+      bg: '#dce4ff', text: '#1d2266', subText: '#555db0',
+      filter: 'y2k-pop', radius: 14, gap: 28, font: 'mono',
+      title: '★ CYBER SNAP 2000 ★', sub: 'ANGEL_CAM.EXE',
+      grain: 8, vignette: 0, dateFmt: 'film', deco: 'y2k'
+    },
+    {
+      id: 'polaroid', group: 'retro',
+      name: '經典拍立得', desc: '象牙白寬下擺＋手寫感',
+      swatchBg: '#fbf8f1', swatchText: '#3a352f', swatchLabel: 'INSTANT',
+      bg: '#faf6ee', text: '#35302a', subText: '#857b6f',
+      filter: 'retro-fade', radius: 2, gap: 26, font: 'hand',
+      title: 'Sweet Memories ♡', sub: 'Instant 600 Film',
+      grain: 14, vignette: 16, dateFmt: 'slash', deco: 'polaroid'
+    },
+    {
+      id: 'pixel-arcade', group: 'retro',
+      name: '像素電玩', desc: '街機點陣邊框＋霓虹字',
+      swatchBg: '#1f123a', swatchText: '#5ef2ff', swatchLabel: '1UP SNAP',
+      bg: '#1a1033', text: '#63f5ff', subText: '#ff77cc',
+      filter: 'vivid-mag', radius: 0, gap: 30, font: 'mono',
+      title: 'PLAYER 1 READY', sub: 'INSERT COIN · STAGE 04',
+      grain: 6, vignette: 12, dateFmt: 'dot', deco: 'pixel'
+    },
+    {
+      id: 'daily-press', group: 'retro',
+      name: '復古報紙', desc: '頭條排版＋懷舊報紙紋',
+      swatchBg: '#e8e0cf', swatchText: '#22201c', swatchLabel: 'DAILY NEWS',
+      bg: '#e9e1d0', text: '#1e1c18', subText: '#5d574b',
+      filter: 'bw-silver', radius: 0, gap: 24, font: 'serif',
+      title: 'THE DAILY SNAP', sub: 'SPECIAL EDITION · FRONT PAGE',
+      grain: 22, vignette: 18, dateFmt: 'slash', deco: 'newspaper'
+    },
+    {
+      id: 'strawberry-milk', group: 'japan',
+      name: '草莓牛奶', desc: '粉白格紋＋虛線蕾絲框',
+      swatchBg: '#ffe0ee', swatchText: '#c73a76', swatchLabel: '♡ プリ ♡',
+      bg: '#ffe5f0', text: '#c43b77', subText: '#d976a2',
+      filter: 'jp-bright', radius: 20, gap: 30, font: 'cute',
+      title: 'Strawberry Milk ♡', sub: 'かわいい瞬間 · PURIKURA',
+      grain: 0, vignette: 0, dateFmt: 'jp', deco: 'strawberry'
+    },
+    {
+      id: 'doodle-pop', group: 'japan',
+      name: '手繪塗鴉', desc: '奶油黃底＋彩色手繪線',
+      swatchBg: '#fff6c7', swatchText: '#ff526b', swatchLabel: 'DOODLE!',
+      bg: '#fff7cc', text: '#ff526b', subText: '#3b82f6',
+      filter: 'jp-bright', radius: 18, gap: 30, font: 'hand',
+      title: 'BESTIE DOODLE!', sub: 'SMILE · PEACE · HAPPY DAY',
+      grain: 0, vignette: 0, dateFmt: 'dot', deco: 'doodle'
+    },
+    {
+      id: 'scrapbook', group: 'japan',
+      name: '拼貼手帳', desc: '牛皮紙底＋紙膠帶斜貼',
+      swatchBg: '#d8c2a5', swatchText: '#4a3525', swatchLabel: 'JOURNAL',
+      bg: '#d9c3a7', text: '#473324', subText: '#7a5d46',
+      filter: 'warm-film', radius: 4, gap: 34, font: 'hand',
+      title: 'My Photo Diary', sub: 'COLLECTING LITTLE JOYS',
+      grain: 14, vignette: 10, dateFmt: 'slash', deco: 'scrapbook'
+    },
+    {
+      id: 'purikura-glow', group: 'japan',
+      name: '夢幻霓虹', desc: '粉紫漸層＋星光散景',
+      swatchBg: 'linear-gradient(135deg,#ff9de2,#9e8cff,#80e8ff)', swatchText: '#ffffff', swatchLabel: '✦ GLOW ✦',
+      bg: '#ffd1f3', text: '#ffffff', subText: '#fff2fb',
+      filter: 'dreamy-pink', radius: 24, gap: 30, font: 'cute',
+      title: '✦ DREAMY PURIKURA ✦', sub: 'SPARKLE NIGHT · TOKYO',
+      grain: 0, vignette: 0, dateFmt: 'jp', deco: 'glow'
+    }
+  ];
+
+  const LAYOUTS = [
+    { id: '1x4', name: '1×4 經典四格', sub: '直條人生四格', cols: 1, rows: 4, slots: 4, cellW: 960, cellH: 680, padX: 96, padTop: 96, padBottom: 250 },
+    { id: '2x2', name: '2×2 方格四拍', sub: '卡片／IG 比例', cols: 2, rows: 2, slots: 4, cellW: 660, cellH: 760, padX: 90, padTop: 96, padBottom: 240 },
+    { id: '1x3', name: '1×3 電影三格', sub: '寬銀幕膠捲', cols: 1, rows: 3, slots: 3, cellW: 1020, cellH: 640, padX: 90, padTop: 96, padBottom: 230 },
+    { id: '1x2', name: '1×2 雙格拍貼', sub: '雙人互動', cols: 1, rows: 2, slots: 2, cellW: 980, cellH: 780, padX: 96, padTop: 96, padBottom: 240 },
+    { id: '1x1', name: '1×1 拍立得單張', sub: '大張紀念', cols: 1, rows: 1, slots: 1, cellW: 1060, cellH: 1120, padX: 96, padTop: 96, padBottom: 290 }
+  ];
+
+  const FILTERS = [
+    { id: 'none', name: '原圖', css: 'none', tint: null },
+    { id: 'korean-clean', name: '韓系冷白', css: 'brightness(1.06) contrast(1.04) saturate(0.92)', tint: 'rgba(220,238,255,0.06)' },
+    { id: 'jp-bright', name: '日系清透', css: 'brightness(1.11) contrast(0.96) saturate(1.08)', tint: 'rgba(255,235,245,0.08)' },
+    { id: 'warm-film', name: '底片暖橘', css: 'brightness(1.03) contrast(1.05) sepia(0.22) saturate(1.12)', tint: 'rgba(255,190,120,0.09)' },
+    { id: 'fuji-teal', name: '富士青綠', css: 'brightness(1.02) contrast(1.08) saturate(1.06) hue-rotate(-6deg)', tint: 'rgba(60,180,160,0.09)' },
+    { id: 'bw-silver', name: '銀鹽黑白', css: 'grayscale(1) contrast(1.22) brightness(1.02)', tint: null },
+    { id: 'retro-fade', name: '復古褪色', css: 'brightness(1.05) contrast(0.88) sepia(0.28) saturate(0.85)', tint: 'rgba(245,220,180,0.1)' },
+    { id: 'y2k-pop', name: 'Y2K 粉紫', css: 'brightness(1.06) contrast(1.12) saturate(1.28) hue-rotate(8deg)', tint: 'rgba(180,120,255,0.1)' },
+    { id: 'vivid-mag', name: '日雜高彩', css: 'brightness(1.04) contrast(1.16) saturate(1.32)', tint: null },
+    { id: 'dreamy-pink', name: '夢幻粉光', css: 'brightness(1.12) contrast(0.94) saturate(1.15)', tint: 'rgba(255,165,225,0.14)' }
+  ];
+
+  const FRAME_COLORS = [
+    '#ffffff', '#f5ede0', '#121214', '#ffe5f0', '#dce4ff',
+    '#fff7cc', '#d7f4e8', '#e5d9ff', '#ffcfd2', '#d9c3a7',
+    '#24364a', '#3b1f2b'
+  ];
+
+  const BRUSH_COLORS = [
+    '#ffffff', '#171717', '#ff5da2', '#ffe066', '#63f5ff', '#a78bfa', '#e04444', '#34d399'
+  ];
+
+  const STICKERS = [
+    { type: 'emoji', val: '🎀' }, { type: 'emoji', val: '💖' }, { type: 'emoji', val: '✨' },
+    { type: 'emoji', val: '⭐' }, { type: 'emoji', val: '🦋' }, { type: 'emoji', val: '🍒' },
+    { type: 'emoji', val: '🍓' }, { type: 'emoji', val: '🌸' }, { type: 'emoji', val: '👑' },
+    { type: 'emoji', val: '🕶️' }, { type: 'emoji', val: '🧸' }, { type: 'emoji', val: '🐱' },
+    { type: 'emoji', val: '🐰' }, { type: 'emoji', val: '💫' }, { type: 'emoji', val: '💿' },
+    { type: 'emoji', val: '👾' }, { type: 'emoji', val: '🎧' }, { type: 'emoji', val: '📷' },
+    { type: 'emoji', val: '💌' }, { type: 'emoji', val: '🌈' },
+    { type: 'badge', val: 'かわいい', bg: '#ff7eb6', fg: '#ffffff' },
+    { type: 'badge', val: 'BESTIE♡', bg: '#ffffff', fg: '#ff4f93' },
+    { type: 'badge', val: 'NEW!', bg: '#ffe066', fg: '#171717' },
+    { type: 'badge', val: '100%', bg: '#171717', fg: '#ffffff' },
+    { type: 'badge', val: 'Y2K ★', bg: '#1d2266', fg: '#7df9ff' }
+  ];
+
+  /* ================= STATE ================= */
+
+  const state = {
+    view: 'booth',
+    styleId: 'minimal-white',
+    layoutId: '1x4',
+    customBg: null,
+    radius: 4,
+    gap: 28,
+    filterId: 'korean-clean',
+    splitMode: 'none', // none | alt | top-color | top-bw
+    adjust: { glow: 0, bright: 100, contrast: 100, saturate: 100, grain: 0, vignette: 0 },
+    title: 'LIFE 4 CUTS',
+    sub: 'SNAP BOOTH · EDITION',
+    font: 'sans',
+    showDate: true,
+    dateFmt: 'dot',
+    printQrOnStrip: true,
+    lastShareUrl: null,
+    lastShareId: null,
+    serverIps: [],
+
+    shootMode: 'exact', // exact | pick8
+    photos: [null, null, null, null],
+    shotPool: [], // HTMLImageElement[] from pick8 or multiple shoots
+    timelapseFrames: [], // small HTMLCanvasElement[] captured during countdown
+    selectedSlot: 0,
+
+    gifType: 'slideshow', // slideshow | timelapse
+    gifSpeedMs: 450,
+    gifBlob: null,
+    gifDataUrl: null,
+
+    stickers: [],
+    selectedStickerId: null,
+
+    drawMode: false,
+    brushColor: '#ffffff',
+    brushSize: 10,
+    brushGlow: false,
+    strokes: [],
+
+    stream: null,
+    mirrored: true,
+    showGrid: false,
+    timerSec: 3,
+    soundOn: true,
+    isShooting: false
+  };
+
+  /* ================= DOM ================= */
+
+  const canvas = document.getElementById('previewCanvas');
+  const ctx = canvas.getContext('2d');
+  const video = document.getElementById('cameraVideo');
+  const camPlaceholder = document.getElementById('cameraPlaceholder');
+  const camDot = document.getElementById('camDot');
+  const camStatusText = document.getElementById('camStatusText');
+  const vfSlotProgress = document.getElementById('vfSlotProgress');
+  const countdownOverlay = document.getElementById('countdownOverlay');
+  const flashOverlay = document.getElementById('flashOverlay');
+  const gridGuide = document.getElementById('gridGuide');
+  const toastEl = document.getElementById('toast');
+
+  const btnToggleCam = document.getElementById('btnToggleCam');
+  const btnAutoShoot = document.getElementById('btnAutoShoot');
+  const btnSingleShoot = document.getElementById('btnSingleShoot');
+  const shutterLabel = document.getElementById('shutterLabel');
+  const slotsGrid = document.getElementById('slotsGrid');
+  const slotCountLabel = document.getElementById('slotCountLabel');
+  const shotPoolWrap = document.getElementById('shotPoolWrap');
+  const poolGrid = document.getElementById('poolGrid');
+  const poolCountLabel = document.getElementById('poolCountLabel');
+  const timelapseCountLabel = document.getElementById('timelapseCountLabel');
+  const fileInput = document.getElementById('fileInput');
+  const singleFileInput = document.getElementById('singleFileInput');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  /* ================= VIEW SWITCH ================= */
+
+  function switchView(viewName) {
+    state.view = viewName;
+    document.getElementById('view-booth').classList.toggle('active', viewName === 'booth');
+    document.getElementById('view-editor').classList.toggle('active', viewName === 'editor');
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+    document.getElementById('btnNextTop').textContent = viewName === 'booth' ? '製作拍貼 →' : '儲存成品';
+    if (viewName === 'editor') {
+      renderCanvas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  /* ================= AUDIO ================= */
+
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function playBeep(high = false) {
+    if (!state.soundOn) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = high ? 1046 : 660;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+    } catch (_) {}
+  }
+  function playShutter() {
+    if (!state.soundOn) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass'; filter.frequency.value = 1800;
+      const gain = audioCtx.createGain(); gain.gain.value = 0.45;
+      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  /* ================= HELPERS ================= */
+
+  const getStyle = () => STYLES.find(s => s.id === state.styleId) || STYLES[0];
+  const getLayout = () => LAYOUTS.find(l => l.id === state.layoutId) || LAYOUTS[0];
+  const getFilterObj = () => FILTERS.find(f => f.id === state.filterId) || FILTERS[0];
+
+  function getCanvasDimensions() {
+    const lay = getLayout();
+    const gap = state.gap;
+    const w = lay.padX * 2 + lay.cols * lay.cellW + (lay.cols - 1) * gap;
+    const h = lay.padTop + lay.padBottom + lay.rows * lay.cellH + (lay.rows - 1) * gap;
+    return { w, h, lay };
+  }
+
+  function getFontFamily(type) {
+    switch (type) {
+      case 'serif': return '"Georgia", "Songti TC", "Noto Serif TC", serif';
+      case 'hand': return '"Segoe Print", "Bradley Hand", "Comic Sans MS", "Microsoft JhengHei", cursive';
+      case 'mono': return '"Consolas", "Courier New", monospace';
+      case 'cute': return '"Trebuchet MS", "Microsoft JhengHei", "PingFang TC", sans-serif';
+      default: return '"Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    }
+  }
+
+  function formatDate(fmt) {
+    const now = new Date();
+    const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
+    if (fmt === 'film') return `'${String(y).slice(-2)} ${m} ${d}`;
+    if (fmt === 'slash') return `${y} / ${m} / ${d}`;
+    if (fmt === 'jp') return `${y}年${m}月${d}日`;
+    return `${y}.${m}.${d}`;
+  }
+
+  function isSlotBW(slotIdx) {
+    const total = getLayout().slots;
+    if (state.splitMode === 'alt') return slotIdx % 2 === 1;
+    if (state.splitMode === 'top-color') return slotIdx >= Math.ceil(total / 2);
+    if (state.splitMode === 'top-bw') return slotIdx < Math.ceil(total / 2);
+    return false;
+  }
+
+  function buildFilterString(forceBW = false) {
+    const f = getFilterObj();
+    const parts = [];
+    if (forceBW) {
+      parts.push('grayscale(1) contrast(1.22)');
+    } else if (f.css && f.css !== 'none') {
+      parts.push(f.css);
+    }
+    if (state.adjust.bright !== 100) parts.push(`brightness(${state.adjust.bright}%)`);
+    if (state.adjust.contrast !== 100) parts.push(`contrast(${state.adjust.contrast}%)`);
+    if (!forceBW && state.adjust.saturate !== 100) parts.push(`saturate(${state.adjust.saturate}%)`);
+    return parts.length ? parts.join(' ') : 'none';
+  }
+
+  function drawRoundedRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  /* ================= CANVAS RENDERER ================= */
+
+  let grainCanvas = null;
+  function getGrainPattern() {
+    if (!grainCanvas) {
+      grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 180; grainCanvas.height = 180;
+      const gctx = grainCanvas.getContext('2d');
+      const img = gctx.createImageData(180, 180);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+      }
+      gctx.putImageData(img, 0, 0);
+    }
+    return ctx.createPattern(grainCanvas, 'repeat');
+  }
+
+  function drawStyleBackground(st, w, h) {
+    const bgColor = state.customBg || st.bg;
+    if (!state.customBg && st.deco === 'y2k') {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#d7e2ff'); grad.addColorStop(0.5, '#f2ecff'); grad.addColorStop(1, '#ffd9f4');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.strokeStyle = 'rgba(72, 92, 200, 0.14)'; ctx.lineWidth = 2;
+      for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.restore();
+    } else if (!state.customBg && st.deco === 'glow') {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#ff8fd8'); grad.addColorStop(0.5, '#a78bfa'); grad.addColorStop(1, '#6ce5ff');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      [[0.12, 0.08, 120], [0.88, 0.15, 140], [0.1, 0.55, 160], [0.9, 0.68, 130], [0.22, 0.92, 150]].forEach(([px, py, r]) => {
+        const g = ctx.createRadialGradient(w * px, h * py, 0, w * px, h * py, r);
+        g.addColorStop(0, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w * px, h * py, r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    } else if (!state.customBg && st.deco === 'strawberry') {
+      ctx.fillStyle = '#ffeaf3'; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.fillStyle = 'rgba(255, 158, 198, 0.22)';
+      for (let x = 0; x < w; x += 88) ctx.fillRect(x, 0, 44, h);
+      for (let y = 0; y < h; y += 88) ctx.fillRect(0, y, w, 44);
+      ctx.restore();
+    } else if (!state.customBg && st.deco === 'pixel') {
+      ctx.fillStyle = '#190f30'; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.fillStyle = 'rgba(99, 245, 255, 0.08)';
+      for (let y = 16; y < h; y += 32) for (let x = 16; x < w; x += 32) ctx.fillRect(x, y, 5, 5);
+      ctx.strokeStyle = '#63f5ff'; ctx.lineWidth = 8; ctx.strokeRect(24, 24, w - 48, h - 48);
+      ctx.strokeStyle = '#ff66c4'; ctx.lineWidth = 4; ctx.strokeRect(38, 38, w - 76, h - 76);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = bgColor; ctx.fillRect(0, 0, w, h);
+    }
+    if (['cream', 'newspaper', 'scrapbook', 'polaroid'].includes(st.deco)) {
+      ctx.save(); ctx.globalAlpha = st.deco === 'newspaper' ? 0.08 : 0.045;
+      ctx.fillStyle = getGrainPattern(); ctx.fillRect(0, 0, w, h); ctx.restore();
+    }
+  }
+
+  function drawStyleDecorations(st, w, h, lay) {
+    ctx.save();
+    if (st.deco === 'film') {
+      ctx.fillStyle = '#f2eee6';
+      for (let y = 44; y < h - 44; y += 88) {
+        drawRoundedRectPath(ctx, 26, y, 30, 44, 6); ctx.fill();
+        drawRoundedRectPath(ctx, w - 56, y, 30, 44, 6); ctx.fill();
+      }
+      ctx.fillStyle = '#ff8a4c'; ctx.font = '700 20px "Consolas", monospace'; ctx.textAlign = 'center';
+      ctx.fillText('KODAK 400', w / 2, 54);
+    } else if (st.deco === 'newspaper') {
+      ctx.strokeStyle = '#2a2722'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(lay.padX, 64); ctx.lineTo(w - lay.padX, 64); ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lay.padX, 74); ctx.lineTo(w - lay.padX, 74); ctx.stroke();
+      ctx.fillStyle = '#2a2722'; ctx.font = '700 22px Georgia, serif';
+      ctx.textAlign = 'left'; ctx.fillText('VOL. 2026 · NO. 04', lay.padX, 50);
+      ctx.textAlign = 'right'; ctx.fillText('EXTRA EDITION', w - lay.padX, 50);
+    } else if (st.deco === 'y2k') {
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, '#4f6bff'); g.addColorStop(1, '#ff77c8');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, 52);
+      ctx.fillStyle = '#fff'; ctx.font = '700 24px "Consolas", monospace';
+      ctx.textAlign = 'left'; ctx.fillText('★ SNAP_BOOTH_2000.EXE', 24, 34);
+      ctx.textAlign = 'right'; ctx.fillText('[ _ ] [ □ ] [ × ]', w - 22, 34);
+    } else if (st.deco === 'pixel') {
+      ctx.fillStyle = '#ffe066'; ctx.font = '700 24px "Consolas", monospace';
+      ctx.textAlign = 'left'; ctx.fillText('1UP  009980', 62, 76);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#ff77cc'; ctx.fillText('♥♥♥  STAGE 4', w - 62, 76);
+    } else if (st.deco === 'doodle') {
+      ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(62, 56, 20, 0, Math.PI * 1.6); ctx.stroke();
+      ctx.strokeStyle = '#3b82f6';
+      ctx.beginPath(); ctx.moveTo(w - 90, 44); ctx.lineTo(w - 50, 68);
+      ctx.moveTo(w - 50, 44); ctx.lineTo(w - 90, 68); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPhotoCell(img, x, y, w, h, slotIdx, st) {
+    ctx.save();
+    if (st.deco === 'scrapbook') {
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate(slotIdx % 2 === 0 ? -0.022 : 0.022);
+      ctx.translate(-(x + w / 2), -(y + h / 2));
+      ctx.fillStyle = '#fffdf9'; ctx.shadowColor = 'rgba(40,25,10,0.22)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+      ctx.fillRect(x - 12, y - 12, w + 24, h + 24);
+      ctx.shadowColor = 'transparent';
+    }
+
+    drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+    ctx.save(); ctx.clip();
+
+    if (img) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const scale = Math.max(w / iw, h / ih);
+      const dw = iw * scale, dh = ih * scale;
+      const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+      const bw = isSlotBW(slotIdx);
+
+      ctx.filter = buildFilterString(bw);
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.filter = 'none';
+
+      // Soft skin beauty glow (screen-blended blurred layer)
+      if (state.adjust.glow > 0) {
+        ctx.save();
+        ctx.globalAlpha = state.adjust.glow / 140;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.filter = 'blur(12px) brightness(1.08)';
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.filter = 'none';
+        ctx.restore();
+      }
+
+      const fObj = getFilterObj();
+      if (!bw && fObj.tint) { ctx.fillStyle = fObj.tint; ctx.fillRect(x, y, w, h); }
+      if (state.adjust.grain > 0) {
+        ctx.save(); ctx.globalAlpha = state.adjust.grain / 220; ctx.globalCompositeOperation = 'overlay';
+        ctx.fillStyle = getGrainPattern(); ctx.fillRect(x, y, w, h); ctx.restore();
+      }
+      if (state.adjust.vignette > 0) {
+        const vig = ctx.createRadialGradient(x + w / 2, y + h / 2, Math.min(w, h) * 0.28, x + w / 2, y + h / 2, Math.max(w, h) * 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, `rgba(0,0,0,${state.adjust.vignette / 115})`);
+        ctx.fillStyle = vig; ctx.fillRect(x, y, w, h);
+      }
+      if (state.showDate && state.dateFmt === 'film' && slotIdx === getLayout().slots - 1) {
+        ctx.font = '700 32px "Consolas", monospace'; ctx.fillStyle = '#ff6b2b';
+        ctx.shadowColor = 'rgba(255, 80, 0, 0.8)'; ctx.shadowBlur = 8; ctx.textAlign = 'right';
+        ctx.fillText(formatDate('film'), x + w - 26, y + h - 24); ctx.shadowBlur = 0;
+      }
+    } else {
+      const darkBg = ['noir', 'film', 'pixel'].includes(st.deco);
+      ctx.fillStyle = darkBg ? '#232630' : '#ece9e2'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = darkBg ? '#888f9e' : '#8b857b';
+      ctx.font = '700 38px "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(`0${slotIdx + 1}`, x + w / 2, y + h / 2 + 12);
+    }
+    ctx.restore();
+
+    if (st.deco === 'strawberry') {
+      drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.stroke();
+      drawRoundedRectPath(ctx, x - 6, y - 6, w + 12, h + 12, state.radius + 4);
+      ctx.strokeStyle = '#ff8ec2'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]);
+    } else if (st.deco === 'doodle') {
+      drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+      ctx.strokeStyle = slotIdx % 2 === 0 ? '#ff6b81' : '#3b82f6'; ctx.lineWidth = 7; ctx.stroke();
+    } else if (st.deco === 'y2k') {
+      drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.stroke();
+      drawRoundedRectPath(ctx, x - 4, y - 4, w + 8, h + 8, state.radius + 2);
+      ctx.strokeStyle = '#6c7dff'; ctx.lineWidth = 3; ctx.stroke();
+    } else if (st.deco === 'pixel') {
+      ctx.strokeStyle = '#63f5ff'; ctx.lineWidth = 6; ctx.strokeRect(x, y, w, h);
+    } else if (st.deco === 'polaroid') {
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+    } else if (st.deco === 'glow') {
+      drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8; ctx.stroke();
+    } else if (st.deco === 'scrapbook') {
+      ctx.save(); ctx.translate(x + w / 2, y - 6); ctx.rotate(slotIdx % 2 === 0 ? -0.06 : 0.05);
+      ctx.fillStyle = slotIdx % 2 === 0 ? 'rgba(255, 198, 178, 0.84)' : 'rgba(186, 224, 210, 0.84)';
+      ctx.fillRect(-75, -18, 150, 36); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawFooterBranding(st, w, h, lay) {
+    ctx.save();
+    const footerTop = h - lay.padBottom;
+    const centerY = footerTop + lay.padBottom * 0.44;
+
+    let textColor = st.text, subColor = st.subText;
+    if (state.customBg) {
+      const hex = state.customBg.replace('#', '');
+      const lum = 0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16);
+      textColor = lum > 145 ? '#171717' : '#f5f7fb';
+      subColor = lum > 145 ? '#6d6d6d' : '#aeb7c9';
+    }
+
+    const fontFam = getFontFamily(state.font);
+    const hasCornerQr = state.printQrOnStrip && Boolean(state.lastShareUrl);
+    const textX = hasCornerQr ? lay.padX + 10 : w / 2;
+    ctx.textAlign = hasCornerQr ? 'left' : 'center';
+
+    ctx.fillStyle = textColor;
+    ctx.font = `800 ${st.deco === 'polaroid' ? 54 : 46}px ${fontFam}`;
+    ctx.fillText(state.title || '', textX, centerY);
+
+    if (state.sub) {
+      ctx.fillStyle = subColor;
+      ctx.font = `600 23px ${fontFam}`;
+      ctx.fillText(state.sub, textX, centerY + 44);
+    }
+    if (state.showDate) {
+      ctx.fillStyle = state.dateFmt === 'film' ? '#ff7c3a' : subColor;
+      ctx.font = `700 22px ${state.dateFmt === 'film' ? '"Consolas", monospace' : fontFam}`;
+      ctx.fillText(formatDate(state.dateFmt), textX, centerY + 84);
+    }
+
+    // Print authentic Korean photo booth QR code at bottom-right corner
+    if (hasCornerQr) {
+      try {
+        const qrSize = 148;
+        const qx = w - lay.padX - qrSize;
+        const qy = footerTop + (lay.padBottom - qrSize) / 2 - 4;
+        QRGen.drawToCanvas(ctx, state.lastShareUrl, qx, qy, qrSize, '#171717', '#ffffff');
+      } catch (_) {}
+    } else {
+      if (st.deco === 'strawberry') {
+        ctx.font = '38px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🎀', lay.padX + 26, centerY + 8);
+        ctx.fillText('🍓', w - lay.padX - 26, centerY + 8);
+      } else if (st.deco === 'y2k') {
+        ctx.fillStyle = '#4f6bff'; ctx.font = '44px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✦', lay.padX + 28, centerY + 10);
+        ctx.fillText('✦', w - lay.padX - 28, centerY + 10);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawStrokes() {
+    state.strokes.forEach(s => {
+      if (s.points.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.size * 2.2;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (s.glow) { ctx.shadowColor = s.color; ctx.shadowBlur = s.size * 2.4; }
+      ctx.beginPath(); ctx.moveTo(s.points[0].x, s.points[0].y);
+      for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x, s.points[i].y);
+      ctx.stroke(); ctx.restore();
+    });
+  }
+
+  function drawStickers(showSelection = true) {
+    state.stickers.forEach(st => {
+      ctx.save();
+      ctx.translate(st.x, st.y); ctx.rotate((st.rot * Math.PI) / 180);
+      const scale = st.size / 100; ctx.scale(scale, scale);
+
+      if (st.type === 'emoji') {
+        ctx.font = '110px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(st.val, 0, 0);
+      } else {
+        ctx.font = '900 40px "PingFang TC", "Microsoft JhengHei", sans-serif';
+        const bw = ctx.measureText(st.val).width + 52, bh = 72;
+        drawRoundedRectPath(ctx, -bw / 2, -bh / 2, bw, bh, 36);
+        ctx.fillStyle = st.bg; ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 12; ctx.fill();
+        ctx.shadowBlur = 0; ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.fillStyle = st.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(st.val, 0, 2);
+      }
+      if (showSelection && st.id === state.selectedStickerId) {
+        ctx.strokeStyle = '#171717'; ctx.lineWidth = 4 / scale;
+        ctx.setLineDash([10 / scale, 8 / scale]); ctx.strokeRect(-72, -62, 144, 124); ctx.setLineDash([]);
+      }
+      ctx.restore();
+    });
+  }
+
+  function renderCanvas(forExport = false) {
+    const { w, h, lay } = getCanvasDimensions();
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const st = getStyle();
+    drawStyleBackground(st, w, h);
+    drawStyleDecorations(st, w, h, lay);
+
+    let idx = 0;
+    for (let r = 0; r < lay.rows; r++) {
+      for (let c = 0; c < lay.cols; c++) {
+        const x = lay.padX + c * (lay.cellW + state.gap);
+        const y = lay.padTop + r * (lay.cellH + state.gap);
+        drawPhotoCell(state.photos[idx] || null, x, y, lay.cellW, lay.cellH, idx, st);
+        idx++;
+      }
+    }
+    drawFooterBranding(st, w, h, lay);
+    drawStrokes();
+    drawStickers(!forExport);
+
+    document.getElementById('activeStyleBadge').textContent = st.name;
+    document.getElementById('activeLayoutBadge').textContent = lay.name;
+    document.getElementById('canvasSizeInfo').textContent = `${w} × ${h} px`;
+  }
+
+  /* ================= CAMERA + TIMELAPSE RECORDING ================= */
+
+  let timelapseTimer = null;
+
+  function captureTimelapseSnapshot() {
+    if (!state.stream || !video.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = 480; c.height = 360;
+    const g = c.getContext('2d');
+    if (state.mirrored) { g.translate(480, 0); g.scale(-1, 1); }
+    g.filter = buildFilterString(false);
+    g.drawImage(video, 0, 0, 480, 360);
+    g.filter = 'none';
+    state.timelapseFrames.push(c);
+    if (state.timelapseFrames.length > 48) state.timelapseFrames.shift();
+    timelapseCountLabel.textContent = `花絮側錄：${state.timelapseFrames.length} 格`;
+  }
+
+  function startTimelapseCapture() {
+    clearInterval(timelapseTimer);
+    camDot.classList.remove('live');
+    camDot.classList.add('rec');
+    camStatusText.textContent = '拍攝與花絮側錄中';
+    captureTimelapseSnapshot();
+    timelapseTimer = setInterval(captureTimelapseSnapshot, 320);
+  }
+
+  function stopTimelapseCapture() {
+    clearInterval(timelapseTimer);
+    timelapseTimer = null;
+    if (state.stream) {
+      camDot.classList.remove('rec');
+      camDot.classList.add('live');
+      camStatusText.textContent = '鏡頭已就緒';
+    }
+  }
+
+  async function startCamera() {
+    if (state.stream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('目前環境不支援鏡頭，請直接從相簿選照片');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' },
+        audio: false
+      });
+      state.stream = stream;
+      video.srcObject = stream;
+      video.style.display = 'block';
+      camPlaceholder.style.display = 'none';
+      camDot.classList.add('live');
+      camStatusText.textContent = '鏡頭已就緒';
+      btnToggleCam.textContent = '關閉鏡頭';
+      btnAutoShoot.disabled = false;
+      btnSingleShoot.disabled = false;
+      updateVideoFilterPreview();
+      showToast('鏡頭已開啟，按下中央紅色快門即可開拍');
+    } catch (_) {
+      showToast('無法開啟鏡頭，請確認相機權限或改用相簿上傳');
+    }
+  }
+
+  function stopCamera() {
+    stopTimelapseCapture();
+    if (!state.stream) return;
+    state.stream.getTracks().forEach(t => t.stop());
+    state.stream = null;
+    video.srcObject = null;
+    video.style.display = 'none';
+    camPlaceholder.style.display = 'block';
+    camDot.classList.remove('live', 'rec');
+    camStatusText.textContent = '準備就緒';
+    btnToggleCam.textContent = '開啟鏡頭';
+    btnAutoShoot.disabled = true;
+    btnSingleShoot.disabled = true;
+  }
+
+  const updateVideoFilterPreview = () => { video.style.filter = buildFilterString(false); };
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  const triggerFlash = () => {
+    flashOverlay.classList.add('flash');
+    requestAnimationFrame(() => requestAnimationFrame(() => flashOverlay.classList.remove('flash')));
+  };
+
+  function captureFrameFromVideo() {
+    const off = document.createElement('canvas');
+    off.width = video.videoWidth || 1280;
+    off.height = video.videoHeight || 960;
+    const octx = off.getContext('2d');
+    if (state.mirrored) { octx.translate(off.width, 0); octx.scale(-1, 1); }
+    octx.drawImage(video, 0, 0, off.width, off.height);
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = off.toDataURL('image/jpeg', 0.94);
+    });
+  }
+
+  async function runCountdown() {
+    const sec = state.timerSec;
+    if (sec <= 0) return;
+    countdownOverlay.classList.add('show');
+    for (let i = sec; i >= 1; i--) {
+      countdownOverlay.textContent = String(i);
+      playBeep(i === 1);
+      await sleep(900);
+    }
+    countdownOverlay.classList.remove('show');
+  }
+
+  async function autoShootAll() {
+    if (!state.stream || state.isShooting) return;
+    state.isShooting = true;
+    btnAutoShoot.disabled = true;
+    btnSingleShoot.disabled = true;
+    state.timelapseFrames = [];
+    startTimelapseCapture();
+
+    const layoutSlots = getLayout().slots;
+    const totalShots = state.shootMode === 'pick8' ? Math.max(8, layoutSlots * 2) : layoutSlots;
+    if (state.shootMode === 'pick8') state.shotPool = [];
+
+    shutterLabel.textContent = `連拍中 (0/${totalShots})`;
+    try {
+      for (let i = 0; i < totalShots; i++) {
+        vfSlotProgress.textContent = `拍攝第 ${i + 1} / ${totalShots} 張`;
+        await runCountdown();
+        playShutter();
+        triggerFlash();
+        const img = await captureFrameFromVideo();
+        if (state.shootMode === 'pick8') {
+          state.shotPool.push(img);
+          if (i < layoutSlots) state.photos[i] = img;
+        } else {
+          state.photos[i] = img;
+        }
+        shutterLabel.textContent = `連拍中 (${i + 1}/${totalShots})`;
+        renderSlotsUI();
+        renderCanvas();
+        if (i < totalShots - 1) await sleep(600);
+      }
+
+      if (state.shootMode === 'pick8') {
+        showToast(`拍完 ${totalShots} 張！可在下方照片池挑最滿意的 ${layoutSlots} 張，或直接前往編輯`);
+      } else {
+        showToast('連拍完成！正在前往選擇風格與 GIF');
+        await sleep(500);
+        switchView('editor');
+      }
+    } finally {
+      stopTimelapseCapture();
+      state.isShooting = false;
+      btnAutoShoot.disabled = !state.stream;
+      btnSingleShoot.disabled = !state.stream;
+      shutterLabel.textContent = state.shootMode === 'pick8' ? '連拍 8 張精選' : '自動連拍全部';
+      renderSlotsUI();
+    }
+  }
+
+  async function singleShootCurrent() {
+    if (!state.stream || state.isShooting) return;
+    state.isShooting = true;
+    btnAutoShoot.disabled = true;
+    btnSingleShoot.disabled = true;
+    startTimelapseCapture();
+    try {
+      await runCountdown();
+      playShutter();
+      triggerFlash();
+      state.photos[state.selectedSlot] = await captureFrameFromVideo();
+      state.selectedSlot = (state.selectedSlot + 1) % getLayout().slots;
+      renderSlotsUI();
+      renderCanvas();
+    } finally {
+      stopTimelapseCapture();
+      state.isShooting = false;
+      btnAutoShoot.disabled = !state.stream;
+      btnSingleShoot.disabled = !state.stream;
+    }
+  }
+
+  /* ================= GIF BUILDER ================= */
+
+  async function buildGif(silent = false) {
+    const w = 480, h = 360;
+    const work = document.createElement('canvas');
+    work.width = w; work.height = h;
+    const g = work.getContext('2d', { willReadFrequently: true });
+
+    const framesRGBA = [];
+    const useTimelapse = state.gifType === 'timelapse' && state.timelapseFrames.length >= 2;
+
+    if (useTimelapse) {
+      for (const frameCanvas of state.timelapseFrames) {
+        g.clearRect(0, 0, w, h);
+        g.drawImage(frameCanvas, 0, 0, w, h);
+        framesRGBA.push(g.getImageData(0, 0, w, h).data);
+      }
+    } else {
+      const total = getLayout().slots;
+      const validPhotos = [];
+      for (let i = 0; i < total; i++) {
+        if (state.photos[i]) validPhotos.push({ img: state.photos[i], idx: i });
+      }
+      if (!validPhotos.length) {
+        if (!silent) showToast('請先拍攝或載入照片再生成 GIF');
+        return null;
+      }
+      for (const { img, idx } of validPhotos) {
+        g.fillStyle = '#171717';
+        g.fillRect(0, 0, w, h);
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const sc = Math.max(w / iw, h / ih);
+        const dw = iw * sc, dh = ih * sc;
+        g.filter = buildFilterString(isSlotBW(idx));
+        g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        g.filter = 'none';
+        // Subtle frame number stamp
+        g.fillStyle = 'rgba(255,255,255,0.82)';
+        g.font = '700 18px "Consolas", monospace';
+        g.fillText(`0${idx + 1} / ${state.title}`, 16, h - 16);
+        framesRGBA.push(g.getImageData(0, 0, w, h).data);
+      }
+    }
+
+    const delay = useTimelapse ? Math.min(260, state.gifSpeedMs) : state.gifSpeedMs;
+    const blob = GifEncoder.encode(framesRGBA, w, h, delay);
+    state.gifBlob = blob;
+
+    state.gifDataUrl = await new Promise(resolve => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.readAsDataURL(blob);
+    });
+
+    const box = document.getElementById('gifPreviewBox');
+    box.innerHTML = '';
+    const imgEl = document.createElement('img');
+    imgEl.src = state.gifDataUrl;
+    imgEl.alt = '動態 GIF 預覽';
+    box.appendChild(imgEl);
+    document.getElementById('btnDownloadGif').disabled = false;
+
+    if (!silent) showToast(`已生成動態 GIF（${framesRGBA.length} 格，${Math.round(blob.size / 1024)} KB）`);
+    return state.gifDataUrl;
+  }
+
+  /* ================= QR CODE SHARE (LOCAL SERVER) ================= */
+
+  function renderModalQr(url) {
+    const qCanvas = document.getElementById('qrModalCanvas');
+    const qctx = qCanvas.getContext('2d');
+    QRGen.drawToCanvas(qctx, url, 0, 0, qCanvas.width, '#171717', '#ffffff');
+    document.getElementById('qrUrlText').textContent = url;
+    document.getElementById('qrOpenLink').href = url;
+    state.lastShareUrl = url;
+    if (state.printQrOnStrip) renderCanvas();
+  }
+
+  async function shareViaQrCode() {
+    if (location.protocol === 'file:') {
+      showToast('請雙擊 snap-booth 資料夾內的 start.bat 啟動伺服器，才能讓朋友手機掃 QR Code 領圖！');
+      return;
+    }
+
+    const btn = document.getElementById('btnShareQr');
+    btn.disabled = true;
+    btn.textContent = '正在產生照片、GIF 與 QR Code...';
+
+    try {
+      // Auto-build GIF if not built yet
+      const gifDataUrl = state.gifDataUrl || await buildGif(true);
+
+      // First render strip (if we already have a share URL it's fine, otherwise upload first then re-render)
+      renderCanvas(true);
+      const photoDataUrl = canvas.toDataURL('image/png');
+      renderCanvas(false);
+
+      const res = await fetch('/api/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: state.title,
+          photoDataUrl,
+          gifDataUrl
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '分享失敗');
+
+      state.lastShareId = data.id;
+      state.serverIps = data.ips || [];
+
+      // Populate IP selector if multiple LAN adapters exist
+      const ipSel = document.getElementById('qrIpSelect');
+      if (state.serverIps.length > 1) {
+        ipSel.innerHTML = '';
+        state.serverIps.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = `http://${item.address}:${location.port || 8795}${data.sharePath}`;
+          opt.textContent = `區網介面：${item.name} (${item.address})`;
+          ipSel.appendChild(opt);
+        });
+        ipSel.style.display = 'block';
+      } else {
+        ipSel.style.display = 'none';
+      }
+
+      // If accessed via public HTTPS tunnel (e.g. lhr.life), use current origin; else use LAN IP
+      const isPublicHost = !['127.0.0.1', 'localhost'].includes(location.hostname);
+      const bestUrl = isPublicHost ? `${location.origin}${data.sharePath}` : data.shareUrl;
+
+      renderModalQr(bestUrl);
+      document.getElementById('qrModal').classList.add('show');
+    } catch (err) {
+      showToast('產生 QR Code 失敗：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '產生 QR Code 給朋友掃碼下載（含 GIF）';
+    }
+  }
+
+  /* ================= SAMPLE PHOTOS ================= */
+
+  function generateSamplePhoto(idx) {
+    const scenes = [
+      { c1: '#e6d5c3', c2: '#cfa88e', sun: '#fff4e6', tag: 'FRAME 01 · WARM SUNLIGHT' },
+      { c1: '#c8d7e6', c2: '#8ea8c3', sun: '#f2f7fc', tag: 'FRAME 02 · BLUE HOUR' },
+      { c1: '#d9d3c7', c2: '#9c9284', sun: '#f7f5f0', tag: 'FRAME 03 · STUDIO GRAY' },
+      { c1: '#e8cfd6', c2: '#c595a5', sun: '#fff5f8', tag: 'FRAME 04 · SOFT ROSE' }
+    ];
+    const s = scenes[idx % scenes.length];
+    const c = document.createElement('canvas');
+    c.width = 960; c.height = 720;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 960, 720);
+    bg.addColorStop(0, s.c1); bg.addColorStop(1, s.c2);
+    g.fillStyle = bg; g.fillRect(0, 0, 960, 720);
+    g.fillStyle = s.sun; g.globalAlpha = 0.45;
+    g.beginPath(); g.moveTo(120 + idx * 40, 0); g.lineTo(540 + idx * 30, 0);
+    g.lineTo(420 + idx * 30, 720); g.lineTo(0 + idx * 40, 720); g.closePath(); g.fill();
+    g.globalAlpha = 0.22; g.fillStyle = '#171717';
+    g.beginPath(); g.arc(480, 320, 120, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(480, 680, 220, 210, 0, Math.PI, 0); g.fill();
+    g.globalAlpha = 0.78; g.fillStyle = '#ffffff'; g.font = '600 26px "Consolas", monospace';
+    g.fillText(s.tag, 44, 668);
+
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = c.toDataURL('image/jpeg', 0.92);
+    });
+  }
+
+  async function fillSamplePhotos(goEditor = false) {
+    state.photos = await Promise.all([0, 1, 2, 3].map(i => generateSamplePhoto(i)));
+    renderSlotsUI();
+    renderCanvas();
+    showToast('已填入範例照');
+    if (goEditor) switchView('editor');
+  }
+
+  /* ================= FILE UPLOAD & SLOTS UI ================= */
+
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleMultipleFiles(files) {
+    const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (!arr.length) return;
+    const total = getLayout().slots;
+    let target = state.photos.findIndex((p, i) => i < total && !p);
+    if (target === -1) target = state.selectedSlot;
+
+    for (const file of arr) {
+      const img = await loadImageFile(file);
+      if (target < total) {
+        state.photos[target++] = img;
+      }
+      if (arr.length > total) state.shotPool.push(img);
+    }
+    renderSlotsUI();
+    renderCanvas();
+    showToast(`已載入 ${arr.length} 張照片`);
+  }
+
+  function renderSlotsUI() {
+    const total = getLayout().slots;
+    if (state.selectedSlot >= total) state.selectedSlot = 0;
+
+    let filled = 0;
+    slotsGrid.style.gridTemplateColumns = `repeat(${Math.min(total, 4)}, 1fr)`;
+    slotsGrid.innerHTML = '';
+
+    for (let i = 0; i < total; i++) {
+      const img = state.photos[i];
+      if (img) filled++;
+      const tile = document.createElement('div');
+      tile.className = 'slot-tile' + (i === state.selectedSlot ? ' selected' : '');
+      tile.addEventListener('click', () => { state.selectedSlot = i; renderSlotsUI(); });
+
+      if (img) {
+        const el = document.createElement('img'); el.src = img.src; tile.appendChild(el);
+        const rm = document.createElement('button');
+        rm.className = 'slot-remove'; rm.type = 'button'; rm.textContent = '×';
+        rm.addEventListener('click', e => {
+          e.stopPropagation(); state.photos[i] = null; renderSlotsUI(); renderCanvas();
+        });
+        tile.appendChild(rm);
+      } else {
+        const ph = document.createElement('span'); ph.className = 'slot-placeholder'; ph.textContent = `第 ${i + 1} 格`;
+        tile.appendChild(ph);
+      }
+      const badge = document.createElement('span'); badge.className = 'slot-badge'; badge.textContent = `0${i + 1}`;
+      tile.appendChild(badge);
+      slotsGrid.appendChild(tile);
+    }
+
+    slotCountLabel.textContent = `${filled} / ${total} 張`;
+    if (!state.isShooting) vfSlotProgress.textContent = `第 ${state.selectedSlot + 1} / ${total} 格`;
+
+    // Render pick-from-8 shot pool if available
+    if (state.shotPool.length > 0) {
+      shotPoolWrap.style.display = 'block';
+      poolCountLabel.textContent = `${state.shotPool.length} 張已拍`;
+      poolGrid.innerHTML = '';
+      state.shotPool.forEach((img, pIdx) => {
+        const pickedSlot = state.photos.slice(0, total).indexOf(img);
+        const tile = document.createElement('div');
+        tile.className = 'slot-tile' + (pickedSlot !== -1 ? ' picked' : '');
+        const el = document.createElement('img'); el.src = img.src; tile.appendChild(el);
+
+        const badge = document.createElement('span');
+        badge.className = 'slot-badge' + (pickedSlot !== -1 ? ' pick-order' : '');
+        badge.textContent = pickedSlot !== -1 ? `入選 #${pickedSlot + 1}` : `拍 ${pIdx + 1}`;
+        tile.appendChild(badge);
+
+        tile.addEventListener('click', () => {
+          if (pickedSlot !== -1) {
+            state.photos[pickedSlot] = null;
+          } else {
+            const emptyIdx = state.photos.slice(0, total).findIndex(x => !x);
+            const dest = emptyIdx !== -1 ? emptyIdx : state.selectedSlot;
+            state.photos[dest] = img;
+            state.selectedSlot = (dest + 1) % total;
+          }
+          renderSlotsUI();
+          renderCanvas();
+        });
+        poolGrid.appendChild(tile);
+      });
+    } else {
+      shotPoolWrap.style.display = 'none';
+    }
+  }
+
+  /* ================= INTERACTIVE CANVAS ================= */
+
+  let draggingSticker = null, dragOffset = { x: 0, y: 0 }, activeStroke = null;
+  function getCanvasCoords(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return { x: ((cx - rect.left) / rect.width) * canvas.width, y: ((cy - rect.top) / rect.height) * canvas.height };
+  }
+  function hitTestSticker(pt) {
+    for (let i = state.stickers.length - 1; i >= 0; i--) {
+      const s = state.stickers[i];
+      if (Math.hypot(pt.x - s.x, pt.y - s.y) <= 75 * (s.size / 100)) return s;
+    }
+    return null;
+  }
+  function updateStickerSelectionUI() {
+    const bar = document.getElementById('selectedStickerBar');
+    const st = state.stickers.find(s => s.id === state.selectedStickerId);
+    if (!st) { bar.classList.remove('show'); return; }
+    bar.classList.add('show');
+    document.getElementById('rangeStickerSize').value = st.size;
+    document.getElementById('valStickerSize').textContent = `${st.size}%`;
+    document.getElementById('rangeStickerRot').value = st.rot;
+    document.getElementById('valStickerRot').textContent = `${st.rot}°`;
+  }
+  function onPointerDown(e) {
+    e.preventDefault();
+    const pt = getCanvasCoords(e);
+    if (state.drawMode) {
+      activeStroke = { color: state.brushColor, size: state.brushSize, glow: state.brushGlow, points: [pt] };
+      state.strokes.push(activeStroke); renderCanvas(); return;
+    }
+    const hit = hitTestSticker(pt);
+    if (hit) {
+      state.selectedStickerId = hit.id; draggingSticker = hit;
+      dragOffset = { x: pt.x - hit.x, y: pt.y - hit.y };
+      state.stickers = state.stickers.filter(s => s.id !== hit.id); state.stickers.push(hit);
+      updateStickerSelectionUI(); renderCanvas();
+    } else if (state.selectedStickerId !== null) {
+      state.selectedStickerId = null; updateStickerSelectionUI(); renderCanvas();
+    }
+  }
+  function onPointerMove(e) {
+    if (!draggingSticker && !activeStroke) return;
+    e.preventDefault();
+    const pt = getCanvasCoords(e);
+    if (activeStroke) { activeStroke.points.push(pt); renderCanvas(); return; }
+    if (draggingSticker) { draggingSticker.x = pt.x - dragOffset.x; draggingSticker.y = pt.y - dragOffset.y; renderCanvas(); }
+  }
+  function onPointerUp() { draggingSticker = null; activeStroke = null; }
+
+  canvas.addEventListener('mousedown', onPointerDown);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerUp);
+  canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+  window.addEventListener('touchmove', onPointerMove, { passive: false });
+  window.addEventListener('touchend', onPointerUp);
+
+  /* ================= SYNC & BUILD UI ================= */
+
+  function setLayout(layoutId) {
+    state.layoutId = layoutId; syncControlsFromState(); renderSlotsUI(); renderCanvas();
+  }
+  function applyStylePreset(styleId) {
+    const st = STYLES.find(s => s.id === styleId);
+    if (!st) return;
+    state.styleId = st.id; state.customBg = null; state.filterId = st.filter;
+    state.radius = st.radius; state.gap = st.gap; state.font = st.font;
+    state.title = st.title; state.sub = st.sub; state.dateFmt = st.dateFmt;
+    state.adjust = { glow: state.adjust.glow, bright: 100, contrast: 100, saturate: 100, grain: st.grain, vignette: st.vignette };
+    syncControlsFromState(); updateVideoFilterPreview(); renderCanvas();
+  }
+  function syncControlsFromState() {
+    document.querySelectorAll('.style-card').forEach(el => el.classList.toggle('active', el.dataset.id === state.styleId));
+    document.querySelectorAll('.layout-card').forEach(el => el.classList.toggle('active', el.dataset.id === state.layoutId));
+    document.querySelectorAll('#boothLayoutSeg .seg-btn').forEach(el => el.classList.toggle('active', el.dataset.layout === state.layoutId));
+    document.querySelectorAll('.filter-card').forEach(el => el.classList.toggle('active', el.dataset.id === state.filterId));
+    document.querySelectorAll('#quickFilterRow .chip').forEach(el => el.classList.toggle('active', el.dataset.id === state.filterId));
+    document.querySelectorAll('#splitModeGrid .choice-card').forEach(el => el.classList.toggle('active', el.dataset.split === state.splitMode));
+
+    document.getElementById('rangeRadius').value = state.radius; document.getElementById('valRadius').textContent = `${state.radius} px`;
+    document.getElementById('rangeGap').value = state.gap; document.getElementById('valGap').textContent = `${state.gap} px`;
+    document.getElementById('rangeGlow').value = state.adjust.glow; document.getElementById('valGlow').textContent = `${state.adjust.glow}%`;
+    document.getElementById('rangeBright').value = state.adjust.bright; document.getElementById('valBright').textContent = `${state.adjust.bright}%`;
+    document.getElementById('rangeContrast').value = state.adjust.contrast; document.getElementById('valContrast').textContent = `${state.adjust.contrast}%`;
+    document.getElementById('rangeSaturate').value = state.adjust.saturate; document.getElementById('valSaturate').textContent = `${state.adjust.saturate}%`;
+    document.getElementById('rangeGrain').value = state.adjust.grain; document.getElementById('valGrain').textContent = `${state.adjust.grain}%`;
+    document.getElementById('rangeVignette').value = state.adjust.vignette; document.getElementById('valVignette').textContent = `${state.adjust.vignette}%`;
+
+    document.getElementById('inputTitle').value = state.title;
+    document.getElementById('inputSub').value = state.sub;
+    document.getElementById('selectFont').value = state.font;
+    document.getElementById('selectDateFmt').value = state.dateFmt;
+
+    const activeColor = state.customBg || getStyle().bg;
+    document.getElementById('customFrameColor').value = activeColor;
+    document.querySelectorAll('#frameColorSwatches .color-dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.color.toLowerCase() === activeColor.toLowerCase());
+    });
+  }
+
+  function setDrawMode(on) {
+    state.drawMode = on; canvas.classList.toggle('draw-mode', on);
+    const b1 = document.getElementById('btnToggleDraw'), b2 = document.getElementById('btnToggleDrawTop');
+    b1.textContent = on ? '結束手繪' : '開啟手繪'; b1.classList.toggle('active', on);
+    b2.textContent = on ? '手繪筆：開' : '手繪筆：關'; b2.classList.toggle('active', on);
+    if (on) { state.selectedStickerId = null; updateStickerSelectionUI(); renderCanvas(); }
+  }
+
+  function downloadResult() {
+    const fmt = document.getElementById('exportFormat').value;
+    renderCanvas(true);
+    const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+    const link = document.createElement('a');
+    link.download = `SnapBooth_${state.styleId}_${state.layoutId}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.${ext}`;
+    link.href = canvas.toDataURL(mime, 0.95);
+    link.click();
+    renderCanvas(false);
+    showToast(`已儲存高畫質拍貼（${ext.toUpperCase()}）`);
+  }
+
+  function buildUI() {
+    const containers = {
+      korean: document.getElementById('styleGridKorean'),
+      retro: document.getElementById('styleGridRetro'),
+      japan: document.getElementById('styleGridJapan')
+    };
+    STYLES.forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'style-card'; btn.dataset.id = st.id;
+      btn.innerHTML = `<div class="style-swatch" style="background:${st.swatchBg};color:${st.swatchText};">${st.swatchLabel}</div><span class="style-name">${st.name}</span><span class="style-desc">${st.desc}</span>`;
+      btn.addEventListener('click', () => applyStylePreset(st.id));
+      containers[st.group].appendChild(btn);
+    });
+
+    const layoutGrid = document.getElementById('layoutGrid');
+    LAYOUTS.forEach(l => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'choice-card layout-card'; btn.dataset.id = l.id;
+      btn.innerHTML = `<span class="lbl">${l.name}</span><span class="sub">${l.sub}</span>`;
+      btn.addEventListener('click', () => setLayout(l.id));
+      layoutGrid.appendChild(btn);
+    });
+
+    const swatchRow = document.getElementById('frameColorSwatches');
+    FRAME_COLORS.forEach(hex => {
+      const dot = document.createElement('button');
+      dot.type = 'button'; dot.className = 'color-dot'; dot.dataset.color = hex; dot.style.background = hex;
+      dot.addEventListener('click', () => { state.customBg = hex; syncControlsFromState(); renderCanvas(); });
+      swatchRow.appendChild(dot);
+    });
+
+    const filterGrid = document.getElementById('filterGrid');
+    const quickFilterRow = document.getElementById('quickFilterRow');
+    FILTERS.forEach(f => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'choice-card filter-card'; btn.dataset.id = f.id;
+      btn.innerHTML = `<span class="lbl">${f.name}</span>`;
+      btn.addEventListener('click', () => { state.filterId = f.id; syncControlsFromState(); updateVideoFilterPreview(); renderCanvas(); });
+      filterGrid.appendChild(btn);
+
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'chip'; chip.dataset.id = f.id; chip.textContent = f.name;
+      chip.addEventListener('click', () => { state.filterId = f.id; syncControlsFromState(); updateVideoFilterPreview(); renderCanvas(); });
+      quickFilterRow.appendChild(chip);
+    });
+
+    const stickerGrid = document.getElementById('stickerGrid');
+    STICKERS.forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'sticker-btn' + (st.type === 'badge' ? ' text-badge' : '');
+      btn.textContent = st.val;
+      if (st.type === 'badge') { btn.style.background = st.bg; btn.style.color = st.fg; }
+      btn.addEventListener('click', () => {
+        if (state.drawMode) setDrawMode(false);
+        const id = Date.now() + Math.random();
+        state.stickers.push({ id, ...st, x: canvas.width * (0.35 + Math.random() * 0.3), y: canvas.height * (0.25 + Math.random() * 0.45), size: 100, rot: Math.round((Math.random() - 0.5) * 18) });
+        state.selectedStickerId = id; updateStickerSelectionUI(); renderCanvas();
+      });
+      stickerGrid.appendChild(btn);
+    });
+
+    const brushRow = document.getElementById('brushColors');
+    BRUSH_COLORS.forEach(hex => {
+      const dot = document.createElement('button');
+      dot.type = 'button'; dot.className = 'color-dot' + (hex === state.brushColor ? ' active' : '');
+      dot.style.background = hex;
+      dot.addEventListener('click', () => {
+        state.brushColor = hex;
+        brushRow.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+      });
+      brushRow.appendChild(dot);
+    });
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.step-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('btnNextTop').addEventListener('click', () => state.view === 'booth' ? switchView('editor') : downloadResult());
+    document.getElementById('btnGoEditor').addEventListener('click', () => switchView('editor'));
+    document.getElementById('btnBackToBooth').addEventListener('click', () => switchView('booth'));
+    document.getElementById('btnDemoTop').addEventListener('click', () => fillSamplePhotos(true));
+    document.getElementById('btnDemoInline').addEventListener('click', () => fillSamplePhotos(false));
+
+    document.querySelectorAll('#boothLayoutSeg .seg-btn').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
+    document.querySelectorAll('#shootModeSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.shootMode = b.dataset.mode;
+        document.querySelectorAll('#shootModeSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+        shutterLabel.textContent = state.shootMode === 'pick8' ? '連拍 8 張精選' : '自動連拍全部';
+      });
+    });
+    document.querySelectorAll('#timerSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.timerSec = Number(b.dataset.sec);
+        document.querySelectorAll('#timerSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      });
+    });
+    document.getElementById('btnGridToggle').addEventListener('click', e => {
+      state.showGrid = !state.showGrid; gridGuide.classList.toggle('show', state.showGrid); e.currentTarget.classList.toggle('active', state.showGrid);
+    });
+    document.getElementById('btnMirror').addEventListener('click', e => {
+      state.mirrored = !state.mirrored; video.classList.toggle('mirrored', state.mirrored); e.currentTarget.textContent = state.mirrored ? '鏡像：開' : '鏡像：關';
+    });
+    document.getElementById('btnSound').addEventListener('click', e => {
+      state.soundOn = !state.soundOn; e.currentTarget.textContent = state.soundOn ? '音效：開' : '音效：關';
+    });
+
+    document.getElementById('btnStartCamBig').addEventListener('click', startCamera);
+    btnToggleCam.addEventListener('click', () => state.stream ? stopCamera() : startCamera());
+    btnAutoShoot.addEventListener('click', autoShootAll);
+    btnSingleShoot.addEventListener('click', singleShootCurrent);
+
+    document.getElementById('btnUploadBig').addEventListener('click', () => fileInput.click());
+    document.getElementById('btnUploadDeck').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => { handleMultipleFiles(e.target.files); fileInput.value = ''; });
+    document.getElementById('btnReplaceSlot').addEventListener('click', () => singleFileInput.click());
+    singleFileInput.addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      state.photos[state.selectedSlot] = await loadImageFile(f);
+      singleFileInput.value = ''; renderSlotsUI(); renderCanvas();
+    });
+
+    document.getElementById('btnSwapPrev').addEventListener('click', () => {
+      const i = state.selectedSlot; if (i <= 0) return;
+      [state.photos[i - 1], state.photos[i]] = [state.photos[i], state.photos[i - 1]];
+      state.selectedSlot = i - 1; renderSlotsUI(); renderCanvas();
+    });
+    document.getElementById('btnSwapNext').addEventListener('click', () => {
+      const i = state.selectedSlot; if (i >= getLayout().slots - 1) return;
+      [state.photos[i + 1], state.photos[i]] = [state.photos[i], state.photos[i + 1]];
+      state.selectedSlot = i + 1; renderSlotsUI(); renderCanvas();
+    });
+    document.getElementById('btnClearPhotos').addEventListener('click', () => {
+      state.photos = [null, null, null, null]; state.shotPool = []; state.timelapseFrames = [];
+      state.selectedSlot = 0; timelapseCountLabel.textContent = '花絮側錄：0 格';
+      renderSlotsUI(); renderCanvas(); showToast('已清空照片');
+    });
+
+    document.querySelectorAll('#editorTabs .etab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('#editorTabs .etab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+      });
+    });
+
+    document.getElementById('customFrameColor').addEventListener('input', e => { state.customBg = e.target.value; syncControlsFromState(); renderCanvas(); });
+    document.getElementById('btnResetFrameColor').addEventListener('click', () => { state.customBg = null; syncControlsFromState(); renderCanvas(); });
+    document.getElementById('rangeRadius').addEventListener('input', e => { state.radius = Number(e.target.value); document.getElementById('valRadius').textContent = `${state.radius} px`; renderCanvas(); });
+    document.getElementById('rangeGap').addEventListener('input', e => { state.gap = Number(e.target.value); document.getElementById('valGap').textContent = `${state.gap} px`; renderCanvas(); });
+
+    document.querySelectorAll('#splitModeGrid .choice-card').forEach(b => {
+      b.addEventListener('click', () => { state.splitMode = b.dataset.split; syncControlsFromState(); renderCanvas(); });
+    });
+
+    const bindAdj = (id, key, valId) => {
+      document.getElementById(id).addEventListener('input', e => {
+        state.adjust[key] = Number(e.target.value);
+        document.getElementById(valId).textContent = `${state.adjust[key]}%`;
+        updateVideoFilterPreview(); renderCanvas();
+      });
+    };
+    bindAdj('rangeGlow', 'glow', 'valGlow');
+    bindAdj('rangeBright', 'bright', 'valBright');
+    bindAdj('rangeContrast', 'contrast', 'valContrast');
+    bindAdj('rangeSaturate', 'saturate', 'valSaturate');
+    bindAdj('rangeGrain', 'grain', 'valGrain');
+    bindAdj('rangeVignette', 'vignette', 'valVignette');
+    document.getElementById('btnResetAdjust').addEventListener('click', () => {
+      state.adjust = { glow: 0, bright: 100, contrast: 100, saturate: 100, grain: 0, vignette: 0 };
+      state.splitMode = 'none'; syncControlsFromState(); updateVideoFilterPreview(); renderCanvas();
+    });
+
+    document.getElementById('btnClearStickers').addEventListener('click', () => { state.stickers = []; state.selectedStickerId = null; updateStickerSelectionUI(); renderCanvas(); });
+    document.getElementById('btnDeleteSelectedSticker').addEventListener('click', () => {
+      state.stickers = state.stickers.filter(s => s.id !== state.selectedStickerId);
+      state.selectedStickerId = null; updateStickerSelectionUI(); renderCanvas();
+    });
+    document.getElementById('rangeStickerSize').addEventListener('input', e => {
+      const st = state.stickers.find(s => s.id === state.selectedStickerId); if (!st) return;
+      st.size = Number(e.target.value); document.getElementById('valStickerSize').textContent = `${st.size}%`; renderCanvas();
+    });
+    document.getElementById('rangeStickerRot').addEventListener('input', e => {
+      const st = state.stickers.find(s => s.id === state.selectedStickerId); if (!st) return;
+      st.rot = Number(e.target.value); document.getElementById('valStickerRot').textContent = `${st.rot}°`; renderCanvas();
+    });
+    document.getElementById('btnToggleDraw').addEventListener('click', () => setDrawMode(!state.drawMode));
+    document.getElementById('btnToggleDrawTop').addEventListener('click', () => setDrawMode(!state.drawMode));
+    document.getElementById('rangeBrushSize').addEventListener('input', e => { state.brushSize = Number(e.target.value); document.getElementById('valBrushSize').textContent = `${state.brushSize} px`; });
+    document.querySelectorAll('#glowSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.brushGlow = b.dataset.glow === '1';
+        document.querySelectorAll('#glowSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      });
+    });
+    document.getElementById('btnUndoDraw').addEventListener('click', () => { state.strokes.pop(); renderCanvas(); });
+    document.getElementById('btnClearDraw').addEventListener('click', () => { state.strokes = []; renderCanvas(); });
+
+    document.getElementById('inputTitle').addEventListener('input', e => { state.title = e.target.value; renderCanvas(); });
+    document.getElementById('inputSub').addEventListener('input', e => { state.sub = e.target.value; renderCanvas(); });
+    document.getElementById('selectFont').addEventListener('change', e => { state.font = e.target.value; renderCanvas(); });
+    document.getElementById('selectDateFmt').addEventListener('change', e => { state.dateFmt = e.target.value; renderCanvas(); });
+    document.querySelectorAll('#dateToggleSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.showDate = b.dataset.show === '1';
+        document.querySelectorAll('#dateToggleSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderCanvas();
+      });
+    });
+    document.querySelectorAll('#printQrSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.printQrOnStrip = b.dataset.qr === '1';
+        document.querySelectorAll('#printQrSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderCanvas();
+      });
+    });
+
+    // GIF controls
+    document.querySelectorAll('#gifTypeSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.gifType = b.dataset.gtype;
+        document.querySelectorAll('#gifTypeSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      });
+    });
+    document.querySelectorAll('#gifSpeedSeg .seg-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.gifSpeedMs = Number(b.dataset.ms);
+        document.querySelectorAll('#gifSpeedSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      });
+    });
+    document.getElementById('btnBuildGif').addEventListener('click', () => buildGif(false));
+    document.getElementById('btnDownloadGif').addEventListener('click', () => {
+      if (!state.gifDataUrl) return;
+      const a = document.createElement('a');
+      a.download = `SnapBooth_${state.gifType}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.gif`;
+      a.href = state.gifDataUrl;
+      a.click();
+      showToast('已下載動態 GIF');
+    });
+
+    // Export & QR Modal
+    document.getElementById('btnDownload').addEventListener('click', downloadResult);
+    document.getElementById('btnShareQr').addEventListener('click', shareViaQrCode);
+    document.getElementById('btnCloseQrModal').addEventListener('click', () => document.getElementById('qrModal').classList.remove('show'));
+    document.getElementById('qrModal').addEventListener('click', e => {
+      if (e.target.id === 'qrModal') document.getElementById('qrModal').classList.remove('show');
+    });
+    document.getElementById('qrIpSelect').addEventListener('change', e => renderModalQr(e.target.value));
+  }
+
+  buildUI();
+  bindEvents();
+  applyStylePreset('minimal-white');
+  renderSlotsUI();
+})();
+</script>
+</body>
+</html>
