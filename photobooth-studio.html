@@ -451,7 +451,7 @@
     min-height: 150px; display: grid; place-items: center; text-align: center;
     color: var(--muted); font-size: 12.5px; margin-bottom: 10px;
   }
-  .gif-preview-box img { max-width: 100%; max-height: 260px; border-radius: 6px; box-shadow: var(--shadow-sm); }
+  .gif-preview-box img { max-width: 100%; max-height: 340px; width: auto; height: auto; border-radius: 6px; box-shadow: var(--shadow-sm); }
 
   .export-bar {
     padding: 14px 16px; border-top: 1px solid var(--line); background: #faf9f6;
@@ -1649,7 +1649,7 @@
   /* ================= DOM ================= */
 
   const canvas = document.getElementById('previewCanvas');
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
   const video = document.getElementById('cameraVideo');
   const camPlaceholder = document.getElementById('cameraPlaceholder');
   const camDot = document.getElementById('camDot');
@@ -2118,7 +2118,36 @@
 
   /* ================= CAMERA + TIMELAPSE RECORDING ================= */
 
+  function renderStripToContext(targetCtx, scale, photosArr, forExport = true) {
+    const { w, h, lay } = getCanvasDimensions();
+    const st = getStyle();
+    const prevCtx = ctx;
+    ctx = targetCtx;
+    try {
+      ctx.save();
+      ctx.scale(scale, scale);
+      drawStyleBackground(st, w, h);
+      drawStyleDecorations(st, w, h, lay);
+      let idx = 0;
+      for (let r = 0; r < lay.rows; r++) {
+        for (let c = 0; c < lay.cols; c++) {
+          const x = lay.padX + c * (lay.cellW + state.gap);
+          const y = lay.padTop + r * (lay.cellH + state.gap);
+          drawPhotoCell(photosArr[idx] || null, x, y, lay.cellW, lay.cellH, idx, st);
+          idx++;
+        }
+      }
+      drawFooterBranding(st, w, h, lay);
+      drawStrokes();
+      drawStickers(!forExport);
+      ctx.restore();
+    } finally {
+      ctx = prevCtx;
+    }
+  }
+
   let timelapseTimer = null;
+  let activeTimelapseShotIdx = 0;
 
   function captureTimelapseSnapshot() {
     if (!state.stream || !video.videoWidth) return;
@@ -2130,11 +2159,9 @@
     if (state.mirrored) { g.translate(w, 0); g.scale(-1, 1); }
     const sc = Math.max(w / vw, h / vh);
     const dw = vw * sc, dh = vh * sc;
-    g.filter = buildFilterString(false);
     g.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    g.filter = 'none';
-    state.timelapseFrames.push(c);
-    if (state.timelapseFrames.length > 48) state.timelapseFrames.shift();
+    state.timelapseFrames.push({ canvas: c, shotIdx: activeTimelapseShotIdx });
+    if (state.timelapseFrames.length > 80) state.timelapseFrames.shift();
     timelapseCountLabel.textContent = `花絮側錄：${state.timelapseFrames.length} 格`;
   }
 
@@ -2247,6 +2274,7 @@
     shutterLabel.textContent = `連拍中 (0/${totalShots})`;
     try {
       for (let i = 0; i < totalShots; i++) {
+        activeTimelapseShotIdx = i;
         vfSlotProgress.textContent = `拍攝第 ${i + 1} / ${totalShots} 張`;
         await runCountdown();
         playShutter();
@@ -2286,6 +2314,7 @@
     state.isShooting = true;
     btnAutoShoot.disabled = true;
     btnSingleShoot.disabled = true;
+    activeTimelapseShotIdx = state.selectedSlot;
     startTimelapseCapture();
     try {
       await runCountdown();
@@ -2314,45 +2343,77 @@
       await new Promise(r => setTimeout(r, 20));
     }
     try {
-      const w = 480, h = 360;
+      const { w: fullW, h: fullH, lay } = getCanvasDimensions();
+      const scale = Math.min(420 / fullW, 520 / fullH);
+      const w = Math.max(120, Math.round(fullW * scale));
+      const h = Math.max(120, Math.round(fullH * scale));
       const work = document.createElement('canvas');
       work.width = w; work.height = h;
       const g = work.getContext('2d', { willReadFrequently: true });
 
       const framesRGBA = [];
       const useTimelapse = state.gifType === 'timelapse' && state.timelapseFrames.length >= 2;
+      const totalSlots = lay.slots;
 
       if (useTimelapse) {
-        for (const frameCanvas of state.timelapseFrames) {
-          g.clearRect(0, 0, w, h);
-          g.drawImage(frameCanvas, 0, 0, w, h);
-          framesRGBA.push(g.getImageData(0, 0, w, h).data);
+        // Group recorded frames by shotIdx so each layout window plays its own live clip
+        const bySlot = Array.from({ length: totalSlots }, () => []);
+        const allFrames = [];
+        for (const item of state.timelapseFrames) {
+          const frameCanvas = item && item.canvas ? item.canvas : item;
+          const sIdx = item && typeof item.shotIdx === 'number' ? item.shotIdx : 0;
+          allFrames.push(frameCanvas);
+          if (sIdx >= 0 && sIdx < totalSlots) bySlot[sIdx].push(frameCanvas);
+        }
+
+        const sampleList = (arr, maxN) => {
+          if (arr.length <= maxN) return arr;
+          const out = [];
+          for (let i = 0; i < maxN; i++) {
+            out.push(arr[Math.floor((i * arr.length) / maxN)]);
+          }
+          return out;
+        };
+
+        const nonEmptySlots = bySlot.filter(arr => arr.length > 0).length;
+        if (nonEmptySlots >= 2) {
+          const perSlot = bySlot.map(arr => sampleList(arr, 16));
+          const frameCount = Math.max(...perSlot.map(a => a.length));
+          for (let f = 0; f < frameCount; f++) {
+            const slotImgs = perSlot.map((arr, idx) => arr.length ? arr[f % arr.length] : state.photos[idx]);
+            g.clearRect(0, 0, w, h);
+            renderStripToContext(g, scale, slotImgs, true);
+            framesRGBA.push(g.getImageData(0, 0, w, h).data);
+          }
+        } else {
+          const seq = sampleList(allFrames, 20);
+          for (const frameCanvas of seq) {
+            const slotImgs = Array.from({ length: totalSlots }, (_, idx) =>
+              (bySlot[idx].length || nonEmptySlots === 0) ? frameCanvas : state.photos[idx]
+            );
+            g.clearRect(0, 0, w, h);
+            renderStripToContext(g, scale, slotImgs, true);
+            framesRGBA.push(g.getImageData(0, 0, w, h).data);
+          }
         }
       } else {
-        const total = getLayout().slots;
-        const validPhotos = [];
-        for (let i = 0; i < total; i++) {
-          if (state.photos[i]) validPhotos.push({ img: state.photos[i], idx: i });
-        }
-        if (!validPhotos.length) {
+        const hasAnyPhoto = state.photos.slice(0, totalSlots).some(Boolean);
+        if (!hasAnyPhoto) {
           if (!silent) showToast('請先拍攝或載入照片再生成 GIF');
           return null;
         }
-        for (const { img, idx } of validPhotos) {
-          g.fillStyle = '#171717';
-          g.fillRect(0, 0, w, h);
-          const iw = img.naturalWidth || img.width;
-          const ih = img.naturalHeight || img.height;
-          const sc = Math.max(w / iw, h / ih);
-          const dw = iw * sc, dh = ih * sc;
-          g.filter = buildFilterString(isSlotBW(idx));
-          g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-          g.filter = 'none';
-          g.fillStyle = 'rgba(255,255,255,0.82)';
-          g.font = '700 18px "Consolas", monospace';
-          g.fillText(`0${idx + 1} / ${state.title}`, 16, h - 16);
+        // Step-reveal slots inside the currently selected layout, then hold full strip
+        for (let step = 0; step < totalSlots; step++) {
+          const slotImgs = state.photos.slice(0, totalSlots).map((p, idx) => (idx <= step ? p : null));
+          g.clearRect(0, 0, w, h);
+          renderStripToContext(g, scale, slotImgs, true);
           framesRGBA.push(g.getImageData(0, 0, w, h).data);
         }
+        // Final complete frame held slightly longer by duplicating once
+        g.clearRect(0, 0, w, h);
+        renderStripToContext(g, scale, state.photos.slice(0, totalSlots), true);
+        const fullFrame = g.getImageData(0, 0, w, h).data;
+        framesRGBA.push(fullFrame);
       }
 
       const delay = useTimelapse ? Math.min(240, Math.round(state.gifSpeedMs * 0.35)) : state.gifSpeedMs;
