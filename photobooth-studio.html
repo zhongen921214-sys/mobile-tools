@@ -491,6 +491,43 @@
     border: 1px solid var(--line-strong); font-family: inherit; font-size: 12.5px;
   }
 
+  /* Screen Flash Overlay */
+  #screenFlashOverlay {
+    position: fixed; inset: 0; background: #ffffff;
+    opacity: 0; pointer-events: none; z-index: 9999;
+    transition: opacity 0.16s ease-out;
+  }
+  #screenFlashOverlay.active { opacity: 1; transition: none; }
+
+  /* Mobile Share Landing View (?p=...) */
+  .share-landing {
+    min-height: 100vh; padding: 24px 16px 48px;
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg);
+  }
+  .share-landing-wrap {
+    width: 100%; max-width: 440px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .share-landing-head { text-align: center; }
+  .share-landing-head h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 2px; }
+  .share-landing-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .share-landing-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 14px; box-shadow: var(--shadow-md);
+  }
+  .share-landing-media {
+    background: #efece6; border-radius: 12px; padding: 10px;
+    display: grid; place-items: center;
+  }
+  .share-landing-media img {
+    max-width: 100%; max-height: 64vh; width: auto; height: auto;
+    border-radius: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); display: block;
+  }
+  .share-landing-tip {
+    text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0;
+  }
+
   /* Toast */
   #toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px);
@@ -507,15 +544,19 @@
   }
   @media (max-width: 680px) {
     .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
-    .brand-sub { display: none; }
-    .stepper { order: 3; width: 100%; justify-content: space-between; }
+    .brand-sub, .top-right { display: none; }
+    .stepper { width: 100%; justify-content: space-between; }
     .step-btn { flex: 1; justify-content: center; padding: 7px 8px; font-size: 12.5px; }
-    .booth-shell { padding: 12px 12px 32px; gap: 12px; }
+    .booth-shell { padding: 10px 12px 28px; gap: 10px; }
+    .booth-meta-bar { gap: 6px; }
+    .booth-meta-bar .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .booth-meta-bar .seg::-webkit-scrollbar { display: none; }
     .viewfinder-card { aspect-ratio: 3 / 4; border-radius: 16px; }
     .shutter-deck { grid-template-columns: 1fr; justify-items: center; gap: 10px; }
     .deck-left, .deck-right { justify-content: center; }
     .slots-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .countdown-overlay { font-size: 88px; }
+    #timelapseCountLabel { display: none; }
   }
 </style>
 </head>
@@ -543,26 +584,20 @@
   <div class="booth-shell">
     <div class="booth-meta-bar">
       <div class="seg" id="boothLayoutSeg" title="選擇拍貼版型">
-        <button class="seg-btn active" data-layout="1x4" type="button">四格直條</button>
-        <button class="seg-btn" data-layout="2x2" type="button">2×2 方格</button>
-        <button class="seg-btn" data-layout="1x3" type="button">三格膠捲</button>
+        <button class="seg-btn active" data-layout="1x4" type="button">四格</button>
+        <button class="seg-btn" data-layout="2x2" type="button">2×2</button>
+        <button class="seg-btn" data-layout="1x3" type="button">三格</button>
         <button class="seg-btn" data-layout="1x2" type="button">雙格</button>
-        <button class="seg-btn" data-layout="1x1" type="button">單張拍立得</button>
+        <button class="seg-btn" data-layout="1x1" type="button">單張</button>
       </div>
 
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <div class="seg" id="shootModeSeg" title="連拍模式">
-          <button class="seg-btn active" data-mode="exact" type="button">標準連拍</button>
-          <button class="seg-btn" data-mode="pick8" type="button">拍 8 挑 4</button>
-        </div>
-        <div class="seg" id="timerSeg" title="倒數秒數">
-          <button class="seg-btn" data-sec="0" type="button">即時</button>
-          <button class="seg-btn active" data-sec="3" type="button">3秒</button>
-          <button class="seg-btn" data-sec="5" type="button">5秒</button>
-        </div>
-        <button class="btn sm" id="btnGridToggle" type="button">構圖線</button>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button class="btn sm" id="btnCycleShootMode" type="button">連拍：標準</button>
+        <button class="btn sm" id="btnCycleTimer" type="button">倒數：3秒</button>
+        <button class="btn sm" id="btnFlashToggle" type="button">⚡ 閃光：關</button>
         <button class="btn sm" id="btnMirror" type="button">鏡像：開</button>
         <button class="btn sm" id="btnSound" type="button">音效：開</button>
+        <button class="btn sm" id="btnGridToggle" type="button">構圖線</button>
       </div>
     </div>
 
@@ -966,6 +1001,34 @@
   </div>
 </div>
 
+<!-- ================= MOBILE SHARE LANDING VIEW (?p=...) ================= -->
+<section class="share-landing" id="shareLandingView" style="display:none;">
+  <div class="share-landing-wrap">
+    <div class="share-landing-head">
+      <h1>SNAP BOOTH</h1>
+      <p id="shareLandingTitle">領取你的拍貼照片</p>
+    </div>
+
+    <div class="share-landing-card" id="shareLandingPhotoCard">
+      <div class="share-landing-media">
+        <img id="shareLandingImg" alt="拍貼成品">
+      </div>
+      <button class="btn solid" id="btnShareLandingSavePhoto" type="button" style="width:100%;margin-top:12px;padding:12px;">儲存拍貼照片</button>
+    </div>
+
+    <div class="share-landing-card" id="shareLandingGifCard" style="display:none;">
+      <div class="share-landing-media">
+        <img id="shareLandingGif" alt="動態 GIF 花絮">
+      </div>
+      <button class="btn red" id="btnShareLandingSaveGif" type="button" style="width:100%;margin-top:12px;padding:12px;">下載動態 GIF</button>
+    </div>
+
+    <p class="share-landing-tip">iPhone 也可以直接「長按上方圖片 → 儲存到照片」，即可存進手機相簿。</p>
+    <button class="btn ghost" id="btnShareLandingBack" type="button" style="width:100%;">我也要拍一張</button>
+  </div>
+</section>
+
+<div id="screenFlashOverlay"></div>
 <div id="toast"></div>
 
 <script>
@@ -1640,6 +1703,7 @@
 
     stream: null,
     mirrored: true,
+    flashEnabled: false,
     showGrid: false,
     timerSec: 3,
     soundOn: true,
@@ -2228,10 +2292,37 @@
 
   const updateVideoFilterPreview = () => { video.style.filter = buildFilterString(false); };
   const sleep = ms => new Promise(res => setTimeout(res, ms));
+  const screenFlashOverlay = document.getElementById('screenFlashOverlay');
   const triggerFlash = () => {
     flashOverlay.classList.add('flash');
     requestAnimationFrame(() => requestAnimationFrame(() => flashOverlay.classList.remove('flash')));
   };
+
+  async function captureWithFlash() {
+    if (!state.flashEnabled) {
+      triggerFlash();
+      return await captureFrameFromVideo();
+    }
+    const track = state.stream?.getVideoTracks?.()[0];
+    let usedTorch = false;
+    if (track && track.getCapabilities) {
+      try {
+        const caps = track.getCapabilities();
+        if (caps && caps.torch) {
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          usedTorch = true;
+        }
+      } catch (_) {}
+    }
+    screenFlashOverlay.classList.add('active');
+    await sleep(280);
+    const img = await captureFrameFromVideo();
+    if (usedTorch) {
+      track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+    }
+    screenFlashOverlay.classList.remove('active');
+    return img;
+  }
 
   function captureFrameFromVideo() {
     const off = document.createElement('canvas');
@@ -2278,8 +2369,7 @@
         vfSlotProgress.textContent = `拍攝第 ${i + 1} / ${totalShots} 張`;
         await runCountdown();
         playShutter();
-        triggerFlash();
-        const img = await captureFrameFromVideo();
+        const img = await captureWithFlash();
         if (state.shootMode === 'pick8') {
           state.shotPool.push(img);
           if (i < layoutSlots) state.photos[i] = img;
@@ -2319,8 +2409,7 @@
     try {
       await runCountdown();
       playShutter();
-      triggerFlash();
-      state.photos[state.selectedSlot] = await captureFrameFromVideo();
+      state.photos[state.selectedSlot] = await captureWithFlash();
       state.selectedSlot = (state.selectedSlot + 1) % getLayout().slots;
       renderSlotsUI();
       renderCanvas();
@@ -2489,10 +2578,88 @@
     }
   }
 
+  async function uploadBlobToTmpFiles(blob, filename) {
+    if (!blob) return null;
+    try {
+      const fd = new FormData();
+      fd.append('file', blob, filename);
+      const res = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (json && json.status === 'success' && json.data && json.data.url) {
+        return json.data.url.replace(/^http:\/\//i, 'https://').replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function extractTmpFilesKey(directUrl) {
+    if (!directUrl) return '';
+    const m = /tmpfiles\.org\/dl\/([^/]+)\//i.exec(directUrl);
+    return m ? m[1] : '';
+  }
+
+  async function saveRemoteMedia(url, filename, shareTitle) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      if (isMobileDevice()) {
+        const file = new File([blob], filename, { type: blob.type || 'image/png' });
+        const shared = await tryMobileShareFiles([file], shareTitle);
+        if (shared === true) { showToast('已開啟分享選單，可儲存至相簿'); return; }
+        if (shared === 'aborted') return;
+      }
+      triggerBlobDownload(blob, filename);
+      showToast('已開始下載');
+    } catch (_) {
+      window.open(url, '_blank');
+    }
+  }
+
+  function initShareLandingIfRequested() {
+    const params = new URLSearchParams(location.search);
+    const pParam = params.get('p');
+    const imgParam = params.get('img');
+    if (!pParam && !imgParam) return false;
+
+    const photoUrl = imgParam || `https://tmpfiles.org/dl/${encodeURIComponent(pParam)}/p.png`;
+    const gParam = params.get('g');
+    const gifUrl = params.get('gif') || (gParam ? `https://tmpfiles.org/dl/${encodeURIComponent(gParam)}/g.gif` : '');
+    const title = params.get('t') || '領取你的拍貼照片';
+
+    document.querySelector('.topbar').style.display = 'none';
+    document.getElementById('view-booth').style.display = 'none';
+    document.getElementById('view-editor').style.display = 'none';
+    const landing = document.getElementById('shareLandingView');
+    landing.style.display = 'flex';
+
+    document.getElementById('shareLandingTitle').textContent = title;
+    document.getElementById('shareLandingImg').src = photoUrl;
+    document.getElementById('btnShareLandingSavePhoto').addEventListener('click', () => {
+      saveRemoteMedia(photoUrl, 'SnapBooth.png', 'SNAP BOOTH 拍貼照片');
+    });
+
+    if (gifUrl) {
+      document.getElementById('shareLandingGifCard').style.display = 'block';
+      document.getElementById('shareLandingGif').src = gifUrl;
+      document.getElementById('btnShareLandingSaveGif').addEventListener('click', () => {
+        saveRemoteMedia(gifUrl, 'SnapBooth.gif', 'SNAP BOOTH 動態 GIF');
+      });
+    }
+
+    document.getElementById('btnShareLandingBack').addEventListener('click', () => {
+      location.href = location.pathname;
+    });
+    return true;
+  }
+
   async function shareViaQrCode() {
     const btn = document.getElementById('btnShareQr');
     btn.disabled = true;
-    btn.textContent = '正在產生照片、GIF 與 QR Code...';
+    btn.textContent = '正在產生照片與 QR Code...';
 
     try {
       const gifDataUrl = state.gifDataUrl || await buildGif(true);
@@ -2559,21 +2726,42 @@
         document.getElementById('qrModal').classList.add('show');
       } else {
         ipSel.style.display = 'none';
-        openLink.style.display = 'none';
-        if (location.protocol === 'file:') {
-          titleEl.textContent = '純離線模式提示';
-          descEl.textContent = '「掃碼直接下載成品」需要啟動本機伺服器（snap-booth/start.bat）。目前請直接使用「儲存拍貼成品」與「下載 GIF」。';
-          renderModalQr('https://github.com');
-          document.getElementById('qrUrlText').textContent = '離線單頁模式（無暫存網址）';
+        const [cloudPhotoUrl, cloudGifUrl] = await Promise.all([
+          uploadBlobToTmpFiles(photoBlob, 'p.png'),
+          state.gifBlob ? uploadBlobToTmpFiles(state.gifBlob, 'g.gif') : Promise.resolve(null)
+        ]);
+
+        if (cloudPhotoUrl) {
+          const pKey = extractTmpFilesKey(cloudPhotoUrl);
+          const gKey = extractTmpFilesKey(cloudGifUrl);
+          let shareUrl = cloudPhotoUrl;
+          if (location.protocol !== 'file:' && pKey) {
+            const candidate = `${location.origin}${location.pathname}?p=${pKey}${gKey ? '&g=' + gKey : ''}`;
+            if (new TextEncoder().encode(candidate).length <= 104) {
+              shareUrl = candidate;
+            }
+          }
+          titleEl.textContent = '掃描 QR Code 領取照片';
+          descEl.textContent = '朋友用手機相機掃描下方條碼，就能直接看到照片並儲存到相簿（暫存連結約 1 小時有效）。';
+          openLink.style.display = 'inline-flex';
+          renderModalQr(shareUrl);
+          document.getElementById('qrModal').classList.add('show');
         } else {
-          titleEl.textContent = '線上分享拍貼與動態 GIF';
-          descEl.textContent = canNativeShare
-            ? '目前為線上純網頁版（無暫存伺服器），請點下方紅色按鈕直接把拍貼＋GIF 傳給朋友或存進相簿；下方 QR Code 可讓朋友掃碼開啟這台拍貼機。'
-            : '目前為線上純網頁版（無暫存伺服器），無法產生好友領圖連結；請用「儲存拍貼成品」與「下載 GIF」存檔，或讓朋友掃下方 QR Code 開啟拍貼機。';
-          const pageUrl = `${location.origin}${location.pathname}`;
-          renderModalQr(pageUrl);
+          openLink.style.display = 'none';
+          if (location.protocol === 'file:') {
+            titleEl.textContent = '離線模式提示';
+            descEl.textContent = '目前無法連上雲端暫存，請直接使用「儲存拍貼成品」或啟動本機伺服器（snap-booth/start.bat）。';
+            renderModalQr('https://github.com');
+            document.getElementById('qrUrlText').textContent = '離線單頁模式（無暫存網址）';
+          } else {
+            titleEl.textContent = '分享拍貼與動態 GIF';
+            descEl.textContent = canNativeShare
+              ? '暫時無法上傳雲端，請點下方紅色按鈕直接把拍貼＋GIF 傳給朋友或存進相簿。'
+              : '暫時無法上傳雲端，請直接點「儲存拍貼成品」與「下載 GIF」存檔。';
+            renderModalQr(`${location.origin}${location.pathname}`);
+          }
+          document.getElementById('qrModal').classList.add('show');
         }
-        document.getElementById('qrModal').classList.add('show');
       }
     } catch (err) {
       showToast('產生分享失敗：' + err.message);
@@ -2989,18 +3177,21 @@
     document.getElementById('btnDemoInline').addEventListener('click', () => fillSamplePhotos(false));
 
     document.querySelectorAll('#boothLayoutSeg .seg-btn').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
-    document.querySelectorAll('#shootModeSeg .seg-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        state.shootMode = b.dataset.mode;
-        document.querySelectorAll('#shootModeSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-        shutterLabel.textContent = state.shootMode === 'pick8' ? '連拍 8 張精選' : '自動連拍全部';
-      });
+    document.getElementById('btnCycleShootMode').addEventListener('click', e => {
+      state.shootMode = state.shootMode === 'exact' ? 'pick8' : 'exact';
+      e.currentTarget.textContent = state.shootMode === 'pick8' ? '連拍：拍8挑4' : '連拍：標準';
+      e.currentTarget.classList.toggle('active', state.shootMode === 'pick8');
+      shutterLabel.textContent = state.shootMode === 'pick8' ? '連拍 8 張精選' : '自動連拍全部';
     });
-    document.querySelectorAll('#timerSeg .seg-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        state.timerSec = Number(b.dataset.sec);
-        document.querySelectorAll('#timerSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-      });
+    document.getElementById('btnCycleTimer').addEventListener('click', e => {
+      const order = [3, 5, 0];
+      state.timerSec = order[(order.indexOf(state.timerSec) + 1) % order.length];
+      e.currentTarget.textContent = state.timerSec === 0 ? '倒數：即時' : `倒數：${state.timerSec}秒`;
+    });
+    document.getElementById('btnFlashToggle').addEventListener('click', e => {
+      state.flashEnabled = !state.flashEnabled;
+      e.currentTarget.textContent = state.flashEnabled ? '⚡ 閃光：開' : '⚡ 閃光：關';
+      e.currentTarget.classList.toggle('active', state.flashEnabled);
     });
     document.getElementById('btnGridToggle').addEventListener('click', e => {
       state.showGrid = !state.showGrid; gridGuide.classList.toggle('show', state.showGrid); e.currentTarget.classList.toggle('active', state.showGrid);
@@ -3180,12 +3371,15 @@
     document.getElementById('qrIpSelect').addEventListener('change', e => renderModalQr(e.target.value));
   }
 
-  buildUI();
-  bindEvents();
-  applyStylePreset('minimal-white');
-  renderSlotsUI();
-  updateDrawHistoryUI();
+  if (!initShareLandingIfRequested()) {
+    buildUI();
+    bindEvents();
+    applyStylePreset('minimal-white');
+    renderSlotsUI();
+    updateDrawHistoryUI();
+  }
 })();
 </script>
+<script src="_gdrive_sync.js" data-gdrive-tool="snap-booth" async></script>
 </body>
 </html>
