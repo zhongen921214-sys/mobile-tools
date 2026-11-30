@@ -523,7 +523,6 @@
 
 <header class="topbar">
   <div class="brand">
-    <a href="./index.html" class="btn sm ghost" style="text-decoration:none;padding:5px 9px;" title="返回手機工具站">← 工具站</a>
     <span class="brand-mark">SNAP BOOTH</span>
     <span class="brand-sub">人生四格拍貼機</span>
   </div>
@@ -667,6 +666,8 @@
         <div style="display:flex;gap:6px;">
           <button class="btn sm" id="btnBackToBooth" type="button">← 回去重拍</button>
           <button class="btn sm" id="btnToggleDrawTop" type="button">手繪筆：關</button>
+          <button class="btn sm" id="btnUndoDrawTop" type="button" title="復原上一步 (Ctrl+Z)" disabled>↩ 復原</button>
+          <button class="btn sm" id="btnRedoDrawTop" type="button" title="重做 (Ctrl+Y)" disabled>↪ 重做</button>
         </div>
       </div>
 
@@ -832,8 +833,9 @@
               </div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="btn sm" id="btnUndoDraw" type="button" style="flex:1;">復原一筆</button>
-              <button class="btn sm danger-text" id="btnClearDraw" type="button" style="flex:1;">清除手繪</button>
+              <button class="btn sm" id="btnUndoDraw" type="button" style="flex:1;" title="復原上一步 (Ctrl+Z)" disabled>↩ 復原上一步</button>
+              <button class="btn sm" id="btnRedoDraw" type="button" style="flex:1;" title="重做 (Ctrl+Y)" disabled>↪ 重做</button>
+              <button class="btn sm danger-text" id="btnClearDraw" type="button" style="flex:1;" disabled>清除手繪</button>
             </div>
           </div>
         </div>
@@ -949,13 +951,14 @@
 <!-- ================= QR CODE MODAL ================= -->
 <div class="modal-backdrop" id="qrModal">
   <div class="modal-card">
-    <h3>掃描 QR Code 領取照片與 GIF</h3>
+    <h3 id="qrModalTitle">掃描 QR Code 領取照片與 GIF</h3>
     <p id="qrModalDesc">請朋友連上同一個 Wi-Fi，打開手機相機掃描下方條碼，就能直接下載高清拍貼與動態 GIF。</p>
     <div class="qr-box">
       <canvas id="qrModalCanvas" width="220" height="220"></canvas>
     </div>
     <select id="qrIpSelect" class="qr-ip-select" style="display:none;"></select>
     <div class="qr-url-box" id="qrUrlText"></div>
+    <button class="btn red" id="btnNativeShareFiles" type="button" style="width:100%;margin-bottom:8px;display:none;">直接傳送照片＋GIF 給朋友（AirDrop / LINE / 存相簿）</button>
     <div style="display:flex;gap:8px;">
       <a class="btn" id="qrOpenLink" href="#" target="_blank" style="flex:1;text-decoration:none;">預覽領取頁</a>
       <button class="btn solid" id="btnCloseQrModal" type="button" style="flex:1;">完成關閉</button>
@@ -1561,6 +1564,8 @@
     brushSize: 10,
     brushGlow: false,
     strokes: [],
+    strokeHistory: [],
+    strokeFuture: [],
 
     stream: null,
     mirrored: true,
@@ -2226,68 +2231,87 @@
   /* ================= GIF BUILDER ================= */
 
   async function buildGif(silent = false) {
-    const w = 480, h = 360;
-    const work = document.createElement('canvas');
-    work.width = w; work.height = h;
-    const g = work.getContext('2d', { willReadFrequently: true });
+    const btn = document.getElementById('btnBuildGif');
+    const prevText = btn ? btn.textContent : '生成動態 GIF';
+    if (btn && !silent) {
+      btn.disabled = true;
+      btn.textContent = '生成中...';
+      await new Promise(r => setTimeout(r, 20));
+    }
+    try {
+      const w = 480, h = 360;
+      const work = document.createElement('canvas');
+      work.width = w; work.height = h;
+      const g = work.getContext('2d', { willReadFrequently: true });
 
-    const framesRGBA = [];
-    const useTimelapse = state.gifType === 'timelapse' && state.timelapseFrames.length >= 2;
+      const framesRGBA = [];
+      const useTimelapse = state.gifType === 'timelapse' && state.timelapseFrames.length >= 2;
 
-    if (useTimelapse) {
-      for (const frameCanvas of state.timelapseFrames) {
-        g.clearRect(0, 0, w, h);
-        g.drawImage(frameCanvas, 0, 0, w, h);
-        framesRGBA.push(g.getImageData(0, 0, w, h).data);
+      if (useTimelapse) {
+        for (const frameCanvas of state.timelapseFrames) {
+          g.clearRect(0, 0, w, h);
+          g.drawImage(frameCanvas, 0, 0, w, h);
+          framesRGBA.push(g.getImageData(0, 0, w, h).data);
+        }
+      } else {
+        const total = getLayout().slots;
+        const validPhotos = [];
+        for (let i = 0; i < total; i++) {
+          if (state.photos[i]) validPhotos.push({ img: state.photos[i], idx: i });
+        }
+        if (!validPhotos.length) {
+          if (!silent) showToast('請先拍攝或載入照片再生成 GIF');
+          return null;
+        }
+        for (const { img, idx } of validPhotos) {
+          g.fillStyle = '#171717';
+          g.fillRect(0, 0, w, h);
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          const sc = Math.max(w / iw, h / ih);
+          const dw = iw * sc, dh = ih * sc;
+          g.filter = buildFilterString(isSlotBW(idx));
+          g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          g.filter = 'none';
+          g.fillStyle = 'rgba(255,255,255,0.82)';
+          g.font = '700 18px "Consolas", monospace';
+          g.fillText(`0${idx + 1} / ${state.title}`, 16, h - 16);
+          framesRGBA.push(g.getImageData(0, 0, w, h).data);
+        }
       }
-    } else {
-      const total = getLayout().slots;
-      const validPhotos = [];
-      for (let i = 0; i < total; i++) {
-        if (state.photos[i]) validPhotos.push({ img: state.photos[i], idx: i });
+
+      const delay = useTimelapse ? Math.min(260, state.gifSpeedMs) : state.gifSpeedMs;
+      const blob = GifEncoder.encode(framesRGBA, w, h, delay);
+      state.gifBlob = blob;
+
+      state.gifDataUrl = await new Promise(resolve => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.readAsDataURL(blob);
+      });
+
+      const box = document.getElementById('gifPreviewBox');
+      box.innerHTML = '';
+      const imgEl = document.createElement('img');
+      imgEl.src = state.gifDataUrl;
+      imgEl.alt = '動態 GIF 預覽';
+      box.appendChild(imgEl);
+      document.getElementById('btnDownloadGif').disabled = false;
+
+      if (!silent) {
+        const modeHint = (state.gifType === 'timelapse' && !useTimelapse) ? '（無側錄片段，已自動改用照片輪播）' : '';
+        showToast(`已生成動態 GIF（${framesRGBA.length} 格，${Math.round(blob.size / 1024)} KB）${modeHint}`);
       }
-      if (!validPhotos.length) {
-        if (!silent) showToast('請先拍攝或載入照片再生成 GIF');
-        return null;
-      }
-      for (const { img, idx } of validPhotos) {
-        g.fillStyle = '#171717';
-        g.fillRect(0, 0, w, h);
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        const sc = Math.max(w / iw, h / ih);
-        const dw = iw * sc, dh = ih * sc;
-        g.filter = buildFilterString(isSlotBW(idx));
-        g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-        g.filter = 'none';
-        // Subtle frame number stamp
-        g.fillStyle = 'rgba(255,255,255,0.82)';
-        g.font = '700 18px "Consolas", monospace';
-        g.fillText(`0${idx + 1} / ${state.title}`, 16, h - 16);
-        framesRGBA.push(g.getImageData(0, 0, w, h).data);
+      return state.gifDataUrl;
+    } catch (err) {
+      if (!silent) showToast('生成 GIF 失敗：' + err.message);
+      return null;
+    } finally {
+      if (btn && !silent) {
+        btn.disabled = false;
+        btn.textContent = prevText;
       }
     }
-
-    const delay = useTimelapse ? Math.min(260, state.gifSpeedMs) : state.gifSpeedMs;
-    const blob = GifEncoder.encode(framesRGBA, w, h, delay);
-    state.gifBlob = blob;
-
-    state.gifDataUrl = await new Promise(resolve => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(fr.result);
-      fr.readAsDataURL(blob);
-    });
-
-    const box = document.getElementById('gifPreviewBox');
-    box.innerHTML = '';
-    const imgEl = document.createElement('img');
-    imgEl.src = state.gifDataUrl;
-    imgEl.alt = '動態 GIF 預覽';
-    box.appendChild(imgEl);
-    document.getElementById('btnDownloadGif').disabled = false;
-
-    if (!silent) showToast(`已生成動態 GIF（${framesRGBA.length} 格，${Math.round(blob.size / 1024)} KB）`);
-    return state.gifDataUrl;
   }
 
   /* ================= QR CODE SHARE (LOCAL SERVER) ================= */
@@ -2302,63 +2326,121 @@
     if (state.printQrOnStrip) renderCanvas();
   }
 
-  async function shareViaQrCode() {
-    if (location.protocol === 'file:') {
-      showToast('請雙擊 snap-booth 資料夾內的 start.bat 啟動伺服器，才能讓朋友手機掃 QR Code 領圖！');
-      return;
-    }
+  function isMobileDevice() {
+    return window.matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  }
 
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function tryMobileShareFiles(files, title) {
+    if (!navigator.share || !navigator.canShare) return false;
+    try {
+      if (!navigator.canShare({ files })) return false;
+      await navigator.share({ files, title });
+      return true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'aborted';
+      return false;
+    }
+  }
+
+  async function shareViaQrCode() {
     const btn = document.getElementById('btnShareQr');
     btn.disabled = true;
     btn.textContent = '正在產生照片、GIF 與 QR Code...';
 
     try {
-      // Auto-build GIF if not built yet
       const gifDataUrl = state.gifDataUrl || await buildGif(true);
 
-      // First render strip (if we already have a share URL it's fine, otherwise upload first then re-render)
       renderCanvas(true);
+      const photoBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       const photoDataUrl = canvas.toDataURL('image/png');
       renderCanvas(false);
+      state.lastPhotoBlob = photoBlob;
 
-      const res = await fetch('/api/share', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: state.title,
-          photoDataUrl,
-          gifDataUrl
-        })
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || '分享失敗');
-
-      state.lastShareId = data.id;
-      state.serverIps = data.ips || [];
-
-      // Populate IP selector if multiple LAN adapters exist
-      const ipSel = document.getElementById('qrIpSelect');
-      if (state.serverIps.length > 1) {
-        ipSel.innerHTML = '';
-        state.serverIps.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = `http://${item.address}:${location.port || 8795}${data.sharePath}`;
-          opt.textContent = `區網介面：${item.name} (${item.address})`;
-          ipSel.appendChild(opt);
-        });
-        ipSel.style.display = 'block';
-      } else {
-        ipSel.style.display = 'none';
+      let serverData = null;
+      if (location.protocol !== 'file:') {
+        try {
+          const res = await fetch('/api/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: state.title, photoDataUrl, gifDataUrl })
+          });
+          const ct = res.headers.get('content-type') || '';
+          if (res.ok && ct.includes('application/json')) {
+            const parsed = await res.json();
+            if (parsed && parsed.ok) serverData = parsed;
+          }
+        } catch (_) {
+          serverData = null;
+        }
       }
 
-      // If accessed via public HTTPS tunnel (e.g. lhr.life), use current origin; else use LAN IP
-      const isPublicHost = !['127.0.0.1', 'localhost'].includes(location.hostname);
-      const bestUrl = isPublicHost ? `${location.origin}${data.sharePath}` : data.shareUrl;
+      const ipSel = document.getElementById('qrIpSelect');
+      const titleEl = document.getElementById('qrModalTitle');
+      const descEl = document.getElementById('qrModalDesc');
+      const openLink = document.getElementById('qrOpenLink');
+      const shareBtn = document.getElementById('btnNativeShareFiles');
 
-      renderModalQr(bestUrl);
-      document.getElementById('qrModal').classList.add('show');
+      const shareFiles = [];
+      if (photoBlob) shareFiles.push(new File([photoBlob], `SnapBooth_${state.styleId}.png`, { type: 'image/png' }));
+      if (state.gifBlob) shareFiles.push(new File([state.gifBlob], `SnapBooth_${state.gifType}.gif`, { type: 'image/gif' }));
+      const canNativeShare = Boolean(navigator.share && navigator.canShare && shareFiles.length && navigator.canShare({ files: shareFiles }));
+      shareBtn.style.display = canNativeShare ? 'block' : 'none';
+
+      if (serverData) {
+        state.lastShareId = serverData.id;
+        state.serverIps = serverData.ips || [];
+        titleEl.textContent = '掃描 QR Code 領取照片與 GIF';
+        descEl.textContent = '請朋友連上同一個 Wi-Fi，打開手機相機掃描下方條碼，就能直接下載高清拍貼與動態 GIF。';
+        openLink.style.display = 'inline-flex';
+
+        if (state.serverIps.length > 1) {
+          ipSel.innerHTML = '';
+          state.serverIps.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = `http://${item.address}:${location.port || 8795}${serverData.sharePath}`;
+            opt.textContent = `區網介面：${item.name} (${item.address})`;
+            ipSel.appendChild(opt);
+          });
+          ipSel.style.display = 'block';
+        } else {
+          ipSel.style.display = 'none';
+        }
+
+        const isPublicHost = !['127.0.0.1', 'localhost'].includes(location.hostname);
+        const bestUrl = isPublicHost ? `${location.origin}${serverData.sharePath}` : serverData.shareUrl;
+        renderModalQr(bestUrl);
+        document.getElementById('qrModal').classList.add('show');
+      } else {
+        ipSel.style.display = 'none';
+        openLink.style.display = 'none';
+        if (location.protocol === 'file:') {
+          titleEl.textContent = '純離線模式提示';
+          descEl.textContent = '「掃碼直接下載成品」需要啟動本機伺服器（snap-booth/start.bat）。目前請直接使用「儲存拍貼成品」與「下載 GIF」。';
+          renderModalQr('https://github.com');
+          document.getElementById('qrUrlText').textContent = '離線單頁模式（無暫存網址）';
+        } else {
+          titleEl.textContent = '線上分享拍貼與動態 GIF';
+          descEl.textContent = canNativeShare
+            ? '目前為線上純網頁版（無暫存伺服器），請點下方紅色按鈕直接把拍貼＋GIF 傳給朋友或存進相簿；下方 QR Code 可讓朋友掃碼開啟這台拍貼機。'
+            : '目前為線上純網頁版（無暫存伺服器），無法產生好友領圖連結；請用「儲存拍貼成品」與「下載 GIF」存檔，或讓朋友掃下方 QR Code 開啟拍貼機。';
+          const pageUrl = `${location.origin}${location.pathname}`;
+          renderModalQr(pageUrl);
+        }
+        document.getElementById('qrModal').classList.add('show');
+      }
     } catch (err) {
-      showToast('產生 QR Code 失敗：' + err.message);
+      showToast('產生分享失敗：' + err.message);
     } finally {
       btn.disabled = false;
       btn.textContent = '產生 QR Code 給朋友掃碼下載（含 GIF）';
@@ -2536,12 +2618,49 @@
     document.getElementById('rangeStickerRot').value = st.rot;
     document.getElementById('valStickerRot').textContent = `${st.rot}°`;
   }
+  function updateDrawHistoryUI() {
+    const noUndo = state.strokeHistory.length === 0;
+    const noRedo = state.strokeFuture.length === 0;
+    const noStrokes = state.strokes.length === 0;
+    document.getElementById('btnUndoDraw').disabled = noUndo;
+    document.getElementById('btnUndoDrawTop').disabled = noUndo;
+    document.getElementById('btnRedoDraw').disabled = noRedo;
+    document.getElementById('btnRedoDrawTop').disabled = noRedo;
+    document.getElementById('btnClearDraw').disabled = noStrokes;
+  }
+  function pushStrokeHistory() {
+    state.strokeHistory.push(state.strokes.slice());
+    if (state.strokeHistory.length > 50) state.strokeHistory.shift();
+    state.strokeFuture = [];
+  }
+  function undoDraw() {
+    if (state.strokeHistory.length === 0) return;
+    state.strokeFuture.push(state.strokes.slice());
+    state.strokes = state.strokeHistory.pop();
+    renderCanvas();
+    updateDrawHistoryUI();
+  }
+  function redoDraw() {
+    if (state.strokeFuture.length === 0) return;
+    state.strokeHistory.push(state.strokes.slice());
+    state.strokes = state.strokeFuture.pop();
+    renderCanvas();
+    updateDrawHistoryUI();
+  }
+  function clearDraw() {
+    if (state.strokes.length === 0) return;
+    pushStrokeHistory();
+    state.strokes = [];
+    renderCanvas();
+    updateDrawHistoryUI();
+  }
   function onPointerDown(e) {
     e.preventDefault();
     const pt = getCanvasCoords(e);
     if (state.drawMode) {
+      pushStrokeHistory();
       activeStroke = { color: state.brushColor, size: state.brushSize, glow: state.brushGlow, points: [pt] };
-      state.strokes.push(activeStroke); renderCanvas(); return;
+      state.strokes.push(activeStroke); updateDrawHistoryUI(); renderCanvas(); return;
     }
     const hit = hitTestSticker(pt);
     if (hit) {
@@ -2620,17 +2739,34 @@
     if (on) { state.selectedStickerId = null; updateStickerSelectionUI(); renderCanvas(); }
   }
 
-  function downloadResult() {
+  async function downloadResult() {
     const fmt = document.getElementById('exportFormat').value;
-    renderCanvas(true);
     const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
     const ext = fmt === 'jpeg' ? 'jpg' : 'png';
-    const link = document.createElement('a');
-    link.download = `SnapBooth_${state.styleId}_${state.layoutId}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.${ext}`;
-    link.href = canvas.toDataURL(mime, 0.95);
-    link.click();
+    const filename = `SnapBooth_${state.styleId}_${state.layoutId}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.${ext}`;
+
+    renderCanvas(true);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, 0.95));
     renderCanvas(false);
-    showToast(`已儲存高畫質拍貼（${ext.toUpperCase()}）`);
+    if (!blob) {
+      showToast('匯出失敗，請再試一次');
+      return;
+    }
+
+    if (isMobileDevice()) {
+      const file = new File([blob], filename, { type: mime });
+      const shared = await tryMobileShareFiles([file], 'SNAP BOOTH 拍貼成品');
+      if (shared === true) {
+        showToast('已開啟分享選單（點「儲存影像」即可存進手機相簿）');
+        return;
+      }
+      if (shared === 'aborted') return;
+    }
+
+    triggerBlobDownload(blob, filename);
+    showToast(isMobileDevice()
+      ? `已下載拍貼（請至「檔案 App → 下載項目」查看）`
+      : `已儲存高畫質拍貼（${ext.toUpperCase()}，請至瀏覽器「下載」資料夾查看）`);
   }
 
   function buildUI() {
@@ -2828,8 +2964,21 @@
         document.querySelectorAll('#glowSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
       });
     });
-    document.getElementById('btnUndoDraw').addEventListener('click', () => { state.strokes.pop(); renderCanvas(); });
-    document.getElementById('btnClearDraw').addEventListener('click', () => { state.strokes = []; renderCanvas(); });
+    document.getElementById('btnUndoDraw').addEventListener('click', undoDraw);
+    document.getElementById('btnUndoDrawTop').addEventListener('click', undoDraw);
+    document.getElementById('btnRedoDraw').addEventListener('click', redoDraw);
+    document.getElementById('btnRedoDrawTop').addEventListener('click', redoDraw);
+    document.getElementById('btnClearDraw').addEventListener('click', clearDraw);
+    window.addEventListener('keydown', e => {
+      if (!document.getElementById('view-editor').classList.contains('active')) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault(); undoDraw();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        e.preventDefault(); redoDraw();
+      }
+    });
 
     document.getElementById('inputTitle').addEventListener('input', e => { state.title = e.target.value; renderCanvas(); });
     document.getElementById('inputSub').addEventListener('input', e => { state.sub = e.target.value; renderCanvas(); });
@@ -2864,18 +3013,30 @@
       });
     });
     document.getElementById('btnBuildGif').addEventListener('click', () => buildGif(false));
-    document.getElementById('btnDownloadGif').addEventListener('click', () => {
-      if (!state.gifDataUrl) return;
-      const a = document.createElement('a');
-      a.download = `SnapBooth_${state.gifType}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.gif`;
-      a.href = state.gifDataUrl;
-      a.click();
-      showToast('已下載動態 GIF');
+    document.getElementById('btnDownloadGif').addEventListener('click', async () => {
+      if (!state.gifBlob) return;
+      const filename = `SnapBooth_${state.gifType}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.gif`;
+      if (isMobileDevice()) {
+        const file = new File([state.gifBlob], filename, { type: 'image/gif' });
+        const shared = await tryMobileShareFiles([file], 'SNAP BOOTH 動態 GIF');
+        if (shared === true) { showToast('已開啟分享選單，可儲存 GIF 至相簿或傳給朋友'); return; }
+        if (shared === 'aborted') return;
+      }
+      triggerBlobDownload(state.gifBlob, filename);
+      showToast(isMobileDevice() ? '已下載動態 GIF（請至「檔案 App → 下載項目」查看）' : '已下載動態 GIF');
     });
 
     // Export & QR Modal
     document.getElementById('btnDownload').addEventListener('click', downloadResult);
     document.getElementById('btnShareQr').addEventListener('click', shareViaQrCode);
+    document.getElementById('btnNativeShareFiles').addEventListener('click', async () => {
+      const files = [];
+      if (state.lastPhotoBlob) files.push(new File([state.lastPhotoBlob], `SnapBooth_${state.styleId}.png`, { type: 'image/png' }));
+      if (state.gifBlob) files.push(new File([state.gifBlob], `SnapBooth_${state.gifType}.gif`, { type: 'image/gif' }));
+      if (!files.length) return;
+      const res = await tryMobileShareFiles(files, 'SNAP BOOTH 拍貼與動態 GIF');
+      if (res === true) showToast('已開啟分享選單');
+    });
     document.getElementById('btnCloseQrModal').addEventListener('click', () => document.getElementById('qrModal').classList.remove('show'));
     document.getElementById('qrModal').addEventListener('click', e => {
       if (e.target.id === 'qrModal') document.getElementById('qrModal').classList.remove('show');
@@ -2887,6 +3048,7 @@
   bindEvents();
   applyStylePreset('minimal-white');
   renderSlotsUI();
+  updateDrawHistoryUI();
 })();
 </script>
 </body>
