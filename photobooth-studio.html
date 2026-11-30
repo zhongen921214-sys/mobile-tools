@@ -911,8 +911,8 @@
             <div class="field">
               <label>GIF 類型</label>
               <div class="seg" id="gifTypeSeg" style="width:100%;">
-                <button class="seg-btn active" data-gtype="slideshow" type="button" style="flex:1;">四格輪播動圖</button>
-                <button class="seg-btn" data-gtype="timelapse" type="button" style="flex:1;">拍攝花絮縮時</button>
+                <button class="seg-btn active" data-gtype="timelapse" type="button" style="flex:1;">拍攝連貫動畫</button>
+                <button class="seg-btn" data-gtype="slideshow" type="button" style="flex:1;">四格輪播動圖</button>
               </div>
             </div>
 
@@ -1231,37 +1231,106 @@
   })();
 
   /* =========================================================================
-     2. PURE JS GIF89a ENCODER (3-3-2 Uniform Palette + LZW Compression)
-     Fast, reliable, zero external dependencies, works on iOS / Android / PC.
+     2. PURE JS GIF89a ENCODER (Adaptive Median-Cut 256 Palette + Bayer Dither)
+     Fast, true-to-life colors, zero external dependencies, works everywhere.
      ========================================================================= */
   const GifEncoder = (() => {
-    // 256-color 6x8x5 RGB palette (richer skin tones & colors than 3-3-2) + 16 grays
-    const palette = new Uint8Array(256 * 3);
-    let idx = 0;
-    for (let r = 0; r < 6; r++) {
-      for (let g = 0; g < 7; g++) {
-        for (let b = 0; b < 6; b++) {
-          if (idx >= 252) break;
-          palette[idx * 3] = Math.round(r * 255 / 5);
-          palette[idx * 3 + 1] = Math.round(g * 255 / 6);
-          palette[idx * 3 + 2] = Math.round(b * 255 / 5);
-          idx++;
+    const BAYER4 = [
+      [ 0,  8,  2, 10],
+      [12,  4, 14,  6],
+      [ 3, 11,  1,  9],
+      [15,  7, 13,  5]
+    ];
+
+    function buildAdaptivePalette(framesRGBA) {
+      const totalPixels = framesRGBA.reduce((acc, f) => acc + (f.length >> 2), 0);
+      const stride = Math.max(1, Math.floor(totalPixels / 12000));
+      const samples = [];
+      let counter = 0;
+      for (const rgba of framesRGBA) {
+        for (let p = 0; p < rgba.length; p += 4) {
+          if (counter % stride === 0) {
+            samples.push([rgba[p], rgba[p + 1], rgba[p + 2]]);
+          }
+          counter++;
         }
       }
-    }
-    while (idx < 256) {
-      const v = Math.round((idx - 252) * 255 / 3);
-      palette[idx * 3] = v; palette[idx * 3 + 1] = v; palette[idx * 3 + 2] = v;
-      idx++;
+
+      const makeBox = items => {
+        let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+        for (let i = 0; i < items.length; i++) {
+          const c = items[i];
+          if (c[0] < rMin) rMin = c[0]; if (c[0] > rMax) rMax = c[0];
+          if (c[1] < gMin) gMin = c[1]; if (c[1] > gMax) gMax = c[1];
+          if (c[2] < bMin) bMin = c[2]; if (c[2] > bMax) bMax = c[2];
+        }
+        const range = Math.max(rMax - rMin, gMax - gMin, bMax - bMin);
+        const ch = (rMax - rMin === range) ? 0 : (gMax - gMin === range) ? 1 : 2;
+        return { items, ch, range };
+      };
+
+      const boxes = samples.length ? [makeBox(samples)] : [];
+      while (boxes.length < 256) {
+        let bestIdx = -1, bestScore = -1;
+        for (let i = 0; i < boxes.length; i++) {
+          if (boxes[i].items.length > 1 && boxes[i].range > bestScore) {
+            bestScore = boxes[i].range;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx === -1 || bestScore <= 0) break;
+        const box = boxes.splice(bestIdx, 1)[0];
+        const ch = box.ch;
+        box.items.sort((a, b) => a[ch] - b[ch]);
+        const mid = box.items.length >> 1;
+        boxes.push(makeBox(box.items.slice(0, mid)), makeBox(box.items.slice(mid)));
+      }
+
+      const palette = new Uint8Array(256 * 3);
+      for (let i = 0; i < boxes.length && i < 256; i++) {
+        const items = boxes[i].items;
+        let rs = 0, gs = 0, bs = 0;
+        for (let j = 0; j < items.length; j++) {
+          rs += items[j][0]; gs += items[j][1]; bs += items[j][2];
+        }
+        const n = items.length || 1;
+        palette[i * 3] = Math.round(rs / n);
+        palette[i * 3 + 1] = Math.round(gs / n);
+        palette[i * 3 + 2] = Math.round(bs / n);
+      }
+      return { palette, count: Math.min(256, boxes.length) };
     }
 
-    function quantizeFrame(rgba, w, h) {
+    function quantizeFrame(rgba, w, h, palette, colorCount, lut) {
       const out = new Uint8Array(w * h);
-      for (let i = 0, p = 0; i < out.length; i++, p += 4) {
-        const r = Math.min(5, Math.round(rgba[p] * 5 / 255));
-        const g = Math.min(6, Math.round(rgba[p + 1] * 6 / 255));
-        const b = Math.min(5, Math.round(rgba[p + 2] * 5 / 255));
-        out[i] = (r * 7 + g) * 6 + b;
+      const count = Math.max(1, colorCount);
+      for (let y = 0, i = 0, p = 0; y < h; y++) {
+        const row = BAYER4[y & 3];
+        for (let x = 0; x < w; x++, i++, p += 4) {
+          const d = ((row[x & 3] / 16) - 0.5) * 18;
+          const r = Math.max(0, Math.min(255, (rgba[p] + d) | 0));
+          const g = Math.max(0, Math.min(255, (rgba[p + 1] + d) | 0));
+          const b = Math.max(0, Math.min(255, (rgba[p + 2] + d) | 0));
+          const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+          let best = lut[key];
+          if (best < 0) {
+            let minDist = 1e9;
+            best = 0;
+            for (let c = 0; c < count; c++) {
+              const dr = r - palette[c * 3];
+              const dg = g - palette[c * 3 + 1];
+              const db = b - palette[c * 3 + 2];
+              const dist = dr * dr + dg * dg + db * db;
+              if (dist < minDist) {
+                minDist = dist;
+                best = c;
+                if (dist === 0) break;
+              }
+            }
+            lut[key] = best;
+          }
+          out[i] = best;
+        }
       }
       return out;
     }
@@ -1316,6 +1385,8 @@
     }
 
     function encode(framesRGBA, width, height, delayMs) {
+      const { palette, count } = buildAdaptivePalette(framesRGBA);
+      const lut = new Int16Array(32768).fill(-1);
       const bytes = [];
       const pushStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
       const push16 = v => { bytes.push(v & 0xff, (v >> 8) & 0xff); };
@@ -1348,7 +1419,7 @@
         // Image Data
         const minCode = 8;
         bytes.push(minCode);
-        const idxData = quantizeFrame(rgba, width, height);
+        const idxData = quantizeFrame(rgba, width, height, palette, count, lut);
         const compressed = lzwEncode(idxData, minCode);
         for (let i = 0; i < compressed.length; i += 255) {
           const chunkLen = Math.min(255, compressed.length - i);
@@ -1551,7 +1622,7 @@
     timelapseFrames: [], // small HTMLCanvasElement[] captured during countdown
     selectedSlot: 0,
 
-    gifType: 'slideshow', // slideshow | timelapse
+    gifType: 'timelapse', // timelapse | slideshow
     gifSpeedMs: 450,
     gifBlob: null,
     gifDataUrl: null,
@@ -2051,12 +2122,16 @@
 
   function captureTimelapseSnapshot() {
     if (!state.stream || !video.videoWidth) return;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const w = 480, h = 360;
     const c = document.createElement('canvas');
-    c.width = 480; c.height = 360;
+    c.width = w; c.height = h;
     const g = c.getContext('2d');
-    if (state.mirrored) { g.translate(480, 0); g.scale(-1, 1); }
+    if (state.mirrored) { g.translate(w, 0); g.scale(-1, 1); }
+    const sc = Math.max(w / vw, h / vh);
+    const dw = vw * sc, dh = vh * sc;
     g.filter = buildFilterString(false);
-    g.drawImage(video, 0, 0, 480, 360);
+    g.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
     g.filter = 'none';
     state.timelapseFrames.push(c);
     if (state.timelapseFrames.length > 48) state.timelapseFrames.shift();
@@ -2069,7 +2144,7 @@
     camDot.classList.add('rec');
     camStatusText.textContent = '拍攝與花絮側錄中';
     captureTimelapseSnapshot();
-    timelapseTimer = setInterval(captureTimelapseSnapshot, 320);
+    timelapseTimer = setInterval(captureTimelapseSnapshot, 220);
   }
 
   function stopTimelapseCapture() {
@@ -2280,7 +2355,7 @@
         }
       }
 
-      const delay = useTimelapse ? Math.min(260, state.gifSpeedMs) : state.gifSpeedMs;
+      const delay = useTimelapse ? Math.min(240, Math.round(state.gifSpeedMs * 0.35)) : state.gifSpeedMs;
       const blob = GifEncoder.encode(framesRGBA, w, h, delay);
       state.gifBlob = blob;
 
