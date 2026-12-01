@@ -835,43 +835,6 @@
     padding-top: 2px;
   }
 
-  /* Screen Flash Overlay */
-  #screenFlashOverlay {
-    position: fixed; inset: 0; background: #ffffff;
-    opacity: 0; pointer-events: none; z-index: 9999;
-    transition: opacity 0.16s ease-out;
-  }
-  #screenFlashOverlay.active { opacity: 1; transition: none; }
-
-  /* Mobile Share Landing View (?p=...) */
-  .share-landing {
-    min-height: 100vh; padding: 24px 16px 48px;
-    display: flex; flex-direction: column; align-items: center;
-    background: var(--bg);
-  }
-  .share-landing-wrap {
-    width: 100%; max-width: 440px;
-    display: flex; flex-direction: column; gap: 16px;
-  }
-  .share-landing-head { text-align: center; }
-  .share-landing-head h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 2px; }
-  .share-landing-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-  .share-landing-card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 18px; padding: 14px; box-shadow: var(--shadow-md);
-  }
-  .share-landing-media {
-    background: #efece6; border-radius: 12px; padding: 10px;
-    display: grid; place-items: center;
-  }
-  .share-landing-media img {
-    max-width: 100%; max-height: 64vh; width: auto; height: auto;
-    border-radius: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); display: block;
-  }
-  .share-landing-tip {
-    text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0;
-  }
-
   /* Toast */
   #toast {
     position: fixed;
@@ -1058,34 +1021,6 @@
   </div>
 </div>
 
-<!-- ================= MOBILE SHARE LANDING VIEW (?p=...) ================= -->
-<section class="share-landing" id="shareLandingView" style="display:none;">
-  <div class="share-landing-wrap">
-    <div class="share-landing-head">
-      <h1>SNAP BOOTH</h1>
-      <p id="shareLandingTitle">領取你的拍貼照片</p>
-    </div>
-
-    <div class="share-landing-card" id="shareLandingPhotoCard">
-      <div class="share-landing-media">
-        <img id="shareLandingImg" alt="拍貼成品">
-      </div>
-      <button class="btn solid" id="btnShareLandingSavePhoto" type="button" style="width:100%;margin-top:12px;padding:12px;">儲存拍貼照片</button>
-    </div>
-
-    <div class="share-landing-card" id="shareLandingGifCard" style="display:none;">
-      <div class="share-landing-media">
-        <img id="shareLandingGif" alt="動態 GIF 花絮">
-      </div>
-      <button class="btn red" id="btnShareLandingSaveGif" type="button" style="width:100%;margin-top:12px;padding:12px;">下載動態 GIF</button>
-    </div>
-
-    <p class="share-landing-tip">iPhone 也可以直接「長按上方圖片 → 儲存到照片」，即可存進手機相簿。</p>
-    <button class="btn ghost" id="btnShareLandingBack" type="button" style="width:100%;">我也要拍一張</button>
-  </div>
-</section>
-
-<div id="screenFlashOverlay"></div>
 <div id="toast"></div>
 
 <script>
@@ -1903,32 +1838,6 @@
     requestAnimationFrame(() => requestAnimationFrame(() => flashOverlay.classList.remove('flash')));
   }
 
-  async function captureWithFlash() {
-    if (!state.flashEnabled) {
-      triggerFlash();
-      return await captureFrameFromVideo();
-    }
-    const track = state.stream?.getVideoTracks?.()[0];
-    let usedTorch = false;
-    if (track && track.getCapabilities) {
-      try {
-        const caps = track.getCapabilities();
-        if (caps && caps.torch) {
-          await track.applyConstraints({ advanced: [{ torch: true }] });
-          usedTorch = true;
-        }
-      } catch (_) {}
-    }
-    screenFlashOverlay.classList.add('active');
-    await sleep(280);
-    const img = await captureFrameFromVideo();
-    if (usedTorch) {
-      track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
-    }
-    screenFlashOverlay.classList.remove('active');
-    return img;
-  }
-
   function captureFrameFromVideo() {
     const off = document.createElement('canvas');
     off.width = video.videoWidth || 1280;
@@ -2437,6 +2346,5 @@
   renderSlotsUI();
 })();
 </script>
-<script src="_gdrive_sync.js" data-gdrive-tool="snap-booth" async></script>
 </body>
 </html>
