@@ -3,117 +3,144 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ZN STUDIO｜實體拍貼機</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23181512'/><rect x='22' y='16' width='56' height='68' rx='4' fill='%23f4efe6'/><rect x='29' y='24' width='42' height='16' fill='%23181512'/><rect x='29' y='45' width='42' height='16' fill='%23181512'/><circle cx='78' cy='22' r='7' fill='%23d13b2e'/></svg>">
+<title>ZN STUDIO｜復古奶油拍貼機</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ECE7DE'/><circle cx='50' cy='50' r='30' fill='%23D4A359'/><circle cx='50' cy='50' r='22' fill='%23FAF8F5'/><circle cx='50' cy='50' r='13' fill='%23201D1A'/><circle cx='50' cy='50' r='4' fill='%23D4A359'/></svg>">
 <style>
   :root {
-    --studio-bg: #100e0c;
-    --cabinet: #1a1714;
-    --cabinet-edge: #302a24;
-    --recess: #0a0908;
-    --ink: #f3eee6;
-    --ink-dim: #a89f94;
-    --ink-mute: #6d655c;
-    --amber: #e6a44c;
-    --green: #58b878;
-    --red: #c9382b;
-    --red-dark: #8e2117;
-    --cream: #f4efe6;
-    --cell-ratio: 920 / 640;
+    --bg: #E6E0D5;
+    --cabinet: #ECE7DE;
+    --surface: #F5F2EB;
+    --surface-hi: #FAF8F5;
+    --recess: #E3DDD1;
+    --line: #D5CDC1;
+    --line-strong: #C5BBA9;
+    --ink: #201D1A;
+    --ink-2: #3A332C;
+    --muted: #6B6359;
+    --brass-lt: #E5BE7A;
+    --brass: #D4A359;
+    --brass-dk: #B07C2E;
+    --brass-deep: #8E601C;
+    --green: #469B66;
+    --red: #C84032;
+    --cell-ratio: 920 / 690;
     --mono: ui-monospace, "SF Mono", "Consolas", "Courier New", monospace;
     --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+  button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
   html, body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at top center, #221d18 0%, var(--studio-bg) 68%);
+    background: radial-gradient(ellipse at top center, #F3EFE7 0%, var(--bg) 72%);
     color: var(--ink);
     font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Subtle warm analog paper grain */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    opacity: 0.03;
-    background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
+    opacity: 0.04;
+    background-image: radial-gradient(#3A332C 0.65px, transparent 0.65px);
     background-size: 6px 6px;
     z-index: 0;
   }
 
-  /* Strict Single-Viewport Frame (No Vertical Scroll, No Empty Void) */
+  /* Single-Screen Zero-Scroll Frame */
   .machine-wrap {
     position: relative;
     z-index: 1;
-    max-width: 460px;
+    max-width: 440px;
     margin: 0 auto;
     height: 100dvh;
-    padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
+  /* Vintage Warm Cream Booth Console */
   .cabinet {
     position: relative;
     width: 100%;
     max-height: 100%;
-    background: linear-gradient(180deg, #211d19 0%, var(--cabinet) 100%);
-    border: 1px solid var(--cabinet-edge);
-    border-radius: 18px;
+    background: linear-gradient(180deg, #F2EEE6 0%, var(--cabinet) 100%);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 22px;
     box-shadow:
-      0 24px 56px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 rgba(255, 245, 230, 0.07);
+      0 22px 48px rgba(58, 51, 44, 0.14),
+      0 2px 6px rgba(58, 51, 44, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
-
   .cabinet.stage-print { height: 100%; }
 
-  /* Slim Physical Header */
+  /* Hardware Top Fascia */
   .fascia {
+    position: relative;
+    z-index: 5;
     flex: none;
-    height: 44px;
-    padding: 0 12px;
-    border-bottom: 1px solid #29241f;
-    background: linear-gradient(180deg, #25211c 0%, #1d1a16 100%);
+    padding: 10px 12px 8px;
+  }
+  .fascia-bar {
+    background: var(--surface-hi);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(58, 51, 44, 0.05);
   }
   .fascia-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-width: 0;
   }
-  .led {
+  .screw {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #524b44;
+    background: radial-gradient(circle at 35% 35%, #D9D1C5, #A99F91);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25);
+    flex: none;
+  }
+  .led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #C9BFAE;
     flex: none;
     transition: all 0.2s ease;
   }
-  .led.ready { background: var(--green); box-shadow: 0 0 9px rgba(88, 184, 120, 0.75); }
-  .led.busy { background: var(--amber); box-shadow: 0 0 9px rgba(230, 164, 76, 0.85); animation: ledBlink 0.7s infinite; }
-  .led.rec { background: var(--red); box-shadow: 0 0 9px rgba(201, 56, 43, 0.9); animation: ledBlink 0.45s infinite; }
-  @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+  .led.ready { background: var(--brass); box-shadow: 0 0 8px rgba(212, 163, 89, 0.75); }
+  .led.busy { background: var(--brass-dk); box-shadow: 0 0 9px rgba(176, 124, 46, 0.85); animation: ledBlink 0.7s infinite; }
+  .led.rec { background: var(--red); box-shadow: 0 0 9px rgba(200, 64, 50, 0.85); animation: ledBlink 0.45s infinite; }
+  .led.done { background: var(--green); box-shadow: 0 0 8px rgba(70, 155, 102, 0.75); }
+  @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
   .booth-plate {
     font-family: var(--mono);
     font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 2.2px;
-    color: #e8e1d6;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: var(--ink);
     white-space: nowrap;
   }
 
@@ -121,42 +148,49 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: none;
   }
   .mode-seg {
     display: inline-flex;
-    background: #12100d;
-    border: 1px solid #2e2924;
-    border-radius: 6px;
+    background: var(--recess);
+    border: 1px solid var(--line);
+    border-radius: 8px;
     padding: 2px;
     gap: 2px;
   }
   .mode-btn {
     border: none;
     background: transparent;
-    color: var(--ink-dim);
-    border-radius: 4px;
-    padding: 3px 8px;
-    font-size: 11px;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
     font-weight: 700;
     font-family: var(--sans);
     cursor: pointer;
-    transition: all 0.12s;
+    white-space: nowrap;
+    transition: all 0.14s;
   }
-  .mode-btn.active { background: var(--cream); color: #15120f; }
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--surface-hi);
+    box-shadow: 0 1px 3px rgba(32, 29, 26, 0.25);
+  }
 
   .mini-key {
-    border: 1px solid #352f29;
-    background: #15120f;
-    color: var(--ink-dim);
-    border-radius: 6px;
-    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 8px;
+    padding: 5px 9px;
     font-size: 11px;
     font-weight: 700;
     font-family: var(--mono);
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
   }
-  .mini-key:hover { color: var(--cream); border-color: #4f463d; }
+  .mini-key:active { transform: translateY(1px); }
 
   /* Stage Container */
   .stage {
@@ -167,11 +201,11 @@
   }
   .stage.active { display: flex; }
 
-  /* ================= STAGE 1: ZERO-SCROLL BOOTH ================= */
+  /* ================= STAGE 1: VINTAGE CREAM BOOTH ================= */
   .monitor-stage {
     flex: 0 1 auto;
     min-height: 0;
-    padding: 10px 12px 6px;
+    padding: 4px 12px 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -181,13 +215,13 @@
   .monitor-bezel {
     width: 100%;
     max-width: 100%;
-    background: var(--recess);
-    padding: 5px;
-    border-radius: 12px;
-    border: 1px solid #2e2924;
+    background: #DCD5C9;
+    padding: 6px;
+    border-radius: 15px;
+    border: 1px solid var(--line-strong);
     box-shadow:
-      inset 0 3px 12px rgba(0, 0, 0, 0.85),
-      0 1px 0 rgba(255, 245, 230, 0.04);
+      inset 0 2px 6px rgba(58, 51, 44, 0.16),
+      0 1px 0 rgba(255, 255, 255, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -197,14 +231,16 @@
     position: relative;
     width: 100%;
     aspect-ratio: var(--cell-ratio);
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
-    background: #090807;
+    background: #1C1916;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
 
+  /* Video never blocks clicks or expands layout */
   .viewfinder video {
     position: absolute;
     inset: 0;
@@ -213,119 +249,147 @@
     object-fit: cover;
     display: none;
     z-index: 1;
+    pointer-events: none;
   }
   .viewfinder video.mirrored { transform: scaleX(-1); }
 
-  .vf-lamp {
+  /* Subtle analog corner frame marks */
+  .vf-corners {
     position: absolute;
-    top: 0;
-    left: 20%;
-    right: 20%;
-    height: 3px;
-    border-radius: 0 0 6px 6px;
-    background: rgba(255, 244, 224, 0.45);
-    box-shadow: 0 2px 16px rgba(255, 236, 200, 0.35);
+    inset: 10px;
     pointer-events: none;
     z-index: 3;
+    opacity: 0.45;
+    background:
+      linear-gradient(to right, #E5BE7A 10px, transparent 10px) 0 0 / 100% 1.5px no-repeat,
+      linear-gradient(to bottom, #E5BE7A 10px, transparent 10px) 0 0 / 1.5px 100% no-repeat,
+      linear-gradient(to left, #E5BE7A 10px, transparent 10px) 100% 0 / 100% 1.5px no-repeat,
+      linear-gradient(to bottom, #E5BE7A 10px, transparent 10px) 100% 0 / 1.5px 100% no-repeat,
+      linear-gradient(to right, #E5BE7A 10px, transparent 10px) 0 100% / 100% 1.5px no-repeat,
+      linear-gradient(to top, #E5BE7A 10px, transparent 10px) 0 100% / 1.5px 100% no-repeat,
+      linear-gradient(to left, #E5BE7A 10px, transparent 10px) 100% 100% / 100% 1.5px no-repeat,
+      linear-gradient(to top, #E5BE7A 10px, transparent 10px) 100% 100% / 1.5px 100% no-repeat;
   }
 
   .vf-hud {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    right: 8px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     pointer-events: none;
-    z-index: 4;
+    z-index: 6;
   }
   .vf-counter {
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.2px;
-    color: rgba(244, 239, 230, 0.92);
-    background: rgba(12, 10, 9, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 3px 8px;
-    border-radius: 5px;
+    color: #F6F1E8;
+    background: rgba(32, 26, 21, 0.72);
+    border: 1px solid rgba(229, 190, 122, 0.35);
+    padding: 4px 9px;
+    border-radius: 7px;
     backdrop-filter: blur(6px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  .vf-hud-actions { display: flex; gap: 5px; pointer-events: auto; }
+  .vf-counter-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brass-lt);
+  }
+  .vf-hud-actions {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+  }
   .vf-mini-btn {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(12, 10, 9, 0.65);
-    color: #f4efe6;
-    border-radius: 5px;
-    padding: 3px 7px;
-    font-size: 11px;
+    border: 1px solid rgba(229, 190, 122, 0.38);
+    background: rgba(32, 26, 21, 0.75);
+    color: #F6F1E8;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11.5px;
     font-family: var(--sans);
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     backdrop-filter: blur(6px);
   }
+  .vf-mini-btn:active { transform: scale(0.96); }
 
   .vf-welcome {
+    position: relative;
+    z-index: 4;
     text-align: center;
-    padding: 12px 14px;
-    z-index: 2;
+    padding: 16px;
+  }
+  .vf-welcome-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--brass-lt);
+    margin-bottom: 6px;
   }
   .vf-welcome h1 {
     margin: 0 0 6px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: 1px;
-    color: var(--cream);
+    color: #FAF8F5;
   }
   .vf-welcome p {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font-size: 12px;
-    color: var(--ink-dim);
+    color: #B8AFA4;
   }
   .btn-open-cam {
-    border: none;
-    background: var(--cream);
-    color: #15120f;
+    border: 1px solid var(--brass-lt);
+    background: linear-gradient(180deg, #E2B86F 0%, #C6913E 100%);
+    color: #1F1A14;
     font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 9px 22px;
-    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 10px 26px;
+    border-radius: 9px;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 245, 224, 0.55);
   }
   .btn-open-cam:active { transform: translateY(1px); }
 
-  /* Countdown & Snapshot Freeze */
+  /* Countdown, Flash & Snapshot Freeze (Always pointer-events: none) */
   .countdown {
     position: absolute;
     inset: 0;
     display: none;
     place-items: center;
-    background: rgba(10, 9, 8, 0.24);
+    background: rgba(20, 17, 14, 0.24);
     z-index: 8;
     pointer-events: none;
   }
   .countdown.show { display: grid; }
   .countdown-num {
     font-family: var(--mono);
-    font-size: 86px;
+    font-size: 92px;
     font-weight: 800;
-    color: var(--cream);
-    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+    color: #FAF8F5;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
     animation: countPop 0.8s ease-out;
   }
   @keyframes countPop {
-    0% { transform: scale(1.2); opacity: 0.4; }
+    0% { transform: scale(1.22); opacity: 0.4; }
     20% { transform: scale(1); opacity: 1; }
-    100% { transform: scale(0.95); opacity: 0.85; }
+    100% { transform: scale(0.95); opacity: 0.88; }
   }
 
   .flash-sheet {
     position: absolute;
     inset: 0;
-    background: #fffdf8;
+    background: #FFFDF8;
     opacity: 0;
     pointer-events: none;
     z-index: 10;
@@ -339,16 +403,16 @@
     z-index: 9;
     display: none;
     place-items: center;
-    background: rgba(10, 9, 8, 0.5);
+    background: rgba(20, 17, 14, 0.45);
     pointer-events: none;
   }
   .snap-freeze.show { display: grid; }
   .snap-freeze-card {
     width: 72%;
-    background: #f5f1e8;
+    background: #FAF7F0;
     padding: 6px 6px 16px;
     border-radius: 3px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     animation: snapDrop 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   .snap-freeze-card img {
@@ -360,221 +424,179 @@
   .snap-freeze-stamp {
     margin-top: 4px;
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 9.5px;
     letter-spacing: 1.5px;
-    color: #5c554c;
+    color: #6B6359;
     text-align: right;
   }
   @keyframes snapDrop {
     0% { transform: scale(1.04) rotate(-1deg); opacity: 1; }
     62% { transform: scale(0.97) rotate(0.5deg); opacity: 1; }
-    100% { transform: scale(0.75) translateY(50px); opacity: 0; }
+    100% { transform: scale(0.76) translateY(48px); opacity: 0; }
   }
 
-  /* Lower Fixed Controls (Compact, Always Visible) */
+  /* Lower Hardware Console (3x2 Film Keys + Knurled Brass Shutter) */
   .booth-lower {
+    position: relative;
+    z-index: 5;
     flex: none;
-    padding: 4px 12px 12px;
+    padding: 4px 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
   }
 
-  .film-bar {
+  /* Stitch Vintage Cream 3x2 Tactile Filter Keys with Amber Dots */
+  .film-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
+    gap: 7px;
   }
   .film-key {
-    border: 1px solid #302b25;
-    background: #15120f;
-    color: var(--ink-dim);
-    border-radius: 6px;
-    padding: 6px 6px;
-    font-size: 11.5px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-hi);
+    color: var(--ink-2);
+    border-radius: 9px;
+    padding: 8px 9px;
+    font-size: 12px;
     font-weight: 600;
     font-family: var(--sans);
     cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    box-shadow: 0 2px 0 rgba(168, 158, 144, 0.35), inset 0 1px 0 #ffffff;
+    transition: all 0.12s;
+  }
+  .film-key:active { transform: translateY(1px); }
+  .film-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #D5CDC1;
+    flex: none;
+    transition: all 0.15s;
   }
   .film-key.active {
-    background: var(--cream);
-    border-color: var(--cream);
-    color: #15120f;
+    border-color: var(--brass-dk);
+    background: #F4ECE0;
+    color: var(--ink);
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(176, 124, 46, 0.18), inset 0 1px 0 #ffffff;
+  }
+  .film-key.active .film-dot {
+    background: var(--brass);
+    box-shadow: 0 0 6px rgba(212, 163, 89, 0.85);
   }
 
-  /* Clean Symmetrical Shutter Row */
-  .control-deck {
+  /* Centered Knurled Brass Concentric Shutter Deck */
+  .shutter-deck {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 10px;
+    padding-top: 2px;
   }
-  .deck-left { display: flex; justify-content: flex-start; }
-  .deck-right { display: flex; justify-content: flex-end; }
-
-  .tactile-key {
-    border: 1px solid #37312b;
-    background: linear-gradient(180deg, #25211d 0%, #191613 100%);
-    color: var(--ink-dim);
-    border-radius: 8px;
-    padding: 9px 13px;
-    font-size: 12px;
-    font-weight: 700;
-    font-family: var(--sans);
-    cursor: pointer;
-    box-shadow: 0 2px 0 #0d0b09;
-    white-space: nowrap;
-  }
-  .tactile-key:hover { color: var(--cream); border-color: #50473f; }
-  .tactile-key:active { transform: translateY(1px); }
-  .tactile-key:disabled { opacity: 0.35; cursor: not-allowed; }
-  .tactile-key.sm { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
-  .tactile-key.active { border-color: var(--amber); color: var(--cream); background: #2c2620; }
-
   .shutter-housing {
+    grid-column: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
   }
   .shutter-btn {
-    width: 64px;
-    height: 64px;
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
-    border: 3px solid #413932;
-    background: #120f0d;
-    padding: 4px;
+    border: none;
+    padding: 5px;
+    background: linear-gradient(145deg, #EAD09B 0%, var(--brass) 45%, var(--brass-deep) 100%);
+    box-shadow:
+      0 8px 20px rgba(142, 96, 28, 0.28),
+      0 2px 4px rgba(58, 51, 44, 0.18),
+      inset 0 1px 1px rgba(255, 250, 235, 0.8);
     cursor: pointer;
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.8);
     display: grid;
     place-items: center;
     transition: transform 0.1s ease;
+  }
+  .shutter-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--surface-hi);
+    padding: 9px;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 2px 5px rgba(58, 51, 44, 0.16);
   }
   .shutter-core {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ea594b 0%, var(--red) 55%, var(--red-dark) 100%);
-    box-shadow: inset 0 2px 4px rgba(255, 220, 210, 0.35), inset 0 -3px 6px rgba(60, 10, 5, 0.65);
+    background: radial-gradient(circle at 38% 35%, #3A332C 0%, var(--ink) 75%);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .shutter-pin {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--brass-lt);
+    background: var(--ink);
   }
   .shutter-btn:active:not(:disabled) { transform: scale(0.94); }
-  .shutter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .shutter-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .shutter-caption {
     font-family: var(--mono);
-    font-size: 9.5px;
-    letter-spacing: 1.2px;
-    color: var(--ink-mute);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: var(--brass-deep);
   }
 
-  .print-btn {
-    border: 1px solid #443c34;
-    background: linear-gradient(180deg, #2d2722 0%, #1e1a17 100%);
-    color: var(--ink-dim);
-    border-radius: 8px;
-    padding: 9px 14px;
+  .deck-right {
+    grid-column: 3;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .brass-btn {
+    border: 1px solid var(--brass-dk);
+    background: linear-gradient(180deg, #DCAC5E 0%, #B37E31 100%);
+    color: #FFFDF9;
+    border-radius: 10px;
+    padding: 10px 13px;
     font-family: var(--sans);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 2px 0 #0d0b09;
+    box-shadow: 0 4px 12px rgba(176, 124, 46, 0.3), inset 0 1px 0 rgba(255, 245, 224, 0.45);
     white-space: nowrap;
   }
-  .print-btn.ready {
-    background: linear-gradient(180deg, #f6f1e8 0%, #dfd6c7 100%);
-    border-color: #f6f1e8;
-    color: #161310;
-    box-shadow: 0 2px 0 #7b7266, 0 0 16px rgba(244, 239, 230, 0.2);
-  }
+  .brass-btn:active { transform: translateY(1px); }
 
-  /* Slim Film Strip Tray */
-  .film-tray {
-    position: relative;
-    background: #12100d;
-    border: 1px solid #29241f;
-    border-radius: 9px;
-    padding: 7px 8px;
-  }
-  .frames-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .frame-slot {
-    position: relative;
-    height: 44px;
-    border-radius: 4px;
-    background: #1c1815;
-    border: 1.5px solid #2c2722;
-    overflow: hidden;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-  }
-  .frame-slot.selected { border-color: var(--amber); }
-  .frame-slot.just-snapped { animation: slotFlash 0.4s ease; }
-  @keyframes slotFlash { 0% { border-color: #fff; transform: scale(1.06); } 100% { transform: scale(1); } }
-  .frame-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .frame-num { font-family: var(--mono); font-size: 10px; color: var(--ink-mute); font-weight: 700; }
-  .frame-del {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(14, 12, 10, 0.8);
-    color: #f3eee6;
-    font-size: 11px;
-    line-height: 1;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-  }
-
-  /* Floating Mini Action Bar when a slot is tapped (no permanent height!) */
-  .slot-popover {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: calc(100% + 6px);
-    background: #231f1b;
-    border: 1px solid #443c34;
-    border-radius: 8px;
-    padding: 6px 8px;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
-    z-index: 15;
-  }
-  .slot-popover.show { display: flex; }
-  .slot-popover-left { display: flex; gap: 5px; }
-
-  /* ================= STAGE 2: REFINED PRINT STAGE & DRAWER ================= */
+  /* ================= STAGE 2: VINTAGE CREAM PRINTER & TRAY ================= */
   .printer-stage {
     flex: 1;
     min-height: 0;
-    padding: 12px 16px 8px;
+    padding: 6px 16px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     overflow: hidden;
   }
 
-  /* Sleek Minimal Dispenser Slit */
   .printer-slot-bar {
     flex: none;
     width: 100%;
-    max-width: 270px;
-    background: linear-gradient(180deg, #28231e 0%, #1b1714 100%);
-    border: 1px solid #3a332c;
-    border-radius: 8px;
-    padding: 7px 12px 9px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    max-width: 280px;
+    background: linear-gradient(180deg, #FAF8F5 0%, #E7E1D6 100%);
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    padding: 8px 12px 10px;
+    box-shadow: 0 6px 18px rgba(58, 51, 44, 0.12), inset 0 1px 0 #ffffff;
     position: relative;
     z-index: 4;
   }
@@ -582,29 +604,31 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
   }
   .printer-slot-label {
     font-family: var(--mono);
-    font-size: 9.5px;
-    letter-spacing: 1.8px;
-    color: var(--ink-dim);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: var(--ink-2);
     display: flex;
     align-items: center;
     gap: 6px;
   }
   .paper-tag {
     font-family: var(--mono);
-    font-size: 9.5px;
+    font-size: 10px;
+    font-weight: 700;
     letter-spacing: 1px;
-    color: var(--ink-mute);
+    color: var(--muted);
   }
   .printer-slot-mouth {
-    height: 8px;
-    border-radius: 4px;
-    background: #050404;
-    border-bottom: 1px solid rgba(255, 245, 230, 0.08);
-    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.95);
+    height: 9px;
+    border-radius: 5px;
+    background: #1B1815;
+    border-bottom: 1px solid #ffffff;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9);
   }
 
   .paper-chute {
@@ -615,8 +639,8 @@
     justify-content: center;
     align-items: flex-start;
     overflow: hidden;
-    margin-top: -4px;
-    padding: 6px 12px 14px;
+    margin-top: -5px;
+    padding: 8px 12px 14px;
     position: relative;
     z-index: 2;
   }
@@ -656,84 +680,92 @@
     width: auto;
     height: auto;
     border-radius: 2px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62), 0 2px 6px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 18px 36px rgba(58, 51, 44, 0.26), 0 2px 8px rgba(58, 51, 44, 0.14);
   }
 
-  /* Clean Bottom Action Dock on Print Page */
+  /* Clean Bottom Action Dock */
   .result-dock {
+    position: relative;
+    z-index: 6;
     flex: none;
     padding: 10px 12px 12px;
-    border-top: 1px solid #28231e;
-    background: #171411;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 8px;
     align-items: center;
     transition: opacity 0.25s;
   }
-  .result-dock.dimmed { opacity: 0.28; pointer-events: none; }
+  .result-dock.dimmed { opacity: 0.35; pointer-events: none; }
 
   .btn-save-main {
     border: none;
-    background: var(--cream);
-    color: #15120f;
-    border-radius: 9px;
-    padding: 11px 14px;
+    background: var(--ink);
+    color: var(--surface-hi);
+    border-radius: 10px;
+    padding: 12px 14px;
     font-family: var(--sans);
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
     letter-spacing: 0.4px;
+    box-shadow: 0 4px 12px rgba(32, 29, 26, 0.2);
   }
   .btn-save-main:active { transform: translateY(1px); }
 
   .btn-dock-sec {
-    border: 1px solid #3c352e;
-    background: #221e1a;
-    color: var(--cream);
-    border-radius: 9px;
-    padding: 11px 13px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-hi);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 11px 14px;
     font-family: var(--sans);
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(168, 158, 144, 0.28);
   }
-  .btn-dock-sec:hover { border-color: #574e45; }
+  .btn-dock-sec:active { transform: translateY(1px); }
   .btn-dock-sec:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Slide-Up Edit Drawer (Closed by Default!) */
+  /* Collapsible Slide-Up Edit Drawer (Guaranteed non-blocking when closed) */
   .drawer-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(8, 7, 6, 0.52);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease;
+    background: rgba(32, 29, 26, 0.36);
+    display: none;
     z-index: 25;
   }
-  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer-backdrop.open { display: block; }
 
   .edit-drawer {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    background: #1c1815;
-    border-top: 1px solid #3c352e;
-    border-radius: 16px 16px 0 0;
-    padding: 12px 14px 16px;
-    transform: translateY(102%);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    background: var(--surface-hi);
+    border-top: 1.5px solid var(--line-strong);
+    border-radius: 18px 18px 0 0;
+    padding: 14px 14px 16px;
+    transform: translateY(104%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
     z-index: 30;
-    max-height: 74%;
+    max-height: 76%;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 13px;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
+    gap: 14px;
+    box-shadow: 0 -14px 36px rgba(58, 51, 44, 0.22);
   }
-  .edit-drawer.open { transform: translateY(0); }
+  .edit-drawer.open {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
 
   .drawer-head {
     display: flex;
@@ -741,17 +773,16 @@
     justify-content: space-between;
   }
   .drawer-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--cream);
-    letter-spacing: 0.6px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
   }
   .drawer-close {
     border: none;
-    background: var(--cream);
-    color: #15120f;
-    border-radius: 6px;
-    padding: 5px 12px;
+    background: var(--ink);
+    color: var(--surface-hi);
+    border-radius: 7px;
+    padding: 6px 14px;
     font-size: 12px;
     font-weight: 700;
     font-family: var(--sans);
@@ -766,8 +797,9 @@
   .drawer-label {
     font-family: var(--mono);
     font-size: 10px;
-    letter-spacing: 1.4px;
-    color: var(--ink-mute);
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: var(--muted);
   }
 
   /* 14 Tactile Paper Swatches */
@@ -776,14 +808,14 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
   }
-  @media (min-width: 390px) {
+  @media (min-width: 375px) {
     .paper-grid { grid-template-columns: repeat(3, 1fr); }
   }
   .swatch-btn {
-    border: 1.5px solid #332d27;
-    background: #14110f;
-    color: var(--ink-dim);
-    border-radius: 7px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 8px;
     padding: 6px 7px;
     font-size: 11px;
     font-weight: 600;
@@ -794,12 +826,17 @@
     gap: 6px;
     text-align: left;
   }
-  .swatch-btn.active { border-color: var(--cream); color: var(--cream); background: #26211d; }
+  .swatch-btn.active {
+    border-color: var(--brass-dk);
+    background: #F4ECE0;
+    color: var(--ink);
+    font-weight: 800;
+  }
   .swatch-chip {
     width: 14px;
     height: 14px;
     border-radius: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(58, 51, 44, 0.22);
     flex: none;
   }
 
@@ -807,33 +844,50 @@
   .stamp-input {
     flex: 1;
     min-width: 0;
-    background: #110f0d;
-    border: 1px solid #352f29;
-    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
     padding: 8px 10px;
-    color: var(--cream);
+    color: var(--ink);
     font-family: var(--sans);
     font-size: 13px;
     outline: none;
   }
-  .stamp-input:focus { border-color: var(--amber); }
+  .stamp-input:focus { border-color: var(--brass-dk); }
+  .date-toggle {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .date-toggle.active {
+    border-color: var(--brass-dk);
+    background: #F4ECE0;
+    color: var(--ink);
+  }
 
   /* Toast */
   #toast {
     position: fixed;
-    top: calc(56px + env(safe-area-inset-top));
+    top: calc(18px + env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%) translateY(-8px);
-    background: var(--cream);
-    color: #15120f;
-    padding: 8px 14px;
-    border-radius: 8px;
+    background: var(--ink);
+    color: var(--surface-hi);
+    padding: 8px 15px;
+    border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
     opacity: 0;
     pointer-events: none;
     transition: all 0.2s ease;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 24px rgba(32, 29, 26, 0.3);
     z-index: 99;
     max-width: calc(100vw - 32px);
     text-align: center;
@@ -844,40 +898,42 @@
 <body>
 
 <div class="machine-wrap">
-  <div class="cabinet">
-    <!-- Slim Single Header -->
+  <div class="cabinet" id="cabinetEl">
+    <!-- Vintage Cream Hardware Top Bar -->
     <header class="fascia">
-      <div class="fascia-left">
-        <button class="mini-key" id="btnBackBooth" type="button" style="display:none;font-family:var(--sans);">← 重拍</button>
-        <span class="led" id="boothLed"></span>
-        <span class="booth-plate" id="headerTitle">ZN STUDIO</span>
-      </div>
-
-      <!-- Booth Mode Controls -->
-      <div class="fascia-controls" id="boothHeaderControls">
-        <div class="mode-seg" id="layoutRocker">
-          <button class="mode-btn active" data-layout="1x4" type="button">四格</button>
-          <button class="mode-btn" data-layout="2x2" type="button">2×2</button>
-          <button class="mode-btn" data-layout="1x3" type="button">三格</button>
+      <div class="fascia-bar">
+        <div class="fascia-left">
+          <button class="mini-key" id="btnBackBooth" type="button" style="display:none;font-family:var(--sans);">← 重拍</button>
+          <span class="screw" id="headerScrew"></span>
+          <span class="led" id="boothLed"></span>
+          <span class="booth-plate">ZN STUDIO</span>
         </div>
-        <button class="mini-key" id="btnTimer" type="button">3S</button>
-      </div>
 
-      <!-- Print Stage Replay Control -->
-      <div class="fascia-controls" id="printHeaderControls" style="display:none;">
-        <button class="mini-key" id="btnReplayPrint" type="button" style="font-family:var(--sans);">重播吐紙</button>
+        <div class="fascia-controls" id="boothHeaderControls">
+          <div class="mode-seg" id="layoutRocker">
+            <button class="mode-btn active" data-layout="1x4" type="button">四格</button>
+            <button class="mode-btn" data-layout="2x2" type="button">2×2</button>
+            <button class="mode-btn" data-layout="1x3" type="button">三格</button>
+          </div>
+          <button class="mini-key" id="btnTimer" type="button">3S</button>
+        </div>
+
+        <div class="fascia-controls" id="printHeaderControls" style="display:none;">
+          <button class="mini-key" id="btnReplayPrint" type="button" style="font-family:var(--sans);">重播吐紙</button>
+        </div>
       </div>
     </header>
 
-    <!-- ================= STAGE 1: ZERO-SCROLL BOOTH ================= -->
+    <!-- ================= STAGE 1: VINTAGE CREAM BOOTH ================= -->
     <section class="stage active" id="stageBooth">
       <div class="monitor-stage" id="monitorStage">
-        <div class="monitor-bezel">
+        <div class="monitor-bezel" id="monitorBezel">
           <div class="viewfinder" id="viewfinderEl">
             <video id="cameraVideo" autoplay playsinline muted class="mirrored"></video>
+            <div class="vf-corners"></div>
 
             <div class="vf-hud">
-              <span class="vf-counter" id="vfCounter">01 / 04</span>
+              <span class="vf-counter"><span class="vf-counter-dot"></span><span id="vfCounter">01 / 04</span></span>
               <div class="vf-hud-actions">
                 <button class="vf-mini-btn" id="btnFlipCam" type="button" style="display:none;">翻轉</button>
                 <button class="vf-mini-btn" id="btnCloseCam" type="button" style="display:none;">關閉</button>
@@ -885,6 +941,7 @@
             </div>
 
             <div class="vf-welcome" id="cameraPlaceholder">
+              <div class="vf-welcome-sub">ANALOG SELF STUDIO</div>
               <h1>想到就來拍一下</h1>
               <p>所見即所印・拍完直接吐紙</p>
               <button class="btn-open-cam" id="btnStartCamBig" type="button">開啟鏡頭</button>
@@ -904,40 +961,25 @@
 
       <div class="booth-lower">
         <!-- 6 Curated Film Looks -->
-        <div class="film-bar" id="boothFilterRow" aria-label="質感底片濾鏡"></div>
+        <div class="film-grid" id="boothFilterRow" aria-label="質感底片濾鏡"></div>
 
-        <!-- Clean Symmetrical Shutter Deck -->
-        <div class="control-deck">
-          <div class="deck-left">
-            <button class="tactile-key" id="btnUploadDeck" type="button">相簿</button>
-          </div>
-
+        <!-- Centered Knurled Brass Physical Shutter -->
+        <div class="shutter-deck">
           <div class="shutter-housing">
             <button class="shutter-btn" id="btnShutter" type="button" aria-label="開始拍攝">
-              <span class="shutter-core"></span>
+              <span class="shutter-ring">
+                <span class="shutter-core">
+                  <span class="shutter-pin"></span>
+                </span>
+              </span>
             </button>
             <span class="shutter-caption" id="shutterCaption">START</span>
           </div>
 
           <div class="deck-right">
-            <button class="print-btn" id="btnPrint" type="button">印出拍貼</button>
+            <button class="brass-btn" id="btnPrint" type="button" style="display:none;">印出拍貼</button>
           </div>
         </div>
-
-        <!-- Slim 4-Slot Film Strip -->
-        <div class="film-tray">
-          <div class="slot-popover" id="slotPopover">
-            <div class="slot-popover-left">
-              <button class="tactile-key sm" id="btnRetakeOne" type="button" disabled>重拍這格</button>
-              <button class="tactile-key sm" id="btnReplaceOne" type="button">相簿換這格</button>
-            </div>
-            <button class="tactile-key sm" id="btnClearAll" type="button">重拍全部</button>
-          </div>
-          <div class="frames-row" id="slotsGrid"></div>
-        </div>
-
-        <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
-        <input type="file" id="singleFileInput" accept="image/*" style="display:none">
       </div>
     </section>
 
@@ -962,14 +1004,13 @@
         </div>
       </div>
 
-      <!-- Minimal 1-Row Result Dock -->
       <div class="result-dock" id="resultDock">
         <button class="btn-dock-sec" id="btnOpenEdit" type="button">編輯</button>
         <button class="btn-save-main" id="btnSavePhoto" type="button">儲存拍貼相片</button>
         <button class="btn-dock-sec" id="btnSaveVideo" type="button">MP4</button>
       </div>
 
-      <!-- Collapsible Edit Drawer (Opened Only on Demand) -->
+      <!-- Collapsible Edit Drawer -->
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
       <div class="edit-drawer" id="editDrawer" aria-label="相紙與文字編輯">
         <div class="drawer-head">
@@ -984,14 +1025,14 @@
 
         <div class="drawer-sec">
           <div class="drawer-label">底片調色</div>
-          <div class="film-bar" id="resultFilterRow"></div>
+          <div class="film-grid" id="resultFilterRow"></div>
         </div>
 
         <div class="drawer-sec">
           <div class="drawer-label">底部印字</div>
           <div class="stamp-row">
             <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="想到就來拍一下" placeholder="輸入底部文字">
-            <button class="tactile-key sm active" id="btnToggleDate" type="button">日期 開</button>
+            <button class="date-toggle active" id="btnToggleDate" type="button">日期 開</button>
           </div>
         </div>
       </div>
@@ -1041,13 +1082,13 @@
   ];
 
   /* =========================================================================
-     3. STATE
+     2. STATE
      ========================================================================= */
   const state = {
     stage: 'booth',
     layoutId: '1x4',
     filterId: 'seoul-clean',
-    paperId: 'white',
+    paperId: 'cream',
     caption: '想到就來拍一下',
     showDate: true,
     timerSec: 3,
@@ -1057,16 +1098,16 @@
     stream: null,
     isShooting: false,
     isPrinting: false,
-    selectedSlot: 0,
     photos: [null, null, null, null],
     timelapseFrames: []
   };
 
   /* =========================================================================
-     4. DOM REFERENCES
+     3. DOM REFERENCES
      ========================================================================= */
+  const cabinetEl = document.getElementById('cabinetEl');
   const boothLed = document.getElementById('boothLed');
-  const headerTitle = document.getElementById('headerTitle');
+  const headerScrew = document.getElementById('headerScrew');
   const btnBackBooth = document.getElementById('btnBackBooth');
   const boothHeaderControls = document.getElementById('boothHeaderControls');
   const printHeaderControls = document.getElementById('printHeaderControls');
@@ -1074,6 +1115,7 @@
   const stageBooth = document.getElementById('stageBooth');
   const stagePrint = document.getElementById('stagePrint');
   const monitorStage = document.getElementById('monitorStage');
+  const monitorBezel = document.getElementById('monitorBezel');
   const viewfinderEl = document.getElementById('viewfinderEl');
 
   const video = document.getElementById('cameraVideo');
@@ -1094,14 +1136,6 @@
   const btnShutter = document.getElementById('btnShutter');
   const shutterCaption = document.getElementById('shutterCaption');
   const btnPrint = document.getElementById('btnPrint');
-
-  const slotsGrid = document.getElementById('slotsGrid');
-  const slotPopover = document.getElementById('slotPopover');
-  const btnRetakeOne = document.getElementById('btnRetakeOne');
-  const btnReplaceOne = document.getElementById('btnReplaceOne');
-  const btnClearAll = document.getElementById('btnClearAll');
-  const fileInput = document.getElementById('fileInput');
-  const singleFileInput = document.getElementById('singleFileInput');
 
   const printerLed = document.getElementById('printerLed');
   const printerLabel = document.getElementById('printerLabel');
@@ -1133,29 +1167,29 @@
   }
 
   /* =========================================================================
-     5. EXACT WYSIWYG VIEWFINDER SIZER (Compact, No Void, Exact cellW/cellH)
+     4. EXACT WYSIWYG VIEWFINDER SIZER
      ========================================================================= */
   function fitViewfinder() {
     const lay = getLayout();
     const ratio = lay.cellW / lay.cellH;
     document.documentElement.style.setProperty('--cell-ratio', `${lay.cellW} / ${lay.cellH}`);
     if (state.stage !== 'booth') return;
-    const bezel = viewfinderEl.parentElement;
-    const stageW = Math.max(180, monitorStage.clientWidth - 24);
-    const maxH = Math.max(180, Math.floor(window.innerHeight - 310));
-    let w = stageW - 10;
+
+    const stageW = Math.max(200, monitorStage.clientWidth - 24);
+    const maxH = Math.max(190, Math.floor(window.innerHeight - 285));
+    let w = stageW - 12;
     let h = w / ratio;
     if (h > maxH) {
       h = maxH;
       w = h * ratio;
     }
-    bezel.style.width = `${Math.floor(w + 10)}px`;
+    monitorBezel.style.width = `${Math.floor(w + 12)}px`;
     viewfinderEl.style.width = '100%';
     viewfinderEl.style.height = `${Math.floor(h)}px`;
   }
 
   /* =========================================================================
-     6. ANALOG PHOTO BOOTH & PRINTER SOUND ENGINE (Always On)
+     5. ANALOG PHOTO BOOTH & PRINTER SOUND ENGINE
      ========================================================================= */
   let audioCtx = null;
   function ensureAudio() {
@@ -1174,7 +1208,7 @@
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.setValueAtTime(900, now);
       osc.frequency.exponentialRampToValueAtTime(240, now + 0.024);
       gain.gain.setValueAtTime(0.08, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
@@ -1292,7 +1326,7 @@
   }
 
   /* =========================================================================
-     7. HIGH-RES PHOTO STRIP RENDERER
+     6. HIGH-RES PHOTO STRIP RENDERER
      ========================================================================= */
   let grainCanvas = null;
   function getGrainPattern(targetCtx) {
@@ -1479,7 +1513,7 @@
   }
 
   /* =========================================================================
-     8. CAMERA, EXACT WYSIWYG CROP & SHOOTING
+     7. CAMERA, WYSIWYG CROP & SHOOTING SEQUENCE
      ========================================================================= */
   let timelapseTimer = null;
   let activeTimelapseShotIdx = 0;
@@ -1511,10 +1545,17 @@
   function updateBoothLed(mode) { boothLed.className = 'led' + (mode ? ' ' + mode : ''); }
   function updateVideoFilterPreview() { video.style.filter = getFilter().css || 'none'; }
 
+  function updateBoothCounterAndPrint() {
+    const total = getLayout().slots;
+    const hasAny = state.photos.slice(0, total).some(Boolean);
+    if (!state.isShooting) vfCounter.textContent = `01 / 0${total}`;
+    btnPrint.style.display = hasAny ? 'inline-block' : 'none';
+  }
+
   async function startCamera() {
     if (state.stream) stopCamera(true);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast('目前環境不支援鏡頭，請點左側相簿選照片');
+      showToast('目前環境不支援鏡頭');
       return false;
     }
     try {
@@ -1531,14 +1572,13 @@
       camPlaceholder.style.display = 'none';
       btnFlipCam.style.display = 'inline-block';
       btnCloseCam.style.display = 'inline-block';
-      btnRetakeOne.disabled = false;
       shutterCaption.textContent = 'SNAP';
       updateVideoFilterPreview();
       updateBoothLed('ready');
       requestAnimationFrame(fitViewfinder);
       return true;
     } catch (_) {
-      showToast('無法開啟鏡頭，請允許相機權限或點相簿選圖');
+      showToast('無法開啟鏡頭，請允許瀏覽器使用相機');
       return false;
     }
   }
@@ -1555,7 +1595,6 @@
       camPlaceholder.style.display = 'block';
       btnFlipCam.style.display = 'none';
       btnCloseCam.style.display = 'none';
-      btnRetakeOne.disabled = true;
       shutterCaption.textContent = 'START';
       updateBoothLed('');
     }
@@ -1619,7 +1658,6 @@
   }
 
   async function shootSequence() {
-    slotPopover.classList.remove('show');
     if (state.isShooting) return;
     if (!state.stream) {
       playClick();
@@ -1629,7 +1667,7 @@
 
     state.isShooting = true;
     btnShutter.disabled = true;
-    btnRetakeOne.disabled = true;
+    state.photos = [null, null, null, null];
     state.timelapseFrames = [];
     updateBoothLed('rec');
     startTimelapse();
@@ -1645,56 +1683,26 @@
         triggerFlash();
         const img = await captureFrameFromVideo();
         state.photos[i] = img;
-        renderSlotsUI(i);
         await showSnapFreeze(img, i + 1);
         if (i < total - 1) await sleep(300);
       }
       stopTimelapse();
       state.isShooting = false;
       btnShutter.disabled = false;
-      btnRetakeOne.disabled = !state.stream;
       shutterCaption.textContent = 'SNAP';
+      updateBoothCounterAndPrint();
       enterPrintStage(true);
     } finally {
       stopTimelapse();
       state.isShooting = false;
       btnShutter.disabled = false;
-      btnRetakeOne.disabled = !state.stream;
       shutterCaption.textContent = state.stream ? 'SNAP' : 'START';
       if (state.stage === 'booth') updateBoothLed(state.stream ? 'ready' : '');
     }
   }
 
-  async function retakeSelectedSlot() {
-    slotPopover.classList.remove('show');
-    if (!state.stream || state.isShooting) return;
-    state.isShooting = true;
-    btnShutter.disabled = true;
-    btnRetakeOne.disabled = true;
-    activeTimelapseShotIdx = state.selectedSlot;
-    updateBoothLed('rec');
-    startTimelapse();
-    try {
-      await runCountdown();
-      playShutter();
-      triggerFlash();
-      const img = await captureFrameFromVideo();
-      state.photos[state.selectedSlot] = img;
-      renderSlotsUI(state.selectedSlot);
-      await showSnapFreeze(img, state.selectedSlot + 1);
-      state.selectedSlot = (state.selectedSlot + 1) % getLayout().slots;
-      renderSlotsUI();
-    } finally {
-      stopTimelapse();
-      state.isShooting = false;
-      btnShutter.disabled = false;
-      btnRetakeOne.disabled = !state.stream;
-      updateBoothLed('ready');
-    }
-  }
-
   /* =========================================================================
-     9. PRINTER STAGE & COLLAPSIBLE EDIT DRAWER
+     8. PRINTER STAGE & COLLAPSIBLE EDIT DRAWER
      ========================================================================= */
   let printAnimTimer = null;
 
@@ -1724,35 +1732,34 @@
       paperSheet.classList.remove('printing');
       paperSheet.classList.add('cut-pop');
       playPaperCut();
-      printerLed.className = 'led ready';
+      printerLed.className = 'led done';
       printerLabel.textContent = 'PHOTO READY';
-      updateBoothLed('ready');
+      updateBoothLed('done');
       resultDock.classList.remove('dimmed');
       state.isPrinting = false;
     }, 2380);
   }
 
   function enterPrintStage(withAnimation = true) {
-    slotPopover.classList.remove('show');
     const total = getLayout().slots;
     if (!state.photos.slice(0, total).some(Boolean)) {
-      showToast('先拍幾張照片，或點左側相簿選圖');
+      showToast('請先拍攝照片');
       return;
     }
     state.stage = 'print';
-    document.querySelector('.cabinet').classList.add('stage-print');
+    cabinetEl.classList.add('stage-print');
     stageBooth.classList.remove('active');
     stagePrint.classList.add('active');
+    headerScrew.style.display = 'none';
     btnBackBooth.style.display = 'inline-block';
     boothHeaderControls.style.display = 'none';
     printHeaderControls.style.display = 'flex';
-    headerTitle.textContent = 'ZN STUDIO';
 
     if (withAnimation) {
       triggerPrinterAnimation();
     } else {
       renderCanvas();
-      printerLed.className = 'led ready';
+      printerLed.className = 'led done';
       printerLabel.textContent = 'PHOTO READY';
       paperCode.textContent = getPaper().code;
       resultDock.classList.remove('dimmed');
@@ -1765,18 +1772,20 @@
     setDrawerOpen(false);
     state.isPrinting = false;
     state.stage = 'booth';
-    document.querySelector('.cabinet').classList.remove('stage-print');
+    cabinetEl.classList.remove('stage-print');
     stagePrint.classList.remove('active');
     stageBooth.classList.add('active');
+    headerScrew.style.display = 'inline-block';
     btnBackBooth.style.display = 'none';
     boothHeaderControls.style.display = 'flex';
     printHeaderControls.style.display = 'none';
     updateBoothLed(state.stream ? 'ready' : '');
+    updateBoothCounterAndPrint();
     requestAnimationFrame(fitViewfinder);
   }
 
   /* =========================================================================
-     10. SAVE PHOTO & GIF
+     9. SAVE HIGH-RES PHOTO & HIGH-RES MP4 VIDEO
      ========================================================================= */
   function isMobileDevice() {
     return window.matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -1852,7 +1861,6 @@
     try {
       const { w: fullW, h: fullH, lay } = getCanvasDims();
       const scale = Math.min(720 / fullW, 1280 / fullH);
-      // H.264 / MP4 requires even width & height
       const w = Math.max(240, Math.round(fullW * scale) & ~1);
       const h = Math.max(240, Math.round(fullH * scale) & ~1);
       const exactScale = w / fullW;
@@ -1898,7 +1906,6 @@
         }
       }
 
-      // Draw initial frame before starting recorder so frame 0 is never black
       renderStripToContext(g, exactScale, sequence[0].imgs);
 
       const stream = recCanvas.captureStream(30);
@@ -1941,94 +1948,8 @@
   }
 
   /* =========================================================================
-     11. FILE PICKER & UI SYNC
+     10. BUILD UI & BIND EVENTS
      ========================================================================= */
-  function loadImageFile(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = reader.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleMultipleFiles(files) {
-    const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
-    if (!arr.length) return;
-    const total = getLayout().slots;
-    let target = state.photos.findIndex((p, i) => i < total && !p);
-    if (target === -1) target = state.selectedSlot;
-
-    let loaded = 0;
-    for (const file of arr) {
-      if (target >= total) break;
-      state.photos[target++] = await loadImageFile(file);
-      loaded++;
-    }
-    renderSlotsUI();
-    showToast(`已放入 ${loaded} 張照片`);
-  }
-
-  function renderSlotsUI(justSnappedIdx = -1) {
-    const total = getLayout().slots;
-    if (state.selectedSlot >= total) state.selectedSlot = 0;
-    slotsGrid.style.gridTemplateColumns = `repeat(${total}, 1fr)`;
-    slotsGrid.innerHTML = '';
-
-    let filled = 0;
-    for (let i = 0; i < total; i++) {
-      const img = state.photos[i];
-      if (img) filled++;
-      const slot = document.createElement('div');
-      slot.className = 'frame-slot' +
-        (i === state.selectedSlot ? ' selected' : '') +
-        (i === justSnappedIdx ? ' just-snapped' : '');
-      slot.addEventListener('click', e => {
-        e.stopPropagation();
-        playClick();
-        const same = state.selectedSlot === i;
-        state.selectedSlot = i;
-        renderSlotsUI();
-        if (state.photos.slice(0, total).some(Boolean)) {
-          slotPopover.classList.toggle('show', !same || !slotPopover.classList.contains('show'));
-        }
-      });
-
-      if (img) {
-        const el = document.createElement('img');
-        el.src = img.src;
-        slot.appendChild(el);
-        const del = document.createElement('button');
-        del.className = 'frame-del';
-        del.type = 'button';
-        del.textContent = '×';
-        del.addEventListener('click', e => {
-          e.stopPropagation();
-          playClick();
-          state.photos[i] = null;
-          slotPopover.classList.remove('show');
-          renderSlotsUI();
-        });
-        slot.appendChild(del);
-      } else {
-        const num = document.createElement('span');
-        num.className = 'frame-num';
-        num.textContent = `0${i + 1}`;
-        slot.appendChild(num);
-      }
-      slotsGrid.appendChild(slot);
-    }
-
-    if (filled === 0) slotPopover.classList.remove('show');
-    if (!state.isShooting) vfCounter.textContent = `0${state.selectedSlot + 1} / 0${total}`;
-    btnPrint.classList.toggle('ready', filled > 0);
-  }
-
   function syncFilterUI() {
     document.querySelectorAll('.film-key').forEach(el => {
       el.classList.toggle('active', el.dataset.filter === state.filterId);
@@ -2052,7 +1973,7 @@
         btn.type = 'button';
         btn.className = 'film-key';
         btn.dataset.filter = f.id;
-        btn.textContent = f.name;
+        btn.innerHTML = `<span>${f.name}</span><span class="film-dot"></span>`;
         btn.addEventListener('click', () => {
           playClick();
           state.filterId = f.id;
@@ -2078,12 +1999,6 @@
   }
 
   function bindEvents() {
-    document.addEventListener('click', e => {
-      if (!slotPopover.contains(e.target) && !slotsGrid.contains(e.target)) {
-        slotPopover.classList.remove('show');
-      }
-    });
-
     window.addEventListener('resize', fitViewfinder);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewfinder);
     video.addEventListener('loadedmetadata', fitViewfinder);
@@ -2102,7 +2017,7 @@
         state.layoutId = btn.dataset.layout;
         document.querySelectorAll('#layoutRocker .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
         fitViewfinder();
-        renderSlotsUI();
+        updateBoothCounterAndPrint();
       });
     });
 
@@ -2114,28 +2029,6 @@
 
     btnShutter.addEventListener('click', shootSequence);
     btnPrint.addEventListener('click', () => { playClick(); enterPrintStage(true); });
-    btnRetakeOne.addEventListener('click', () => { playClick(); retakeSelectedSlot(); });
-
-    document.getElementById('btnUploadDeck').addEventListener('click', () => { playClick(); fileInput.click(); });
-    fileInput.addEventListener('change', e => { handleMultipleFiles(e.target.files); fileInput.value = ''; });
-
-    btnReplaceOne.addEventListener('click', () => { playClick(); slotPopover.classList.remove('show'); singleFileInput.click(); });
-    singleFileInput.addEventListener('change', async e => {
-      const f = e.target.files[0]; if (!f) return;
-      state.photos[state.selectedSlot] = await loadImageFile(f);
-      singleFileInput.value = '';
-      renderSlotsUI(state.selectedSlot);
-    });
-
-    btnClearAll.addEventListener('click', () => {
-      playClick();
-      slotPopover.classList.remove('show');
-      state.photos = [null, null, null, null];
-      state.timelapseFrames = [];
-      state.selectedSlot = 0;
-      renderSlotsUI();
-      showToast('已清空');
-    });
 
     document.getElementById('btnOpenEdit').addEventListener('click', () => { playClick(); setDrawerOpen(true); });
     document.getElementById('btnCloseEdit').addEventListener('click', () => { playClick(); setDrawerOpen(false); });
@@ -2164,7 +2057,7 @@
   bindEvents();
   syncFilterUI();
   syncPaperUI();
-  renderSlotsUI();
+  updateBoothCounterAndPrint();
   requestAnimationFrame(fitViewfinder);
 })();
 </script>
