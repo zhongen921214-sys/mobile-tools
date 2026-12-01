@@ -47,22 +47,23 @@
     z-index: 0;
   }
 
-  /* Strict Single-Viewport Frame (No Vertical Scroll) */
+  /* Strict Single-Viewport Frame (No Vertical Scroll, No Empty Void) */
   .machine-wrap {
     position: relative;
     z-index: 1;
-    max-width: 480px;
+    max-width: 460px;
     margin: 0 auto;
     height: 100dvh;
     padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
+    justify-content: center;
   }
 
   .cabinet {
     position: relative;
-    flex: 1;
-    min-height: 0;
+    width: 100%;
+    max-height: 100%;
     background: linear-gradient(180deg, #211d19 0%, var(--cabinet) 100%);
     border: 1px solid var(--cabinet-edge);
     border-radius: 18px;
@@ -73,6 +74,8 @@
     display: flex;
     flex-direction: column;
   }
+
+  .cabinet.stage-print { height: 100%; }
 
   /* Slim Physical Header */
   .fascia {
@@ -166,15 +169,18 @@
 
   /* ================= STAGE 1: ZERO-SCROLL BOOTH ================= */
   .monitor-stage {
-    flex: 1;
+    flex: 0 1 auto;
     min-height: 0;
     padding: 10px 12px 6px;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
   }
 
   .monitor-bezel {
+    width: 100%;
+    max-width: 100%;
     background: var(--recess);
     padding: 5px;
     border-radius: 12px;
@@ -182,24 +188,31 @@
     box-shadow:
       inset 0 3px 12px rgba(0, 0, 0, 0.85),
       0 1px 0 rgba(255, 245, 230, 0.04);
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .viewfinder {
     position: relative;
+    width: 100%;
+    aspect-ratio: var(--cell-ratio);
     border-radius: 8px;
     overflow: hidden;
     background: #090807;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .viewfinder video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: none;
+    z-index: 1;
   }
   .viewfinder video.mirrored { transform: scaleX(-1); }
 
@@ -368,26 +381,21 @@
   }
 
   .film-bar {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-right: 18px;
-    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
   }
-  .film-bar::-webkit-scrollbar { display: none; }
   .film-key {
-    flex: none;
     border: 1px solid #302b25;
     background: #15120f;
     color: var(--ink-dim);
     border-radius: 6px;
-    padding: 5px 10px;
+    padding: 6px 6px;
     font-size: 11.5px;
     font-weight: 600;
     font-family: var(--sans);
     cursor: pointer;
+    text-align: center;
     white-space: nowrap;
   }
   .film-key.active {
@@ -866,7 +874,6 @@
       <div class="monitor-stage" id="monitorStage">
         <div class="monitor-bezel">
           <div class="viewfinder" id="viewfinderEl">
-            <div class="vf-lamp"></div>
             <video id="cameraVideo" autoplay playsinline muted class="mirrored"></video>
 
             <div class="vf-hud">
@@ -1211,9 +1218,9 @@
   ];
 
   const LAYOUTS = [
-    { id: '1x4', name: '四格', cols: 1, rows: 4, slots: 4, cellW: 920, cellH: 640, padX: 88, padTop: 88, padBottom: 210, gap: 26 },
+    { id: '1x4', name: '四格', cols: 1, rows: 4, slots: 4, cellW: 920, cellH: 690, padX: 88, padTop: 88, padBottom: 210, gap: 26 },
     { id: '2x2', name: '2×2', cols: 2, rows: 2, slots: 4, cellW: 640, cellH: 740, padX: 84, padTop: 88, padBottom: 205, gap: 24 },
-    { id: '1x3', name: '三格', cols: 1, rows: 3, slots: 3, cellW: 960, cellH: 620, padX: 88, padTop: 88, padBottom: 200, gap: 26 }
+    { id: '1x3', name: '三格', cols: 1, rows: 3, slots: 3, cellW: 960, cellH: 640, padX: 88, padTop: 88, padBottom: 200, gap: 26 }
   ];
 
   /* =========================================================================
@@ -1309,22 +1316,24 @@
   }
 
   /* =========================================================================
-     5. EXACT WYSIWYG VIEWFINDER SIZER (Fits 100dvh, Exact cellW/cellH)
+     5. EXACT WYSIWYG VIEWFINDER SIZER (Compact, No Void, Exact cellW/cellH)
      ========================================================================= */
   function fitViewfinder() {
-    if (state.stage !== 'booth') return;
     const lay = getLayout();
     const ratio = lay.cellW / lay.cellH;
     document.documentElement.style.setProperty('--cell-ratio', `${lay.cellW} / ${lay.cellH}`);
-    const availW = Math.max(120, monitorStage.clientWidth - 36);
-    const availH = Math.max(120, monitorStage.clientHeight - 28);
-    let w = availW;
+    if (state.stage !== 'booth') return;
+    const bezel = viewfinderEl.parentElement;
+    const stageW = Math.max(180, monitorStage.clientWidth - 24);
+    const maxH = Math.max(180, Math.floor(window.innerHeight - 310));
+    let w = stageW - 10;
     let h = w / ratio;
-    if (h > availH) {
-      h = availH;
+    if (h > maxH) {
+      h = maxH;
       w = h * ratio;
     }
-    viewfinderEl.style.width = `${Math.floor(w)}px`;
+    bezel.style.width = `${Math.floor(w + 10)}px`;
+    viewfinderEl.style.width = '100%';
     viewfinderEl.style.height = `${Math.floor(h)}px`;
   }
 
@@ -1701,6 +1710,7 @@
       video.classList.toggle('mirrored', state.mirrored);
       video.srcObject = stream;
       video.style.display = 'block';
+      try { await video.play(); } catch (_) {}
       camPlaceholder.style.display = 'none';
       btnFlipCam.style.display = 'inline-block';
       btnCloseCam.style.display = 'inline-block';
@@ -1708,6 +1718,7 @@
       shutterCaption.textContent = 'SNAP';
       updateVideoFilterPreview();
       updateBoothLed('ready');
+      requestAnimationFrame(fitViewfinder);
       return true;
     } catch (_) {
       showToast('無法開啟鏡頭，請允許相機權限或點相簿選圖');
@@ -1912,6 +1923,7 @@
       return;
     }
     state.stage = 'print';
+    document.querySelector('.cabinet').classList.add('stage-print');
     stageBooth.classList.remove('active');
     stagePrint.classList.add('active');
     btnBackBooth.style.display = 'inline-block';
@@ -1936,6 +1948,7 @@
     setDrawerOpen(false);
     state.isPrinting = false;
     state.stage = 'booth';
+    document.querySelector('.cabinet').classList.remove('stage-print');
     stagePrint.classList.remove('active');
     stageBooth.classList.add('active');
     btnBackBooth.style.display = 'none';
@@ -2200,6 +2213,8 @@
     });
 
     window.addEventListener('resize', fitViewfinder);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewfinder);
+    video.addEventListener('loadedmetadata', fitViewfinder);
 
     document.getElementById('btnStartCamBig').addEventListener('click', () => { playClick(); startCamera(); });
     btnCloseCam.addEventListener('click', () => { playClick(); stopCamera(); });
