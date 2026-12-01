@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>PHOTO BOOTH｜實體拍貼機</title>
+<title>ZN STUDIO｜實體拍貼機</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23181512'/><rect x='22' y='16' width='56' height='68' rx='4' fill='%23f4efe6'/><rect x='29' y='24' width='42' height='16' fill='%23181512'/><rect x='29' y='45' width='42' height='16' fill='%23181512'/><circle cx='78' cy='22' r='7' fill='%23d13b2e'/></svg>">
 <style>
   :root {
@@ -20,6 +20,8 @@
     --red: #c9382b;
     --red-dark: #8f2218;
     --cream: #f4efe6;
+    --cell-ratio: 920 / 640;
+    --cell-ratio-num: 1.4375;
     --mono: ui-monospace, "SF Mono", "Consolas", "Courier New", monospace;
     --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
   }
@@ -142,10 +144,42 @@
 
   /* ================= STAGE 1: BOOTH CAMERA ================= */
   .booth-body {
-    padding: 14px;
+    padding: 12px 14px 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
+  }
+
+  /* Compact Single-Row Mode Bar */
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mode-seg {
+    display: inline-flex;
+    background: #13110e;
+    border: 1px solid #2e2924;
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-dim);
+    border-radius: 5px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .mode-btn.active {
+    background: var(--cream);
+    color: #161310;
   }
 
   /* Recessed Monitor Bezel */
@@ -157,20 +191,21 @@
     box-shadow:
       inset 0 3px 12px rgba(0, 0, 0, 0.85),
       0 1px 0 rgba(255, 245, 230, 0.04);
+    display: flex;
+    justify-content: center;
   }
 
+  /* Exact 1:1 WYSIWYG aspect ratio matching printed photo cell */
   .viewfinder {
     position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 3;
+    width: min(100%, calc(46dvh * var(--cell-ratio-num)));
+    aspect-ratio: var(--cell-ratio);
     border-radius: 8px;
     overflow: hidden;
     background: #090807;
     display: grid;
     place-items: center;
-  }
-  @media (max-width: 600px) {
-    .viewfinder { aspect-ratio: 3 / 4; }
+    transition: aspect-ratio 0.2s ease, width 0.2s ease;
   }
 
   .viewfinder video {
@@ -240,8 +275,8 @@
   /* Booth Empty Welcome */
   .vf-welcome {
     text-align: center;
-    padding: 24px 20px;
-    max-width: 300px;
+    padding: 16px 18px;
+    max-width: 290px;
     z-index: 2;
   }
   .vf-welcome-tag {
@@ -251,21 +286,21 @@
     letter-spacing: 2.2px;
     color: var(--amber);
     border: 1px solid rgba(230, 164, 76, 0.35);
-    padding: 3px 8px;
+    padding: 2px 8px;
     border-radius: 4px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .vf-welcome h1 {
-    margin: 0 0 8px;
-    font-size: 21px;
+    margin: 0 0 6px;
+    font-size: 19px;
     font-weight: 700;
     letter-spacing: 1px;
     color: var(--cream);
   }
   .vf-welcome p {
-    margin: 0 0 20px;
-    font-size: 13px;
-    line-height: 1.6;
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
     color: var(--ink-dim);
   }
   .vf-welcome-btns {
@@ -361,7 +396,7 @@
   }
   .snap-freeze-card img {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: var(--cell-ratio);
     object-fit: cover;
     display: block;
     background: #111;
@@ -386,7 +421,9 @@
     gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 1px 0;
+    padding: 1px 16px 1px 0;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
   .film-bar::-webkit-scrollbar { display: none; }
   .film-key {
@@ -545,7 +582,7 @@
   }
   .frame-slot {
     position: relative;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: var(--cell-ratio);
     border-radius: 5px;
     background: #1d1916;
     border: 1.5px solid #2d2823;
@@ -604,6 +641,7 @@
     justify-content: space-between;
     gap: 6px;
   }
+  .contact-strip.empty .contact-foot { display: none; }
   .contact-actions { display: flex; gap: 6px; }
 
   /* ================= STAGE 2: PRINTER SLOT & RESULT TRAY ================= */
@@ -866,7 +904,7 @@
     <header class="fascia">
       <div class="fascia-left">
         <span class="led" id="boothLed"></span>
-        <span class="booth-plate">PHOTO BOOTH</span>
+        <span class="booth-plate">ZN STUDIO</span>
         <span class="booth-status" id="boothStatus">STANDBY</span>
       </div>
       <div class="fascia-right">
@@ -877,7 +915,17 @@
     <!-- ================= STAGE 1: INSIDE THE BOOTH ================= -->
     <section class="stage active" id="stageBooth">
       <div class="booth-body">
-        <!-- Recessed Monitor -->
+        <!-- Minimal Single-Row Mode Bar -->
+        <div class="mode-bar">
+          <div class="mode-seg" id="layoutRocker">
+            <button class="mode-btn active" data-layout="1x4" type="button">四格</button>
+            <button class="mode-btn" data-layout="2x2" type="button">2×2</button>
+            <button class="mode-btn" data-layout="1x3" type="button">三格</button>
+          </div>
+          <button class="tactile-key" id="btnTimer" type="button">倒數 3秒</button>
+        </div>
+
+        <!-- Recessed Monitor (1:1 WYSIWYG aspect ratio) -->
         <div class="monitor-bezel">
           <div class="viewfinder">
             <div class="vf-lamp"></div>
@@ -894,10 +942,9 @@
             <div class="vf-welcome" id="cameraPlaceholder">
               <span class="vf-welcome-tag">SELF PHOTO STUDIO</span>
               <h1>走進拍貼機</h1>
-              <p>開啟鏡頭自動倒數連拍，拍完直接從出紙口列印拍貼。</p>
+              <p>所見即所印・倒數連拍後直接從出紙口列印</p>
               <div class="vf-welcome-btns">
                 <button class="btn-open-cam" id="btnStartCamBig" type="button">開啟鏡頭開拍</button>
-                <button class="btn-link-subtle" id="btnUploadBig" type="button">或從相簿挑照片</button>
               </div>
             </div>
 
@@ -915,18 +962,10 @@
         <!-- 6 Curated Film Looks (Live Preview) -->
         <div class="film-bar" id="boothFilterRow" aria-label="質感底片濾鏡"></div>
 
-        <!-- Physical Control Deck -->
+        <!-- Clean Symmetrical Control Deck -->
         <div class="control-deck">
           <div class="deck-col left">
-            <div class="rocker-row" id="layoutRocker">
-              <button class="tactile-key active" data-layout="1x4" type="button">四格</button>
-              <button class="tactile-key" data-layout="2x2" type="button">2×2</button>
-              <button class="tactile-key" data-layout="1x3" type="button">三格</button>
-            </div>
-            <div class="rocker-row">
-              <button class="tactile-key" id="btnTimer" type="button">倒數 3秒</button>
-              <button class="tactile-key" id="btnUploadDeck" type="button">相簿</button>
-            </div>
+            <button class="tactile-key" id="btnUploadDeck" type="button" style="padding:10px 14px;font-size:12.5px;">相簿選圖</button>
           </div>
 
           <div class="shutter-housing">
@@ -942,16 +981,16 @@
         </div>
 
         <!-- Compact Film Contact Sheet -->
-        <div class="contact-strip">
+        <div class="contact-strip empty" id="contactStrip">
           <div class="contact-head">
-            <span>點照片格可單獨重拍或替換</span>
+            <span id="contactHint">準備拍攝</span>
             <span class="mono" id="slotCountLabel">0 / 4</span>
           </div>
           <div class="frames-row" id="slotsGrid"></div>
           <div class="contact-foot">
             <div class="contact-actions">
               <button class="tactile-key" id="btnRetakeOne" type="button" disabled>重拍這格</button>
-              <button class="tactile-key" id="btnReplaceOne" type="button">相簿換這格</button>
+              <button class="tactile-key" id="btnReplaceOne" type="button">換這格</button>
             </div>
             <button class="tactile-key" id="btnClearAll" type="button">重拍全部</button>
           </div>
@@ -1001,7 +1040,7 @@
           <div class="tray-section">
             <div class="tray-label"><span>底部印字</span></div>
             <div class="stamp-row">
-              <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="PHOTO BOOTH" placeholder="輸入底部文字">
+              <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="ZN STUDIO" placeholder="輸入底部文字">
               <button class="tactile-key active" id="btnToggleDate" type="button">日期 開</button>
             </div>
           </div>
@@ -1296,7 +1335,7 @@
     layoutId: '1x4',
     filterId: 'seoul-clean',
     paperId: 'white',
-    caption: 'PHOTO BOOTH',
+    caption: 'ZN STUDIO',
     showDate: true,
     timerSec: 3,
     soundOn: true,
@@ -1340,6 +1379,8 @@
   const shutterCaption = document.getElementById('shutterCaption');
   const btnPrint = document.getElementById('btnPrint');
 
+  const contactStrip = document.getElementById('contactStrip');
+  const contactHint = document.getElementById('contactHint');
   const slotsGrid = document.getElementById('slotsGrid');
   const slotCountLabel = document.getElementById('slotCountLabel');
   const btnRetakeOne = document.getElementById('btnRetakeOne');
@@ -1750,8 +1791,10 @@
 
   function captureTimelapseSnapshot() {
     if (!state.stream || !video.videoWidth) return;
+    const lay = getLayout();
+    const targetRatio = lay.cellW / lay.cellH;
     const vw = video.videoWidth, vh = video.videoHeight;
-    const w = 420, h = 315;
+    const w = 420, h = Math.round(420 / targetRatio);
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const g = c.getContext('2d');
@@ -1838,13 +1881,27 @@
     requestAnimationFrame(() => requestAnimationFrame(() => flashOverlay.classList.remove('flash')));
   }
 
+  // Capture exact WYSIWYG crop matching viewfinder & printed cell aspect ratio
   function captureFrameFromVideo() {
+    const lay = getLayout();
+    const targetRatio = lay.cellW / lay.cellH;
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 960;
+    const videoRatio = vw / vh;
+    let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (videoRatio > targetRatio) {
+      sw = vh * targetRatio;
+      sx = (vw - sw) / 2;
+    } else {
+      sh = vw / targetRatio;
+      sy = (vh - sh) / 2;
+    }
     const off = document.createElement('canvas');
-    off.width = video.videoWidth || 1280;
-    off.height = video.videoHeight || 960;
+    off.width = lay.cellW;
+    off.height = lay.cellH;
     const octx = off.getContext('2d');
     if (state.mirrored) { octx.translate(off.width, 0); octx.scale(-1, 1); }
-    octx.drawImage(video, 0, 0, off.width, off.height);
+    octx.drawImage(video, sx, sy, sw, sh, 0, 0, off.width, off.height);
     return new Promise(resolve => {
       const img = new Image();
       img.onload = () => resolve(img);
@@ -2050,10 +2107,10 @@
     renderCanvas();
     const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
     if (!blob) { showToast('儲存失敗，請再試一次'); return; }
-    const filename = `PhotoBooth_${getTodayStamp().replace(/\./g, '')}.png`;
+    const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.png`;
     if (isMobileDevice()) {
       const file = new File([blob], filename, { type: 'image/png' });
-      const res = await tryMobileShare(file, 'PHOTO BOOTH 拍貼相片');
+      const res = await tryMobileShare(file, 'ZN STUDIO 拍貼相片');
       if (res === true) { showToast('已開啟分享選單（點「儲存影像」存入相簿）'); return; }
       if (res === 'aborted') return;
     }
@@ -2111,10 +2168,10 @@
       }
 
       const blob = GifEncoder.encode(framesRGBA, w, h, useTimelapse ? 150 : 420);
-      const filename = `PhotoBooth_${getTodayStamp().replace(/\./g, '')}.gif`;
+      const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.gif`;
       if (isMobileDevice()) {
         const file = new File([blob], filename, { type: 'image/gif' });
-        const res = await tryMobileShare(file, 'PHOTO BOOTH 動態 GIF');
+        const res = await tryMobileShare(file, 'ZN STUDIO 動態 GIF');
         if (res === true) { showToast('已開啟分享選單'); return; }
         if (res === 'aborted') return;
       }
@@ -2212,8 +2269,17 @@
     }
 
     slotCountLabel.textContent = `${filled} / ${total}`;
+    contactStrip.classList.toggle('empty', filled === 0);
+    contactHint.textContent = filled === 0 ? '準備拍攝' : '點照片格可單獨重拍或替換';
     if (!state.isShooting) vfCounter.textContent = `0${state.selectedSlot + 1} / 0${total}`;
     btnPrint.classList.toggle('ready', filled > 0);
+  }
+
+  function syncLayoutRatio() {
+    const lay = getLayout();
+    const root = document.documentElement;
+    root.style.setProperty('--cell-ratio', `${lay.cellW} / ${lay.cellH}`);
+    root.style.setProperty('--cell-ratio-num', String(lay.cellW / lay.cellH));
   }
 
   function syncFilterUI() {
@@ -2280,11 +2346,12 @@
       await startCamera();
     });
 
-    document.querySelectorAll('#layoutRocker .tactile-key').forEach(btn => {
+    document.querySelectorAll('#layoutRocker .mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         playClick();
         state.layoutId = btn.dataset.layout;
-        document.querySelectorAll('#layoutRocker .tactile-key').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#layoutRocker .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        syncLayoutRatio();
         renderSlotsUI();
       });
     });
@@ -2299,7 +2366,6 @@
     btnPrint.addEventListener('click', () => { playClick(); enterPrintStage(true); });
     btnRetakeOne.addEventListener('click', () => { playClick(); retakeSelectedSlot(); });
 
-    document.getElementById('btnUploadBig').addEventListener('click', () => { playClick(); fileInput.click(); });
     document.getElementById('btnUploadDeck').addEventListener('click', () => { playClick(); fileInput.click(); });
     fileInput.addEventListener('change', e => { handleMultipleFiles(e.target.files); fileInput.value = ''; });
 
@@ -2341,6 +2407,7 @@
 
   buildUI();
   bindEvents();
+  syncLayoutRatio();
   syncFilterUI();
   syncPaperUI();
   renderSlotsUI();
