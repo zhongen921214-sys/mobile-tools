@@ -7,21 +7,19 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23181512'/><rect x='22' y='16' width='56' height='68' rx='4' fill='%23f4efe6'/><rect x='29' y='24' width='42' height='16' fill='%23181512'/><rect x='29' y='45' width='42' height='16' fill='%23181512'/><circle cx='78' cy='22' r='7' fill='%23d13b2e'/></svg>">
 <style>
   :root {
-    --studio-bg: #110f0d;
-    --cabinet: #1b1815;
-    --cabinet-hi: #26221e;
-    --cabinet-edge: #352f29;
-    --recess: #0b0a09;
+    --studio-bg: #100e0c;
+    --cabinet: #1a1714;
+    --cabinet-edge: #302a24;
+    --recess: #0a0908;
     --ink: #f3eee6;
     --ink-dim: #a89f94;
     --ink-mute: #6d655c;
     --amber: #e6a44c;
     --green: #58b878;
     --red: #c9382b;
-    --red-dark: #8f2218;
+    --red-dark: #8e2117;
     --cream: #f4efe6;
     --cell-ratio: 920 / 640;
-    --cell-ratio-num: 1.4375;
     --mono: ui-monospace, "SF Mono", "Consolas", "Courier New", monospace;
     --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
   }
@@ -30,138 +28,102 @@
 
   html, body {
     margin: 0;
-    min-height: 100%;
-    overflow-x: hidden;
-    background:
-      radial-gradient(ellipse at top center, #231e19 0%, var(--studio-bg) 62%);
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top center, #221d18 0%, var(--studio-bg) 68%);
     color: var(--ink);
     font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Subtle matte cabinet grain */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    opacity: 0.035;
+    opacity: 0.03;
     background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
     background-size: 6px 6px;
     z-index: 0;
   }
 
+  /* Strict Single-Viewport Frame (No Vertical Scroll) */
   .machine-wrap {
     position: relative;
     z-index: 1;
-    max-width: 520px;
+    max-width: 480px;
     margin: 0 auto;
-    min-height: 100dvh;
-    padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+    height: 100dvh;
+    padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    justify-content: center;
   }
 
-  /* Physical Booth Cabinet */
   .cabinet {
+    position: relative;
+    flex: 1;
+    min-height: 0;
     background: linear-gradient(180deg, #211d19 0%, var(--cabinet) 100%);
     border: 1px solid var(--cabinet-edge);
     border-radius: 18px;
     box-shadow:
-      0 28px 64px rgba(0, 0, 0, 0.65),
+      0 24px 56px rgba(0, 0, 0, 0.65),
       inset 0 1px 0 rgba(255, 245, 230, 0.07);
     overflow: hidden;
-  }
-
-  /* Cabinet Top Fascia */
-  .fascia {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-bottom: 1px solid #2b2621;
-    background: linear-gradient(180deg, #26221d 0%, #1d1a16 100%);
-  }
-  .fascia-left {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  .led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #524b44;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
-    transition: all 0.2s ease;
-  }
-  .led.ready { background: var(--green); box-shadow: 0 0 10px rgba(88, 184, 120, 0.75); }
-  .led.busy { background: var(--amber); box-shadow: 0 0 10px rgba(230, 164, 76, 0.85); animation: ledBlink 0.75s infinite; }
-  .led.rec { background: var(--red); box-shadow: 0 0 10px rgba(201, 56, 43, 0.9); animation: ledBlink 0.5s infinite; }
-  @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-  .booth-plate {
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2.6px;
-    color: #e6dfd4;
-  }
-  .booth-status {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 1px;
-    color: var(--ink-mute);
-  }
-  .fascia-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .icon-key {
-    border: 1px solid #38322c;
-    background: #171411;
-    color: var(--ink-dim);
-    border-radius: 7px;
-    height: 30px;
-    padding: 0 10px;
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.12s;
-  }
-  .icon-key:hover { border-color: #544b42; color: var(--ink); }
-  .icon-key:active { transform: translateY(1px); }
-  .icon-key.muted { opacity: 0.48; }
-
-  .stage { display: none; }
-  .stage.active { display: block; }
-
-  /* ================= STAGE 1: BOOTH CAMERA ================= */
-  .booth-body {
-    padding: 12px 14px 14px;
     display: flex;
     flex-direction: column;
-    gap: 11px;
   }
 
-  /* Compact Single-Row Mode Bar */
-  .mode-bar {
+  /* Slim Physical Header */
+  .fascia {
+    flex: none;
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 1px solid #29241f;
+    background: linear-gradient(180deg, #25211c 0%, #1d1a16 100%);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
+  .fascia-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #524b44;
+    flex: none;
+    transition: all 0.2s ease;
+  }
+  .led.ready { background: var(--green); box-shadow: 0 0 9px rgba(88, 184, 120, 0.75); }
+  .led.busy { background: var(--amber); box-shadow: 0 0 9px rgba(230, 164, 76, 0.85); animation: ledBlink 0.7s infinite; }
+  .led.rec { background: var(--red); box-shadow: 0 0 9px rgba(201, 56, 43, 0.9); animation: ledBlink 0.45s infinite; }
+  @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+
+  .booth-plate {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: #e8e1d6;
+    white-space: nowrap;
+  }
+
+  .fascia-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .mode-seg {
     display: inline-flex;
-    background: #13110e;
+    background: #12100d;
     border: 1px solid #2e2924;
-    border-radius: 7px;
+    border-radius: 6px;
     padding: 2px;
     gap: 2px;
   }
@@ -169,43 +131,68 @@
     border: none;
     background: transparent;
     color: var(--ink-dim);
-    border-radius: 5px;
-    padding: 5px 11px;
-    font-size: 12px;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
     font-weight: 700;
     font-family: var(--sans);
     cursor: pointer;
     transition: all 0.12s;
   }
-  .mode-btn.active {
-    background: var(--cream);
-    color: #161310;
+  .mode-btn.active { background: var(--cream); color: #15120f; }
+
+  .mini-key {
+    border: 1px solid #352f29;
+    background: #15120f;
+    color: var(--ink-dim);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-key:hover { color: var(--cream); border-color: #4f463d; }
+
+  /* Stage Container */
+  .stage {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .stage.active { display: flex; }
+
+  /* ================= STAGE 1: ZERO-SCROLL BOOTH ================= */
+  .monitor-stage {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px 6px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
   }
 
-  /* Recessed Monitor Bezel */
   .monitor-bezel {
     background: var(--recess);
-    padding: 6px;
+    padding: 5px;
     border-radius: 12px;
     border: 1px solid #2e2924;
     box-shadow:
       inset 0 3px 12px rgba(0, 0, 0, 0.85),
       0 1px 0 rgba(255, 245, 230, 0.04);
-    display: flex;
-    justify-content: center;
+    display: grid;
+    place-items: center;
   }
 
-  /* Exact 1:1 WYSIWYG aspect ratio matching printed photo cell */
   .viewfinder {
     position: relative;
-    width: min(100%, calc(46dvh * var(--cell-ratio-num)));
-    aspect-ratio: var(--cell-ratio);
     border-radius: 8px;
     overflow: hidden;
     background: #090807;
     display: grid;
     place-items: center;
-    transition: aspect-ratio 0.2s ease, width 0.2s ease;
   }
 
   .viewfinder video {
@@ -216,25 +203,24 @@
   }
   .viewfinder video.mirrored { transform: scaleX(-1); }
 
-  /* Subtle warm studio mirror light bar at top of viewfinder */
   .vf-lamp {
     position: absolute;
     top: 0;
-    left: 18%;
-    right: 18%;
+    left: 20%;
+    right: 20%;
     height: 3px;
     border-radius: 0 0 6px 6px;
     background: rgba(255, 244, 224, 0.45);
-    box-shadow: 0 2px 18px rgba(255, 236, 200, 0.35);
+    box-shadow: 0 2px 16px rgba(255, 236, 200, 0.35);
     pointer-events: none;
     z-index: 3;
   }
 
   .vf-hud {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: 8px;
+    left: 8px;
+    right: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -243,124 +229,84 @@
   }
   .vf-counter {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 1.4px;
+    letter-spacing: 1.2px;
     color: rgba(244, 239, 230, 0.92);
     background: rgba(12, 10, 9, 0.62);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 5px;
     backdrop-filter: blur(6px);
   }
-  .vf-hud-actions {
-    display: flex;
-    gap: 6px;
-    pointer-events: auto;
-  }
+  .vf-hud-actions { display: flex; gap: 5px; pointer-events: auto; }
   .vf-mini-btn {
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(12, 10, 9, 0.65);
     color: #f4efe6;
     border-radius: 5px;
-    padding: 4px 8px;
+    padding: 3px 7px;
     font-size: 11px;
     font-family: var(--sans);
     font-weight: 600;
     cursor: pointer;
     backdrop-filter: blur(6px);
   }
-  .vf-mini-btn:hover { background: rgba(30, 26, 22, 0.85); }
 
-  /* Booth Empty Welcome */
   .vf-welcome {
     text-align: center;
-    padding: 16px 18px;
-    max-width: 290px;
+    padding: 12px 14px;
     z-index: 2;
-  }
-  .vf-welcome-tag {
-    display: inline-block;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 2.2px;
-    color: var(--amber);
-    border: 1px solid rgba(230, 164, 76, 0.35);
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-bottom: 8px;
   }
   .vf-welcome h1 {
     margin: 0 0 6px;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: 1px;
     color: var(--cream);
   }
   .vf-welcome p {
     margin: 0 0 14px;
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 12px;
     color: var(--ink-dim);
-  }
-  .vf-welcome-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
   }
   .btn-open-cam {
     border: none;
     background: var(--cream);
     color: #15120f;
     font-family: var(--sans);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 11px 28px;
+    padding: 9px 22px;
     border-radius: 8px;
     cursor: pointer;
-    letter-spacing: 0.6px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    transition: transform 0.12s, background 0.12s;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   }
-  .btn-open-cam:hover { background: #ffffff; }
   .btn-open-cam:active { transform: translateY(1px); }
-  .btn-link-subtle {
-    border: none;
-    background: transparent;
-    color: var(--ink-dim);
-    font-family: var(--sans);
-    font-size: 12.5px;
-    padding: 6px 10px;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .btn-link-subtle:hover { color: var(--cream); }
 
-  /* Countdown & Capture Freeze Animation */
+  /* Countdown & Snapshot Freeze */
   .countdown {
     position: absolute;
     inset: 0;
     display: none;
     place-items: center;
-    background: rgba(10, 9, 8, 0.22);
+    background: rgba(10, 9, 8, 0.24);
     z-index: 8;
     pointer-events: none;
   }
   .countdown.show { display: grid; }
   .countdown-num {
     font-family: var(--mono);
-    font-size: 104px;
+    font-size: 86px;
     font-weight: 800;
     color: var(--cream);
-    text-shadow: 0 6px 32px rgba(0, 0, 0, 0.65);
-    animation: countPop 0.82s ease-out;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+    animation: countPop 0.8s ease-out;
   }
   @keyframes countPop {
-    0% { transform: scale(1.22); opacity: 0.4; }
+    0% { transform: scale(1.2); opacity: 0.4; }
     20% { transform: scale(1); opacity: 1; }
-    100% { transform: scale(0.94); opacity: 0.85; }
+    100% { transform: scale(0.95); opacity: 0.85; }
   }
 
   .flash-sheet {
@@ -370,58 +316,63 @@
     opacity: 0;
     pointer-events: none;
     z-index: 10;
-    transition: opacity 0.34s ease-out;
+    transition: opacity 0.32s ease-out;
   }
   .flash-sheet.flash { opacity: 0.98; transition: none; }
 
-  /* Captured Snapshot Freeze Card */
   .snap-freeze {
     position: absolute;
     inset: 0;
     z-index: 9;
     display: none;
     place-items: center;
-    background: rgba(10, 9, 8, 0.52);
+    background: rgba(10, 9, 8, 0.5);
     pointer-events: none;
   }
   .snap-freeze.show { display: grid; }
   .snap-freeze-card {
-    width: 78%;
+    width: 72%;
     background: #f5f1e8;
-    padding: 8px 8px 22px;
+    padding: 6px 6px 16px;
     border-radius: 3px;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
-    transform: scale(1) translateY(0);
-    animation: snapDrop 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    animation: snapDrop 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   .snap-freeze-card img {
     width: 100%;
     aspect-ratio: var(--cell-ratio);
     object-fit: cover;
     display: block;
-    background: #111;
   }
   .snap-freeze-stamp {
-    margin-top: 6px;
+    margin-top: 4px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1.8px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
     color: #5c554c;
     text-align: right;
   }
   @keyframes snapDrop {
     0% { transform: scale(1.04) rotate(-1deg); opacity: 1; }
-    62% { transform: scale(0.97) rotate(0.6deg); opacity: 1; }
-    100% { transform: scale(0.76) translateY(60px); opacity: 0; }
+    62% { transform: scale(0.97) rotate(0.5deg); opacity: 1; }
+    100% { transform: scale(0.75) translateY(50px); opacity: 0; }
   }
 
-  /* Curated Film Filter Row */
+  /* Lower Fixed Controls (Compact, Always Visible) */
+  .booth-lower {
+    flex: none;
+    padding: 4px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
   .film-bar {
     display: flex;
     gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 1px 16px 1px 0;
+    padding-right: 18px;
     -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
     mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
@@ -429,248 +380,193 @@
   .film-key {
     flex: none;
     border: 1px solid #302b25;
-    background: #161310;
+    background: #15120f;
     color: var(--ink-dim);
     border-radius: 6px;
-    padding: 6px 11px;
-    font-size: 12px;
+    padding: 5px 10px;
+    font-size: 11.5px;
     font-weight: 600;
     font-family: var(--sans);
     cursor: pointer;
-    transition: all 0.13s;
     white-space: nowrap;
   }
-  .film-key:hover { border-color: #4b433b; color: var(--ink); }
   .film-key.active {
     background: var(--cream);
     border-color: var(--cream);
-    color: #161310;
+    color: #15120f;
   }
 
-  /* Physical Control Deck */
+  /* Clean Symmetrical Shutter Row */
   .control-deck {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 10px;
-    padding: 6px 2px 2px;
   }
-  .deck-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .deck-col.left { align-items: flex-start; }
-  .deck-col.right { align-items: flex-end; }
+  .deck-left { display: flex; justify-content: flex-start; }
+  .deck-right { display: flex; justify-content: flex-end; }
 
-  .rocker-row {
-    display: flex;
-    gap: 4px;
-  }
   .tactile-key {
     border: 1px solid #37312b;
     background: linear-gradient(180deg, #25211d 0%, #191613 100%);
     color: var(--ink-dim);
-    border-radius: 7px;
-    padding: 6px 10px;
-    font-size: 11.5px;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 12px;
     font-weight: 700;
     font-family: var(--sans);
     cursor: pointer;
     box-shadow: 0 2px 0 #0d0b09;
-    transition: all 0.1s;
     white-space: nowrap;
   }
-  .tactile-key:hover { color: var(--ink); border-color: #50473f; }
-  .tactile-key:active { transform: translateY(1px); box-shadow: 0 1px 0 #0d0b09; }
-  .tactile-key.active {
-    background: #332d27;
-    border-color: var(--amber);
-    color: var(--cream);
-  }
+  .tactile-key:hover { color: var(--cream); border-color: #50473f; }
+  .tactile-key:active { transform: translateY(1px); }
   .tactile-key:disabled { opacity: 0.35; cursor: not-allowed; }
+  .tactile-key.sm { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
+  .tactile-key.active { border-color: var(--amber); color: var(--cream); background: #2c2620; }
 
-  /* Physical Crimson Shutter Button */
   .shutter-housing {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
   }
   .shutter-btn {
-    width: 72px;
-    height: 72px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border: 3px solid #413932;
     background: #120f0d;
-    padding: 5px;
+    padding: 4px;
     cursor: pointer;
-    box-shadow:
-      0 6px 16px rgba(0, 0, 0, 0.6),
-      inset 0 2px 4px rgba(0, 0, 0, 0.8);
-    transition: transform 0.1s ease;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.8);
     display: grid;
     place-items: center;
+    transition: transform 0.1s ease;
   }
   .shutter-core {
     width: 100%;
     height: 100%;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #ea594b 0%, var(--red) 55%, var(--red-dark) 100%);
-    box-shadow:
-      inset 0 2px 4px rgba(255, 220, 210, 0.35),
-      inset 0 -3px 6px rgba(60, 10, 5, 0.65);
-    transition: transform 0.1s ease;
+    box-shadow: inset 0 2px 4px rgba(255, 220, 210, 0.35), inset 0 -3px 6px rgba(60, 10, 5, 0.65);
   }
-  .shutter-btn:hover:not(:disabled) .shutter-core { filter: brightness(1.06); }
-  .shutter-btn:active:not(:disabled) { transform: scale(0.95); }
+  .shutter-btn:active:not(:disabled) { transform: scale(0.94); }
   .shutter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .shutter-caption {
     font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 1px;
-    color: var(--ink-dim);
+    font-size: 9.5px;
+    letter-spacing: 1.2px;
+    color: var(--ink-mute);
   }
 
-  /* Print Button */
   .print-btn {
-    border: 1px solid #4b4238;
-    background: linear-gradient(180deg, #322c26 0%, #221e1a 100%);
+    border: 1px solid #443c34;
+    background: linear-gradient(180deg, #2d2722 0%, #1e1a17 100%);
     color: var(--ink-dim);
     border-radius: 8px;
-    padding: 10px 14px;
+    padding: 9px 14px;
     font-family: var(--sans);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 0 #0d0b09;
-    transition: all 0.14s;
+    box-shadow: 0 2px 0 #0d0b09;
     white-space: nowrap;
   }
   .print-btn.ready {
     background: linear-gradient(180deg, #f6f1e8 0%, #dfd6c7 100%);
     border-color: #f6f1e8;
     color: #161310;
-    box-shadow: 0 3px 0 #7b7266, 0 0 18px rgba(244, 239, 230, 0.18);
+    box-shadow: 0 2px 0 #7b7266, 0 0 16px rgba(244, 239, 230, 0.2);
   }
-  .print-btn:active { transform: translateY(1px); }
 
-  /* Contact Sheet Strip */
-  .contact-strip {
-    background: #13110e;
-    border: 1px solid #2b2621;
-    border-radius: 10px;
-    padding: 10px;
-  }
-  .contact-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 11.5px;
-    color: var(--ink-dim);
-  }
-  .contact-head .mono {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--ink-mute);
+  /* Slim Film Strip Tray */
+  .film-tray {
+    position: relative;
+    background: #12100d;
+    border: 1px solid #29241f;
+    border-radius: 9px;
+    padding: 7px 8px;
   }
   .frames-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
+    gap: 6px;
   }
   .frame-slot {
     position: relative;
-    aspect-ratio: var(--cell-ratio);
-    border-radius: 5px;
-    background: #1d1916;
-    border: 1.5px solid #2d2823;
+    height: 44px;
+    border-radius: 4px;
+    background: #1c1815;
+    border: 1.5px solid #2c2722;
     overflow: hidden;
     cursor: pointer;
     display: grid;
     place-items: center;
-    transition: border-color 0.15s;
   }
   .frame-slot.selected { border-color: var(--amber); }
-  .frame-slot.just-snapped { animation: slotFlash 0.45s ease; }
-  @keyframes slotFlash {
-    0% { border-color: #ffffff; transform: scale(1.06); }
-    100% { transform: scale(1); }
-  }
+  .frame-slot.just-snapped { animation: slotFlash 0.4s ease; }
+  @keyframes slotFlash { 0% { border-color: #fff; transform: scale(1.06); } 100% { transform: scale(1); } }
   .frame-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .frame-num {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--ink-mute);
-    font-weight: 700;
-  }
-  .frame-tag {
-    position: absolute;
-    bottom: 3px;
-    left: 4px;
-    font-family: var(--mono);
-    font-size: 9px;
-    color: rgba(255, 255, 255, 0.85);
-    background: rgba(0, 0, 0, 0.6);
-    padding: 1px 4px;
-    border-radius: 3px;
-  }
+  .frame-num { font-family: var(--mono); font-size: 10px; color: var(--ink-mute); font-weight: 700; }
   .frame-del {
     position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 18px;
-    height: 18px;
+    top: 2px;
+    right: 2px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     border: none;
-    background: rgba(16, 14, 12, 0.78);
+    background: rgba(14, 12, 10, 0.8);
     color: #f3eee6;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1;
     cursor: pointer;
     display: grid;
     place-items: center;
   }
-  .frame-del:hover { background: var(--red); }
 
-  .contact-foot {
-    margin-top: 8px;
-    display: flex;
+  /* Floating Mini Action Bar when a slot is tapped (no permanent height!) */
+  .slot-popover {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: calc(100% + 6px);
+    background: #231f1b;
+    border: 1px solid #443c34;
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: none;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    z-index: 15;
   }
-  .contact-strip.empty .contact-foot { display: none; }
-  .contact-actions { display: flex; gap: 6px; }
+  .slot-popover.show { display: flex; }
+  .slot-popover-left { display: flex; gap: 5px; }
 
-  /* ================= STAGE 2: PRINTER SLOT & RESULT TRAY ================= */
-  .dispenser-body {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* Physical Printer Dispenser Chute */
-  .printer-housing {
-    background: #14110f;
-    border: 1px solid #2e2924;
-    border-radius: 12px;
-    padding: 14px 14px 18px;
+  /* ================= STAGE 2: REFINED PRINT STAGE & DRAWER ================= */
+  .printer-stage {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 16px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow: hidden;
   }
 
+  /* Sleek Minimal Dispenser Slit */
   .printer-slot-bar {
+    flex: none;
     width: 100%;
-    max-width: 320px;
-    background: linear-gradient(180deg, #2a2520 0%, #1c1815 100%);
-    border: 1px solid #3c352e;
+    max-width: 270px;
+    background: linear-gradient(180deg, #28231e 0%, #1b1714 100%);
+    border: 1px solid #3a332c;
     border-radius: 8px;
-    padding: 8px 12px 10px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    padding: 7px 12px 9px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
     position: relative;
     z-index: 4;
   }
@@ -678,54 +574,55 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
   }
   .printer-slot-label {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 9.5px;
     letter-spacing: 1.8px;
     color: var(--ink-dim);
     display: flex;
     align-items: center;
     gap: 6px;
   }
+  .paper-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    color: var(--ink-mute);
+  }
   .printer-slot-mouth {
-    height: 10px;
-    border-radius: 5px;
-    background: #060504;
-    border-top: 1px solid #000;
-    border-bottom: 1px solid rgba(255, 245, 230, 0.1);
+    height: 8px;
+    border-radius: 4px;
+    background: #050404;
+    border-bottom: 1px solid rgba(255, 245, 230, 0.08);
     box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.95);
   }
 
-  /* Paper Chute Mask — Paper emerges smoothly from inside the slot */
   .paper-chute {
+    flex: 1;
+    min-height: 0;
     width: 100%;
     display: flex;
     justify-content: center;
+    align-items: flex-start;
     overflow: hidden;
-    margin-top: -5px;
-    padding: 5px 12px 18px;
+    margin-top: -4px;
+    padding: 6px 12px 14px;
     position: relative;
     z-index: 2;
   }
 
   .paper-sheet {
-    position: relative;
-    line-height: 0;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
-    border-radius: 2px;
-    transform: translateY(0);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     will-change: transform;
   }
+  .paper-sheet.printing { animation: printerFeed 2.35s linear forwards; }
+  .paper-sheet.cut-pop { animation: paperCutDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
 
-  /* Authentic mechanical stepped printer feed animation */
-  .paper-sheet.printing {
-    animation: printerFeed 2.35s linear forwards;
-  }
-  .paper-sheet.cut-pop {
-    animation: paperCutDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
   @keyframes printerFeed {
     0%   { transform: translateY(-102%); }
     14%  { transform: translateY(-82%); }
@@ -746,61 +643,149 @@
 
   #previewCanvas {
     display: block;
-    max-height: 52vh;
+    max-height: 100%;
     max-width: 100%;
     width: auto;
     height: auto;
     border-radius: 2px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
-  /* Clean Tray Controls */
-  .tray-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    transition: opacity 0.25s ease;
+  /* Clean Bottom Action Dock on Print Page */
+  .result-dock {
+    flex: none;
+    padding: 10px 12px 12px;
+    border-top: 1px solid #28231e;
+    background: #171411;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+    transition: opacity 0.25s;
   }
-  .tray-panel.hidden-while-print {
-    opacity: 0.25;
+  .result-dock.dimmed { opacity: 0.28; pointer-events: none; }
+
+  .btn-save-main {
+    border: none;
+    background: var(--cream);
+    color: #15120f;
+    border-radius: 9px;
+    padding: 11px 14px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+  }
+  .btn-save-main:active { transform: translateY(1px); }
+
+  .btn-dock-sec {
+    border: 1px solid #3c352e;
+    background: #221e1a;
+    color: var(--cream);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-dock-sec:hover { border-color: #574e45; }
+  .btn-dock-sec:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Slide-Up Edit Drawer (Closed by Default!) */
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 7, 6, 0.52);
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 25;
   }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
-  .tray-section {
+  .edit-drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #1c1815;
+    border-top: 1px solid #3c352e;
+    border-radius: 16px 16px 0 0;
+    padding: 12px 14px 16px;
+    transform: translateY(102%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 30;
+    max-height: 74%;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 13px;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
   }
-  .tray-label {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 1.4px;
-    color: var(--ink-mute);
+  .edit-drawer.open { transform: translateY(0); }
+
+  .drawer-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
+  .drawer-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: 0.6px;
+  }
+  .drawer-close {
+    border: none;
+    background: var(--cream);
+    color: #15120f;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+  }
 
-  .paper-swatches {
+  .drawer-sec {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .drawer-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--ink-mute);
+  }
+
+  /* 14 Tactile Paper Swatches */
+  .paper-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  @media (min-width: 390px) {
+    .paper-grid { grid-template-columns: repeat(3, 1fr); }
   }
   .swatch-btn {
-    border: 1.5px solid #3a342d;
-    background: #171411;
+    border: 1.5px solid #332d27;
+    background: #14110f;
     color: var(--ink-dim);
     border-radius: 7px;
-    padding: 5px 9px 5px 6px;
-    font-size: 11.5px;
+    padding: 6px 7px;
+    font-size: 11px;
     font-weight: 600;
     font-family: var(--sans);
     cursor: pointer;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.13s;
+    text-align: left;
   }
-  .swatch-btn:hover { border-color: #5b5248; color: var(--ink); }
   .swatch-btn.active { border-color: var(--cream); color: var(--cream); background: #26211d; }
   .swatch-chip {
     width: 14px;
@@ -810,15 +795,11 @@
     flex: none;
   }
 
-  .stamp-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
+  .stamp-row { display: flex; gap: 7px; align-items: center; }
   .stamp-input {
     flex: 1;
     min-width: 0;
-    background: #12100e;
+    background: #110f0d;
     border: 1px solid #352f29;
     border-radius: 7px;
     padding: 8px 10px;
@@ -829,66 +810,22 @@
   }
   .stamp-input:focus { border-color: var(--amber); }
 
-  .tray-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-    padding-top: 4px;
-  }
-  .btn-save-main {
-    border: none;
-    background: var(--cream);
-    color: #15120f;
-    border-radius: 9px;
-    padding: 12px 16px;
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    letter-spacing: 0.5px;
-    transition: background 0.12s, transform 0.1s;
-  }
-  .btn-save-main:hover { background: #ffffff; }
-  .btn-save-main:active { transform: translateY(1px); }
-
-  .btn-save-gif {
-    border: 1px solid #3e3730;
-    background: #231f1b;
-    color: var(--cream);
-    border-radius: 9px;
-    padding: 12px 14px;
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .btn-save-gif:hover { border-color: #5b5147; background: #2c2722; }
-  .btn-save-gif:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .tray-sub-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 2px;
-  }
-
   /* Toast */
   #toast {
     position: fixed;
-    bottom: 22px;
+    top: calc(56px + env(safe-area-inset-top));
     left: 50%;
-    transform: translateX(-50%) translateY(10px);
+    transform: translateX(-50%) translateY(-8px);
     background: var(--cream);
     color: #15120f;
-    padding: 9px 16px;
+    padding: 8px 14px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     opacity: 0;
     pointer-events: none;
     transition: all 0.2s ease;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     z-index: 99;
     max-width: calc(100vw - 32px);
     text-align: center;
@@ -900,52 +837,50 @@
 
 <div class="machine-wrap">
   <div class="cabinet">
-    <!-- Cabinet Top Plate -->
+    <!-- Slim Single Header -->
     <header class="fascia">
       <div class="fascia-left">
+        <button class="mini-key" id="btnBackBooth" type="button" style="display:none;font-family:var(--sans);">← 重拍</button>
         <span class="led" id="boothLed"></span>
-        <span class="booth-plate">ZN STUDIO</span>
-        <span class="booth-status" id="boothStatus">STANDBY</span>
+        <span class="booth-plate" id="headerTitle">ZN STUDIO</span>
       </div>
-      <div class="fascia-right">
-        <button class="icon-key" id="btnSound" type="button" title="切換機台音效">音效 開</button>
+
+      <!-- Booth Mode Controls -->
+      <div class="fascia-controls" id="boothHeaderControls">
+        <div class="mode-seg" id="layoutRocker">
+          <button class="mode-btn active" data-layout="1x4" type="button">四格</button>
+          <button class="mode-btn" data-layout="2x2" type="button">2×2</button>
+          <button class="mode-btn" data-layout="1x3" type="button">三格</button>
+        </div>
+        <button class="mini-key" id="btnTimer" type="button">3S</button>
+      </div>
+
+      <!-- Print Stage Replay Control -->
+      <div class="fascia-controls" id="printHeaderControls" style="display:none;">
+        <button class="mini-key" id="btnReplayPrint" type="button" style="font-family:var(--sans);">重播吐紙</button>
       </div>
     </header>
 
-    <!-- ================= STAGE 1: INSIDE THE BOOTH ================= -->
+    <!-- ================= STAGE 1: ZERO-SCROLL BOOTH ================= -->
     <section class="stage active" id="stageBooth">
-      <div class="booth-body">
-        <!-- Minimal Single-Row Mode Bar -->
-        <div class="mode-bar">
-          <div class="mode-seg" id="layoutRocker">
-            <button class="mode-btn active" data-layout="1x4" type="button">四格</button>
-            <button class="mode-btn" data-layout="2x2" type="button">2×2</button>
-            <button class="mode-btn" data-layout="1x3" type="button">三格</button>
-          </div>
-          <button class="tactile-key" id="btnTimer" type="button">倒數 3秒</button>
-        </div>
-
-        <!-- Recessed Monitor (1:1 WYSIWYG aspect ratio) -->
+      <div class="monitor-stage" id="monitorStage">
         <div class="monitor-bezel">
-          <div class="viewfinder">
+          <div class="viewfinder" id="viewfinderEl">
             <div class="vf-lamp"></div>
             <video id="cameraVideo" autoplay playsinline muted class="mirrored"></video>
 
             <div class="vf-hud">
               <span class="vf-counter" id="vfCounter">01 / 04</span>
               <div class="vf-hud-actions">
-                <button class="vf-mini-btn" id="btnFlipCam" type="button" style="display:none;">翻轉鏡頭</button>
+                <button class="vf-mini-btn" id="btnFlipCam" type="button" style="display:none;">翻轉</button>
                 <button class="vf-mini-btn" id="btnCloseCam" type="button" style="display:none;">關閉</button>
               </div>
             </div>
 
             <div class="vf-welcome" id="cameraPlaceholder">
-              <span class="vf-welcome-tag">SELF PHOTO STUDIO</span>
-              <h1>走進拍貼機</h1>
-              <p>所見即所印・倒數連拍後直接從出紙口列印</p>
-              <div class="vf-welcome-btns">
-                <button class="btn-open-cam" id="btnStartCamBig" type="button">開啟鏡頭開拍</button>
-              </div>
+              <h1>想到就來拍一下</h1>
+              <p>所見即所印・拍完直接吐紙</p>
+              <button class="btn-open-cam" id="btnStartCamBig" type="button">開啟鏡頭</button>
             </div>
 
             <div class="countdown" id="countdownOverlay"><span class="countdown-num" id="countdownNum">3</span></div>
@@ -958,14 +893,16 @@
             <div class="flash-sheet" id="flashOverlay"></div>
           </div>
         </div>
+      </div>
 
-        <!-- 6 Curated Film Looks (Live Preview) -->
+      <div class="booth-lower">
+        <!-- 6 Curated Film Looks -->
         <div class="film-bar" id="boothFilterRow" aria-label="質感底片濾鏡"></div>
 
-        <!-- Clean Symmetrical Control Deck -->
+        <!-- Clean Symmetrical Shutter Deck -->
         <div class="control-deck">
-          <div class="deck-col left">
-            <button class="tactile-key" id="btnUploadDeck" type="button" style="padding:10px 14px;font-size:12.5px;">相簿選圖</button>
+          <div class="deck-left">
+            <button class="tactile-key" id="btnUploadDeck" type="button">相簿</button>
           </div>
 
           <div class="shutter-housing">
@@ -975,25 +912,21 @@
             <span class="shutter-caption" id="shutterCaption">START</span>
           </div>
 
-          <div class="deck-col right">
+          <div class="deck-right">
             <button class="print-btn" id="btnPrint" type="button">印出拍貼</button>
           </div>
         </div>
 
-        <!-- Compact Film Contact Sheet -->
-        <div class="contact-strip empty" id="contactStrip">
-          <div class="contact-head">
-            <span id="contactHint">準備拍攝</span>
-            <span class="mono" id="slotCountLabel">0 / 4</span>
+        <!-- Slim 4-Slot Film Strip -->
+        <div class="film-tray">
+          <div class="slot-popover" id="slotPopover">
+            <div class="slot-popover-left">
+              <button class="tactile-key sm" id="btnRetakeOne" type="button" disabled>重拍這格</button>
+              <button class="tactile-key sm" id="btnReplaceOne" type="button">相簿換這格</button>
+            </div>
+            <button class="tactile-key sm" id="btnClearAll" type="button">重拍全部</button>
           </div>
           <div class="frames-row" id="slotsGrid"></div>
-          <div class="contact-foot">
-            <div class="contact-actions">
-              <button class="tactile-key" id="btnRetakeOne" type="button" disabled>重拍這格</button>
-              <button class="tactile-key" id="btnReplaceOne" type="button">換這格</button>
-            </div>
-            <button class="tactile-key" id="btnClearAll" type="button">重拍全部</button>
-          </div>
         </div>
 
         <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
@@ -1001,58 +934,57 @@
       </div>
     </section>
 
-    <!-- ================= STAGE 2: PRINTER DISPENSER & TRAY ================= -->
+    <!-- ================= STAGE 2: REFINED PRINT STAGE ================= -->
     <section class="stage" id="stagePrint">
-      <div class="dispenser-body">
-        <div class="printer-housing">
-          <!-- Metal Paper Dispenser Slot -->
-          <div class="printer-slot-bar">
-            <div class="printer-slot-meta">
-              <span class="printer-slot-label">
-                <span class="led busy" id="printerLed"></span>
-                <span id="printerLabel">PRINTING...</span>
-              </span>
-              <span class="booth-status" id="paperCode">PAPER 01</span>
-            </div>
-            <div class="printer-slot-mouth"></div>
+      <div class="printer-stage">
+        <div class="printer-slot-bar">
+          <div class="printer-slot-meta">
+            <span class="printer-slot-label">
+              <span class="led busy" id="printerLed"></span>
+              <span id="printerLabel">PRINTING...</span>
+            </span>
+            <span class="paper-tag" id="paperCode">PAPER 01</span>
           </div>
-
-          <!-- Emerging Photo Paper -->
-          <div class="paper-chute">
-            <div class="paper-sheet" id="paperSheet">
-              <canvas id="previewCanvas"></canvas>
-            </div>
-          </div>
+          <div class="printer-slot-mouth"></div>
         </div>
 
-        <!-- Minimal Result Controls -->
-        <div class="tray-panel" id="trayPanel">
-          <div class="tray-section">
-            <div class="tray-label"><span>相紙款式</span></div>
-            <div class="paper-swatches" id="paperSwatches"></div>
+        <div class="paper-chute">
+          <div class="paper-sheet" id="paperSheet">
+            <canvas id="previewCanvas"></canvas>
           </div>
+        </div>
+      </div>
 
-          <div class="tray-section">
-            <div class="tray-label"><span>底片調色</span></div>
-            <div class="film-bar" id="resultFilterRow"></div>
-          </div>
+      <!-- Minimal 1-Row Result Dock -->
+      <div class="result-dock" id="resultDock">
+        <button class="btn-dock-sec" id="btnOpenEdit" type="button">編輯</button>
+        <button class="btn-save-main" id="btnSavePhoto" type="button">儲存拍貼相片</button>
+        <button class="btn-dock-sec" id="btnSaveGif" type="button">GIF</button>
+      </div>
 
-          <div class="tray-section">
-            <div class="tray-label"><span>底部印字</span></div>
-            <div class="stamp-row">
-              <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="ZN STUDIO" placeholder="輸入底部文字">
-              <button class="tactile-key active" id="btnToggleDate" type="button">日期 開</button>
-            </div>
-          </div>
+      <!-- Collapsible Edit Drawer (Opened Only on Demand) -->
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <div class="edit-drawer" id="editDrawer" aria-label="相紙與文字編輯">
+        <div class="drawer-head">
+          <span class="drawer-title">相紙・濾鏡・印字</span>
+          <button class="drawer-close" id="btnCloseEdit" type="button">完成</button>
+        </div>
 
-          <div class="tray-actions">
-            <button class="btn-save-main" id="btnSavePhoto" type="button">儲存拍貼相片</button>
-            <button class="btn-save-gif" id="btnSaveGif" type="button">存動圖 GIF</button>
-          </div>
+        <div class="drawer-sec">
+          <div class="drawer-label">相紙款式（14 款）</div>
+          <div class="paper-grid" id="paperSwatches"></div>
+        </div>
 
-          <div class="tray-sub-actions">
-            <button class="tactile-key" id="btnBackBooth" type="button">← 回去重拍</button>
-            <button class="tactile-key" id="btnReplayPrint" type="button">再印一次動畫</button>
+        <div class="drawer-sec">
+          <div class="drawer-label">底片調色</div>
+          <div class="film-bar" id="resultFilterRow"></div>
+        </div>
+
+        <div class="drawer-sec">
+          <div class="drawer-label">底部印字</div>
+          <div class="stamp-row">
+            <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="想到就來拍一下" placeholder="輸入底部文字">
+            <button class="tactile-key sm active" id="btnToggleDate" type="button">日期 開</button>
           </div>
         </div>
       </div>
@@ -1067,7 +999,7 @@
   'use strict';
 
   /* =========================================================================
-     1. PURE JS GIF89a ENCODER (Adaptive 256 Palette + Bayer Dither, Offline)
+     1. PURE JS GIF89a ENCODER (Offline)
      ========================================================================= */
   const GifEncoder = (() => {
     const BAYER4 = [
@@ -1250,75 +1182,32 @@
   })();
 
   /* =========================================================================
-     2. CURATED EDITORIAL FILM FILTERS & AUTHENTIC PHOTO PAPERS
+     2. 6 CURATED FILM FILTERS & 14 AUTHENTIC PHOTO PAPERS
      ========================================================================= */
   const FILTERS = [
-    {
-      id: 'natural',
-      name: '自然原色',
-      css: 'brightness(1.03) contrast(1.03) saturate(0.98)',
-      softLight: null,
-      screenGlow: 0,
-      grain: 0.03,
-      vignette: 0.06
-    },
-    {
-      id: 'seoul-clean',
-      name: '韓式清透',
-      css: 'brightness(1.07) contrast(1.04) saturate(0.86)',
-      softLight: 'rgba(218, 234, 250, 0.16)',
-      screenGlow: 0.16,
-      grain: 0.03,
-      vignette: 0.05
-    },
-    {
-      id: 'portra-400',
-      name: '柯達 400',
-      css: 'brightness(1.04) contrast(1.05) sepia(0.11) saturate(1.04)',
-      softLight: 'rgba(248, 224, 192, 0.22)',
-      shadowTint: 'rgba(34, 52, 46, 0.07)',
-      screenGlow: 0.1,
-      grain: 0.08,
-      vignette: 0.14
-    },
-    {
-      id: 'classic-chrome',
-      name: '富士冷調',
-      css: 'brightness(1.01) contrast(1.11) saturate(0.78) hue-rotate(-4deg)',
-      softLight: 'rgba(182, 208, 212, 0.22)',
-      shadowTint: 'rgba(20, 38, 46, 0.1)',
-      screenGlow: 0,
-      grain: 0.07,
-      vignette: 0.16
-    },
-    {
-      id: 'ilford-bw',
-      name: '銀鹽黑白',
-      css: 'grayscale(1) contrast(1.26) brightness(1.03)',
-      softLight: 'rgba(240, 236, 228, 0.08)',
-      screenGlow: 0.08,
-      grain: 0.11,
-      vignette: 0.22
-    },
-    {
-      id: 'soft-glow',
-      name: '柔焦微光',
-      css: 'brightness(1.08) contrast(0.97) saturate(0.94)',
-      softLight: 'rgba(255, 240, 228, 0.18)',
-      screenGlow: 0.34,
-      grain: 0.05,
-      vignette: 0.12
-    }
+    { id: 'natural',        name: '自然原色', css: 'brightness(1.03) contrast(1.03) saturate(0.98)', softLight: null, screenGlow: 0, grain: 0.03, vignette: 0.06 },
+    { id: 'seoul-clean',    name: '韓式清透', css: 'brightness(1.07) contrast(1.04) saturate(0.86)', softLight: 'rgba(218, 234, 250, 0.16)', screenGlow: 0.16, grain: 0.03, vignette: 0.05 },
+    { id: 'portra-400',     name: '柯達 400', css: 'brightness(1.04) contrast(1.05) sepia(0.11) saturate(1.04)', softLight: 'rgba(248, 224, 192, 0.22)', shadowTint: 'rgba(34, 52, 46, 0.07)', screenGlow: 0.1, grain: 0.08, vignette: 0.14 },
+    { id: 'classic-chrome', name: '富士冷調', css: 'brightness(1.01) contrast(1.11) saturate(0.78) hue-rotate(-4deg)', softLight: 'rgba(182, 208, 212, 0.22)', shadowTint: 'rgba(20, 38, 46, 0.1)', screenGlow: 0, grain: 0.07, vignette: 0.16 },
+    { id: 'ilford-bw',      name: '銀鹽黑白', css: 'grayscale(1) contrast(1.26) brightness(1.03)', softLight: 'rgba(240, 236, 228, 0.08)', screenGlow: 0.08, grain: 0.11, vignette: 0.22 },
+    { id: 'soft-glow',      name: '柔焦微光', css: 'brightness(1.08) contrast(0.97) saturate(0.94)', softLight: 'rgba(255, 240, 228, 0.18)', screenGlow: 0.34, grain: 0.05, vignette: 0.12 }
   ];
 
   const PAPERS = [
-    { id: 'white',    name: '純白相紙', code: 'PAPER 01', bg: '#faf9f6', ink: '#1a1816', sub: '#7a746c', chip: '#faf9f6', deco: 'clean' },
-    { id: 'cream',    name: '奶油微黃', code: 'PAPER 02', bg: '#f2eadc', ink: '#2c251d', sub: '#877a6b', chip: '#f2eadc', deco: 'paper' },
-    { id: 'black',    name: '經典純黑', code: 'PAPER 03', bg: '#141312', ink: '#f2eee7', sub: '#8f887f', chip: '#141312', deco: 'dark' },
-    { id: 'film35',   name: '35mm底片', code: 'KODAK 35', bg: '#121110', ink: '#f29a52', sub: '#9e8f80', chip: '#241e19', deco: 'film' },
-    { id: 'sage',     name: '霧灰綠',   code: 'PAPER 05', bg: '#dfe4dd', ink: '#222923', sub: '#677368', chip: '#dfe4dd', deco: 'paper' },
-    { id: 'bordeaux', name: '復古酒紅', code: 'PAPER 06', bg: '#4a1d22', ink: '#f6ebe6', sub: '#c9a6a9', chip: '#4a1d22', deco: 'dark' },
-    { id: 'navy',     name: '深夜藏青', code: 'PAPER 07', bg: '#1d2838', ink: '#edf1f7', sub: '#95a5ba', chip: '#1d2838', deco: 'dark' }
+    { id: 'white',      name: '純白相紙', code: 'PAPER 01', bg: '#faf9f6', ink: '#1a1816', sub: '#7a746c', chip: '#faf9f6', deco: 'clean' },
+    { id: 'cream',      name: '奶油微黃', code: 'PAPER 02', bg: '#f2eadc', ink: '#2c251d', sub: '#877a6b', chip: '#f2eadc', deco: 'paper' },
+    { id: 'linen',      name: '燕麥亞麻', code: 'PAPER 03', bg: '#e6ddd0', ink: '#2f2923', sub: '#7c7267', chip: '#e6ddd0', deco: 'linen' },
+    { id: 'sakura',     name: '霧櫻花粉', code: 'PAPER 04', bg: '#f3dfe3', ink: '#3b242a', sub: '#946e78', chip: '#f3dfe3', deco: 'paper' },
+    { id: 'glacier',    name: '冰川霧藍', code: 'PAPER 05', bg: '#dce6f0', ink: '#1d2b3a', sub: '#677c91', chip: '#dce6f0', deco: 'paper' },
+    { id: 'sage',       name: '鼠尾草綠', code: 'PAPER 06', bg: '#dde4db', ink: '#222b23', sub: '#68756a', chip: '#dde4db', deco: 'paper' },
+    { id: 'butter',     name: '奶油鵝黃', code: 'PAPER 07', bg: '#f5eccd', ink: '#332c19', sub: '#8a7e5c', chip: '#f5eccd', deco: 'paper' },
+    { id: 'lilac',      name: '丁香柔紫', code: 'PAPER 08', bg: '#e8e1f0', ink: '#2d2538', sub: '#7c708f', chip: '#e8e1f0', deco: 'paper' },
+    { id: 'terracotta', name: '暖陶土棕', code: 'PAPER 09', bg: '#a86b54', ink: '#fbf4ee', sub: '#e2c5b8', chip: '#a86b54', deco: 'dark' },
+    { id: 'bordeaux',   name: '復古酒紅', code: 'PAPER 10', bg: '#4e1f24', ink: '#f6ebe6', sub: '#c9a6a9', chip: '#4e1f24', deco: 'dark' },
+    { id: 'forest',     name: '墨綠森林', code: 'PAPER 11', bg: '#1e3028', ink: '#edf2ee', sub: '#95ada2', chip: '#1e3028', deco: 'dark' },
+    { id: 'navy',       name: '深夜藏青', code: 'PAPER 12', bg: '#1c2636', ink: '#edf1f7', sub: '#95a5ba', chip: '#1c2636', deco: 'dark' },
+    { id: 'black',      name: '經典純黑', code: 'PAPER 13', bg: '#141312', ink: '#f2eee7', sub: '#8f887f', chip: '#141312', deco: 'dark' },
+    { id: 'film35',     name: '35mm底片', code: 'KODAK 35', bg: '#121110', ink: '#f29a52', sub: '#9e8f80', chip: '#241e19', deco: 'film' }
   ];
 
   const LAYOUTS = [
@@ -1331,14 +1220,13 @@
      3. STATE
      ========================================================================= */
   const state = {
-    stage: 'booth', // booth | print
+    stage: 'booth',
     layoutId: '1x4',
     filterId: 'seoul-clean',
     paperId: 'white',
-    caption: 'ZN STUDIO',
+    caption: '想到就來拍一下',
     showDate: true,
     timerSec: 3,
-    soundOn: true,
     facingMode: 'user',
     mirrored: true,
 
@@ -1354,11 +1242,15 @@
      4. DOM REFERENCES
      ========================================================================= */
   const boothLed = document.getElementById('boothLed');
-  const boothStatus = document.getElementById('boothStatus');
-  const btnSound = document.getElementById('btnSound');
+  const headerTitle = document.getElementById('headerTitle');
+  const btnBackBooth = document.getElementById('btnBackBooth');
+  const boothHeaderControls = document.getElementById('boothHeaderControls');
+  const printHeaderControls = document.getElementById('printHeaderControls');
 
   const stageBooth = document.getElementById('stageBooth');
   const stagePrint = document.getElementById('stagePrint');
+  const monitorStage = document.getElementById('monitorStage');
+  const viewfinderEl = document.getElementById('viewfinderEl');
 
   const video = document.getElementById('cameraVideo');
   const camPlaceholder = document.getElementById('cameraPlaceholder');
@@ -1379,10 +1271,8 @@
   const shutterCaption = document.getElementById('shutterCaption');
   const btnPrint = document.getElementById('btnPrint');
 
-  const contactStrip = document.getElementById('contactStrip');
-  const contactHint = document.getElementById('contactHint');
   const slotsGrid = document.getElementById('slotsGrid');
-  const slotCountLabel = document.getElementById('slotCountLabel');
+  const slotPopover = document.getElementById('slotPopover');
   const btnRetakeOne = document.getElementById('btnRetakeOne');
   const btnReplaceOne = document.getElementById('btnReplaceOne');
   const btnClearAll = document.getElementById('btnClearAll');
@@ -1393,9 +1283,12 @@
   const printerLabel = document.getElementById('printerLabel');
   const paperCode = document.getElementById('paperCode');
   const paperSheet = document.getElementById('paperSheet');
-  const trayPanel = document.getElementById('trayPanel');
+  const resultDock = document.getElementById('resultDock');
   const canvas = document.getElementById('previewCanvas');
   let ctx = canvas.getContext('2d');
+
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const editDrawer = document.getElementById('editDrawer');
   const paperSwatches = document.getElementById('paperSwatches');
   const inputCaption = document.getElementById('inputCaption');
   const btnToggleDate = document.getElementById('btnToggleDate');
@@ -1412,11 +1305,31 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
 
   /* =========================================================================
-     5. ANALOG PHOTO BOOTH & PRINTER SOUND ENGINE (Web Audio API)
+     5. EXACT WYSIWYG VIEWFINDER SIZER (Fits 100dvh, Exact cellW/cellH)
+     ========================================================================= */
+  function fitViewfinder() {
+    if (state.stage !== 'booth') return;
+    const lay = getLayout();
+    const ratio = lay.cellW / lay.cellH;
+    document.documentElement.style.setProperty('--cell-ratio', `${lay.cellW} / ${lay.cellH}`);
+    const availW = Math.max(120, monitorStage.clientWidth - 36);
+    const availH = Math.max(120, monitorStage.clientHeight - 28);
+    let w = availW;
+    let h = w / ratio;
+    if (h > availH) {
+      h = availH;
+      w = h * ratio;
+    }
+    viewfinderEl.style.width = `${Math.floor(w)}px`;
+    viewfinderEl.style.height = `${Math.floor(h)}px`;
+  }
+
+  /* =========================================================================
+     6. ANALOG PHOTO BOOTH & PRINTER SOUND ENGINE (Always On)
      ========================================================================= */
   let audioCtx = null;
   function ensureAudio() {
@@ -1428,9 +1341,7 @@
     return audioCtx;
   }
 
-  // Tactile mechanical microswitch click
   function playClick() {
-    if (!state.soundOn) return;
     try {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime;
@@ -1438,24 +1349,22 @@
       const gain = ac.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(920, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.025);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.024);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(now); osc.stop(now + 0.032);
+      osc.start(now); osc.stop(now + 0.03);
     } catch (_) {}
   }
 
-  // Warm analog booth countdown tone
   function playBeep(final = false) {
-    if (!state.soundOn) return;
     try {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = 'sine';
-      osc.frequency.value = final ? 1174.66 : 783.99; // D6 vs G5
+      osc.frequency.value = final ? 1174.66 : 783.99;
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.14, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, now + (final ? 0.2 : 0.13));
@@ -1464,32 +1373,23 @@
     } catch (_) {}
   }
 
-  // Realistic 2-stage mechanical camera shutter + brief film wind
   function playShutter() {
-    if (!state.soundOn) return;
     try {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime;
-
-      const makeNoiseBurst = (startOffset, dur, freq, q, vol) => {
+      const burst = (offset, dur, freq, q, vol) => {
         const len = Math.floor(ac.sampleRate * dur);
         const buf = ac.createBuffer(1, len, ac.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
-        const src = ac.createBufferSource();
-        src.buffer = buf;
-        const bp = ac.createBiquadFilter();
-        bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+        const src = ac.createBufferSource(); src.buffer = buf;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
         const g = ac.createGain(); g.gain.value = vol;
         src.connect(bp); bp.connect(g); g.connect(ac.destination);
-        src.start(now + startOffset);
+        src.start(now + offset);
       };
-
-      // First curtain click + second curtain clack
-      makeNoiseBurst(0, 0.045, 2200, 1.4, 0.55);
-      makeNoiseBurst(0.055, 0.06, 1500, 1.2, 0.42);
-
-      // Subtle film motor advance whirr
+      burst(0, 0.045, 2200, 1.4, 0.55);
+      burst(0.055, 0.06, 1500, 1.2, 0.42);
       const osc = ac.createOscillator();
       const g = ac.createGain();
       osc.type = 'sawtooth';
@@ -1503,17 +1403,12 @@
     } catch (_) {}
   }
 
-  // Stepper motor + paper feed sound synced with the 5-step printer animation
   function playPrinterFeed() {
-    if (!state.soundOn) return;
     try {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime;
-      const pulses = [0.02, 0.48, 0.96, 1.44, 1.92];
-
-      pulses.forEach(offset => {
+      [0.02, 0.48, 0.96, 1.44, 1.92].forEach(offset => {
         const dur = 0.34;
-        // Mechanical stepper hum
         const osc = ac.createOscillator();
         const lp = ac.createBiquadFilter();
         const g = ac.createGain();
@@ -1528,15 +1423,12 @@
         osc.connect(lp); lp.connect(g); g.connect(ac.destination);
         osc.start(now + offset); osc.stop(now + offset + dur + 0.01);
 
-        // Paper friction whisper
         const len = Math.floor(ac.sampleRate * dur);
         const buf = ac.createBuffer(1, len, ac.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.45;
-        const src = ac.createBufferSource();
-        src.buffer = buf;
-        const bp = ac.createBiquadFilter();
-        bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.9;
+        const src = ac.createBufferSource(); src.buffer = buf;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.9;
         const ng = ac.createGain();
         ng.gain.setValueAtTime(0.001, now + offset);
         ng.gain.linearRampToValueAtTime(0.055, now + offset + 0.04);
@@ -1547,9 +1439,7 @@
     } catch (_) {}
   }
 
-  // Crisp paper cutter snip at end of print
   function playPaperCut() {
-    if (!state.soundOn) return;
     try {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime;
@@ -1557,10 +1447,8 @@
       const buf = ac.createBuffer(1, len, ac.sampleRate);
       const ch = buf.getChannelData(0);
       for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-      const src = ac.createBufferSource();
-      src.buffer = buf;
-      const hp = ac.createBiquadFilter();
-      hp.type = 'highpass'; hp.frequency.value = 1800;
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
       const g = ac.createGain(); g.gain.value = 0.5;
       src.connect(hp); hp.connect(g); g.connect(ac.destination);
       src.start(now);
@@ -1578,7 +1466,7 @@
   }
 
   /* =========================================================================
-     6. HIGH-RES PHOTO STRIP CANVAS RENDERER (Editorial Film Grading)
+     7. HIGH-RES PHOTO STRIP RENDERER
      ========================================================================= */
   let grainCanvas = null;
   function getGrainPattern(targetCtx) {
@@ -1598,10 +1486,7 @@
 
   function getTodayStamp() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}.${m}.${day}`;
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function getCanvasDims() {
@@ -1637,7 +1522,6 @@
       targetCtx.drawImage(img, dx, dy, dw, dh);
       targetCtx.filter = 'none';
 
-      // Subtle Pro-Mist highlight bloom / skin softening
       if (filter.screenGlow > 0) {
         targetCtx.save();
         targetCtx.globalAlpha = filter.screenGlow;
@@ -1647,8 +1531,6 @@
         targetCtx.filter = 'none';
         targetCtx.restore();
       }
-
-      // Film color split-tone via soft-light (much cleaner than flat tint wash)
       if (filter.softLight) {
         targetCtx.save();
         targetCtx.globalCompositeOperation = 'soft-light';
@@ -1656,8 +1538,6 @@
         targetCtx.fillRect(x, y, w, h);
         targetCtx.restore();
       }
-
-      // Subtle cool/emerald shadow tone for film depth
       if (filter.shadowTint) {
         targetCtx.save();
         targetCtx.globalCompositeOperation = 'lighten';
@@ -1665,8 +1545,6 @@
         targetCtx.fillRect(x, y, w, h);
         targetCtx.restore();
       }
-
-      // Fine organic film grain
       if (filter.grain > 0) {
         targetCtx.save();
         targetCtx.globalAlpha = filter.grain;
@@ -1675,8 +1553,6 @@
         targetCtx.fillRect(x, y, w, h);
         targetCtx.restore();
       }
-
-      // Gentle optical lens vignette
       if (filter.vignette > 0) {
         const vig = targetCtx.createRadialGradient(
           x + w / 2, y + h / 2, Math.min(w, h) * 0.34,
@@ -1687,8 +1563,6 @@
         targetCtx.fillStyle = vig;
         targetCtx.fillRect(x, y, w, h);
       }
-
-      // Authentic subtle orange date on bottom-right of last frame for 35mm film paper
       if (paper.deco === 'film' && state.showDate && slotIdx === getLayout().slots - 1) {
         const d = new Date();
         const filmDate = `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`;
@@ -1720,20 +1594,17 @@
     targetCtx.save();
     targetCtx.scale(scale, scale);
 
-    // Paper Base
     targetCtx.fillStyle = paper.bg;
     targetCtx.fillRect(0, 0, w, h);
 
-    // Subtle paper fiber texture
-    if (paper.deco === 'paper' || paper.deco === 'clean') {
+    if (paper.deco === 'paper' || paper.deco === 'clean' || paper.deco === 'linen') {
       targetCtx.save();
-      targetCtx.globalAlpha = paper.deco === 'paper' ? 0.045 : 0.02;
+      targetCtx.globalAlpha = paper.deco === 'linen' ? 0.08 : (paper.deco === 'paper' ? 0.045 : 0.02);
       targetCtx.fillStyle = getGrainPattern(targetCtx);
       targetCtx.fillRect(0, 0, w, h);
       targetCtx.restore();
     }
 
-    // 35mm Film Sprocket Holes
     if (paper.deco === 'film') {
       targetCtx.fillStyle = '#ece6db';
       for (let y = 44; y < h - 44; y += 84) {
@@ -1746,7 +1617,6 @@
       targetCtx.fillText('KODAK PORTRA 400 · 35MM', w / 2, 52);
     }
 
-    // Photo Cells
     let idx = 0;
     for (let r = 0; r < lay.rows; r++) {
       for (let c = 0; c < lay.cols; c++) {
@@ -1757,17 +1627,16 @@
       }
     }
 
-    // Minimalist Authentic Footer Stamp
     const footerTop = h - lay.padBottom;
     const centerY = footerTop + lay.padBottom * 0.46;
     targetCtx.textAlign = 'center';
     targetCtx.fillStyle = paper.ink;
-    targetCtx.font = '800 40px "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    targetCtx.font = '700 38px "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
     targetCtx.fillText((state.caption || '').trim(), w / 2, centerY);
 
     if (state.showDate) {
       targetCtx.fillStyle = paper.sub;
-      targetCtx.font = '600 22px "Consolas", monospace';
+      targetCtx.font = '600 21px "Consolas", monospace';
       targetCtx.fillText(getTodayStamp(), w / 2, centerY + 46);
     }
 
@@ -1784,7 +1653,7 @@
   }
 
   /* =========================================================================
-     7. CAMERA, CAPTURE FREEZE & TIMELAPSE RECORDING
+     8. CAMERA, EXACT WYSIWYG CROP & SHOOTING
      ========================================================================= */
   let timelapseTimer = null;
   let activeTimelapseShotIdx = 0;
@@ -1811,25 +1680,15 @@
     captureTimelapseSnapshot();
     timelapseTimer = setInterval(captureTimelapseSnapshot, 230);
   }
+  function stopTimelapse() { clearInterval(timelapseTimer); timelapseTimer = null; }
 
-  function stopTimelapse() {
-    clearInterval(timelapseTimer);
-    timelapseTimer = null;
-  }
-
-  function updateBoothStatus(mode, text) {
-    boothLed.className = 'led' + (mode ? ' ' + mode : '');
-    boothStatus.textContent = text;
-  }
-
-  function updateVideoFilterPreview() {
-    video.style.filter = getFilter().css || 'none';
-  }
+  function updateBoothLed(mode) { boothLed.className = 'led' + (mode ? ' ' + mode : ''); }
+  function updateVideoFilterPreview() { video.style.filter = getFilter().css || 'none'; }
 
   async function startCamera() {
     if (state.stream) stopCamera(true);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast('目前環境不支援鏡頭，請直接從相簿挑照片');
+      showToast('目前環境不支援鏡頭，請點左側相簿選照片');
       return false;
     }
     try {
@@ -1848,10 +1707,10 @@
       btnRetakeOne.disabled = false;
       shutterCaption.textContent = 'SNAP';
       updateVideoFilterPreview();
-      updateBoothStatus('ready', 'READY');
+      updateBoothLed('ready');
       return true;
     } catch (_) {
-      showToast('無法開啟鏡頭，請允許相機權限或從相簿挑照片');
+      showToast('無法開啟鏡頭，請允許相機權限或點相簿選圖');
       return false;
     }
   }
@@ -1870,18 +1729,16 @@
       btnCloseCam.style.display = 'none';
       btnRetakeOne.disabled = true;
       shutterCaption.textContent = 'START';
-      updateBoothStatus('', 'STANDBY');
+      updateBoothLed('');
     }
   }
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-
   function triggerFlash() {
     flashOverlay.classList.add('flash');
     requestAnimationFrame(() => requestAnimationFrame(() => flashOverlay.classList.remove('flash')));
   }
 
-  // Capture exact WYSIWYG crop matching viewfinder & printed cell aspect ratio
   function captureFrameFromVideo() {
     const lay = getLayout();
     const targetRatio = lay.cellW / lay.cellH;
@@ -1915,7 +1772,7 @@
     snapFreeze.classList.remove('show');
     void snapFreeze.offsetWidth;
     snapFreeze.classList.add('show');
-    await sleep(460);
+    await sleep(440);
     snapFreeze.classList.remove('show');
   }
 
@@ -1928,12 +1785,13 @@
       void countdownNum.offsetWidth;
       countdownNum.style.animation = '';
       playBeep(i === 1);
-      await sleep(860);
+      await sleep(850);
     }
     countdownOverlay.classList.remove('show');
   }
 
   async function shootSequence() {
+    slotPopover.classList.remove('show');
     if (state.isShooting) return;
     if (!state.stream) {
       playClick();
@@ -1945,7 +1803,7 @@
     btnShutter.disabled = true;
     btnRetakeOne.disabled = true;
     state.timelapseFrames = [];
-    updateBoothStatus('rec', 'SHOOTING');
+    updateBoothLed('rec');
     startTimelapse();
 
     const total = getLayout().slots;
@@ -1961,14 +1819,13 @@
         state.photos[i] = img;
         renderSlotsUI(i);
         await showSnapFreeze(img, i + 1);
-        if (i < total - 1) await sleep(320);
+        if (i < total - 1) await sleep(300);
       }
       stopTimelapse();
       state.isShooting = false;
       btnShutter.disabled = false;
       btnRetakeOne.disabled = !state.stream;
       shutterCaption.textContent = 'SNAP';
-      updateBoothStatus('ready', 'READY');
       enterPrintStage(true);
     } finally {
       stopTimelapse();
@@ -1976,17 +1833,18 @@
       btnShutter.disabled = false;
       btnRetakeOne.disabled = !state.stream;
       shutterCaption.textContent = state.stream ? 'SNAP' : 'START';
-      if (state.stage === 'booth') updateBoothStatus(state.stream ? 'ready' : '', state.stream ? 'READY' : 'STANDBY');
+      if (state.stage === 'booth') updateBoothLed(state.stream ? 'ready' : '');
     }
   }
 
   async function retakeSelectedSlot() {
+    slotPopover.classList.remove('show');
     if (!state.stream || state.isShooting) return;
     state.isShooting = true;
     btnShutter.disabled = true;
     btnRetakeOne.disabled = true;
     activeTimelapseShotIdx = state.selectedSlot;
-    updateBoothStatus('rec', 'RETAKE');
+    updateBoothLed('rec');
     startTimelapse();
     try {
       await runCountdown();
@@ -2003,25 +1861,31 @@
       state.isShooting = false;
       btnShutter.disabled = false;
       btnRetakeOne.disabled = !state.stream;
-      updateBoothStatus('ready', 'READY');
+      updateBoothLed('ready');
     }
   }
 
   /* =========================================================================
-     8. PRINTER EJECTION ANIMATION & STAGE SWITCHING
+     9. PRINTER STAGE & COLLAPSIBLE EDIT DRAWER
      ========================================================================= */
   let printAnimTimer = null;
 
+  function setDrawerOpen(open) {
+    drawerBackdrop.classList.toggle('open', open);
+    editDrawer.classList.toggle('open', open);
+  }
+
   function triggerPrinterAnimation() {
     clearTimeout(printAnimTimer);
+    setDrawerOpen(false);
     state.isPrinting = true;
     renderCanvas();
 
     printerLed.className = 'led busy';
     printerLabel.textContent = 'PRINTING...';
     paperCode.textContent = getPaper().code;
-    updateBoothStatus('busy', 'PRINTING');
-    trayPanel.classList.add('hidden-while-print');
+    updateBoothLed('busy');
+    resultDock.classList.add('dimmed');
 
     paperSheet.classList.remove('printing', 'cut-pop');
     void paperSheet.offsetWidth;
@@ -2034,22 +1898,27 @@
       playPaperCut();
       printerLed.className = 'led ready';
       printerLabel.textContent = 'PHOTO READY';
-      updateBoothStatus('ready', 'DONE');
-      trayPanel.classList.remove('hidden-while-print');
+      updateBoothLed('ready');
+      resultDock.classList.remove('dimmed');
       state.isPrinting = false;
     }, 2380);
   }
 
   function enterPrintStage(withAnimation = true) {
+    slotPopover.classList.remove('show');
     const total = getLayout().slots;
     if (!state.photos.slice(0, total).some(Boolean)) {
-      showToast('請先拍幾張照片，或從相簿挑照片');
+      showToast('先拍幾張照片，或點左側相簿選圖');
       return;
     }
     state.stage = 'print';
     stageBooth.classList.remove('active');
     stagePrint.classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    btnBackBooth.style.display = 'inline-block';
+    boothHeaderControls.style.display = 'none';
+    printHeaderControls.style.display = 'flex';
+    headerTitle.textContent = 'ZN STUDIO';
+
     if (withAnimation) {
       triggerPrinterAnimation();
     } else {
@@ -2057,23 +1926,27 @@
       printerLed.className = 'led ready';
       printerLabel.textContent = 'PHOTO READY';
       paperCode.textContent = getPaper().code;
-      trayPanel.classList.remove('hidden-while-print');
+      resultDock.classList.remove('dimmed');
     }
   }
 
   function backToBooth() {
     playClick();
     clearTimeout(printAnimTimer);
+    setDrawerOpen(false);
     state.isPrinting = false;
     state.stage = 'booth';
     stagePrint.classList.remove('active');
     stageBooth.classList.add('active');
-    updateBoothStatus(state.stream ? 'ready' : '', state.stream ? 'READY' : 'STANDBY');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    btnBackBooth.style.display = 'none';
+    boothHeaderControls.style.display = 'flex';
+    printHeaderControls.style.display = 'none';
+    updateBoothLed(state.stream ? 'ready' : '');
+    requestAnimationFrame(fitViewfinder);
   }
 
   /* =========================================================================
-     9. SAVE PHOTO & LOCAL GIF EXPORT
+     10. SAVE PHOTO & GIF
      ========================================================================= */
   function isMobileDevice() {
     return window.matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -2122,7 +1995,7 @@
     playClick();
     btnSaveGif.disabled = true;
     const prev = btnSaveGif.textContent;
-    btnSaveGif.textContent = '製作中...';
+    btnSaveGif.textContent = '...';
     await sleep(30);
 
     try {
@@ -2143,10 +2016,7 @@
         state.timelapseFrames.forEach(item => {
           if (item.shotIdx >= 0 && item.shotIdx < totalSlots) bySlot[item.shotIdx].push(item.canvas);
         });
-        const sample = (arr, maxN) => {
-          if (arr.length <= maxN) return arr;
-          return Array.from({ length: maxN }, (_, i) => arr[Math.floor((i * arr.length) / maxN)]);
-        };
+        const sample = (arr, maxN) => arr.length <= maxN ? arr : Array.from({ length: maxN }, (_, i) => arr[Math.floor((i * arr.length) / maxN)]);
         const perSlot = bySlot.map(arr => sample(arr, 12));
         const count = Math.max(1, ...perSlot.map(a => a.length));
         for (let f = 0; f < count; f++) {
@@ -2186,7 +2056,7 @@
   }
 
   /* =========================================================================
-     10. FILE PICKER & UI SYNC
+     11. FILE PICKER & UI SYNC
      ========================================================================= */
   function loadImageFile(file) {
     return new Promise((resolve, reject) => {
@@ -2233,21 +2103,21 @@
       slot.className = 'frame-slot' +
         (i === state.selectedSlot ? ' selected' : '') +
         (i === justSnappedIdx ? ' just-snapped' : '');
-      slot.addEventListener('click', () => {
+      slot.addEventListener('click', e => {
+        e.stopPropagation();
         playClick();
+        const same = state.selectedSlot === i;
         state.selectedSlot = i;
         renderSlotsUI();
+        if (state.photos.slice(0, total).some(Boolean)) {
+          slotPopover.classList.toggle('show', !same || !slotPopover.classList.contains('show'));
+        }
       });
 
       if (img) {
         const el = document.createElement('img');
         el.src = img.src;
         slot.appendChild(el);
-        const tag = document.createElement('span');
-        tag.className = 'frame-tag';
-        tag.textContent = `0${i + 1}`;
-        slot.appendChild(tag);
-
         const del = document.createElement('button');
         del.className = 'frame-del';
         del.type = 'button';
@@ -2256,6 +2126,7 @@
           e.stopPropagation();
           playClick();
           state.photos[i] = null;
+          slotPopover.classList.remove('show');
           renderSlotsUI();
         });
         slot.appendChild(del);
@@ -2268,18 +2139,9 @@
       slotsGrid.appendChild(slot);
     }
 
-    slotCountLabel.textContent = `${filled} / ${total}`;
-    contactStrip.classList.toggle('empty', filled === 0);
-    contactHint.textContent = filled === 0 ? '準備拍攝' : '點照片格可單獨重拍或替換';
+    if (filled === 0) slotPopover.classList.remove('show');
     if (!state.isShooting) vfCounter.textContent = `0${state.selectedSlot + 1} / 0${total}`;
     btnPrint.classList.toggle('ready', filled > 0);
-  }
-
-  function syncLayoutRatio() {
-    const lay = getLayout();
-    const root = document.documentElement;
-    root.style.setProperty('--cell-ratio', `${lay.cellW} / ${lay.cellH}`);
-    root.style.setProperty('--cell-ratio-num', String(lay.cellW / lay.cellH));
   }
 
   function syncFilterUI() {
@@ -2320,7 +2182,7 @@
       btn.type = 'button';
       btn.className = 'swatch-btn';
       btn.dataset.paper = p.id;
-      btn.innerHTML = `<span class="swatch-chip" style="background:${p.chip}"></span>${p.name}`;
+      btn.innerHTML = `<span class="swatch-chip" style="background:${p.chip}"></span><span>${p.name}</span>`;
       btn.addEventListener('click', () => {
         playClick();
         state.paperId = p.id;
@@ -2331,12 +2193,13 @@
   }
 
   function bindEvents() {
-    btnSound.addEventListener('click', () => {
-      state.soundOn = !state.soundOn;
-      btnSound.textContent = state.soundOn ? '音效 開' : '音效 關';
-      btnSound.classList.toggle('muted', !state.soundOn);
-      if (state.soundOn) playClick();
+    document.addEventListener('click', e => {
+      if (!slotPopover.contains(e.target) && !slotsGrid.contains(e.target)) {
+        slotPopover.classList.remove('show');
+      }
     });
+
+    window.addEventListener('resize', fitViewfinder);
 
     document.getElementById('btnStartCamBig').addEventListener('click', () => { playClick(); startCamera(); });
     btnCloseCam.addEventListener('click', () => { playClick(); stopCamera(); });
@@ -2351,7 +2214,7 @@
         playClick();
         state.layoutId = btn.dataset.layout;
         document.querySelectorAll('#layoutRocker .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-        syncLayoutRatio();
+        fitViewfinder();
         renderSlotsUI();
       });
     });
@@ -2359,7 +2222,7 @@
     btnTimer.addEventListener('click', () => {
       playClick();
       state.timerSec = state.timerSec === 3 ? 5 : 3;
-      btnTimer.textContent = `倒數 ${state.timerSec}秒`;
+      btnTimer.textContent = `${state.timerSec}S`;
     });
 
     btnShutter.addEventListener('click', shootSequence);
@@ -2369,7 +2232,7 @@
     document.getElementById('btnUploadDeck').addEventListener('click', () => { playClick(); fileInput.click(); });
     fileInput.addEventListener('change', e => { handleMultipleFiles(e.target.files); fileInput.value = ''; });
 
-    btnReplaceOne.addEventListener('click', () => { playClick(); singleFileInput.click(); });
+    btnReplaceOne.addEventListener('click', () => { playClick(); slotPopover.classList.remove('show'); singleFileInput.click(); });
     singleFileInput.addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       state.photos[state.selectedSlot] = await loadImageFile(f);
@@ -2379,12 +2242,17 @@
 
     btnClearAll.addEventListener('click', () => {
       playClick();
+      slotPopover.classList.remove('show');
       state.photos = [null, null, null, null];
       state.timelapseFrames = [];
       state.selectedSlot = 0;
       renderSlotsUI();
-      showToast('已清空，可以重新開拍');
+      showToast('已清空');
     });
+
+    document.getElementById('btnOpenEdit').addEventListener('click', () => { playClick(); setDrawerOpen(true); });
+    document.getElementById('btnCloseEdit').addEventListener('click', () => { playClick(); setDrawerOpen(false); });
+    drawerBackdrop.addEventListener('click', () => { playClick(); setDrawerOpen(false); });
 
     inputCaption.addEventListener('input', e => {
       state.caption = e.target.value;
@@ -2401,16 +2269,16 @@
 
     btnSavePhoto.addEventListener('click', savePhoto);
     btnSaveGif.addEventListener('click', saveGif);
-    document.getElementById('btnBackBooth').addEventListener('click', backToBooth);
+    btnBackBooth.addEventListener('click', backToBooth);
     document.getElementById('btnReplayPrint').addEventListener('click', () => { playClick(); triggerPrinterAnimation(); });
   }
 
   buildUI();
   bindEvents();
-  syncLayoutRatio();
   syncFilterUI();
   syncPaperUI();
   renderSlotsUI();
+  requestAnimationFrame(fitViewfinder);
 })();
 </script>
 </body>
