@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ZN STUDIO｜復古奶油拍貼機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ECE7DE'/><circle cx='50' cy='50' r='30' fill='%23D4A359'/><circle cx='50' cy='50' r='22' fill='%23FAF8F5'/><circle cx='50' cy='50' r='13' fill='%23201D1A'/><circle cx='50' cy='50' r='4' fill='%23D4A359'/></svg>">
 <style>
   :root {
@@ -24,7 +27,9 @@
     --green: #469B66;
     --red: #C84032;
     --cell-ratio: 920 / 690;
-    --mono: ui-monospace, "SF Mono", "Consolas", "Courier New", monospace;
+    --serif: "Cormorant Garamond", "Noto Serif TC", "Songti TC", Georgia, serif;
+    --hand: "Klee One", "Noto Serif TC", "PingFang TC", cursive;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Consolas", monospace;
     --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
@@ -136,10 +141,10 @@
   @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
   .booth-plate {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 2px;
     color: var(--ink);
     white-space: nowrap;
   }
@@ -182,13 +187,20 @@
     background: var(--surface);
     color: var(--ink-2);
     border-radius: 8px;
-    padding: 5px 9px;
+    padding: 5px 8px;
     font-size: 11px;
     font-weight: 700;
     font-family: var(--mono);
     cursor: pointer;
     white-space: nowrap;
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition: all 0.14s;
+  }
+  .mini-key.active {
+    border-color: var(--brass-dk);
+    background: #F4E6CC;
+    color: var(--brass-deep);
+    box-shadow: 0 0 8px rgba(212, 163, 89, 0.35), inset 0 1px 0 #fff;
   }
   .mini-key:active { transform: translateY(1px); }
 
@@ -337,9 +349,10 @@
   }
   .vf-welcome h1 {
     margin: 0 0 6px;
-    font-size: 20px;
+    font-family: var(--serif);
+    font-size: 23px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 3px;
     color: #FAF8F5;
   }
   .vf-welcome p {
@@ -591,14 +604,22 @@
   .printer-slot-bar {
     flex: none;
     width: 100%;
-    max-width: 280px;
-    background: linear-gradient(180deg, #FAF8F5 0%, #E7E1D6 100%);
+    max-width: 288px;
+    background: linear-gradient(180deg, #FAF8F5 0%, #E5DFD3 100%);
     border: 1px solid var(--line-strong);
-    border-radius: 11px;
-    padding: 8px 12px 10px;
-    box-shadow: 0 6px 18px rgba(58, 51, 44, 0.12), inset 0 1px 0 #ffffff;
+    border-radius: 12px;
+    padding: 8px 13px 11px;
+    box-shadow: 0 8px 20px rgba(58, 51, 44, 0.14), inset 0 1px 0 #ffffff;
     position: relative;
-    z-index: 4;
+    z-index: 5;
+  }
+  .printer-slot-bar.vibrating {
+    animation: rollerHum 0.11s linear infinite;
+  }
+  @keyframes rollerHum {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-0.6px); }
+    75% { transform: translateX(0.6px); }
   }
   .printer-slot-meta {
     display: flex;
@@ -609,8 +630,8 @@
   .printer-slot-label {
     font-family: var(--mono);
     font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
     color: var(--ink-2);
     display: flex;
     align-items: center;
@@ -624,11 +645,12 @@
     color: var(--muted);
   }
   .printer-slot-mouth {
-    height: 9px;
+    height: 10px;
     border-radius: 5px;
-    background: #1B1815;
+    background: linear-gradient(180deg, #0D0B09 0%, #24201C 100%);
     border-bottom: 1px solid #ffffff;
-    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9);
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.95);
+    position: relative;
   }
 
   .paper-chute {
@@ -639,38 +661,79 @@
     justify-content: center;
     align-items: flex-start;
     overflow: hidden;
-    margin-top: -5px;
-    padding: 8px 12px 14px;
+    margin-top: -6px;
+    padding: 10px 14px 16px;
     position: relative;
     z-index: 2;
+    perspective: 950px;
+  }
+  /* Deep realistic slot overhang shadow cast onto the emerging paper */
+  .paper-chute::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    height: 22px;
+    background: linear-gradient(180deg, rgba(22, 18, 14, 0.42) 0%, rgba(22, 18, 14, 0.14) 48%, transparent 100%);
+    pointer-events: none;
+    z-index: 6;
   }
 
   .paper-sheet {
+    position: relative;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    transform-origin: top center;
     will-change: transform;
   }
-  .paper-sheet.printing { animation: printerFeed 2.35s linear forwards; }
-  .paper-sheet.cut-pop { animation: paperCutDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Subtle warm glossy photo paper sheen sweep */
+  .paper-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(118deg, transparent 35%, rgba(255, 252, 245, 0.34) 50%, transparent 65%);
+    opacity: 0;
+    border-radius: 2px;
+  }
+  .paper-sheet.printing {
+    animation: printerFeed3D 2.55s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  }
+  .paper-sheet.printing::after {
+    animation: paperSheen 2.55s ease-in-out forwards;
+  }
+  .paper-sheet.cut-pop {
+    animation: paperCutDrop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
 
-  @keyframes printerFeed {
-    0%   { transform: translateY(-102%); }
-    14%  { transform: translateY(-82%); }
-    20%  { transform: translateY(-82%); }
-    36%  { transform: translateY(-60%); }
-    42%  { transform: translateY(-60%); }
-    58%  { transform: translateY(-38%); }
-    64%  { transform: translateY(-38%); }
-    80%  { transform: translateY(-16%); }
-    86%  { transform: translateY(-16%); }
-    100% { transform: translateY(0%); }
+  /* Realistic stepped thermal printer ejection with 3D paper curl */
+  @keyframes printerFeed3D {
+    0%   { transform: translateY(-106%) rotateX(14deg) scale(0.985); }
+    12%  { transform: translateY(-86%) rotateX(11deg) scale(0.99); }
+    18%  { transform: translateY(-85%) rotateX(11deg) scale(0.99); }
+    31%  { transform: translateY(-64%) rotateX(9deg) scale(0.992); }
+    37%  { transform: translateY(-63%) rotateX(9deg) scale(0.992); }
+    51%  { transform: translateY(-42%) rotateX(6deg) scale(0.995); }
+    57%  { transform: translateY(-41%) rotateX(6deg) scale(0.995); }
+    72%  { transform: translateY(-19%) rotateX(4deg) scale(0.998); }
+    78%  { transform: translateY(-18%) rotateX(4deg) scale(0.998); }
+    94%  { transform: translateY(-2%) rotateX(2deg) scale(1); }
+    100% { transform: translateY(0%) rotateX(0deg) scale(1); }
+  }
+  @keyframes paperSheen {
+    0% { opacity: 0; background-position: -120% 0; }
+    30% { opacity: 0.9; }
+    100% { opacity: 0; }
   }
   @keyframes paperCutDrop {
-    0%   { transform: translateY(0); }
-    45%  { transform: translateY(7px); }
-    100% { transform: translateY(0); }
+    0%   { transform: translateY(0) rotate(0deg); }
+    35%  { transform: translateY(11px) rotate(-0.7deg); }
+    72%  { transform: translateY(2px) rotate(0.25deg); }
+    100% { transform: translateY(0) rotate(0deg); }
   }
 
   #previewCanvas {
@@ -872,6 +935,129 @@
     color: var(--ink);
   }
 
+  /* Font Choice Row inside Drawer */
+  .font-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .font-opt {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .font-opt.active {
+    border-color: var(--brass-dk);
+    background: #F4ECE0;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* Full-Screen Studio Fill-Light Flash Overlay */
+  #screenFlash {
+    position: fixed;
+    inset: 0;
+    background: #FFF9F0;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity 0.22s ease-out;
+  }
+  #screenFlash.on {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* MP4 Video Preview Modal */
+  .video-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 24, 20, 0.56);
+    backdrop-filter: blur(5px);
+    display: none;
+    place-items: center;
+    padding: 14px;
+    z-index: 40;
+  }
+  .video-modal-backdrop.open { display: grid; }
+  .video-modal-card {
+    width: 100%;
+    max-height: 92%;
+    background: var(--surface-hi);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 22px 48px rgba(24, 20, 16, 0.35);
+    overflow: hidden;
+  }
+  .video-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .video-modal-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ink);
+  }
+  .video-preview-stage {
+    background: var(--recess);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-height: 220px;
+    max-height: 52dvh;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    overflow: hidden;
+  }
+  .video-preview-stage video {
+    max-width: 100%;
+    max-height: 48dvh;
+    width: auto;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 12px 28px rgba(32, 29, 26, 0.25);
+    display: none;
+  }
+  .video-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .video-progress-track {
+    width: 160px;
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .video-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--brass), var(--brass-dk));
+    transition: width 0.14s linear;
+  }
+  .video-modal-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+
   /* Toast */
   #toast {
     position: fixed;
@@ -915,6 +1101,7 @@
             <button class="mode-btn" data-layout="2x2" type="button">2×2</button>
             <button class="mode-btn" data-layout="1x3" type="button">三格</button>
           </div>
+          <button class="mini-key" id="btnFlash" type="button" title="螢幕閃光補光">⚡</button>
           <button class="mini-key" id="btnTimer" type="button">3S</button>
         </div>
 
@@ -986,7 +1173,7 @@
     <!-- ================= STAGE 2: REFINED PRINT STAGE ================= -->
     <section class="stage" id="stagePrint">
       <div class="printer-stage">
-        <div class="printer-slot-bar">
+        <div class="printer-slot-bar" id="printerSlotBar">
           <div class="printer-slot-meta">
             <span class="printer-slot-label">
               <span class="led busy" id="printerLed"></span>
@@ -1029,10 +1216,36 @@
         </div>
 
         <div class="drawer-sec">
-          <div class="drawer-label">底部印字</div>
+          <div class="drawer-label">底部印字與字體</div>
           <div class="stamp-row">
             <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="想到就來拍一下" placeholder="輸入底部文字">
             <button class="date-toggle active" id="btnToggleDate" type="button">日期 開</button>
+          </div>
+          <div class="font-seg" id="fontSeg">
+            <button class="font-opt active" data-font="serif" type="button" style="font-family:var(--serif);">文青明體</button>
+            <button class="font-opt" data-font="hand" type="button" style="font-family:var(--hand);">日系手寫</button>
+            <button class="font-opt" data-font="sans" type="button" style="font-family:var(--sans);">極簡黑體</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MP4 Video Preview Modal -->
+      <div class="video-modal-backdrop" id="videoModal">
+        <div class="video-modal-card">
+          <div class="video-modal-head">
+            <span class="video-modal-title">動態影片預覽</span>
+            <span class="paper-tag" id="videoMetaTag">MP4 · HD</span>
+          </div>
+          <div class="video-preview-stage">
+            <div class="video-loading" id="videoLoading">
+              <span id="videoLoadingText">正在製作高畫質動態影片...</span>
+              <div class="video-progress-track"><div class="video-progress-fill" id="videoProgressFill"></div></div>
+            </div>
+            <video id="videoPreviewPlayer" autoplay loop muted playsinline controls></video>
+          </div>
+          <div class="video-modal-actions">
+            <button class="btn-dock-sec" id="btnCloseVideoModal" type="button">關閉</button>
+            <button class="btn-save-main" id="btnDownloadPreviewVideo" type="button" disabled>儲存／分享影片</button>
           </div>
         </div>
       </div>
@@ -1040,6 +1253,7 @@
   </div>
 </div>
 
+<div id="screenFlash"></div>
 <div id="toast"></div>
 
 <script>
@@ -1090,16 +1304,24 @@
     filterId: 'seoul-clean',
     paperId: 'cream',
     caption: '想到就來拍一下',
+    captionFont: 'serif',
     showDate: true,
+    flashOn: false,
     timerSec: 3,
     facingMode: 'user',
+    videoDevices: [],
+    deviceIdx: -1,
     mirrored: true,
 
     stream: null,
     isShooting: false,
     isPrinting: false,
     photos: [null, null, null, null],
-    timelapseFrames: []
+    timelapseFrames: [],
+    lastVideoBlob: null,
+    lastVideoExt: 'mp4',
+    lastVideoType: 'video/mp4',
+    lastVideoUrl: null
   };
 
   /* =========================================================================
@@ -1132,11 +1354,14 @@
 
   const boothFilterRow = document.getElementById('boothFilterRow');
   const resultFilterRow = document.getElementById('resultFilterRow');
+  const btnFlash = document.getElementById('btnFlash');
   const btnTimer = document.getElementById('btnTimer');
   const btnShutter = document.getElementById('btnShutter');
   const shutterCaption = document.getElementById('shutterCaption');
   const btnPrint = document.getElementById('btnPrint');
+  const screenFlash = document.getElementById('screenFlash');
 
+  const printerSlotBar = document.getElementById('printerSlotBar');
   const printerLed = document.getElementById('printerLed');
   const printerLabel = document.getElementById('printerLabel');
   const paperCode = document.getElementById('paperCode');
@@ -1152,6 +1377,13 @@
   const btnToggleDate = document.getElementById('btnToggleDate');
   const btnSavePhoto = document.getElementById('btnSavePhoto');
   const btnSaveVideo = document.getElementById('btnSaveVideo');
+  const videoModal = document.getElementById('videoModal');
+  const videoLoading = document.getElementById('videoLoading');
+  const videoLoadingText = document.getElementById('videoLoadingText');
+  const videoProgressFill = document.getElementById('videoProgressFill');
+  const videoPreviewPlayer = document.getElementById('videoPreviewPlayer');
+  const videoMetaTag = document.getElementById('videoMetaTag');
+  const btnDownloadPreviewVideo = document.getElementById('btnDownloadPreviewVideo');
   const toastEl = document.getElementById('toast');
 
   const getLayout = () => LAYOUTS.find(l => l.id === state.layoutId) || LAYOUTS[0];
@@ -1488,16 +1720,38 @@
     }
 
     const footerTop = h - lay.padBottom;
-    const centerY = footerTop + lay.padBottom * 0.46;
-    targetCtx.textAlign = 'center';
+    const centerY = footerTop + lay.padBottom * 0.44;
+    const captionText = (state.caption || '').trim();
+
+    function drawTrackedText(c, text, cx, y, tracking) {
+      if (!text) return;
+      const chars = Array.from(text);
+      const widths = chars.map(ch => c.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+      let x = cx - totalW / 2;
+      c.textAlign = 'left';
+      for (let i = 0; i < chars.length; i++) {
+        c.fillText(chars[i], x, y);
+        x += widths[i] + tracking;
+      }
+    }
+
     targetCtx.fillStyle = paper.ink;
-    targetCtx.font = '700 38px "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-    targetCtx.fillText((state.caption || '').trim(), w / 2, centerY);
+    if (state.captionFont === 'hand') {
+      targetCtx.font = '600 42px "Klee One", "Noto Serif TC", "PingFang TC", cursive';
+      drawTrackedText(targetCtx, captionText, w / 2, centerY, 5);
+    } else if (state.captionFont === 'sans') {
+      targetCtx.font = '700 36px "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      drawTrackedText(targetCtx, captionText, w / 2, centerY, 7);
+    } else {
+      targetCtx.font = '700 42px "Cormorant Garamond", "Noto Serif TC", "Songti TC", Georgia, serif';
+      drawTrackedText(targetCtx, captionText, w / 2, centerY, 6);
+    }
 
     if (state.showDate) {
       targetCtx.fillStyle = paper.sub;
-      targetCtx.font = '600 21px "Consolas", monospace';
-      targetCtx.fillText(getTodayStamp(), w / 2, centerY + 46);
+      targetCtx.font = '500 20px "JetBrains Mono", "Consolas", monospace';
+      drawTrackedText(targetCtx, getTodayStamp(), w / 2, centerY + 50, 4);
     }
 
     targetCtx.restore();
@@ -1552,35 +1806,77 @@
     btnPrint.style.display = hasAny ? 'inline-block' : 'none';
   }
 
-  async function startCamera() {
+  async function refreshVideoDevices(activeStream) {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      state.videoDevices = devices.filter(d => d.kind === 'videoinput');
+      const activeId = activeStream?.getVideoTracks?.()[0]?.getSettings?.()?.deviceId;
+      if (activeId) {
+        const idx = state.videoDevices.findIndex(d => d.deviceId === activeId);
+        if (idx !== -1) state.deviceIdx = idx;
+      }
+    } catch (_) {}
+  }
+
+  async function startCamera(useDeviceId = null) {
     if (state.stream) stopCamera(true);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showToast('目前環境不支援鏡頭');
       return false;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: state.facingMode },
-        audio: false
-      });
-      state.stream = stream;
-      state.mirrored = state.facingMode === 'user';
-      video.classList.toggle('mirrored', state.mirrored);
-      video.srcObject = stream;
-      video.style.display = 'block';
-      try { await video.play(); } catch (_) {}
-      camPlaceholder.style.display = 'none';
-      btnFlipCam.style.display = 'inline-block';
-      btnCloseCam.style.display = 'inline-block';
-      shutterCaption.textContent = 'SNAP';
-      updateVideoFilterPreview();
-      updateBoothLed('ready');
-      requestAnimationFrame(fitViewfinder);
-      return true;
-    } catch (_) {
-      showToast('無法開啟鏡頭，請允許瀏覽器使用相機');
+
+    const attempts = [];
+    if (useDeviceId) {
+      attempts.push({ video: { deviceId: { exact: useDeviceId } }, audio: false });
+    } else if (isMobileDevice()) {
+      attempts.push({ video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: state.facingMode }, audio: false });
+      attempts.push({ video: { facingMode: state.facingMode }, audio: false });
+    } else {
+      attempts.push({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    }
+    attempts.push({ video: true, audio: false });
+
+    let stream = null;
+    let lastErr = null;
+    for (const constraints of attempts) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
+      }
+    }
+
+    if (!stream) {
+      const name = lastErr ? lastErr.name : '';
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        showToast('這顆鏡頭目前無法讀取或被其他程式佔用，請關閉占用程式或於網址列切換另一顆鏡頭');
+      } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        showToast('請允許瀏覽器使用相機權限後再試一次');
+      } else {
+        showToast(`無法開啟鏡頭${name ? `（${name}）` : ''}，請檢查鏡頭連線或切換另一顆鏡頭`);
+      }
       return false;
     }
+
+    state.stream = stream;
+    await refreshVideoDevices(stream);
+    state.mirrored = isMobileDevice() ? (state.facingMode === 'user') : true;
+    video.classList.toggle('mirrored', state.mirrored);
+    video.srcObject = stream;
+    video.style.display = 'block';
+    try { await video.play(); } catch (_) {}
+    camPlaceholder.style.display = 'none';
+    btnFlipCam.style.display = (isMobileDevice() || state.videoDevices.length > 1) ? 'inline-block' : 'none';
+    btnFlipCam.textContent = isMobileDevice() ? '翻轉' : '換鏡頭';
+    btnCloseCam.style.display = 'inline-block';
+    shutterCaption.textContent = 'SNAP';
+    updateVideoFilterPreview();
+    updateBoothLed('ready');
+    requestAnimationFrame(fitViewfinder);
+    return true;
   }
 
   function stopCamera(silent = false) {
@@ -1657,6 +1953,33 @@
     countdownOverlay.classList.remove('show');
   }
 
+  async function captureWithOptionalFlash() {
+    if (!state.flashOn) {
+      triggerFlash();
+      return await captureFrameFromVideo();
+    }
+    const track = state.stream?.getVideoTracks?.()[0];
+    let usedTorch = false;
+    if (track && track.getCapabilities) {
+      try {
+        const caps = track.getCapabilities();
+        if (caps && caps.torch) {
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          usedTorch = true;
+        }
+      } catch (_) {}
+    }
+    // Warm studio Retina-style screen fill-light flash
+    screenFlash.classList.add('on');
+    await sleep(270);
+    const img = await captureFrameFromVideo();
+    if (usedTorch) {
+      track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+    }
+    screenFlash.classList.remove('on');
+    return img;
+  }
+
   async function shootSequence() {
     if (state.isShooting) return;
     if (!state.stream) {
@@ -1680,8 +2003,7 @@
         shutterCaption.textContent = `${i + 1} / ${total}`;
         await runCountdown();
         playShutter();
-        triggerFlash();
-        const img = await captureFrameFromVideo();
+        const img = await captureWithOptionalFlash();
         state.photos[i] = img;
         await showSnapFreeze(img, i + 1);
         if (i < total - 1) await sleep(300);
@@ -1722,6 +2044,7 @@
     paperCode.textContent = getPaper().code;
     updateBoothLed('busy');
     resultDock.classList.add('dimmed');
+    printerSlotBar.classList.add('vibrating');
 
     paperSheet.classList.remove('printing', 'cut-pop');
     void paperSheet.offsetWidth;
@@ -1729,6 +2052,7 @@
     playPrinterFeed();
 
     printAnimTimer = setTimeout(() => {
+      printerSlotBar.classList.remove('vibrating');
       paperSheet.classList.remove('printing');
       paperSheet.classList.add('cut-pop');
       playPaperCut();
@@ -1737,7 +2061,7 @@
       updateBoothLed('done');
       resultDock.classList.remove('dimmed');
       state.isPrinting = false;
-    }, 2380);
+    }, 2560);
   }
 
   function enterPrintStage(withAnimation = true) {
@@ -1846,7 +2170,26 @@
     return { mime: '', ext: 'mp4', type: 'video/mp4' };
   }
 
-  async function saveVideo() {
+  function closeVideoModal() {
+    videoModal.classList.remove('open');
+    videoPreviewPlayer.pause();
+  }
+
+  async function downloadPreviewedVideo() {
+    playClick();
+    if (!state.lastVideoBlob) return;
+    const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.${state.lastVideoExt}`;
+    if (isMobileDevice()) {
+      const file = new File([state.lastVideoBlob], filename, { type: state.lastVideoType });
+      const res = await tryMobileShare(file, 'ZN STUDIO 動態拍貼影片');
+      if (res === true) { showToast('已開啟分享選單（點「儲存影片」存入相簿）'); return; }
+      if (res === 'aborted') return;
+    }
+    triggerBlobDownload(state.lastVideoBlob, filename);
+    showToast(`已儲存高畫質動態影片（${state.lastVideoExt.toUpperCase()}）`);
+  }
+
+  async function openVideoPreview() {
     playClick();
     const fmt = pickVideoFormat();
     if (!fmt) {
@@ -1854,9 +2197,16 @@
       return;
     }
 
+    setDrawerOpen(false);
+    videoModal.classList.add('open');
+    videoLoading.style.display = 'flex';
+    videoLoadingText.textContent = '正在製作高畫質動態影片...';
+    videoProgressFill.style.width = '6%';
+    videoPreviewPlayer.style.display = 'none';
+    videoPreviewPlayer.pause();
+    videoMetaTag.textContent = `${fmt.ext.toUpperCase()} · HD`;
+    btnDownloadPreviewVideo.disabled = true;
     btnSaveVideo.disabled = true;
-    const prev = btnSaveVideo.textContent;
-    btnSaveVideo.textContent = '輸出中...';
 
     try {
       const { w: fullW, h: fullH, lay } = getCanvasDims();
@@ -1921,29 +2271,36 @@
       });
 
       recorder.start();
-      for (const frame of sequence) {
+      for (let i = 0; i < sequence.length; i++) {
+        const frame = sequence[i];
         g.clearRect(0, 0, w, h);
         renderStripToContext(g, exactScale, frame.imgs);
+        const pct = Math.round(((i + 1) / sequence.length) * 95);
+        videoProgressFill.style.width = `${pct}%`;
         await sleep(frame.ms);
       }
       recorder.stop();
       stream.getTracks().forEach(t => t.stop());
 
       const blob = await donePromise;
-      const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.${fmt.ext}`;
-      if (isMobileDevice()) {
-        const file = new File([blob], filename, { type: fmt.type });
-        const res = await tryMobileShare(file, 'ZN STUDIO 動態拍貼影片');
-        if (res === true) { showToast('已開啟分享選單（點「儲存影片」存入相簿）'); return; }
-        if (res === 'aborted') return;
-      }
-      triggerBlobDownload(blob, filename);
-      showToast(`已儲存高畫質動態影片（${fmt.ext.toUpperCase()}）`);
+      if (state.lastVideoUrl) URL.revokeObjectURL(state.lastVideoUrl);
+      state.lastVideoBlob = blob;
+      state.lastVideoExt = fmt.ext;
+      state.lastVideoType = fmt.type;
+      state.lastVideoUrl = URL.createObjectURL(blob);
+
+      videoProgressFill.style.width = '100%';
+      videoLoading.style.display = 'none';
+      videoPreviewPlayer.src = state.lastVideoUrl;
+      videoPreviewPlayer.style.display = 'block';
+      videoMetaTag.textContent = `${fmt.ext.toUpperCase()} · ${Math.round(blob.size / 1024)} KB`;
+      btnDownloadPreviewVideo.disabled = false;
+      try { await videoPreviewPlayer.play(); } catch (_) {}
     } catch (err) {
+      videoLoadingText.textContent = '輸出失敗：' + err.message;
       showToast('輸出影片失敗：' + err.message);
     } finally {
       btnSaveVideo.disabled = false;
-      btnSaveVideo.textContent = prev;
     }
   }
 
@@ -2007,8 +2364,15 @@
     btnCloseCam.addEventListener('click', () => { playClick(); stopCamera(); });
     btnFlipCam.addEventListener('click', async () => {
       playClick();
-      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
-      await startCamera();
+      if (!isMobileDevice() && state.videoDevices.length > 1) {
+        state.deviceIdx = (state.deviceIdx + 1) % state.videoDevices.length;
+        const dev = state.videoDevices[state.deviceIdx];
+        const ok = await startCamera(dev.deviceId);
+        if (ok && dev.label) showToast(`已切換：${dev.label}`);
+      } else {
+        state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+        await startCamera();
+      }
     });
 
     document.querySelectorAll('#layoutRocker .mode-btn').forEach(btn => {
@@ -2019,6 +2383,13 @@
         fitViewfinder();
         updateBoothCounterAndPrint();
       });
+    });
+
+    btnFlash.addEventListener('click', () => {
+      playClick();
+      state.flashOn = !state.flashOn;
+      btnFlash.classList.toggle('active', state.flashOn);
+      showToast(state.flashOn ? '螢幕補光閃光燈：開' : '螢幕補光閃光燈：關');
     });
 
     btnTimer.addEventListener('click', () => {
@@ -2034,6 +2405,15 @@
     document.getElementById('btnCloseEdit').addEventListener('click', () => { playClick(); setDrawerOpen(false); });
     drawerBackdrop.addEventListener('click', () => { playClick(); setDrawerOpen(false); });
 
+    document.querySelectorAll('#fontSeg .font-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playClick();
+        state.captionFont = btn.dataset.font;
+        document.querySelectorAll('#fontSeg .font-opt').forEach(b => b.classList.toggle('active', b === btn));
+        renderCanvas();
+      });
+    });
+
     inputCaption.addEventListener('input', e => {
       state.caption = e.target.value;
       renderCanvas();
@@ -2048,9 +2428,17 @@
     });
 
     btnSavePhoto.addEventListener('click', savePhoto);
-    btnSaveVideo.addEventListener('click', saveVideo);
+    btnSaveVideo.addEventListener('click', openVideoPreview);
+    btnDownloadPreviewVideo.addEventListener('click', downloadPreviewedVideo);
+    document.getElementById('btnCloseVideoModal').addEventListener('click', () => { playClick(); closeVideoModal(); });
+    videoModal.addEventListener('click', e => { if (e.target === videoModal) closeVideoModal(); });
     btnBackBooth.addEventListener('click', backToBooth);
     document.getElementById('btnReplayPrint').addEventListener('click', () => { playClick(); triggerPrinterAnimation(); });
+  }
+
+  // Re-render canvas once Google Fonts finish loading so serif/handwriting prints crisply
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { if (state.stage === 'print') renderCanvas(); });
   }
 
   buildUI();
