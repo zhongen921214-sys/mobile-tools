@@ -966,7 +966,7 @@
       <div class="result-dock" id="resultDock">
         <button class="btn-dock-sec" id="btnOpenEdit" type="button">編輯</button>
         <button class="btn-save-main" id="btnSavePhoto" type="button">儲存拍貼相片</button>
-        <button class="btn-dock-sec" id="btnSaveGif" type="button">GIF</button>
+        <button class="btn-dock-sec" id="btnSaveVideo" type="button">MP4</button>
       </div>
 
       <!-- Collapsible Edit Drawer (Opened Only on Demand) -->
@@ -1006,190 +1006,7 @@
   'use strict';
 
   /* =========================================================================
-     1. PURE JS GIF89a ENCODER (Offline)
-     ========================================================================= */
-  const GifEncoder = (() => {
-    const BAYER4 = [
-      [ 0,  8,  2, 10],
-      [12,  4, 14,  6],
-      [ 3, 11,  1,  9],
-      [15,  7, 13,  5]
-    ];
-
-    function buildAdaptivePalette(framesRGBA) {
-      const totalPixels = framesRGBA.reduce((acc, f) => acc + (f.length >> 2), 0);
-      const stride = Math.max(1, Math.floor(totalPixels / 10000));
-      const samples = [];
-      let counter = 0;
-      for (const rgba of framesRGBA) {
-        for (let p = 0; p < rgba.length; p += 4) {
-          if (counter % stride === 0) samples.push([rgba[p], rgba[p + 1], rgba[p + 2]]);
-          counter++;
-        }
-      }
-      const makeBox = items => {
-        let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
-        for (let i = 0; i < items.length; i++) {
-          const c = items[i];
-          if (c[0] < rMin) rMin = c[0]; if (c[0] > rMax) rMax = c[0];
-          if (c[1] < gMin) gMin = c[1]; if (c[1] > gMax) gMax = c[1];
-          if (c[2] < bMin) bMin = c[2]; if (c[2] > bMax) bMax = c[2];
-        }
-        const range = Math.max(rMax - rMin, gMax - gMin, bMax - bMin);
-        const ch = (rMax - rMin === range) ? 0 : (gMax - gMin === range) ? 1 : 2;
-        return { items, ch, range };
-      };
-      const boxes = samples.length ? [makeBox(samples)] : [];
-      while (boxes.length < 256) {
-        let bestIdx = -1, bestScore = -1;
-        for (let i = 0; i < boxes.length; i++) {
-          if (boxes[i].items.length > 1 && boxes[i].range > bestScore) {
-            bestScore = boxes[i].range;
-            bestIdx = i;
-          }
-        }
-        if (bestIdx === -1 || bestScore <= 0) break;
-        const box = boxes.splice(bestIdx, 1)[0];
-        const ch = box.ch;
-        box.items.sort((a, b) => a[ch] - b[ch]);
-        const mid = box.items.length >> 1;
-        boxes.push(makeBox(box.items.slice(0, mid)), makeBox(box.items.slice(mid)));
-      }
-      const palette = new Uint8Array(256 * 3);
-      for (let i = 0; i < boxes.length && i < 256; i++) {
-        const items = boxes[i].items;
-        let rs = 0, gs = 0, bs = 0;
-        for (let j = 0; j < items.length; j++) { rs += items[j][0]; gs += items[j][1]; bs += items[j][2]; }
-        const n = items.length || 1;
-        palette[i * 3] = Math.round(rs / n);
-        palette[i * 3 + 1] = Math.round(gs / n);
-        palette[i * 3 + 2] = Math.round(bs / n);
-      }
-      return { palette, count: Math.max(1, Math.min(256, boxes.length)) };
-    }
-
-    function buildColorLUT(palette, count) {
-      const lut = new Uint8Array(32768);
-      for (let r5 = 0; r5 < 32; r5++) {
-        const r = (r5 << 3) | 4;
-        for (let g5 = 0; g5 < 32; g5++) {
-          const g = (g5 << 3) | 4;
-          for (let b5 = 0; b5 < 32; b5++) {
-            const b = (b5 << 3) | 4;
-            let best = 0, bestD = 1e9;
-            for (let i = 0; i < count; i++) {
-              const dr = r - palette[i * 3];
-              const dg = g - palette[i * 3 + 1];
-              const db = b - palette[i * 3 + 2];
-              const d = dr * dr * 2 + dg * dg * 4 + db * db;
-              if (d < bestD) { bestD = d; best = i; }
-            }
-            lut[(r5 << 10) | (g5 << 5) | b5] = best;
-          }
-        }
-      }
-      return lut;
-    }
-
-    function mapFrame(rgba, w, h, lut) {
-      const out = new Uint8Array(w * h);
-      let p = 0;
-      for (let y = 0; y < h; y++) {
-        const row = BAYER4[y & 3];
-        for (let x = 0; x < w; x++) {
-          const d = row[x & 3] - 7.5;
-          const r = rgba[p] + d;
-          const g = rgba[p + 1] + d;
-          const b = rgba[p + 2] + d;
-          const r5 = (r < 0 ? 0 : r > 255 ? 255 : r) >> 3;
-          const g5 = (g < 0 ? 0 : g > 255 ? 255 : g) >> 3;
-          const b5 = (b < 0 ? 0 : b > 255 ? 255 : b) >> 3;
-          out[y * w + x] = lut[(r5 << 10) | (g5 << 5) | b5];
-          p += 4;
-        }
-      }
-      return out;
-    }
-
-    function lzwEncode(indices, minCodeSize) {
-      const clearCode = 1 << minCodeSize;
-      const eoiCode = clearCode + 1;
-      const out = [];
-      let bitBuf = 0, bitCount = 0;
-      const writeBits = (code, size) => {
-        bitBuf |= (code << bitCount);
-        bitCount += size;
-        while (bitCount >= 8) { out.push(bitBuf & 0xff); bitBuf >>= 8; bitCount -= 8; }
-      };
-      let codeSize = minCodeSize + 1;
-      let nextCode = eoiCode + 1;
-      let dict = new Map();
-      const resetDict = () => { dict = new Map(); codeSize = minCodeSize + 1; nextCode = eoiCode + 1; };
-      writeBits(clearCode, codeSize);
-      let prefix = indices[0];
-      for (let i = 1; i < indices.length; i++) {
-        const k = indices[i];
-        const key = (prefix << 8) | k;
-        const found = dict.get(key);
-        if (found !== undefined) {
-          prefix = found;
-        } else {
-          writeBits(prefix, codeSize);
-          if (nextCode < 4096) {
-            dict.set(key, nextCode++);
-            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
-          } else {
-            writeBits(clearCode, codeSize);
-            resetDict();
-          }
-          prefix = k;
-        }
-      }
-      writeBits(prefix, codeSize);
-      writeBits(eoiCode, codeSize);
-      if (bitCount > 0) out.push(bitBuf & 0xff);
-      return out;
-    }
-
-    function encode(framesRGBA, width, height, delayMs = 380) {
-      const { palette, count } = buildAdaptivePalette(framesRGBA);
-      const lut = buildColorLUT(palette, count);
-      const bytes = [];
-      const pushStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
-      const pushU16 = v => { bytes.push(v & 0xff, (v >> 8) & 0xff); };
-      pushStr('GIF89a');
-      pushU16(width); pushU16(height);
-      bytes.push(0xf7, 0x00, 0x00);
-      for (let i = 0; i < 768; i++) bytes.push(palette[i]);
-      bytes.push(0x21, 0xff, 0x0b);
-      pushStr('NETSCAPE2.0');
-      bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
-      const delayCs = Math.max(2, Math.round(delayMs / 10));
-      for (const rgba of framesRGBA) {
-        bytes.push(0x21, 0xf9, 0x04, 0x00);
-        pushU16(delayCs);
-        bytes.push(0x00, 0x00);
-        bytes.push(0x2c);
-        pushU16(0); pushU16(0); pushU16(width); pushU16(height);
-        bytes.push(0x00);
-        const minCodeSize = 8;
-        bytes.push(minCodeSize);
-        const lzw = lzwEncode(mapFrame(rgba, width, height, lut), minCodeSize);
-        for (let i = 0; i < lzw.length; i += 255) {
-          const chunk = lzw.slice(i, i + 255);
-          bytes.push(chunk.length);
-          for (let j = 0; j < chunk.length; j++) bytes.push(chunk[j]);
-        }
-        bytes.push(0x00);
-      }
-      bytes.push(0x3b);
-      return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
-    }
-    return { encode };
-  })();
-
-  /* =========================================================================
-     2. 6 CURATED FILM FILTERS & 14 AUTHENTIC PHOTO PAPERS
+     1. 6 CURATED FILM FILTERS & 14 AUTHENTIC PHOTO PAPERS
      ========================================================================= */
   const FILTERS = [
     { id: 'natural',        name: '自然原色', css: 'brightness(1.03) contrast(1.03) saturate(0.98)', softLight: null, screenGlow: 0, grain: 0.03, vignette: 0.06 },
@@ -1300,7 +1117,7 @@
   const inputCaption = document.getElementById('inputCaption');
   const btnToggleDate = document.getElementById('btnToggleDate');
   const btnSavePhoto = document.getElementById('btnSavePhoto');
-  const btnSaveGif = document.getElementById('btnSaveGif');
+  const btnSaveVideo = document.getElementById('btnSaveVideo');
   const toastEl = document.getElementById('toast');
 
   const getLayout = () => LAYOUTS.find(l => l.id === state.layoutId) || LAYOUTS[0];
@@ -1672,7 +1489,7 @@
     const lay = getLayout();
     const targetRatio = lay.cellW / lay.cellH;
     const vw = video.videoWidth, vh = video.videoHeight;
-    const w = 420, h = Math.round(420 / targetRatio);
+    const w = 720, h = Math.round(720 / targetRatio);
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const g = c.getContext('2d');
@@ -2004,25 +1821,50 @@
     showToast('已儲存高畫質拍貼相片');
   }
 
-  async function saveGif() {
+  function pickVideoFormat() {
+    if (typeof MediaRecorder === 'undefined') return null;
+    const candidates = [
+      { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4', type: 'video/mp4' },
+      { mime: 'video/mp4;codecs=avc1', ext: 'mp4', type: 'video/mp4' },
+      { mime: 'video/mp4', ext: 'mp4', type: 'video/mp4' },
+      { mime: 'video/webm;codecs=vp9', ext: 'webm', type: 'video/webm' },
+      { mime: 'video/webm;codecs=vp8', ext: 'webm', type: 'video/webm' },
+      { mime: 'video/webm', ext: 'webm', type: 'video/webm' }
+    ];
+    for (const c of candidates) {
+      if (MediaRecorder.isTypeSupported(c.mime)) return c;
+    }
+    return { mime: '', ext: 'mp4', type: 'video/mp4' };
+  }
+
+  async function saveVideo() {
     playClick();
-    btnSaveGif.disabled = true;
-    const prev = btnSaveGif.textContent;
-    btnSaveGif.textContent = '...';
-    await sleep(30);
+    const fmt = pickVideoFormat();
+    if (!fmt) {
+      showToast('目前瀏覽器不支援影片錄製');
+      return;
+    }
+
+    btnSaveVideo.disabled = true;
+    const prev = btnSaveVideo.textContent;
+    btnSaveVideo.textContent = '輸出中...';
 
     try {
       const { w: fullW, h: fullH, lay } = getCanvasDims();
-      const scale = Math.min(380 / fullW, 480 / fullH);
-      const w = Math.max(120, Math.round(fullW * scale));
-      const h = Math.max(120, Math.round(fullH * scale));
-      const work = document.createElement('canvas');
-      work.width = w; work.height = h;
-      const g = work.getContext('2d', { willReadFrequently: true });
+      const scale = Math.min(720 / fullW, 1280 / fullH);
+      // H.264 / MP4 requires even width & height
+      const w = Math.max(240, Math.round(fullW * scale) & ~1);
+      const h = Math.max(240, Math.round(fullH * scale) & ~1);
+      const exactScale = w / fullW;
+
+      const recCanvas = document.createElement('canvas');
+      recCanvas.width = w;
+      recCanvas.height = h;
+      const g = recCanvas.getContext('2d');
 
       const totalSlots = lay.slots;
-      const framesRGBA = [];
       const useTimelapse = state.timelapseFrames.length >= 4;
+      const sequence = [];
 
       if (useTimelapse) {
         const bySlot = Array.from({ length: totalSlots }, () => []);
@@ -2030,41 +1872,71 @@
           if (item.shotIdx >= 0 && item.shotIdx < totalSlots) bySlot[item.shotIdx].push(item.canvas);
         });
         const sample = (arr, maxN) => arr.length <= maxN ? arr : Array.from({ length: maxN }, (_, i) => arr[Math.floor((i * arr.length) / maxN)]);
-        const perSlot = bySlot.map(arr => sample(arr, 12));
+        const perSlot = bySlot.map(arr => sample(arr, 14));
         const count = Math.max(1, ...perSlot.map(a => a.length));
-        for (let f = 0; f < count; f++) {
-          const imgs = perSlot.map((arr, i) => arr.length ? arr[f % arr.length] : state.photos[i]);
-          g.clearRect(0, 0, w, h);
-          renderStripToContext(g, scale, imgs);
-          framesRGBA.push(g.getImageData(0, 0, w, h).data);
+        const cycles = count < 10 ? 3 : 2;
+        for (let c = 0; c < cycles; c++) {
+          for (let f = 0; f < count; f++) {
+            sequence.push({
+              imgs: perSlot.map((arr, i) => arr.length ? arr[f % arr.length] : state.photos[i]),
+              ms: 150
+            });
+          }
         }
       } else {
-        for (let step = 0; step < totalSlots; step++) {
-          const imgs = state.photos.slice(0, totalSlots).map((p, i) => i <= step ? p : null);
-          g.clearRect(0, 0, w, h);
-          renderStripToContext(g, scale, imgs);
-          framesRGBA.push(g.getImageData(0, 0, w, h).data);
+        for (let c = 0; c < 2; c++) {
+          for (let step = 0; step < totalSlots; step++) {
+            sequence.push({
+              imgs: state.photos.slice(0, totalSlots).map((p, i) => i <= step ? p : null),
+              ms: 420
+            });
+          }
+          sequence.push({
+            imgs: state.photos.slice(0, totalSlots),
+            ms: 900
+          });
         }
-        g.clearRect(0, 0, w, h);
-        renderStripToContext(g, scale, state.photos.slice(0, totalSlots));
-        framesRGBA.push(g.getImageData(0, 0, w, h).data);
       }
 
-      const blob = GifEncoder.encode(framesRGBA, w, h, useTimelapse ? 150 : 420);
-      const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.gif`;
+      // Draw initial frame before starting recorder so frame 0 is never black
+      renderStripToContext(g, exactScale, sequence[0].imgs);
+
+      const stream = recCanvas.captureStream(30);
+      const opts = { videoBitsPerSecond: 6000000 };
+      if (fmt.mime) opts.mimeType = fmt.mime;
+      const recorder = new MediaRecorder(stream, opts);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const donePromise = new Promise((resolve, reject) => {
+        recorder.onstop = () => resolve(new Blob(chunks, { type: fmt.type }));
+        recorder.onerror = e => reject(e.error || new Error('錄製失敗'));
+      });
+
+      recorder.start();
+      for (const frame of sequence) {
+        g.clearRect(0, 0, w, h);
+        renderStripToContext(g, exactScale, frame.imgs);
+        await sleep(frame.ms);
+      }
+      recorder.stop();
+      stream.getTracks().forEach(t => t.stop());
+
+      const blob = await donePromise;
+      const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.${fmt.ext}`;
       if (isMobileDevice()) {
-        const file = new File([blob], filename, { type: 'image/gif' });
-        const res = await tryMobileShare(file, 'ZN STUDIO 動態 GIF');
-        if (res === true) { showToast('已開啟分享選單'); return; }
+        const file = new File([blob], filename, { type: fmt.type });
+        const res = await tryMobileShare(file, 'ZN STUDIO 動態拍貼影片');
+        if (res === true) { showToast('已開啟分享選單（點「儲存影片」存入相簿）'); return; }
         if (res === 'aborted') return;
       }
       triggerBlobDownload(blob, filename);
-      showToast('已儲存動態 GIF');
+      showToast(`已儲存高畫質動態影片（${fmt.ext.toUpperCase()}）`);
     } catch (err) {
-      showToast('製作 GIF 失敗：' + err.message);
+      showToast('輸出影片失敗：' + err.message);
     } finally {
-      btnSaveGif.disabled = false;
-      btnSaveGif.textContent = prev;
+      btnSaveVideo.disabled = false;
+      btnSaveVideo.textContent = prev;
     }
   }
 
@@ -2283,7 +2155,7 @@
     });
 
     btnSavePhoto.addEventListener('click', savePhoto);
-    btnSaveGif.addEventListener('click', saveGif);
+    btnSaveVideo.addEventListener('click', saveVideo);
     btnBackBooth.addEventListener('click', backToBooth);
     document.getElementById('btnReplayPrint').addEventListener('click', () => { playClick(); triggerPrinterAnimation(); });
   }
