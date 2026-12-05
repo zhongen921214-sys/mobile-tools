@@ -173,6 +173,7 @@
         <button data-v="film">35mm 底片</button>
         <button data-v="vintage">復古鋸齒</button>
         <button data-v="border">厚磅白邊</button>
+        <button data-v="borderless">無邊框相片</button>
         <button data-v="mixed">🎲 混搭相紙</button>
       </div>
     </div>
@@ -209,10 +210,13 @@
         <option value="date">🟠 復古底片橘色日期碼</option>
       </select>
     </div>
-    <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="25" value="9"><span class="v" id="tiltV">9°</span></div>
+    <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="40" value="18"><span class="v" id="tiltV">18°</span></div>
+    <div class="row"><label class="k">大小不一</label><input type="range" id="sizeVar" min="0" max="80" value="50"><span class="v" id="sizeVarV">50%</span></div>
+    <div class="row"><label class="k">隨性重疊</label><input type="range" id="overlap" min="0" max="100" value="65"><span class="v" id="overlapV">65%</span></div>
     <div class="row"><label class="k">鋪滿程度</label><input type="range" id="density" min="85" max="145" value="112"><span class="v" id="densityV">112%</span></div>
     <div class="row">
       <button id="relayout">🎲 重新排版</button>
+      <button id="canvasPreset" title="一鍵套用亞麻布板＋無邊框相片＋圖釘＋隨性重疊大小不一風格">📌 隨性畫布拼貼風</button>
     </div>
   </section>
 
@@ -326,7 +330,7 @@ const S = {
   photos: [], wall: 'brick', wallColor: '#e8dfd3', customWallBmp: null, ambient: 'auto',
   layout: 'wall', fairyLights: true, sway: true,
   frame: 'polaroid', fastener: 'mixed', order: 'random', filter: 'none', stamp: 'none',
-  tilt: 9, density: 1.12, seed: 20261124,
+  tilt: 18, sizeVar: .50, overlap: .65, density: 1.12, seed: 20261124,
   music: 'house', upload: null, uploadName: '', offset: 0, volume: .8, sync: true, sfxType: 'slap',
   duration: 15, title: '', quality: '1080',
   places: [], ropes: [], times: [], flight: .5, camKeys: [], outroMove: 1.5, noteT: 0, synced: false,
@@ -344,20 +348,201 @@ const TRACKS = {
 };
 
 const cv = $('#cv'), ctx = cv.getContext('2d');
-let wallCanvas = null, ambientCanvas = null, ambientWarmCanvas = null, grainCanvas = null, vignette = null, tapes = [];
+let wallCanvas = null, ambientCanvas = null, ambientWarmCanvas = null, grainCanvas = null, vignette = null, tapes = [], pinSprites = [], clipSprites = [], binderSprites = [];
+
+/* ================= procedural micro-bump & noise engine ================= */
+function makeValueNoise2D(seed){
+  const perm = new Uint8Array(512);
+  const r = mulberry32(seed);
+  const p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--){ const j = (r() * (i + 1)) | 0; const t = p[i]; p[i] = p[j]; p[j] = t; }
+  for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const val = (ix, iy) => perm[(perm[ix & 255] + (iy & 255)) & 255] / 255;
+  return (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = fade(x - ix), fy = fade(y - iy);
+    const a = val(ix, iy), b = val(ix + 1, iy), c = val(ix, iy + 1), d = val(ix + 1, iy + 1);
+    return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+  };
+}
+function fbm2D(n2, x, y, oct = 4){
+  let v = 0, amp = .5, freq = 1, norm = 0;
+  for (let i = 0; i < oct; i++){
+    v += n2(x * freq, y * freq) * amp;
+    norm += amp; amp *= .5; freq *= 2.03;
+  }
+  return v / norm;
+}
+// 建立可無縫平鋪的真實微地形凹凸法線光照貼圖（從左上方統一打光）
+function makeMicroBumpTile(size, kind, seed){
+  const c = mkCanvas(size, size), g = c.getContext('2d');
+  const id = g.createImageData(size, size), d = id.data;
+  const h = new Float32Array(size * size);
+  const r = mulberry32(seed);
+  const n2 = makeValueNoise2D(seed + 17);
+  // 週期性平鋪採樣（確保邊界無縫）
+  const tileNoise = (x, y, scale) => {
+    const u = x / size, v = y / size;
+    const s = scale;
+    const a = n2(u * s, v * s), b = n2((u - 1) * s, v * s);
+    const c1 = n2(u * s, (v - 1) * s), d1 = n2((u - 1) * s, (v - 1) * s);
+    const wx = u, wy = v;
+    return (a * (1 - wx) + b * wx) * (1 - wy) + (c1 * (1 - wx) + d1 * wx) * wy;
+  };
+  for (let y = 0; y < size; y++){
+    for (let x = 0; x < size; x++){
+      const idx = y * size + x;
+      const rnd = (r() - .5);
+      if (kind === 'plaster'){
+        h[idx] = tileNoise(x, y, 6) * .55 + tileNoise(x, y, 18) * .3 + rnd * .18;
+      } else if (kind === 'paint'){
+        // 乳膠漆滾筒微橘皮
+        h[idx] = tileNoise(x, y, 22) * .55 + tileNoise(x, y, 48) * .3 + rnd * .16;
+      } else if (kind === 'brick'){
+        h[idx] = tileNoise(x, y, 10) * .45 + tileNoise(x, y, 30) * .35 + rnd * .28;
+      } else if (kind === 'cork'){
+        h[idx] = tileNoise(x, y, 16) * .4 + tileNoise(x, y, 44) * .4 + rnd * .3;
+      } else if (kind === 'slate'){
+        h[idx] = tileNoise(x, y, 8) * .5 + tileNoise(x, y, 28) * .3 + rnd * .15;
+      } else {
+        h[idx] = tileNoise(x, y, 14) * .5 + rnd * .2;
+      }
+    }
+  }
+  const strength = kind === 'paint' ? 140 : (kind === 'brick' ? 230 : (kind === 'cork' ? 220 : 175));
+  for (let y = 0; y < size; y++){
+    const ym = (y - 1 + size) % size, yp = (y + 1) % size;
+    for (let x = 0; x < size; x++){
+      const xm = (x - 1 + size) % size, xp = (x + 1) % size;
+      // 統一左上方光源（lx = -0.68, ly = -0.73）
+      const dx = h[y * size + xp] - h[y * size + xm];
+      const dy = h[yp * size + x] - h[ym * size + x];
+      const shade = clamp(128 - (dx * .68 + dy * .73) * strength, 0, 255) | 0;
+      const p = (y * size + x) * 4;
+      d[p] = shade; d[p + 1] = shade; d[p + 2] = shade; d[p + 3] = 255;
+    }
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+function applyMicroBump(g, cw, ch, kind, alpha, seed, tileScale = 1){
+  const tile = makeMicroBumpTile(256, kind, seed);
+  g.save();
+  g.globalCompositeOperation = 'soft-light';
+  g.globalAlpha = alpha;
+  const pat = g.createPattern(tile, 'repeat');
+  if (tileScale !== 1 && pat.setTransform) pat.setTransform(new DOMMatrix().scale(tileScale, tileScale));
+  g.fillStyle = pat;
+  g.fillRect(0, 0, cw, ch);
+  g.restore();
+}
+// 在低解析度離屏緩衝計算自然 fBm 雲霧色差場再平滑放大（極速且有機）
+function drawFbmCloud(g, cw, ch, seed, scaleX, scaleY, oct, colorFn){
+  const sw = Math.max(96, Math.round(cw / 6)), sh = Math.max(96, Math.round(ch / 6));
+  const c = mkCanvas(sw, sh), cg = c.getContext('2d');
+  const id = cg.createImageData(sw, sh), d = id.data;
+  const n2 = makeValueNoise2D(seed);
+  for (let y = 0; y < sh; y++){
+    for (let x = 0; x < sw; x++){
+      const v = fbm2D(n2, x / sw * scaleX, y / sh * scaleY, oct);
+      const [R, G, B, A] = colorFn(v, x / sw, y / sh);
+      const p = (y * sw + x) * 4;
+      d[p] = R; d[p + 1] = G; d[p + 2] = B; d[p + 3] = A;
+    }
+  }
+  cg.putImageData(id, 0, 0);
+  g.save();
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(c, 0, 0, cw, ch);
+  g.restore();
+}
+// 手工不規則微起伏矩形（用於紅磚／白磚，消除生硬幾何感）
+function roughBrickPath(g, x, y, w, h, r, jitter){
+  const segX = 6, segY = 3;
+  g.beginPath();
+  g.moveTo(x + (r() - .5) * jitter, y + (r() - .5) * jitter);
+  for (let i = 1; i <= segX; i++){
+    const px = x + w * (i / segX) + (i < segX ? (r() - .5) * jitter * .6 : 0);
+    const py = y + (r() - .5) * jitter;
+    g.lineTo(px, py);
+  }
+  for (let i = 1; i <= segY; i++){
+    const px = x + w + (r() - .5) * jitter;
+    const py = y + h * (i / segY) + (i < segY ? (r() - .5) * jitter * .6 : 0);
+    g.lineTo(px, py);
+  }
+  for (let i = segX - 1; i >= 0; i--){
+    const px = x + w * (i / segX) + (i > 0 ? (r() - .5) * jitter * .6 : 0);
+    const py = y + h + (r() - .5) * jitter;
+    g.lineTo(px, py);
+  }
+  for (let i = segY - 1; i >= 1; i--){
+    const px = x + (r() - .5) * jitter;
+    const py = y + h * (i / segY) + (r() - .5) * jitter * .6;
+    g.lineTo(px, py);
+  }
+  g.closePath();
+}
+// 繪製真實枝條與自然彎曲葉片剪影（用於午後窗影與環境光影）
+function drawBotanicalShadow(lg, lw, lh){
+  lg.save();
+  // 主枝條從左下斜伸
+  lg.strokeStyle = 'rgba(112,124,142,0.72)';
+  lg.lineCap = 'round';
+  const branches = [
+    { x0: -lw * .05, y0: lh * .92, cx: lw * .16, cy: lh * .72, x1: lw * .42, y1: lh * .56, w: 4.5 },
+    { x0: lw * .08, y0: lh * .98, cx: lw * .26, cy: lh * .84, x1: lw * .52, y1: lh * .76, w: 3.6 },
+    { x0: lw * .72, y0: -lh * .04, cx: lw * .82, cy: lh * .12, x1: lw * .98, y1: lh * .24, w: 3.4 },
+  ];
+  const drawLeaf = (x, y, len, wid, ang) => {
+    lg.save(); lg.translate(x, y); lg.rotate(ang);
+    lg.beginPath();
+    lg.moveTo(0, 0);
+    lg.bezierCurveTo(len * .28, -wid * .95, len * .76, -wid * .65, len, 0);
+    lg.bezierCurveTo(len * .76, wid * .65, len * .28, wid * .95, 0, 0);
+    lg.closePath();
+    lg.fill();
+    lg.restore();
+  };
+  for (const b of branches){
+    lg.lineWidth = b.w;
+    lg.beginPath(); lg.moveTo(b.x0, b.y0); lg.quadraticCurveTo(b.cx, b.cy, b.x1, b.y1); lg.stroke();
+    lg.fillStyle = 'rgba(105,118,136,0.68)';
+    for (let i = 1; i <= 6; i++){
+      const t = i / 6.6;
+      const omt = 1 - t;
+      const px = omt * omt * b.x0 + 2 * omt * t * b.cx + t * t * b.x1;
+      const py = omt * omt * b.y0 + 2 * omt * t * b.cy + t * t * b.y1;
+      const tx = 2 * omt * (b.cx - b.x0) + 2 * t * (b.x1 - b.cx);
+      const ty = 2 * omt * (b.cy - b.y0) + 2 * t * (b.y1 - b.cy);
+      const baseAng = Math.atan2(ty, tx);
+      const side = i % 2 === 0 ? 1 : -1;
+      const len = (24 + (6 - i) * 4.5) * (lw / 260);
+      const wid = len * .34;
+      drawLeaf(px, py, len, wid, baseAng + side * (.55 + (i % 3) * .12));
+    }
+  }
+  lg.restore();
+}
 
 /* ================= wall textures ================= */
 function lighting(g, w, h, dark = false){
   g.save();
+  // 統一左上方自然窗光主光源（與相紙、配件陰影方向完全一致）
   g.globalCompositeOperation = 'soft-light';
-  let gr = g.createRadialGradient(w * .36, h * .18, 0, w * .36, h * .18, h * .85);
-  gr.addColorStop(0, dark ? 'rgba(255,244,225,0.32)' : 'rgba(255,240,212,0.58)');
+  let gr = g.createRadialGradient(w * .24, h * .14, 0, w * .34, h * .28, h * .92);
+  gr.addColorStop(0, dark ? 'rgba(255,246,228,0.36)' : 'rgba(255,244,222,0.56)');
+  gr.addColorStop(.55, dark ? 'rgba(255,244,225,0.08)' : 'rgba(255,242,220,0.12)');
   gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // 自然空間光線衰減（右下略深、周圍柔和收邊）
   g.globalCompositeOperation = 'multiply';
-  gr = g.createRadialGradient(w / 2, h * .46, h * .24, w / 2, h * .46, h * .76);
+  gr = g.createRadialGradient(w * .38, h * .38, h * .18, w * .52, h * .52, h * .82);
   gr.addColorStop(0, 'rgb(255,255,255)');
-  gr.addColorStop(1, dark ? 'rgb(168,166,172)' : 'rgb(198,191,182)');
+  gr.addColorStop(.72, dark ? 'rgb(218,216,222)' : 'rgb(236,231,224)');
+  gr.addColorStop(1, dark ? 'rgb(154,152,160)' : 'rgb(186,178,168)');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.restore();
 }
@@ -366,410 +551,561 @@ function makeWall(type, color, seed){
   const c = mkCanvas(cw, ch), g = c.getContext('2d', { willReadFrequently: true }), r = mulberry32(seed);
   if (type === 'brick' || type === 'whitebrick'){
     const white = type === 'whitebrick';
-    // gritty mortar bed
-    g.fillStyle = white ? '#cfc9bf' : '#8e8476'; g.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 6500; i++){
-      g.fillStyle = r() < .5 ? `rgba(40,32,26,${r() * .16})` : `rgba(255,252,245,${r() * .12})`;
-      const s = (1 + r() * 2.2) * WK; g.fillRect(r() * cw, r() * ch, s, s);
+    // 1. 粗砂灰泥底層 + fBm 潮濕／泛鹼色斑
+    g.fillStyle = white ? '#cac4ba' : '#857b6e'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 3, 5, 8, 3, v => {
+      const a = Math.abs(v - .5) * 95 | 0;
+      return v > .5 ? [245, 240, 232, a] : [48, 40, 34, a];
+    });
+    for (let i = 0; i < 8500; i++){
+      g.fillStyle = r() < .5 ? `rgba(38,30,24,${r() * .19})` : `rgba(255,252,245,${r() * .15})`;
+      const s = (1 + r() * 2.4) * WK; g.fillRect(r() * cw, r() * ch, s, s);
     }
-    const bw = 152 * WK, bh = 54 * WK, mo = 9 * WK;
+    const bw = 152 * WK, bh = 54 * WK, mo = 9.5 * WK;
     let row = 0;
     for (let y = -r() * bh; y < ch; y += bh + mo, row++){
       const off = (row % 2) ? (bw + mo) / 2 : 0;
       for (let x = -off; x < cw; x += bw + mo){
-        const bx = x + (r() - .5) * 2.2 * WK, by = y + (r() - .5) * 1.8 * WK;
-        const w2 = bw - (1 + r() * 2.4) * WK, h2 = bh - (1 + r() * 2) * WK;
-        // recessed mortar cast shadow
-        g.fillStyle = white ? 'rgba(70,64,56,0.28)' : 'rgba(32,22,16,0.45)';
-        rr(g, bx + 2.6 * WK, by + 3.2 * WK, w2, h2, 3.5 * WK); g.fill();
-        let col, r0, g0, b0;
+        const bx = x + (r() - .5) * 2.5 * WK, by = y + (r() - .5) * 2 * WK;
+        const w2 = bw - (1.2 + r() * 2.6) * WK, h2 = bh - (1 + r() * 2.2) * WK;
+        // 深層灰縫凹槽落影（雙層：遠柔影 + 近銳影）
+        g.save();
+        g.fillStyle = white ? 'rgba(65,60,52,0.22)' : 'rgba(26,16,10,0.42)';
+        roughBrickPath(g, bx + 3.4 * WK, by + 4.4 * WK, w2, h2, r, 1.8 * WK); g.fill();
+        g.fillStyle = white ? 'rgba(85,78,70,0.28)' : 'rgba(22,12,8,0.52)';
+        roughBrickPath(g, bx + 1.4 * WK, by + 2 * WK, w2, h2, r, 1.6 * WK); g.fill();
+        g.restore();
+
+        let r0, g0, b0;
         if (white){
-          const v = 232 + r() * 18 | 0, wShift = r() * 7 | 0;
+          const v = 231 + r() * 17 | 0, wShift = r() * 8 | 0;
           r0 = v; g0 = v - 2 - (wShift >> 1); b0 = v - 7 - wShift;
-          col = `rgb(${r0},${g0},${b0})`;
         } else {
-          const k = r(), d = k < .11 ? .68 : (k < .24 ? .84 : (k > .9 ? 1.12 : 1));
-          const warmShift = (r() - .5) * 18;
-          r0 = clamp((136 + r() * 38 + warmShift) * d, 45, 210) | 0;
-          g0 = clamp((62 + r() * 24 + warmShift * .4) * d, 28, 130) | 0;
-          b0 = clamp((44 + r() * 18) * d, 22, 100) | 0;
-          col = `rgb(${r0},${g0},${b0})`;
+          const k = r(), d = k < .10 ? .64 : (k < .24 ? .82 : (k > .88 ? 1.12 : 1));
+          const warmShift = (r() - .5) * 22;
+          r0 = clamp((132 + r() * 40 + warmShift) * d, 42, 206) | 0;
+          g0 = clamp((60 + r() * 24 + warmShift * .42) * d, 26, 126) | 0;
+          b0 = clamp((43 + r() * 18) * d, 20, 96) | 0;
         }
-        g.fillStyle = col; rr(g, bx, by, w2, h2, 3.5 * WK); g.fill();
-        // clay gradient + top highlight + bottom bevel
-        const gr = g.createLinearGradient(bx, by, bx + w2 * .25, by + h2);
-        gr.addColorStop(0, white ? 'rgba(255,255,255,0.22)' : 'rgba(255,228,200,0.16)');
-        gr.addColorStop(.5, 'rgba(0,0,0,0)');
-        gr.addColorStop(1, white ? 'rgba(80,75,68,0.12)' : 'rgba(25,10,5,0.24)');
-        g.fillStyle = gr; rr(g, bx, by, w2, h2, 3.5 * WK); g.fill();
-        // kiln mottling & pores inside brick
-        g.save(); rr(g, bx, by, w2, h2, 3.5 * WK); g.clip();
-        for (let m = 0; m < 4; m++){
-          const mx = bx + r() * w2, my = by + r() * h2, mr = (12 + r() * 32) * WK;
+        // 不規則手工砌磚輪廓
+        g.save();
+        roughBrickPath(g, bx, by, w2, h2, r, 2.2 * WK);
+        g.fillStyle = `rgb(${r0},${g0},${b0})`; g.fill();
+        g.clip();
+        // 磚體受光面與立體厚邊（左上亮、右下暗）
+        const gr = g.createLinearGradient(bx, by, bx + w2 * .22, by + h2);
+        gr.addColorStop(0, white ? 'rgba(255,255,255,0.28)' : 'rgba(255,230,202,0.2)');
+        gr.addColorStop(.18, 'rgba(0,0,0,0)');
+        gr.addColorStop(.82, 'rgba(0,0,0,0)');
+        gr.addColorStop(1, white ? 'rgba(72,66,58,0.18)' : 'rgba(24,10,5,0.32)');
+        g.fillStyle = gr; g.fillRect(bx - 4, by - 4, w2 + 8, h2 + 8);
+        // 窯變斑駁與礦物燒痕
+        for (let m = 0; m < 5; m++){
+          const mx = bx + r() * w2, my = by + r() * h2, mr = (14 + r() * 36) * WK;
           const mg = g.createRadialGradient(mx, my, 0, mx, my, mr);
-          mg.addColorStop(0, r() < .5 ? `rgba(0,0,0,${white ? .04 : .14})` : `rgba(255,245,230,${white ? .12 : .08})`);
+          mg.addColorStop(0, r() < .52 ? `rgba(18,8,4,${white ? .045 : .16})` : `rgba(255,246,232,${white ? .14 : .09})`);
           mg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = mg; g.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
         }
-        // horizontal clay striations
-        g.strokeStyle = white ? 'rgba(130,124,116,0.06)' : 'rgba(30,12,8,0.09)'; g.lineWidth = 1.2 * WK;
-        for (let l = 0; l < 4; l++){
-          const ly = by + r() * h2; g.beginPath(); g.moveTo(bx, ly); g.lineTo(bx + w2, ly + (r() - .5) * 3 * WK); g.stroke();
+        // 水平擠壓陶土拉絲條紋
+        g.strokeStyle = white ? 'rgba(130,124,116,0.065)' : 'rgba(32,14,8,0.11)'; g.lineWidth = 1.2 * WK;
+        for (let l = 0; l < 5; l++){
+          const ly = by + r() * h2; g.beginPath(); g.moveTo(bx, ly); g.lineTo(bx + w2, ly + (r() - .5) * 3.5 * WK); g.stroke();
         }
-        for (let s = 0; s < 30; s++){
-          g.fillStyle = r() < .55 ? `rgba(20,10,5,${r() * (white ? .09 : .2)})` : `rgba(255,250,242,${r() * (white ? .35 : .1)})`;
-          g.beginPath(); g.arc(bx + r() * w2, by + r() * h2, (.5 + r() * 2.1) * WK, 0, 6.283); g.fill();
+        // 磚面氣孔與微砂坑
+        for (let s = 0; s < 38; s++){
+          g.fillStyle = r() < .58 ? `rgba(20,10,5,${r() * (white ? .1 : .24)})` : `rgba(255,250,242,${r() * (white ? .38 : .12)})`;
+          g.beginPath(); g.arc(bx + r() * w2, by + r() * h2, (.5 + r() * 2.2) * WK, 0, 6.283); g.fill();
         }
-        if (white && r() < .32){
-          g.fillStyle = `rgba(155,95,72,${.05 + r() * .11})`;
-          g.beginPath(); g.ellipse(bx + r() * w2, by + r() * h2, (10 + r() * 26) * WK, (4 + r() * 9) * WK, (r() - .5) * .3, 0, 6.283); g.fill();
+        // 磚緣沾染少許泛白灰泥粉塵
+        if (!white && r() < .42){
+          g.strokeStyle = `rgba(225,216,200,${.08 + r() * .12})`; g.lineWidth = (2 + r() * 4) * WK;
+          g.strokeRect(bx + 1, by + 1, w2 - 2, h2 - 2);
+        }
+        // 白磚偶爾微透老磚暖底色
+        if (white && r() < .35){
+          g.fillStyle = `rgba(155,98,74,${.04 + r() * .09})`;
+          g.beginPath(); g.ellipse(bx + r() * w2, by + r() * h2, (12 + r() * 28) * WK, (4 + r() * 10) * WK, (r() - .5) * .3, 0, 6.283); g.fill();
         }
         g.restore();
+        // 磚頂微弱受光邊線
+        g.strokeStyle = white ? 'rgba(255,255,255,0.45)' : 'rgba(255,222,195,0.16)';
+        g.lineWidth = 1.2 * WK;
+        g.beginPath(); g.moveTo(bx + 2, by + 1.5); g.lineTo(bx + w2 - 2, by + 1.5); g.stroke();
       }
     }
-    addNoise(g, cw, ch, white ? 12 : 20, seed);
+    applyMicroBump(g, cw, ch, white ? 'paint' : 'brick', white ? .48 : .68, seed + 7, 1.15);
+    addNoise(g, cw, ch, white ? 9 : 14, seed);
   } else if (type === 'plaster'){
-    // Wabi-sabi Venetian limewash / microcement plaster
-    g.fillStyle = '#ddd5c8'; g.fillRect(0, 0, cw, ch);
-    const tones = ['rgba(239,233,223,0.16)', 'rgba(204,193,178,0.14)', 'rgba(182,170,154,0.11)', 'rgba(246,241,234,0.12)', 'rgba(165,152,138,0.08)'];
-    for (let i = 0; i < 420; i++){
-      const x = r() * cw, y = r() * ch, rx = (90 + r() * 340) * WK, ry = (45 + r() * 190) * WK, ang = (r() - .5) * 1.4;
-      g.save(); g.translate(x, y); g.rotate(ang);
-      const gr = g.createRadialGradient(0, 0, rx * .1, 0, 0, rx);
-      gr.addColorStop(0, tones[r() * tones.length | 0]); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.scale(1, ry / rx); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.283); g.fill();
-      g.restore();
+    // 侘寂手工批土微水泥（多尺度 fBm 礦物層次 + 立體抹刀刮痕 + 砂漿微凹凸）
+    g.fillStyle = '#dad1c3'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 11, 3.6, 5.8, 5, v => {
+      const t = clamp((v - .22) / .56, 0, 1);
+      return [lerp(186, 238, t) | 0, lerp(175, 231, t) | 0, lerp(161, 220, t) | 0, 230];
+    });
+    // 第二層中頻手工批土斑駁
+    drawFbmCloud(g, cw, ch, seed + 29, 9, 14, 4, v => {
+      const a = Math.abs(v - .5) * 90 | 0;
+      return v > .5 ? [250, 246, 238, a] : [132, 120, 106, a];
+    });
+    // 真實立體抹刀弧形刮痕（刀鋒微隆起：上方微亮 + 下方微影）
+    for (let i = 0; i < 190; i++){
+      const x = r() * cw, y = r() * ch, rad = (65 + r() * 210) * WK, a0 = r() * 6.283, span = .45 + r() * .85;
+      const lw = (1.6 + r() * 4.2) * WK;
+      g.strokeStyle = 'rgba(255,252,246,0.14)'; g.lineWidth = lw;
+      g.beginPath(); g.arc(x - 1.2 * WK, y - 1.2 * WK, rad, a0, a0 + span); g.stroke();
+      g.strokeStyle = 'rgba(98,86,74,0.11)'; g.lineWidth = lw * .85;
+      g.beginPath(); g.arc(x + 1.2 * WK, y + 1.4 * WK, rad, a0, a0 + span); g.stroke();
     }
-    // subtle trowel arc edges
-    for (let i = 0; i < 160; i++){
-      const x = r() * cw, y = r() * ch, rad = (60 + r() * 180) * WK, a0 = r() * 6.283;
-      g.strokeStyle = r() < .5 ? 'rgba(255,252,246,0.09)' : 'rgba(110,98,85,0.07)';
-      g.lineWidth = (2 + r() * 6) * WK;
-      g.beginPath(); g.arc(x, y, rad, a0, a0 + .6 + r() * .9); g.stroke();
+    // 細礦物石英砂點
+    for (let i = 0; i < 9000; i++){
+      g.fillStyle = r() < .5 ? `rgba(88,78,68,${r() * .13})` : `rgba(255,252,246,${r() * .16})`;
+      const s = (.6 + r() * 1.4) * WK; g.fillRect(r() * cw, r() * ch, s, s);
     }
-    // fine mineral flecks
-    for (let i = 0; i < 12000; i++){
-      g.fillStyle = r() < .5 ? `rgba(90,80,70,${r() * .11})` : `rgba(255,252,246,${r() * .14})`;
-      const s = (.6 + r() * 1.5) * WK; g.fillRect(r() * cw, r() * ch, s, s);
-    }
-    addNoise(g, cw, ch, 15, seed);
+    applyMicroBump(g, cw, ch, 'plaster', .65, seed + 5, 1.2);
+    addNoise(g, cw, ch, 10, seed);
   } else if (type === 'sunlight'){
-    // Gallery plaster wall + realistic golden-hour Venetian window blind shadows
-    g.fillStyle = '#ece6dc'; g.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 240; i++){
-      const x = r() * cw, y = r() * ch, rad = (80 + r() * 280) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .5 ? 'rgba(255,252,245,0.12)' : 'rgba(175,165,152,0.09)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
-    addNoise(g, cw, ch, 11, seed);
-    // render soft window light/shadow map on small blurred canvas for realistic penumbra
-    const lw = Math.round(cw / 6), lh = Math.round(ch / 6);
+    // 午後真實窗影＋枝葉半影灑落在微凹凸石膏牆上
+    g.fillStyle = '#eae3d8'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 13, 3.8, 6.2, 4, v => {
+      const t = clamp((v - .25) / .5, 0, 1);
+      return [lerp(218, 245, t) | 0, lerp(211, 240, t) | 0, lerp(200, 231, t) | 0, 220];
+    });
+    applyMicroBump(g, cw, ch, 'plaster', .52, seed + 19, 1.15);
+    addNoise(g, cw, ch, 8, seed);
+    // 雙層光學半影（遠距柔焦窗格 + 較清晰近牆植物枝葉影）
+    const lw = Math.round(cw / 5), lh = Math.round(ch / 5);
     const lc = mkCanvas(lw, lh), lg = lc.getContext('2d');
-    lg.fillStyle = '#a9b3c0'; lg.fillRect(0, 0, lw, lh); // cool ambient shadow
+    lg.fillStyle = '#9aa6b6'; lg.fillRect(0, 0, lw, lh); // 自然室內冷調背光暗部
     lg.save();
-    lg.filter = 'blur(11px)';
-    lg.translate(lw * .5, lh * .45); lg.rotate(-0.32);
-    // sunlit window panes with horizontal blind slats
-    lg.fillStyle = '#fff3de';
-    for (let s = -lh; s < lh; s += 38){
-      lg.fillRect(-lw * .72, s, lw * 1.44, 21);
+    lg.filter = 'blur(13px)';
+    lg.translate(lw * .5, lh * .45); lg.rotate(-0.30);
+    // 斜射暖金百葉窗光束
+    lg.fillStyle = '#fff5e2';
+    for (let s = -lh; s < lh; s += 42){
+      lg.fillRect(-lw * .75, s, lw * 1.5, 24);
     }
-    // window frame mullion crossbars
-    lg.fillStyle = '#9aa6b5';
-    lg.fillRect(-lw * .03, -lh, lw * .07, lh * 2);
-    lg.fillRect(-lw, -lh * .04, lw * 2, lh * .07);
-    // soft organic plant shadow silhouette in bottom-left
-    lg.fillStyle = 'rgba(130,140,155,0.55)';
-    for (let f = 0; f < 5; f++){
-      lg.save(); lg.translate(-lw * .42 + f * 22, lh * .25 + f * 18); lg.rotate(-0.6 + f * .22);
-      lg.beginPath(); lg.ellipse(0, 0, 56, 16, 0, 0, 6.283); lg.fill(); lg.restore();
-    }
+    // 窗框十字格
+    lg.fillStyle = '#8b98aa';
+    lg.fillRect(-lw * .032, -lh, lw * .068, lh * 2);
+    lg.fillRect(-lw, -lh * .045, lw * 2, lh * .068);
     lg.restore();
-    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .88;
+    // 真實枝葉植物剪影（比窗框稍清晰，模擬靠牆盆栽）
+    lg.save();
+    lg.filter = 'blur(7px)';
+    drawBotanicalShadow(lg, lw, lh);
+    lg.restore();
+
+    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .86;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(lc, 0, 0, cw, ch);
-    g.globalCompositeOperation = 'screen'; g.globalAlpha = .24;
-    const wg = g.createLinearGradient(0, 0, cw, ch * .8);
-    wg.addColorStop(0, '#ffdfa8'); wg.addColorStop(.6, '#ffd296'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+    // 午後暖金直射光色溫與柔暈
+    g.globalCompositeOperation = 'screen'; g.globalAlpha = .26;
+    const wg = g.createLinearGradient(0, 0, cw * .95, ch * .82);
+    wg.addColorStop(0, '#ffe2ae'); wg.addColorStop(.55, '#ffd494'); wg.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = wg; g.fillRect(0, 0, cw, ch);
     g.restore();
     return c;
   } else if (type === 'cork'){
-    g.fillStyle = '#b48350'; g.fillRect(0, 0, cw, ch);
-    const cols = ['#8a5a30', '#a27140', '#c79966', '#d8b282', '#704421', '#e4c497', '#966537', '#bc8d5b'];
-    const count = Math.round(cw * ch / 75);
-    for (let i = 0; i < count; i++){
-      const x = r() * cw, y = r() * ch, rx = (1.4 + r() * r() * 5.2) * WK, ry = rx * (.45 + r() * .75);
-      g.fillStyle = cols[r() * cols.length | 0]; g.globalAlpha = .45 + r() * .5;
-      g.beginPath(); g.ellipse(x, y, rx, ry, r() * 3.14, 0, 6.283); g.fill();
+    // 真實壓合天然軟木板（不規則碎木多邊形顆粒 + 壓合深隙 + 浮雕凹凸光照）
+    g.fillStyle = '#9f7042'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 23, 5, 8, 4, v => {
+      const a = Math.abs(v - .5) * 90 | 0;
+      return v > .5 ? [218, 174, 122, a] : [82, 48, 22, a];
+    });
+    const cols = ['#7f5028', '#98673a', '#b68553', '#cb9f6e', '#653c1b', '#d9b485', '#8c5c31', '#aa7a4b', '#c2925f'];
+    const drawChip = (cx, cy, rad, col, alpha) => {
+      const pts = 5 + (r() * 4 | 0);
+      g.fillStyle = col; g.globalAlpha = alpha;
+      g.beginPath();
+      for (let k = 0; k < pts; k++){
+        const a = (k / pts) * 6.283 + (r() - .5) * .45;
+        const rr2 = rad * (.58 + r() * .55);
+        const px = cx + Math.cos(a) * rr2, py = cy + Math.sin(a) * rr2 * (.65 + r() * .55);
+        if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    };
+    // 大塊天然軟木碎粒層
+    const bigCount = Math.round(cw * ch / 340);
+    for (let i = 0; i < bigCount; i++){
+      drawChip(r() * cw, r() * ch, (5.5 + r() * 9.5) * WK, cols[r() * cols.length | 0], .55 + r() * .42);
+    }
+    // 中細碎軟木顆粒層（帶微小亮暗邊）
+    const midCount = Math.round(cw * ch / 135);
+    for (let i = 0; i < midCount; i++){
+      drawChip(r() * cw, r() * ch, (2.2 + r() * 4.5) * WK, cols[r() * cols.length | 0], .52 + r() * .45);
     }
     g.globalAlpha = 1;
-    // dark organic cork crevices
-    for (let i = 0; i < 4200; i++){
-      g.fillStyle = `rgba(48,26,10,${.16 + r() * .26})`;
-      const x = r() * cw, y = r() * ch, w2 = (1.5 + r() * 4) * WK, h2 = (.8 + r() * 1.8) * WK;
-      g.fillRect(x, y, w2, h2);
+    // 深褐壓合縫隙與木皮孔隙
+    for (let i = 0; i < 6500; i++){
+      g.fillStyle = `rgba(38,20,7,${.2 + r() * .34})`;
+      const x = r() * cw, y = r() * ch, w2 = (1.6 + r() * 5.2) * WK, h2 = (.7 + r() * 1.9) * WK;
+      g.save(); g.translate(x, y); g.rotate(r() * 3.14); g.fillRect(-w2 / 2, -h2 / 2, w2, h2); g.restore();
     }
-    // realistic old pin holes with subtle highlight rim
-    for (let i = 0; i < 180; i++){
-      const x = r() * cw, y = r() * ch, rad = (1.2 + r() * 1.1) * WK;
-      g.fillStyle = 'rgba(255,232,200,0.22)'; g.beginPath(); g.arc(x + .8 * WK, y + .8 * WK, rad * 1.3, 0, 6.283); g.fill();
-      g.fillStyle = 'rgba(32,18,6,0.68)'; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
-    }
-    addNoise(g, cw, ch, 18, seed);
-  } else if (type === 'concrete'){
-    g.fillStyle = '#a7a59f'; g.fillRect(0, 0, cw, ch);
-    const pw = 420 * WK, ph = 210 * WK;
-    for (let py = 0; py < ch; py += ph) for (let px = 0; px < cw; px += pw){
-      g.fillStyle = r() < .5 ? `rgba(0,0,0,${r() * .055})` : `rgba(255,255,255,${r() * .065})`; g.fillRect(px, py, pw, ph);
-      // subtle formwork horizontal grain
-      for (let ly = py + 8 * WK; ly < py + ph; ly += (14 + r() * 18) * WK){
-        g.fillStyle = r() < .5 ? 'rgba(40,38,35,0.035)' : 'rgba(255,255,255,0.035)';
-        g.fillRect(px, ly, pw, (2 + r() * 4) * WK);
-      }
-    }
-    for (let i = 0; i < 620; i++){
-      const x = r() * cw, y = r() * ch, rad = (45 + r() * 270) * WK, dark = r() < .5;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, dark ? 'rgba(48,46,44,0.08)' : 'rgba(255,255,255,0.075)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
-    // tiny air-bubble pinholes
-    for (let i = 0; i < 11000; i++){
-      g.fillStyle = `rgba(45,44,42,${r() * .42})`;
-      const s = (.6 + r() * 1.9) * WK; g.beginPath(); g.arc(r() * cw, r() * ch, s * .6, 0, 6.283); g.fill();
-    }
-    // crisp panel seam grooves with edge highlight
-    for (let py = 0; py <= ch; py += ph){
-      g.strokeStyle = 'rgba(35,35,34,0.28)'; g.lineWidth = 2.2 * WK; g.beginPath(); g.moveTo(0, py); g.lineTo(cw, py); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1.2 * WK; g.beginPath(); g.moveTo(0, py + 2.2 * WK); g.lineTo(cw, py + 2.2 * WK); g.stroke();
-    }
-    for (let px = 0; px <= cw; px += pw){
-      g.strokeStyle = 'rgba(35,35,34,0.28)'; g.lineWidth = 2.2 * WK; g.beginPath(); g.moveTo(px, 0); g.lineTo(px, ch); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1.2 * WK; g.beginPath(); g.moveTo(px + 2.2 * WK, 0); g.lineTo(px + 2.2 * WK, ch); g.stroke();
-    }
-    // beveled architectural tie-rod cone holes
-    for (let py = 0; py < ch; py += ph) for (let px = 0; px < cw; px += pw)
-      for (const fx of [1 / 6, .5, 5 / 6]) for (const fy of [.25, .75]){
-        const x = px + pw * fx, y = py + ph * fy, rad = 9 * WK;
-        g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(x + 1.2 * WK, y + 1.4 * WK, rad * 1.12, 0, 6.283); g.fill();
-        const gr = g.createRadialGradient(x - rad * .28, y - rad * .28, 0, x, y, rad);
-        gr.addColorStop(0, '#3e3d3a'); gr.addColorStop(.68, '#62605c'); gr.addColorStop(1, '#c3c0ba');
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
-      }
-    addNoise(g, cw, ch, 24, seed);
-  } else if (type === 'wood'){
-    // Realistic warm oak / walnut vertical wall planks
-    const planks = 6, pw = cw / planks;
-    for (let p = 0; p < planks; p++){
-      const x0 = p * pw, tone = (r() - .5) * 24;
-      const baseR = clamp(154 + tone, 110, 190) | 0, baseG = clamp(106 + tone * .75, 72, 140) | 0, baseB = clamp(68 + tone * .5, 42, 95) | 0;
-      g.save(); g.beginPath(); g.rect(x0, 0, pw, ch); g.clip();
-      const bg = g.createLinearGradient(x0, 0, x0 + pw, 0);
-      bg.addColorStop(0, `rgb(${baseR - 12},${baseG - 10},${baseB - 8})`);
-      bg.addColorStop(.15, `rgb(${baseR + 6},${baseG + 5},${baseB + 3})`);
-      bg.addColorStop(.85, `rgb(${baseR},${baseG},${baseB})`);
-      bg.addColorStop(1, `rgb(${baseR - 16},${baseG - 13},${baseB - 10})`);
-      g.fillStyle = bg; g.fillRect(x0, 0, pw, ch);
-      // flowing organic wood grain fibers
-      const ph = r() * 6.283, freq = .0016 + r() * .0014, center = x0 + (.2 + r() * .6) * pw;
-      for (let i = 0; i < 65; i++){
-        const gx = x0 + (i / 65) * pw + (r() - .5) * 6 * WK;
-        g.strokeStyle = i % 3 === 0 ? `rgba(52,28,12,${.07 + r() * .13})` : `rgba(225,180,128,${.04 + r() * .07})`;
-        g.lineWidth = (1 + r() * 3.8) * WK;
-        g.beginPath();
-        for (let y = 0; y <= ch; y += 36 * WK){
-          const sway = Math.sin(y * freq + ph + (gx - center) * .012) * 14 * WK;
-          if (y === 0) g.moveTo(gx + sway, y); else g.lineTo(gx + sway, y);
-        }
-        g.stroke();
-      }
-      // occasional natural wood knot
-      if (r() < .65){
-        const kx = x0 + (.22 + r() * .56) * pw, ky = (.12 + r() * .76) * ch, kr = (12 + r() * 18) * WK;
-        for (let ring = 4; ring >= 1; ring--){
-          g.strokeStyle = `rgba(48,24,10,${.14 + (5 - ring) * .06})`; g.lineWidth = 2.2 * WK;
-          g.beginPath(); g.ellipse(kx, ky, kr * ring * .42, kr * ring * .95, (r() - .5) * .12, 0, 6.283); g.stroke();
-        }
-        g.fillStyle = 'rgba(42,20,8,0.55)'; g.beginPath(); g.ellipse(kx, ky, kr * .35, kr * .7, 0, 0, 6.283); g.fill();
-      }
-      // fine wood pores
-      for (let i = 0; i < 900; i++){
-        g.fillStyle = `rgba(40,20,8,${r() * .18})`;
-        g.fillRect(x0 + r() * pw, r() * ch, 1.2 * WK, (6 + r() * 18) * WK);
-      }
-      g.restore();
-      // plank V-groove seam
-      if (p > 0){
-        g.fillStyle = 'rgba(24,12,5,0.68)'; g.fillRect(x0 - 2.5 * WK, 0, 4.5 * WK, ch);
-        g.fillStyle = 'rgba(255,220,175,0.16)'; g.fillRect(x0 + 2 * WK, 0, 2 * WK, ch);
-      }
-    }
-    addNoise(g, cw, ch, 12, seed);
-  } else if (type === 'linen'){
-    // Tactile woven oatmeal linen pinboard
-    g.fillStyle = '#d7cec0'; g.fillRect(0, 0, cw, ch);
-    const step = Math.round(5.5 * WK);
-    for (let x = 0; x < cw; x += step){
-      const d = (r() - .5) * 18;
-      g.fillStyle = d > 0 ? `rgba(255,250,242,${.14 + r() * .14})` : `rgba(110,98,82,${.09 + r() * .12})`;
-      g.fillRect(x, 0, Math.max(1.5, step * (.42 + r() * .2)), ch);
-    }
-    for (let y = 0; y < ch; y += step){
-      const d = (r() - .5) * 18;
-      g.fillStyle = d > 0 ? `rgba(255,248,238,${.14 + r() * .14})` : `rgba(105,94,78,${.09 + r() * .12})`;
-      g.fillRect(0, y, cw, Math.max(1.5, step * (.42 + r() * .2)));
-    }
-    // natural linen slub fibers
-    for (let i = 0; i < 1600; i++){
-      const horiz = r() < .5;
-      g.fillStyle = r() < .5 ? 'rgba(92,80,66,0.15)' : 'rgba(255,252,245,0.22)';
-      const x = r() * cw, y = r() * ch, len = (18 + r() * 65) * WK;
-      if (horiz) g.fillRect(x, y, len, 1.8 * WK); else g.fillRect(x, y, 1.8 * WK, len);
+    // 浮雕凹凸法線光影（讓碎木塊立刻立體！）
+    applyMicroBump(g, cw, ch, 'cork', .78, seed + 31, .95);
+    // 真實舊圖釘小針孔（微凹深洞 + 右下擠出亮環）
+    for (let i = 0; i < 160; i++){
+      const x = r() * cw, y = r() * ch, rad = (1.1 + r() * 1.1) * WK;
+      g.fillStyle = 'rgba(255,228,192,0.28)'; g.beginPath(); g.arc(x + .9 * WK, y + 1 * WK, rad * 1.35, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(24,12,4,0.78)'; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
     }
     addNoise(g, cw, ch, 14, seed);
-  } else if (type === 'chalkboard'){
-    // Matte cafe slate chalkboard with subtle chalk dust smudges
-    g.fillStyle = '#22282a'; g.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 320; i++){
-      const x = r() * cw, y = r() * ch, rad = (60 + r() * 260) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .65 ? 'rgba(225,232,235,0.032)' : 'rgba(0,0,0,0.08)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  } else if (type === 'concrete'){
+    // 安藤忠雄風格真實清水模（fBm 澆築色差 + 淡木紋壓印 + 3D 錐形拉桿孔 + 氣泡微凹凸）
+    g.fillStyle = '#a5a29c'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 41, 3.4, 5.6, 5, v => {
+      const t = clamp((v - .22) / .56, 0, 1);
+      return [lerp(136, 184, t) | 0, lerp(134, 181, t) | 0, lerp(129, 175, t) | 0, 225];
+    });
+    const pw = 420 * WK, ph = 210 * WK;
+    for (let py = 0; py < ch; py += ph) for (let px = 0; px < cw; px += pw){
+      g.fillStyle = r() < .5 ? `rgba(28,26,24,${r() * .065})` : `rgba(255,255,255,${r() * .065})`; g.fillRect(px, py, pw, ph);
+      // 淡雅模板水平木紋壓痕
+      for (let ly = py + 6 * WK; ly < py + ph; ly += (11 + r() * 15) * WK){
+        g.fillStyle = r() < .5 ? 'rgba(35,34,32,0.04)' : 'rgba(255,255,255,0.04)';
+        g.fillRect(px, ly, pw, (1.5 + r() * 3.5) * WK);
+      }
+      // 偶爾微弱垂直水痕
+      if (r() < .35){
+        const sx = px + r() * pw, sw = (12 + r() * 28) * WK;
+        const sg = g.createLinearGradient(0, py, 0, py + ph);
+        sg.addColorStop(0, 'rgba(42,40,38,0.08)'); sg.addColorStop(1, 'rgba(42,40,38,0)');
+        g.fillStyle = sg; g.fillRect(sx, py, sw, ph);
+      }
     }
-    // diagonal eraser dust wipes
-    for (let i = 0; i < 70; i++){
-      const x = r() * cw, y = r() * ch, len = (160 + r() * 340) * WK, ang = -0.45 + (r() - .5) * .35;
-      g.save(); g.translate(x, y); g.rotate(ang);
-      g.fillStyle = `rgba(235,240,242,${.012 + r() * .022})`;
-      g.fillRect(-len / 2, -28 * WK, len, 56 * WK);
+    // 微小氣泡針孔（帶亮邊凹孔）
+    for (let i = 0; i < 9500; i++){
+      const x = r() * cw, y = r() * ch, rad = (.4 + r() * 1.4) * WK;
+      g.fillStyle = `rgba(38,37,35,${.14 + r() * .38})`;
+      g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+      if (rad > 1.1 * WK){
+        g.fillStyle = 'rgba(255,255,255,0.16)';
+        g.beginPath(); g.arc(x + .8 * WK, y + .8 * WK, rad * .8, 0, 6.283); g.fill();
+      }
+    }
+    applyMicroBump(g, cw, ch, 'plaster', .62, seed + 43, 1.05);
+    // 模板接縫凹溝（帶微倒角亮線與接觸暗影）
+    for (let py = 0; py <= ch; py += ph){
+      g.strokeStyle = 'rgba(30,30,28,0.34)'; g.lineWidth = 2.4 * WK; g.beginPath(); g.moveTo(0, py); g.lineTo(cw, py); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1.3 * WK; g.beginPath(); g.moveTo(0, py + 2.4 * WK); g.lineTo(cw, py + 2.4 * WK); g.stroke();
+    }
+    for (let px = 0; px <= cw; px += pw){
+      g.strokeStyle = 'rgba(30,30,28,0.34)'; g.lineWidth = 2.4 * WK; g.beginPath(); g.moveTo(px, 0); g.lineTo(px, ch); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1.3 * WK; g.beginPath(); g.moveTo(px + 2.4 * WK, 0); g.lineTo(px + 2.4 * WK, ch); g.stroke();
+    }
+    // 立體沉頭錐形拉桿孔（內壁受光方向與深黑孔底）
+    for (let py = 0; py < ch; py += ph) for (let px = 0; px < cw; px += pw)
+      for (const fx of [1 / 6, .5, 5 / 6]) for (const fy of [.25, .75]){
+        const x = px + pw * fx, y = py + ph * fy, rad = 9.5 * WK;
+        // 右下孔緣倒角反光
+        g.fillStyle = 'rgba(255,255,255,0.32)'; g.beginPath(); g.arc(x + 1.3 * WK, y + 1.5 * WK, rad * 1.08, 0, 6.283); g.fill();
+        // 錐形孔壁（左上深影、右下受光）
+        const gr = g.createLinearGradient(x - rad, y - rad, x + rad, y + rad);
+        gr.addColorStop(0, '#363532'); gr.addColorStop(.52, '#6d6b66'); gr.addColorStop(1, '#c5c2bc');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+        // 中央深螺孔
+        g.fillStyle = '#2d2c2a'; g.beginPath(); g.arc(x - .6 * WK, y - .6 * WK, rad * .36, 0, 6.283); g.fill();
+      }
+    addNoise(g, cw, ch, 15, seed);
+  } else if (type === 'wood'){
+    // 真實實木橡木／胡桃木牆板（域扭曲年輪場 + 真實木導管 + V 型企口深槽）
+    const planks = 6, pw = cw / planks;
+    const sw = Math.round(cw / 3), sh = Math.round(ch / 3);
+    const wc = mkCanvas(sw, sh), wg = wc.getContext('2d');
+    const id = wg.createImageData(sw, sh), d = id.data;
+    const plankW = sw / planks;
+    const plankCfg = [];
+    for (let p = 0; p < planks; p++){
+      const tone = (r() - .5) * 28;
+      plankCfg.push({
+        n2: makeValueNoise2D(seed + 101 + p * 37),
+        r0: clamp(154 + tone, 108, 192), g0: clamp(104 + tone * .74, 70, 142), b0: clamp(66 + tone * .5, 42, 96),
+        cx: (.18 + r() * .64) * plankW, ringScale: .12 + r() * .07,
+        warp: 14 + r() * 16, hasKnot: r() < .58,
+        kx: (.24 + r() * .52) * plankW, ky: (.14 + r() * .72) * sh, kr: 10 + r() * 14,
+      });
+    }
+    for (let y = 0; y < sh; y++){
+      for (let x = 0; x < sw; x++){
+        const pi = Math.min(planks - 1, Math.floor(x / plankW));
+        const cfg = plankCfg[pi];
+        const lx = x - pi * plankW;
+        const nLow = fbm2D(cfg.n2, lx * .018, y * .0038, 3);
+        const nFine = cfg.n2(lx * .28, y * .014);
+        let dx = (lx - cfg.cx) * .9 + (nLow - .5) * cfg.warp * 2.2;
+        let dy = (y - sh * .35) * .045;
+        // 木節周圍流線彎曲
+        let knotDark = 0;
+        if (cfg.hasKnot){
+          const kx = lx - cfg.kx, ky = (y - cfg.ky) * .45;
+          const kd = Math.hypot(kx, ky);
+          if (kd < cfg.kr * 2.8){
+            const pull = Math.exp(-kd / (cfg.kr * .9));
+            dx += pull * 18;
+            if (kd < cfg.kr * .55) knotDark = (1 - kd / (cfg.kr * .55)) * .52;
+          }
+        }
+        const dist = Math.hypot(dx, dy) * cfg.ringScale;
+        const ring = Math.pow((Math.sin(dist * 6.283) + 1) * .5, 1.55);
+        // 板緣微弧曲面明暗
+        const u = lx / plankW;
+        const edgeShade = 1 - .14 * Math.pow(Math.abs(u - .5) * 2, 3);
+        const grain = (.84 + ring * .24 + (nFine - .5) * .12) * edgeShade * (1 - knotDark);
+        const p = (y * sw + x) * 4;
+        d[p] = clamp(cfg.r0 * grain, 20, 235) | 0;
+        d[p + 1] = clamp(cfg.g0 * grain, 14, 210) | 0;
+        d[p + 2] = clamp(cfg.b0 * grain, 10, 175) | 0;
+        d[p + 3] = 255;
+      }
+    }
+    wg.putImageData(id, 0, 0);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(wc, 0, 0, cw, ch);
+    // 細長深色木導管毛孔與微纖維
+    for (let p = 0; p < planks; p++){
+      const x0 = p * pw;
+      for (let i = 0; i < 1100; i++){
+        g.fillStyle = r() < .72 ? `rgba(38,18,6,${.08 + r() * .16})` : `rgba(240,200,152,${.05 + r() * .08})`;
+        g.fillRect(x0 + r() * pw, r() * ch, (1 + r() * .8) * WK, (8 + r() * 26) * WK);
+      }
+      // 企口 V 型深溝（左陰影坡 + 最深黑縫 + 右受光倒角高光）
+      if (p > 0){
+        const sg = g.createLinearGradient(x0 - 8 * WK, 0, x0 + 8 * WK, 0);
+        sg.addColorStop(0, 'rgba(30,15,6,0)');
+        sg.addColorStop(.38, 'rgba(26,12,4,0.48)');
+        sg.addColorStop(.5, 'rgba(12,5,2,0.85)');
+        sg.addColorStop(.62, 'rgba(255,222,178,0.22)');
+        sg.addColorStop(1, 'rgba(255,222,178,0)');
+        g.fillStyle = sg; g.fillRect(x0 - 8 * WK, 0, 16 * WK, ch);
+      }
+    }
+    applyMicroBump(g, cw, ch, 'slate', .32, seed + 53, .85);
+    addNoise(g, cw, ch, 8, seed);
+  } else if (type === 'linen'){
+    // 真實一上一下平紋交錯亞麻布板（Woven Over-Under Linen Tile + 布面自然垂墜微皺）
+    const ts = 256, tc = mkCanvas(ts, ts), tg = tc.getContext('2d');
+    tg.fillStyle = '#cfc5b5'; tg.fillRect(0, 0, ts, ts);
+    const step = 8, nCols = ts / step;
+    const tr = mulberry32(seed + 61);
+    const warpTone = [], weftTone = [], warpW = [], weftW = [];
+    for (let i = 0; i < nCols; i++){
+      warpTone.push((tr() - .5) * 24); weftTone.push((tr() - .5) * 24);
+      warpW.push(step * (.58 + tr() * .2)); weftW.push(step * (.58 + tr() * .2));
+    }
+    // 繪製一上一下交錯經緯紗線（每段紗線都有圓柱亮面與交叉陰影）
+    for (let row = 0; row < nCols; row++){
+      for (let col = 0; col < nCols; col++){
+        const x = col * step, y = row * step;
+        const warpOnTop = (row + col) % 2 === 0;
+        const drawWarp = () => {
+          const w2 = warpW[col], ox = x + (step - w2) / 2, t = warpTone[col];
+          const gr = tg.createLinearGradient(ox, y, ox + w2, y);
+          gr.addColorStop(0, `rgb(${182 + t | 0},${172 + t | 0},${155 + t | 0})`);
+          gr.addColorStop(.38, `rgb(${224 + t | 0},${215 + t | 0},${199 + t | 0})`);
+          gr.addColorStop(.75, `rgb(${208 + t | 0},${198 + t | 0},${182 + t | 0})`);
+          gr.addColorStop(1, `rgb(${168 + t | 0},${158 + t | 0},${142 + t | 0})`);
+          tg.fillStyle = gr; tg.fillRect(ox, y, w2, step);
+        };
+        const drawWeft = () => {
+          const h2 = weftW[row], oy = y + (step - h2) / 2, t = weftTone[row];
+          const gr = tg.createLinearGradient(x, oy, x, oy + h2);
+          gr.addColorStop(0, `rgb(${184 + t | 0},${174 + t | 0},${158 + t | 0})`);
+          gr.addColorStop(.35, `rgb(${228 + t | 0},${219 + t | 0},${204 + t | 0})`);
+          gr.addColorStop(.75, `rgb(${206 + t | 0},${196 + t | 0},${180 + t | 0})`);
+          gr.addColorStop(1, `rgb(${165 + t | 0},${155 + t | 0},${139 + t | 0})`);
+          tg.fillStyle = gr; tg.fillRect(x, oy, step, h2);
+        };
+        if (warpOnTop){
+          drawWeft();
+          // 交叉壓合接觸暗影
+          tg.fillStyle = 'rgba(65,54,40,0.22)'; tg.fillRect(x, y, step, 1.5); tg.fillRect(x, y + step - 1.5, step, 1.5);
+          drawWarp();
+        } else {
+          drawWarp();
+          tg.fillStyle = 'rgba(65,54,40,0.22)'; tg.fillRect(x, y, 1.5, step); tg.fillRect(x + step - 1.5, y, 1.5, step);
+          drawWeft();
+        }
+      }
+    }
+    const pat = g.createPattern(tc, 'repeat');
+    if (pat.setTransform) pat.setTransform(new DOMMatrix().scale(.95 * WK, .95 * WK));
+    g.fillStyle = pat; g.fillRect(0, 0, cw, ch);
+    // 大尺度布面柔和自然起伏與色差（消除重複感）
+    drawFbmCloud(g, cw, ch, seed + 67, 4.2, 6.8, 4, v => {
+      const a = Math.abs(v - .5) * 65 | 0;
+      return v > .5 ? [255, 250, 242, a] : [105, 92, 76, a];
+    });
+    // 天然亞麻粗紗結（slubs）
+    for (let i = 0; i < 1400; i++){
+      const horiz = r() < .5;
+      g.fillStyle = r() < .5 ? 'rgba(85,72,58,0.18)' : 'rgba(255,252,245,0.24)';
+      const x = r() * cw, y = r() * ch, len = (14 + r() * 58) * WK;
+      if (horiz) g.fillRect(x, y, len, (1.4 + r() * 1.2) * WK); else g.fillRect(x, y, (1.4 + r() * 1.2) * WK, len);
+    }
+    addNoise(g, cw, ch, 10, seed);
+  } else if (type === 'chalkboard'){
+    // 真實石板微凹凸黑板 + 柔和粉筆擦拭雲霧
+    g.fillStyle = '#1f2527'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 71, 3.8, 6, 4, v => {
+      const a = Math.abs(v - .5) * 58 | 0;
+      return v > .5 ? [215, 224, 228, a] : [8, 10, 12, a];
+    });
+    // 柔霧感板擦弧形淡跡
+    for (let i = 0; i < 45; i++){
+      const x = r() * cw, y = r() * ch, rx = (90 + r() * 220) * WK, ry = (22 + r() * 52) * WK;
+      g.save(); g.translate(x, y); g.rotate(-0.4 + (r() - .5) * .5);
+      const gr = g.createRadialGradient(0, 0, rx * .1, 0, 0, rx);
+      gr.addColorStop(0, `rgba(230,236,240,${.022 + r() * .025})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.scale(1, ry / rx); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.283); g.fill();
       g.restore();
     }
-    addNoise(g, cw, ch, 16, seed);
+    applyMicroBump(g, cw, ch, 'slate', .55, seed + 73, 1.1);
+    addNoise(g, cw, ch, 12, seed);
     lighting(g, cw, ch, true);
     return c;
   } else if (type === 'molding'){
-    // 法式奶油白石膏線牆（Wainscoting & Wall Molding）
-    g.fillStyle = '#efeae0'; g.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 280; i++){
-      const x = r() * cw, y = r() * ch, rad = (70 + r() * 260) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .5 ? 'rgba(255,253,248,0.14)' : 'rgba(175,165,150,0.08)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
+    // 法式奶油白石膏線牆（滾筒乳膠漆微凹凸牆面 + 多層古典立體線板剖面）
+    g.fillStyle = '#eee9de'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 79, 3.6, 5.8, 3, v => {
+      const a = Math.abs(v - .5) * 34 | 0;
+      return v > .5 ? [255, 253, 248, a] : [160, 150, 138, a];
+    });
+    applyMicroBump(g, cw, ch, 'paint', .46, seed + 83, 1.0);
     const drawMoldingFrame = (x, y, w, h) => {
-      // 外圈立體石膏線投射陰影
+      // 1. 柔和方向性牆面落影（外圈＋內圈）
       g.save();
-      g.shadowColor = 'rgba(65,54,42,0.24)'; g.shadowBlur = 14 * WK; g.shadowOffsetX = 6 * WK; g.shadowOffsetY = 9 * WK;
-      g.strokeStyle = '#f5f1e8'; g.lineWidth = 18 * WK; g.strokeRect(x, y, w, h);
+      g.shadowColor = 'rgba(58,48,38,0.28)'; g.shadowBlur = 18 * WK; g.shadowOffsetX = 8 * WK; g.shadowOffsetY = 11 * WK;
+      g.strokeStyle = '#f3eee4'; g.lineWidth = 22 * WK; g.strokeRect(x, y, w, h);
       g.restore();
-      // 石膏線受光高光（左上）與暗面（右下）
-      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4 * WK;
-      g.beginPath(); g.moveTo(x - 7 * WK, y + h + 7 * WK); g.lineTo(x - 7 * WK, y - 7 * WK); g.lineTo(x + w + 7 * WK, y - 7 * WK); g.stroke();
-      g.strokeStyle = 'rgba(130,118,104,0.34)'; g.lineWidth = 4 * WK;
-      g.beginPath(); g.moveTo(x + w + 7 * WK, y - 7 * WK); g.lineTo(x + w + 7 * WK, y + h + 7 * WK); g.lineTo(x - 7 * WK, y + h + 7 * WK); g.stroke();
-      // 內圈細凹槽
-      const ins = 13 * WK;
-      g.strokeStyle = 'rgba(145,134,120,0.32)'; g.lineWidth = 2.5 * WK; g.strokeRect(x + ins, y + ins, w - ins * 2, h - ins * 2);
-      g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 2 * WK; g.strokeRect(x + ins + 2.5 * WK, y + ins + 2.5 * WK, w - ins * 2 - 5 * WK, h - ins * 2 - 5 * WK);
+      // 2. 外斜邊高光（左上）與暗面（右下）
+      g.strokeStyle = 'rgba(255,255,255,0.88)'; g.lineWidth = 4.5 * WK;
+      g.beginPath(); g.moveTo(x - 9 * WK, y + h + 9 * WK); g.lineTo(x - 9 * WK, y - 9 * WK); g.lineTo(x + w + 9 * WK, y - 9 * WK); g.stroke();
+      g.strokeStyle = 'rgba(118,106,92,0.38)'; g.lineWidth = 4.5 * WK;
+      g.beginPath(); g.moveTo(x + w + 9 * WK, y - 9 * WK); g.lineTo(x + w + 9 * WK, y + h + 9 * WK); g.lineTo(x - 9 * WK, y + h + 9 * WK); g.stroke();
+      // 3. 中層圓弧凸線脊高光
+      g.strokeStyle = 'rgba(255,255,255,0.62)'; g.lineWidth = 5 * WK; g.strokeRect(x - 1.5 * WK, y - 1.5 * WK, w + 3 * WK, h + 3 * WK);
+      g.strokeStyle = 'rgba(135,122,108,0.26)'; g.lineWidth = 2.5 * WK; g.strokeRect(x + 4 * WK, y + 4 * WK, w - 8 * WK, h - 8 * WK);
+      // 4. 內圈古典細凹槽
+      const ins = 14 * WK;
+      g.strokeStyle = 'rgba(115,104,90,0.34)'; g.lineWidth = 2.8 * WK; g.strokeRect(x + ins, y + ins, w - ins * 2, h - ins * 2);
+      g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = 2.2 * WK; g.strokeRect(x + ins + 2.6 * WK, y + ins + 2.6 * WK, w - ins * 2 - 5.2 * WK, h - ins * 2 - 5.2 * WK);
     };
     const padX = 110 * WK, gapX = 56 * WK, colW = (cw - padX * 2 - gapX) / 2;
     const chairY = ch * .66;
-    // 上方兩大法式線框
     drawMoldingFrame(padX, 110 * WK, colW, chairY - 190 * WK);
     drawMoldingFrame(padX + colW + gapX, 110 * WK, colW, chairY - 190 * WK);
-    // 橫向腰線（Chair Rail）
+    // 橫向立體腰線（多階古典剖面）
     g.save();
-    g.shadowColor = 'rgba(58,48,38,0.28)'; g.shadowBlur = 16 * WK; g.shadowOffsetY = 10 * WK;
-    g.fillStyle = '#f6f2ea'; g.fillRect(0, chairY, cw, 28 * WK);
+    g.shadowColor = 'rgba(54,44,34,0.32)'; g.shadowBlur = 18 * WK; g.shadowOffsetY = 12 * WK;
+    g.fillStyle = '#f4f0e7'; g.fillRect(0, chairY, cw, 32 * WK);
     g.restore();
-    g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, chairY, cw, 5 * WK);
-    g.fillStyle = 'rgba(130,118,104,0.28)'; g.fillRect(0, chairY + 23 * WK, cw, 5 * WK);
-    // 下方兩小法式線框
-    drawMoldingFrame(padX, chairY + 75 * WK, colW, ch - chairY - 175 * WK);
-    drawMoldingFrame(padX + colW + gapX, chairY + 75 * WK, colW, ch - chairY - 175 * WK);
-    addNoise(g, cw, ch, 10, seed);
+    g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, chairY, cw, 5 * WK);
+    g.fillStyle = 'rgba(145,134,120,0.22)'; g.fillRect(0, chairY + 11 * WK, cw, 3 * WK);
+    g.fillStyle = 'rgba(255,255,255,0.68)'; g.fillRect(0, chairY + 14 * WK, cw, 4 * WK);
+    g.fillStyle = 'rgba(118,106,92,0.34)'; g.fillRect(0, chairY + 26 * WK, cw, 6 * WK);
+    drawMoldingFrame(padX, chairY + 78 * WK, colW, ch - chairY - 178 * WK);
+    drawMoldingFrame(padX + colW + gapX, chairY + 78 * WK, colW, ch - chairY - 178 * WK);
+    addNoise(g, cw, ch, 8, seed);
   } else if (type === 'wiregrid'){
-    // IG 超紅鐵絲網格照片架（奶油白牆 + 消光黑立體鐵絲格網與真實落影）
-    g.fillStyle = '#f0ece4'; g.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 200; i++){
-      const x = r() * cw, y = r() * ch, rad = (80 + r() * 240) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .5 ? 'rgba(255,253,248,0.16)' : 'rgba(165,158,148,0.08)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
-    addNoise(g, cw, ch, 9, seed);
+    // 鐵絲網格架（微凹凸白漆牆 + 雙層光學柔影 + 交錯焊接圓柱金屬鐵絲）
+    g.fillStyle = '#efebe2'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 89, 3.6, 5.8, 3, v => {
+      const a = Math.abs(v - .5) * 30 | 0;
+      return v > .5 ? [255, 253, 248, a] : [162, 155, 145, a];
+    });
+    applyMicroBump(g, cw, ch, 'paint', .44, seed + 91, 1.0);
+    addNoise(g, cw, ch, 7, seed);
     const step = 112 * WK, ox = (cw % step) / 2, oy = (ch % step) / 2;
-    // 鐵絲投射在白牆上的柔焦斜影
+    // 雙層自然投射陰影（遠柔 + 近深）
     g.save();
-    g.strokeStyle = 'rgba(42,38,34,0.24)'; g.lineWidth = 6.5 * WK;
-    g.filter = `blur(${3.5 * WK}px)`;
-    const sx = 12 * WK, sy = 18 * WK;
-    for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + sx, 0); g.lineTo(x + sx, ch); g.stroke(); }
-    for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + sy); g.lineTo(cw, y + sy); g.stroke(); }
+    g.strokeStyle = 'rgba(38,34,30,0.18)'; g.lineWidth = 8.5 * WK; g.filter = `blur(${5.5 * WK}px)`;
+    for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + 15 * WK, 0); g.lineTo(x + 15 * WK, ch); g.stroke(); }
+    for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + 21 * WK); g.lineTo(cw, y + 21 * WK); g.stroke(); }
+    g.strokeStyle = 'rgba(32,28,24,0.22)'; g.lineWidth = 5 * WK; g.filter = `blur(${2.2 * WK}px)`;
+    for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + 11 * WK, 0); g.lineTo(x + 11 * WK, ch); g.stroke(); }
+    for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + 16 * WK); g.lineTo(cw, y + 16 * WK); g.stroke(); }
     g.restore();
-    // 鐵絲本體（消光深鐵灰 + 左上細微金屬反光）
-    const drawWires = (col, lw, dx = 0, dy = 0) => {
-      g.strokeStyle = col; g.lineWidth = lw;
-      for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + dx, 0); g.lineTo(x + dx, ch); g.stroke(); }
-      for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + dy); g.lineTo(cw, y + dy); g.stroke(); }
-    };
-    drawWires('#26272b', 5.2 * WK, 0, 0);
-    drawWires('rgba(255,255,255,0.26)', 1.5 * WK, -1.2 * WK, -1.2 * WK);
-    // 十字焊點微高光
-    g.fillStyle = '#1b1c20';
+    // 1. 先畫下層豎向鐵絲（圓柱金屬暗面 + 高光）
+    for (let x = ox; x <= cw; x += step){
+      g.strokeStyle = '#1e2024'; g.lineWidth = 5.4 * WK; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ch); g.stroke();
+      g.strokeStyle = '#3c4048'; g.lineWidth = 2.6 * WK; g.beginPath(); g.moveTo(x - .9 * WK, 0); g.lineTo(x - .9 * WK, ch); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.34)'; g.lineWidth = 1.1 * WK; g.beginPath(); g.moveTo(x - 1.5 * WK, 0); g.lineTo(x - 1.5 * WK, ch); g.stroke();
+    }
+    // 2. 橫向鐵絲壓在豎線上的微型接觸影
+    g.fillStyle = 'rgba(0,0,0,0.45)';
     for (let x = ox; x <= cw; x += step) for (let y = oy; y <= ch; y += step){
-      g.beginPath(); g.arc(x, y, 3.6 * WK, 0, 6.283); g.fill();
+      g.fillRect(x - 3 * WK, y + 2 * WK, 6 * WK, 3.5 * WK);
+    }
+    // 3. 再畫上層橫向鐵絲（呈現真實點焊疊層立體感）
+    for (let y = oy; y <= ch; y += step){
+      g.strokeStyle = '#1b1d21'; g.lineWidth = 5.4 * WK; g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke();
+      g.strokeStyle = '#3f434c'; g.lineWidth = 2.6 * WK; g.beginPath(); g.moveTo(0, y - .9 * WK); g.lineTo(cw, y - .9 * WK); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.38)'; g.lineWidth = 1.1 * WK; g.beginPath(); g.moveTo(0, y - 1.5 * WK); g.lineTo(cw, y - 1.5 * WK); g.stroke();
+    }
+    // 4. 焊點微隆起與金屬反光點
+    for (let x = ox; x <= cw; x += step) for (let y = oy; y <= ch; y += step){
+      g.fillStyle = '#181a1e'; g.beginPath(); g.arc(x, y, 3.6 * WK, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.arc(x - 1.1 * WK, y - 1.1 * WK, 1.3 * WK, 0, 6.283); g.fill();
     }
   } else if (type === 'pegboard'){
-    // IKEA 風格米白洞洞板（Skådis 膠囊孔洞 + 立體內影）
-    g.fillStyle = '#e7e2d8'; g.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 200; i++){
-      const x = r() * cw, y = r() * ch, rad = (60 + r() * 190) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .5 ? 'rgba(255,255,255,0.08)' : 'rgba(130,122,110,0.06)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
+    // IKEA 風格米白烤漆洞洞板（烤漆微紋 + 立體厚板內壁與背牆深影）
+    g.fillStyle = '#e6e0d5'; g.fillRect(0, 0, cw, ch);
+    drawFbmCloud(g, cw, ch, seed + 97, 3.5, 5.5, 3, v => {
+      const a = Math.abs(v - .5) * 26 | 0;
+      return v > .5 ? [255, 253, 248, a] : [142, 134, 122, a];
+    });
+    applyMicroBump(g, cw, ch, 'paint', .34, seed + 99, .9);
     const sx = 86 * WK, sy = 96 * WK, hw = 10.5 * WK, hh = 34 * WK;
     for (let row = 0, y = 40 * WK; y < ch; y += sy, row++){
       const off = (row % 2) ? sx / 2 : 0;
       for (let x = off + 30 * WK; x < cw; x += sx){
-        // 下緣受光高光
-        g.fillStyle = 'rgba(255,255,255,0.75)';
-        rr(g, x - hw / 2 + 1.5 * WK, y - hh / 2 + 2 * WK, hw, hh, hw / 2); g.fill();
-        // 孔洞內部立體深影
-        const hg = g.createLinearGradient(x - hw / 2, y - hh / 2, x + hw / 2, y + hh / 2);
-        hg.addColorStop(0, '#5a554d'); hg.addColorStop(.45, '#7e786e'); hg.addColorStop(1, '#aaa397');
-        g.fillStyle = hg;
-        rr(g, x - hw / 2, y - hh / 2, hw, hh, hw / 2); g.fill();
+        // 孔洞外下緣倒角受光高光
+        g.fillStyle = 'rgba(255,255,255,0.82)';
+        rr(g, x - hw / 2 + 1.4 * WK, y - hh / 2 + 1.8 * WK, hw, hh, hw / 2); g.fill();
+        // 孔洞內部 3D 板厚側面與深暗背牆
+        g.save();
+        rr(g, x - hw / 2, y - hh / 2, hw, hh, hw / 2); g.clip();
+        g.fillStyle = '#47433c'; g.fillRect(x - hw, y - hh, hw * 2, hh * 2);
+        // 洞內右下方可見厚板內壁（受光微亮）
+        const innerG = g.createLinearGradient(x - hw / 2, y - hh / 2, x + hw / 2, y + hh / 2);
+        innerG.addColorStop(0, '#36322d'); innerG.addColorStop(.52, '#69635a'); innerG.addColorStop(1, '#bbb3a6');
+        g.fillStyle = innerG;
+        rr(g, x - hw / 2 + 2.2 * WK, y - hh / 2 + 2.6 * WK, hw, hh, hw / 2); g.fill();
+        // 左上角深黑陰影
+        g.fillStyle = 'rgba(20,18,15,0.55)';
+        rr(g, x - hw / 2, y - hh / 2, hw - 2 * WK, hh - 2.4 * WK, hw / 2); g.fill();
+        g.restore();
       }
     }
-    addNoise(g, cw, ch, 10, seed);
+    addNoise(g, cw, ch, 8, seed);
   } else if (type === 'wallpaper'){
-    // 法式復古莫蘭迪細條紋織布壁紙
-    g.fillStyle = '#d9ddd5'; g.fillRect(0, 0, cw, ch);
+    // 法式復古莫蘭迪絲光壓紋織布壁紙
+    g.fillStyle = '#d7dcd3'; g.fillRect(0, 0, cw, ch);
     const sw = 44 * WK;
     for (let x = 0, idx = 0; x < cw; x += sw, idx++){
       if (idx % 2 === 0){
-        g.fillStyle = 'rgba(142,155,140,0.22)'; g.fillRect(x, 0, sw * .58, ch);
-        g.fillStyle = 'rgba(255,252,246,0.28)'; g.fillRect(x + sw * .58, 0, sw * .08, ch);
+        const sg = g.createLinearGradient(x, 0, x + sw * .58, 0);
+        sg.addColorStop(0, 'rgba(130,144,128,0.24)'); sg.addColorStop(.5, 'rgba(155,168,152,0.18)'); sg.addColorStop(1, 'rgba(122,136,120,0.26)');
+        g.fillStyle = sg; g.fillRect(x, 0, sw * .58, ch);
+        g.fillStyle = 'rgba(255,252,246,0.34)'; g.fillRect(x + sw * .58, 0, sw * .07, ch);
+        g.fillStyle = 'rgba(92,104,90,0.14)'; g.fillRect(x + sw * .65, 0, sw * .03, ch);
       } else {
-        g.fillStyle = 'rgba(115,128,116,0.12)'; g.fillRect(x + sw * .2, 0, sw * .14, ch);
+        g.fillStyle = 'rgba(112,125,112,0.14)'; g.fillRect(x + sw * .2, 0, sw * .13, ch);
+        g.fillStyle = 'rgba(255,252,246,0.22)'; g.fillRect(x + sw * .17, 0, sw * .03, ch);
       }
     }
-    // 細緻織紋
-    for (let y = 0; y < ch; y += 5 * WK){
-      g.fillStyle = y % 10 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(60,70,60,0.04)';
-      g.fillRect(0, y, cw, 2 * WK);
+    // 細緻橫向絲絨織紋
+    for (let y = 0; y < ch; y += 4.5 * WK){
+      g.fillStyle = y % 9 === 0 ? 'rgba(255,255,255,0.07)' : 'rgba(56,66,56,0.045)';
+      g.fillRect(0, y, cw, 1.8 * WK);
     }
-    // 柔和歲月感雲紋
-    for (let i = 0; i < 180; i++){
-      const x = r() * cw, y = r() * ch, rad = (90 + r() * 260) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .5 ? 'rgba(255,250,240,0.08)' : 'rgba(85,95,82,0.06)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
-    addNoise(g, cw, ch, 12, seed);
+    drawFbmCloud(g, cw, ch, seed + 103, 3.8, 6, 4, v => {
+      const a = Math.abs(v - .5) * 44 | 0;
+      return v > .5 ? [255, 250, 240, a] : [80, 92, 78, a];
+    });
+    applyMicroBump(g, cw, ch, 'paint', .42, seed + 107, .85);
+    addNoise(g, cw, ch, 9, seed);
   } else if (type === 'custom' && S.customWallBmp){
     const bmp = S.customWallBmp, ia = bmp.width / bmp.height, wa = cw / ch;
     let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
@@ -779,15 +1115,14 @@ function makeWall(type, color, seed){
     g.drawImage(bmp, sx, sy, sw, sh, 0, 0, cw, ch);
     return c;
   } else {
+    // 純色霧面乳膠漆牆（真實滾筒橘皮微凹凸＋柔光雲紋，不再平板）
     g.fillStyle = color; g.fillRect(0, 0, cw, ch);
-    // matte paint roller micro-texture
-    for (let i = 0; i < 240; i++){
-      const x = r() * cw, y = r() * ch, rad = (70 + r() * 220) * WK;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, r() < .5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.04)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
-    addNoise(g, cw, ch, 10, seed);
+    drawFbmCloud(g, cw, ch, seed + 113, 3.4, 5.4, 3, v => {
+      const a = Math.abs(v - .5) * 32 | 0;
+      return v > .5 ? [255, 255, 255, a] : [0, 0, 0, a];
+    });
+    applyMicroBump(g, cw, ch, 'paint', .50, seed + 115, 1.0);
+    addNoise(g, cw, ch, 8, seed);
   }
   lighting(g, cw, ch, false);
   return c;
@@ -816,22 +1151,21 @@ function buildAmbientOverlays(){
   ambientCanvas = null; ambientWarmCanvas = null;
   if (mode === 'none') return;
   if (mode === 'window'){
-    const lw = 240, lh = 420;
+    const lw = 260, lh = 450;
     const c = mkCanvas(lw, lh), g = c.getContext('2d');
-    g.fillStyle = '#c2cad4'; g.fillRect(0, 0, lw, lh);
+    g.fillStyle = '#bcc6d2'; g.fillRect(0, 0, lw, lh);
     g.save();
-    g.filter = 'blur(9px)';
-    g.translate(lw * .5, lh * .45); g.rotate(-0.32);
+    g.filter = 'blur(10px)';
+    g.translate(lw * .5, lh * .45); g.rotate(-0.30);
     g.fillStyle = '#fffaf0';
-    for (let s = -lh; s < lh; s += 32) g.fillRect(-lw * .75, s, lw * 1.5, 19);
-    g.fillStyle = '#b4bfcc';
-    g.fillRect(-lw * .03, -lh, lw * .065, lh * 2);
-    g.fillRect(-lw, -lh * .04, lw * 2, lh * .065);
-    g.fillStyle = 'rgba(135,145,160,0.52)';
-    for (let f = 0; f < 5; f++){
-      g.save(); g.translate(-lw * .4 + f * 18, lh * .24 + f * 15); g.rotate(-0.6 + f * .22);
-      g.beginPath(); g.ellipse(0, 0, 48, 13, 0, 0, 6.283); g.fill(); g.restore();
-    }
+    for (let s = -lh; s < lh; s += 34) g.fillRect(-lw * .75, s, lw * 1.5, 20);
+    g.fillStyle = '#adb9c8';
+    g.fillRect(-lw * .032, -lh, lw * .066, lh * 2);
+    g.fillRect(-lw, -lh * .045, lw * 2, lh * .066);
+    g.restore();
+    g.save();
+    g.filter = 'blur(5px)';
+    drawBotanicalShadow(g, lw, lh);
     g.restore();
     ambientCanvas = c;
     const wc = mkCanvas(240, 420), wg = wc.getContext('2d');
@@ -885,15 +1219,150 @@ function applyPhotoFilter(g, filter, x, y, w, h, fnDraw){
   }
   g.restore();
 }
-function drawPhotoStamp(g, stamp, index, x, y, w, h, bottomY, bottomH, darkFrame){
+/* ================= photo EXIF / taken date parser ================= */
+function parseExifDateStr(str){
+  const m = String(str || '').trim().match(/^(\d{4})[:\-/](\d{2})[:\-/](\d{2})/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 1970 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function parseTiffDate(dv, tiffStart, maxEnd){
+  if (tiffStart + 8 > maxEnd) return null;
+  const bo = dv.getUint16(tiffStart, false);
+  const le = bo === 0x4949 ? true : (bo === 0x4D4D ? false : null);
+  if (le === null || dv.getUint16(tiffStart + 2, le) !== 0x002A) return null;
+  const readAscii = (valOff, count) => {
+    const start = count <= 4 ? valOff : tiffStart + dv.getUint32(valOff, le);
+    if (start < tiffStart || start + count > maxEnd) return '';
+    let s = '';
+    for (let i = 0; i < count; i++){
+      const ch = dv.getUint8(start + i);
+      if (ch === 0) break;
+      s += String.fromCharCode(ch);
+    }
+    return s;
+  };
+  const scanIfd = (ifdRel) => {
+    const pos = tiffStart + ifdRel;
+    if (pos < tiffStart || pos + 2 > maxEnd) return {};
+    const entries = dv.getUint16(pos, le);
+    const out = {};
+    for (let i = 0; i < entries; i++){
+      const e = pos + 2 + i * 12;
+      if (e + 12 > maxEnd) break;
+      const tag = dv.getUint16(e, le);
+      const type = dv.getUint16(e + 2, le);
+      const count = dv.getUint32(e + 4, le);
+      if (tag === 0x8769) out.exifPtr = dv.getUint32(e + 8, le);
+      else if ((tag === 0x9003 || tag === 0x9004 || tag === 0x0132) && type === 2 && count >= 10){
+        const dt = parseExifDateStr(readAscii(e + 8, count));
+        if (dt) out[tag] = dt;
+      }
+    }
+    return out;
+  };
+  const ifd0Off = dv.getUint32(tiffStart + 4, le);
+  const ifd0 = scanIfd(ifd0Off);
+  if (ifd0.exifPtr){
+    const sub = scanIfd(ifd0.exifPtr);
+    if (sub[0x9003]) return sub[0x9003]; // DateTimeOriginal（真實快門拍攝時間）
+    if (sub[0x9004]) return sub[0x9004]; // DateTimeDigitized
+  }
+  return ifd0[0x0132] || null;           // DateTime
+}
+function parseFilenameDate(name){
+  const m = String(name || '').match(/(?:^|[^\d])((?:19|20)\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:$|[^\d])/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+async function extractPhotoDate(file){
+  try {
+    // 1. 優先讀取圖片檔內建 EXIF 拍攝時間（JPEG APP1 / WebP EXIF / PNG eXIf）
+    const headBuf = await file.slice(0, Math.min(file.size, 262144)).arrayBuffer();
+    const dv = new DataView(headBuf);
+    const len = dv.byteLength;
+    if (len >= 4 && dv.getUint16(0, false) === 0xFFD8){
+      // JPEG
+      let off = 2;
+      while (off + 4 <= len){
+        if (dv.getUint8(off) !== 0xFF) break;
+        const marker = dv.getUint8(off + 1);
+        if (marker === 0xDA || marker === 0xD9) break;
+        if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)){ off += 2; continue; }
+        const segLen = dv.getUint16(off + 2, false);
+        if (segLen < 2) break;
+        if (marker === 0xE1 && off + 10 <= len){
+          // 檢查 "Exif\0\0"
+          if (dv.getUint32(off + 4, false) === 0x45786966 && dv.getUint16(off + 8, false) === 0x0000){
+            const dt = parseTiffDate(dv, off + 10, Math.min(len, off + 2 + segLen));
+            if (dt) return { date: dt, source: 'EXIF' };
+          }
+        }
+        off += 2 + segLen;
+      }
+    } else if (len >= 12 && dv.getUint32(0, false) === 0x52494646 && dv.getUint32(8, false) === 0x57454250){
+      // WebP（EXIF chunk 可能在檔案後段，故讀完整 buffer 掃描）
+      const fullBuf = file.size <= 262144 ? headBuf : await file.arrayBuffer();
+      const wdv = new DataView(fullBuf), wlen = wdv.byteLength;
+      let off = 12;
+      while (off + 8 <= wlen){
+        const tag = wdv.getUint32(off, false);
+        const cLen = wdv.getUint32(off + 4, true);
+        if (tag === 0x45584946 && off + 8 + cLen <= wlen){ // 'EXIF'
+          let tStart = off + 8;
+          if (cLen >= 6 && wdv.getUint32(tStart, false) === 0x45786966 && wdv.getUint16(tStart + 4, false) === 0x0000) tStart += 6;
+          const dt = parseTiffDate(wdv, tStart, off + 8 + cLen);
+          if (dt) return { date: dt, source: 'EXIF' };
+        }
+        off += 8 + cLen + (cLen & 1);
+      }
+    } else if (len >= 16 && dv.getUint32(0, false) === 0x89504E47){
+      // PNG（掃描 eXIf chunk）
+      const fullBuf = file.size <= 262144 ? headBuf : await file.arrayBuffer();
+      const pdv = new DataView(fullBuf), plen = pdv.byteLength;
+      let off = 8;
+      while (off + 12 <= plen){
+        const cLen = pdv.getUint32(off, false);
+        const tag = pdv.getUint32(off + 4, false);
+        if (tag === 0x65584966 && off + 8 + cLen <= plen){ // 'eXIf'
+          let tStart = off + 8;
+          if (cLen >= 6 && pdv.getUint32(tStart, false) === 0x45786966 && pdv.getUint16(tStart + 4, false) === 0x0000) tStart += 6;
+          const dt = parseTiffDate(pdv, tStart, off + 8 + cLen);
+          if (dt) return { date: dt, source: 'EXIF' };
+        }
+        if (tag === 0x49454E44) break;
+        off += 12 + cLen;
+      }
+    }
+  } catch (e){ /* ignore malformed metadata */ }
+  // 2. 次優先：從檔名擷取日期（例如 IMG_20250814_153022.jpg）
+  const fnDate = parseFilenameDate(file.name);
+  if (fnDate) return { date: fnDate, source: '檔名' };
+  // 3. 最後備援：使用檔案原始修改時間
+  if (file.lastModified && file.lastModified > 0){
+    return { date: new Date(file.lastModified), source: '檔案日期' };
+  }
+  return { date: null, source: '' };
+}
+function fmtDateYMD(dt, sep = '-'){
+  if (!dt || isNaN(dt.getTime())) return '';
+  return `${dt.getFullYear()}${sep}${String(dt.getMonth() + 1).padStart(2, '0')}${sep}${String(dt.getDate()).padStart(2, '0')}`;
+}
+function drawPhotoStamp(g, stamp, index, x, y, w, h, bottomY, bottomH, darkFrame, takenAt = null){
   if (stamp === 'none') return;
   g.save();
   if (stamp === 'date'){
-    // 經典復古相機橘紅發光日期碼（印在照片右下角）
-    const now = new Date();
-    const yr = String(now.getFullYear()).slice(2);
-    const mo = String(now.getMonth() + 1).padStart(2, '0');
-    const dy = String(Math.max(1, (now.getDate() - (index % 14) + 28) % 28 + 1)).padStart(2, '0');
+    // 經典復古相機橘紅發光日期碼（使用該張照片真實拍攝日期，印在照片右下角）
+    if (!takenAt || isNaN(takenAt.getTime())){ g.restore(); return; }
+    const yr = String(takenAt.getFullYear()).slice(2);
+    const mo = String(takenAt.getMonth() + 1).padStart(2, '0');
+    const dy = String(takenAt.getDate()).padStart(2, '0');
     const txt = `'${yr} ${mo} ${dy}`;
     const fs = Math.round(Math.min(w, h) * .058);
     g.font = `700 ${fs}px "Courier New",monospace`;
@@ -902,7 +1371,7 @@ function drawPhotoStamp(g, stamp, index, x, y, w, h, bottomY, bottomH, darkFrame
     g.fillStyle = 'rgba(255,138,52,0.92)';
     g.fillText(txt, x + w - fs * .55, y + h - fs * .4);
   } else if (stamp === 'handwriting' && bottomH >= w * .14){
-    // 拍立得下緣手寫簽字筆編號
+    // 拍立得下緣手寫簽字筆編號＋真實拍攝日期
     const fs = Math.round(bottomH * .34);
     const font = '"Segoe Print","Bradley Hand","Chalkboard SE","Kaiti TC","STKaiti","DFKai-SB",cursive';
     g.font = `600 ${fs}px ${font}`;
@@ -910,7 +1379,8 @@ function drawPhotoStamp(g, stamp, index, x, y, w, h, bottomY, bottomH, darkFrame
     g.translate(x + w / 2, bottomY + bottomH * .52);
     g.rotate(((index % 5) - 2) * .014);
     g.fillStyle = darkFrame ? 'rgba(235,235,240,0.82)' : 'rgba(46,48,58,0.78)';
-    g.fillText(`#${String(index + 1).padStart(2, '0')} · memory`, 0, 0);
+    const dateLabel = takenAt && !isNaN(takenAt.getTime()) ? fmtDateYMD(takenAt, '.') : 'memory';
+    g.fillText(`#${String(index + 1).padStart(2, '0')} · ${dateLabel}`, 0, 0);
   }
   g.restore();
 }
@@ -980,7 +1450,7 @@ function drawPaperBevel(g, cw, ch, radius = 0, dark = false){
   }
   g.restore();
 }
-function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
+function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt = null){
   const rSeed = mulberry32(S.seed + index * 137 + 19);
   const frame = frameMode === 'mixed' ? MIXED_FRAMES[Math.floor(rSeed() * MIXED_FRAMES.length)] : frameMode;
   const qCfg = QUALITIES[S.quality] || QUALITIES['1080'];
@@ -992,6 +1462,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
   if (frame === 'polaroid' || frame === 'blackframe') a = clamp(ia, .92, 1.06); // 真實 Polaroid 近正方形
   else if (frame === 'instax') a = .74;                                         // 真實 Instax Mini 46×62mm
   else if (frame === 'film') a = clamp(ia, 1.18, 1.5);                          // 35mm 橫幅底片感
+  else if (frame === 'borderless') a = clamp(ia, .65, 1.5);                     // 無邊框直出相片：保留自然橫直比例
 
   let PW, PH;
   if (a >= 1){ PW = base; PH = Math.round(base / a); } else { PH = base; PW = Math.round(base * a); }
@@ -1031,7 +1502,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
     g.fillStyle = pg; g.fillRect(side * .5, podY - 12, cw - side, 24);
     applyPhotoFilter(g, filter, side, top, PW, PH, () => drawCropped(g, side, top, PW, PH));
     drawPhotoEmulsion(g, side, top, PW, PH, true, 0);
-    drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, dark);
+    drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, dark, takenAt);
     drawPaperBevel(g, cw, ch, 0, dark);
     return c;
   }
@@ -1050,7 +1521,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
       drawCropped(g, side, top, PW, PH); g.restore();
     });
     drawPhotoEmulsion(g, side, top, PW, PH, true, Math.round(rad * .25));
-    drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, false);
+    drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, false, takenAt);
     g.restore();
     drawPaperBevel(g, cw, ch, rad, false);
     return c;
@@ -1072,7 +1543,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
       drawCropped(g, side, rail, PW, PH); g.restore();
     });
     drawPhotoEmulsion(g, side, rail, PW, PH, false, ir);
-    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, rail, PW, PH, rail + PH, rail, true);
+    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, rail, PW, PH, rail + PH, rail, true, takenAt);
     // 上下復古琥珀橘底片編號文字
     const fs = Math.round(rail * .22);
     g.fillStyle = 'rgba(242,162,72,0.88)';
@@ -1138,9 +1609,19 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
     const effFilter = filter === 'none' ? 'vintage' : filter;
     applyPhotoFilter(g, effFilter, pad, pad, PW, PH, () => drawCropped(g, pad, pad, PW, PH));
     drawPhotoEmulsion(g, pad, pad, PW, PH, true, 0);
-    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, pad, pad, PW, PH, pad + PH, pad, false);
+    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, pad, pad, PW, PH, pad + PH, pad, false, takenAt);
     g.restore();
     traceScallop(); g.strokeStyle = 'rgba(110,88,58,0.28)'; g.lineWidth = 2; g.stroke();
+    return c;
+  }
+
+  if (frame === 'borderless'){
+    // 實體無邊框滿版沖印相片（保留原圖橫直比例＋細微霧面相紙光澤與切邊）
+    const c = mkCanvas(PW, PH), g = c.getContext('2d');
+    applyPhotoFilter(g, filter, 0, 0, PW, PH, () => drawCropped(g, 0, 0, PW, PH));
+    drawPhotoEmulsion(g, 0, 0, PW, PH, false, 0);
+    drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, 0, 0, PW, PH, PH, 0, false, takenAt);
+    drawPaperBevel(g, PW, PH, 0, false);
     return c;
   }
 
@@ -1154,7 +1635,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0){
   addPaperTexture(g, cw, ch, cw * 7 + ch + index * 23, false);
   applyPhotoFilter(g, filter, side, top, PW, PH, () => drawCropped(g, side, top, PW, PH));
   drawPhotoEmulsion(g, side, top, PW, PH, false, 0);
-  drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, top, PW, PH, top + PH, bottom, false);
+  drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, top, PW, PH, top + PH, bottom, false, takenAt);
   drawPaperBevel(g, cw, ch, 0, false);
   return c;
 }
@@ -1188,35 +1669,493 @@ function makeShadow(sprite){
   g.restore();
   c.k = k; return c;
 }
-function makeTape(color, pattern, seed){
-  const r = mulberry32(seed), w = 300, h = 86, P = 12;
+function makeTape(cfg, seed){
+  // 擬真手撕和紙膠帶 / 美紋紙膠帶 / 霧面隱形膠帶（高頻纖維撕口 + 紙纖皺紋 + 半透明疊層）
+  const r = mulberry32(seed), w = 360, h = 92, P = 18;
   const c = mkCanvas(w + P * 2, h + P * 2), g = c.getContext('2d');
   g.translate(P, P);
-  g.beginPath(); g.moveTo(8, 0); g.lineTo(w - 8, 0);
-  for (let i = 1; i <= 8; i++) g.lineTo(w - 8 + (i % 2 ? 6 : -2) * (.5 + r()), i * h / 8);
-  g.lineTo(8, h);
-  for (let i = 7; i >= 0; i--) g.lineTo(8 + (i % 2 ? -6 : 2) * (.5 + r()), i * h / 8);
-  g.closePath();
-  g.save(); g.shadowColor = 'rgba(0,0,0,0.22)'; g.shadowBlur = 5; g.shadowOffsetY = 2;
-  g.fillStyle = color; g.globalAlpha = .86; g.fill(); g.restore();
-  g.save(); g.clip(); g.globalAlpha = .38;
-  if (pattern === 'stripes'){ g.strokeStyle = '#fff'; g.lineWidth = 11; for (let x = -h; x < w + h; x += 30){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); } }
-  if (pattern === 'dots'){ g.fillStyle = '#fff'; for (let y = 12; y < h; y += 24) for (let x = 12 + (y / 24 % 2) * 12; x < w; x += 24){ g.beginPath(); g.arc(x, y, 4.5, 0, 6.283); g.fill(); } }
-  if (pattern === 'grid'){ g.strokeStyle = '#fff'; g.lineWidth = 3; for (let x = 0; x < w; x += 22){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 22){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }
+  // 產生高頻自然手撕不規則毛邊（左右各 38 段，告別生硬規律大鋸齒）
+  const segs = 38;
+  const rightPts = [], leftPts = [];
+  let rx = w - 10, lx = 10;
+  for (let i = 0; i <= segs; i++){
+    const y = i * h / segs;
+    rx = clamp(rx + (r() - .5) * 4.8, w - 16, w - 3);
+    lx = clamp(lx + (r() - .5) * 4.8, 3, 16);
+    rightPts.push([rx + (r() - .5) * 2.4, y]);
+    leftPts.push([lx + (r() - .5) * 2.4, y]);
+  }
+  const traceTape = () => {
+    g.beginPath();
+    g.moveTo(leftPts[0][0], 0);
+    g.lineTo(rightPts[0][0], 0);
+    for (let i = 1; i <= segs; i++) g.lineTo(rightPts[i][0], rightPts[i][1]);
+    g.lineTo(leftPts[segs][0], h);
+    for (let i = segs - 1; i >= 0; i--) g.lineTo(leftPts[i][0], leftPts[i][1]);
+    g.closePath();
+  };
+  // 1. 極薄貼紙邊緣微影（真實膠帶極薄，僅有極淡接觸影）
+  g.save();
+  g.shadowColor = 'rgba(20,15,10,0.22)'; g.shadowBlur = 3.5; g.shadowOffsetX = 1; g.shadowOffsetY = 1.6;
+  traceTape();
+  g.fillStyle = cfg.col; g.globalAlpha = cfg.alpha; g.fill();
+  g.restore();
+
+  // 2. 內部圖案、美紋皺摺與天然和紙纖維
+  g.save(); traceTape(); g.clip();
+  if (cfg.pat === 'stripes'){
+    g.globalAlpha = .30; g.strokeStyle = cfg.ink || '#fff'; g.lineWidth = 9;
+    for (let x = -h; x < w + h; x += 28){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); }
+  } else if (cfg.pat === 'dots'){
+    g.globalAlpha = .34; g.fillStyle = cfg.ink || '#fff';
+    for (let y = 14; y < h; y += 22) for (let x = 14 + (Math.round(y / 22) % 2) * 11; x < w; x += 22){
+      g.beginPath(); g.arc(x, y, 3.6, 0, 6.283); g.fill();
+    }
+  } else if (cfg.pat === 'grid'){
+    g.globalAlpha = .28; g.strokeStyle = cfg.ink || '#fff'; g.lineWidth = 2;
+    for (let x = 0; x < w; x += 20){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (let y = 0; y < h; y += 20){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  } else if (cfg.pat === 'pinstripe'){
+    g.globalAlpha = .28; g.strokeStyle = cfg.ink || '#5a5248'; g.lineWidth = 1.6;
+    for (let y = 12; y < h; y += 11){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  }
   g.globalAlpha = 1;
-  const gl = g.createLinearGradient(0, 0, 0, h); gl.addColorStop(0, 'rgba(255,255,255,0.25)'); gl.addColorStop(1, 'rgba(0,0,0,0.06)');
+  // 美紋紙／和紙微皺褶紋理（crepe ridges）
+  if (cfg.kind !== 'matte'){
+    for (let x = 0; x < w; x += 3.5){
+      const a = (.02 + r() * .045);
+      g.fillStyle = r() < .5 ? `rgba(255,252,245,${a})` : `rgba(80,66,48,${a * .75})`;
+      g.fillRect(x, 0, 1.4 + r() * 1.6, h);
+    }
+    // 長短交錯天然紙漿短纖維
+    for (let i = 0; i < 240; i++){
+      const fx = r() * w, fy = r() * h, fl = 6 + r() * 20, fa = (r() - .5) * 1.4;
+      g.strokeStyle = r() < .55 ? `rgba(255,252,246,${.08 + r() * .16})` : `rgba(95,82,64,${.06 + r() * .11})`;
+      g.lineWidth = .7 + r() * .7;
+      g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(fa) * fl, fy + Math.sin(fa) * fl); g.stroke();
+    }
+  } else {
+    // 霧面隱形 Scotch 膠帶：斜向霧面絲光反光 + 微氣泡邊緣白霧
+    const mg = g.createLinearGradient(0, 0, w * .85, h);
+    mg.addColorStop(0, 'rgba(255,255,255,0.22)');
+    mg.addColorStop(.32, 'rgba(255,255,255,0.05)');
+    mg.addColorStop(.52, 'rgba(255,255,255,0.24)');
+    mg.addColorStop(.78, 'rgba(255,255,255,0.04)');
+    mg.addColorStop(1, 'rgba(255,255,255,0.16)');
+    g.fillStyle = mg; g.fillRect(0, 0, w, h);
+  }
+  // 上下邊緣極細微捲邊光澤與膠質積邊
+  const gl = g.createLinearGradient(0, 0, 0, h);
+  gl.addColorStop(0, 'rgba(255,255,255,0.28)');
+  gl.addColorStop(.08, 'rgba(255,255,255,0.04)');
+  gl.addColorStop(.92, 'rgba(0,0,0,0.02)');
+  gl.addColorStop(1, 'rgba(40,30,20,0.14)');
   g.fillStyle = gl; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 300; i++){ g.fillStyle = `rgba(0,0,0,${r() * .05})`; g.fillRect(r() * w, r() * h, 2, 2); }
+  // 細微手壓起伏斑點
+  for (let i = 0; i < 6; i++){
+    const bx = 30 + r() * (w - 60), by = 15 + r() * (h - 30), br = 24 + r() * 44;
+    const bg = g.createRadialGradient(bx, by, 0, bx, by, br);
+    bg.addColorStop(0, r() < .5 ? 'rgba(255,255,255,0.09)' : 'rgba(60,48,34,0.05)');
+    bg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = bg; g.fillRect(bx - br, by - br, br * 2, br * 2);
+  }
+  g.restore();
+
+  // 3. 左右手撕毛邊泛白紙纖維（超關鍵真實細節！）
+  g.save();
+  g.strokeStyle = cfg.kind === 'matte' ? 'rgba(255,255,255,0.42)' : 'rgba(255,252,244,0.58)';
+  g.lineWidth = 1.6; g.lineJoin = 'round';
+  g.beginPath();
+  rightPts.forEach((p, i) => i ? g.lineTo(p[0] - .8, p[1]) : g.moveTo(p[0] - .8, p[1]));
+  g.stroke();
+  g.beginPath();
+  leftPts.forEach((p, i) => i ? g.lineTo(p[0] + .8, p[1]) : g.moveTo(p[0] + .8, p[1]));
+  g.stroke();
   g.restore();
   return c;
 }
 function buildTapes(){
-  const defs = [['#efe0b4', 'plain'], ['#e9d8a8', 'plain'], ['#f6bfc3', 'stripes'], ['#b9dfd2', 'dots'], ['#c6d5f2', 'plain'],
-    ['#fbe38a', 'stripes'], ['rgba(245,245,245,0.75)', 'plain'], ['#d8c8ef', 'dots'], ['#f2c9a0', 'grid']];
-  tapes = defs.map((d, i) => makeTape(d[0], d[1], 77 + i * 13));
+  // 9 款低飽和文青實體膠帶（米白美紋紙、原色牛皮和紙、霧面隱形膠帶、莫蘭迪細紋）
+  const defs = [
+    { col: '#ece0c4', alpha: .78, pat: 'plain', kind: 'washi' },
+    { col: '#dcc49e', alpha: .76, pat: 'plain', kind: 'kraft' },
+    { col: '#e6e8ec', alpha: .46, pat: 'plain', kind: 'matte' },
+    { col: '#e2b9b5', alpha: .72, pat: 'stripes', kind: 'washi' },
+    { col: '#b8cbbd', alpha: .74, pat: 'dots', kind: 'washi' },
+    { col: '#bac6d4', alpha: .73, pat: 'grid', kind: 'washi' },
+    { col: '#efe3c6', alpha: .76, pat: 'pinstripe', kind: 'washi', ink: '#8b775b' },
+    { col: '#d8c7b2', alpha: .75, pat: 'stripes', kind: 'kraft', ink: '#fffaf0' },
+    { col: '#e5e7eb', alpha: .44, pat: 'plain', kind: 'matte' },
+  ];
+  tapes = defs.map((d, i) => makeTape(d, 77 + i * 19));
 }
-const PINS = [['#ff9c90', '#e53935', '#7d1612'], ['#fff3a0', '#f9bf1f', '#7f5c00'], ['#9fd0fb', '#1e88e5', '#0b3a73'],
-  ['#a8ecb4', '#2fae4b', '#125224'], ['#ffffff', '#e4e4e4', '#888'], ['#ffb3e1', '#e84aa6', '#7a1c55']];
+// 6 款高級實體文具工字圖釘（黃銅、消光黑、奶油白、酒紅壓克力、墨綠、玫瑰金）
+const PINS = [
+  { name: 'brass',   metal: true,  capHi: '#f8e6b4', capMid: '#cca052', capLo: '#6e4c1a', neck: '#9e7430', rim: '#fff4d4' },
+  { name: 'mattebk', metal: false, capHi: '#5a5d66', capMid: '#26282e', capLo: '#101114', neck: '#1c1e22', rim: '#888c96' },
+  { name: 'cream',   metal: false, capHi: '#fffdf8', capMid: '#e9e2d4', capLo: '#a89f90', neck: '#cfc7b8', rim: '#ffffff' },
+  { name: 'wine',    metal: false, capHi: '#d46a6a', capMid: '#8f292e', capLo: '#420d11', neck: '#691b1f', rim: '#f5a5a5', glass: true },
+  { name: 'forest',  metal: false, capHi: '#6b9478', capMid: '#2e543c', capLo: '#12261a', neck: '#213f2c', rim: '#a8cfb4' },
+  { name: 'rosegold',metal: true,  capHi: '#f8dfd4', capMid: '#c98e7c', capLo: '#6e4236', neck: '#9c6657', rim: '#ffefe8' },
+];
+function makePinSprite(cfg){
+  // 高解析度 3D 微俯角工字圖釘（針孔 + 金屬針段 + 雙層投影 + 底座 + 收腰圓柱頸 + 透視偏移圓帽）
+  const S2 = 180, cx = 74, cy = 74, R = 28;
+  const c = mkCanvas(S2, S2), g = c.getContext('2d');
+  g.translate(cx, cy);
+
+  // 1. 方向性柔和長投影（底座影 + 頸部斜影 + 偏移釘帽長影，統一往右下方）
+  g.save();
+  g.filter = 'blur(5.5px)';
+  g.fillStyle = 'rgba(14,10,6,0.34)';
+  g.beginPath(); g.ellipse(6, 8, R * .66, R * .54, .35, 0, 6.283); g.fill();
+  g.beginPath();
+  g.moveTo(4, 2); g.lineTo(24, 26); g.lineTo(14, 34); g.lineTo(-2, 10); g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(21, 29, R * .92, R * .8, .4, 0, 6.283); g.fill();
+  g.restore();
+
+  // 2. 扎入處微暗針孔與貼紙接觸陰影（Contact AO）
+  g.save();
+  g.filter = 'blur(1.8px)';
+  g.fillStyle = 'rgba(10,6,4,0.52)';
+  g.beginPath(); g.ellipse(2.2, 3.2, R * .56, R * .48, .3, 0, 6.283); g.fill();
+  g.restore();
+  g.fillStyle = 'rgba(15,10,8,0.85)';
+  g.beginPath(); g.arc(1.5, 2, 2.6, 0, 6.283); g.fill();
+
+  // 3. 微露出的不鏽鋼銀色針段
+  g.strokeStyle = '#cfd4dc'; g.lineWidth = 3.2; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(1.2, 1.5); g.lineTo(-2.2, -2.6); g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(.6, .8); g.lineTo(-2.4, -2.8); g.stroke();
+
+  // 4. 貼紙底座圓盤（Base Flange）
+  const bx = -2.5, by = -3, bR = R * .74;
+  const bg = g.createRadialGradient(bx - bR * .35, by - bR * .35, bR * .05, bx, by, bR);
+  bg.addColorStop(0, cfg.capHi); bg.addColorStop(.52, cfg.capMid); bg.addColorStop(1, cfg.capLo);
+  g.fillStyle = bg; g.beginPath(); g.arc(bx, by, bR, 0, 6.283); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.32)'; g.lineWidth = 1.2; g.stroke();
+
+  // 5. 收腰圓柱頸部（Waisted Neck，連結底座與偏移頂帽）
+  const tx = -9.5, ty = -11.5;
+  g.save();
+  const ng = g.createLinearGradient(bx - 10, by - 4, bx + 10, by + 6);
+  ng.addColorStop(0, cfg.capLo); ng.addColorStop(.32, cfg.capHi); ng.addColorStop(.68, cfg.neck); ng.addColorStop(1, cfg.capLo);
+  g.fillStyle = ng;
+  g.beginPath();
+  g.moveTo(bx - bR * .46, by + bR * .24);
+  g.quadraticCurveTo((bx + tx) * .5 - 4, (by + ty) * .5 + 3, tx - R * .48, ty + R * .26);
+  g.lineTo(tx + R * .48, ty - R * .26);
+  g.quadraticCurveTo((bx + tx) * .5 + 4, (by + ty) * .5 - 3, bx + bR * .46, by - bR * .24);
+  g.closePath(); g.fill();
+  g.restore();
+
+  // 6. 偏移圓形頂帽（Offset Cap，呈現 3D 高度透視）
+  // 頂帽側面厚度暗緣
+  const cg = g.createRadialGradient(tx - R * .32, ty - R * .36, R * .06, tx + R * .08, ty + R * .08, R * 1.06);
+  cg.addColorStop(0, cfg.capHi); cg.addColorStop(.48, cfg.capMid); cg.addColorStop(.86, cfg.capLo); cg.addColorStop(1, cfg.capLo);
+  g.fillStyle = cg; g.beginPath(); g.arc(tx, ty, R, 0, 6.283); g.fill();
+
+  // 頂面微微內凹的立體凹盤感（真實工字圖釘頂面微凹方便拇指按壓）
+  const ig = g.createLinearGradient(tx - R * .7, ty - R * .7, tx + R * .7, ty + R * .7);
+  ig.addColorStop(0, cfg.capLo);
+  ig.addColorStop(.45, cfg.capMid);
+  ig.addColorStop(1, cfg.capHi);
+  g.save();
+  g.globalAlpha = cfg.metal ? .55 : .42;
+  g.fillStyle = ig; g.beginPath(); g.arc(tx, ty, R * .72, 0, 6.283); g.fill();
+  g.restore();
+
+  // 金屬款加上放射拉絲光澤（Anisotropic brushed sheen）
+  if (cfg.metal){
+    g.save();
+    g.beginPath(); g.arc(tx, ty, R * .95, 0, 6.283); g.clip();
+    g.translate(tx, ty);
+    for (let a = 0; a < 2; a++){
+      g.rotate(a ? Math.PI : 0);
+      const sg = g.createLinearGradient(-R, -R * .4, R * .2, R * .4);
+      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,252,240,0.34)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = sg; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, -1.1, -.35); g.closePath(); g.fill();
+    }
+    g.restore();
+  }
+  // 壓克力玻璃感內部微折射亮弧
+  if (cfg.glass){
+    g.save();
+    g.strokeStyle = 'rgba(255,210,205,0.48)'; g.lineWidth = 3.2;
+    g.beginPath(); g.arc(tx, ty, R * .76, .3, 1.55); g.stroke();
+    g.restore();
+  }
+  // 左上銳利環境反光高光弧（Rim Specular）
+  g.save();
+  g.strokeStyle = cfg.rim; g.globalAlpha = cfg.metal ? .82 : .58; g.lineWidth = 2.4; g.lineCap = 'round';
+  g.beginPath(); g.arc(tx, ty, R * .88, -2.55, -1.15); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.68)';
+  g.beginPath(); g.ellipse(tx - R * .42, ty - R * .44, R * .22, R * .12, -.68, 0, 6.283); g.fill();
+  g.restore();
+  // 外緣細膩收邊
+  g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 1.1; g.beginPath(); g.arc(tx, ty, R, 0, 6.283); g.stroke();
+
+  c.anchorX = cx / S2; c.anchorY = cy / S2; c.pinR = R;
+  return c;
+}
+function makeClipSprite(toneIdx){
+  // 高解析度擬真原木小木夾（立體側厚 + 細膩木紋木孔 + 凹口螺旋金屬彈簧 + 物理漸變投影）
+  const tones = [
+    { r: 214, g: 176, b: 126 }, // 淺樺木
+    { r: 198, g: 154, b: 102 }, // 自然楓木
+    { r: 180, g: 132, b: 84 },  // 暖橡木
+    { r: 158, g: 110, b: 68 },  // 焦糖胡桃木
+  ];
+  const T = tones[toneIdx % tones.length];
+  const r = mulberry32(901 + toneIdx * 53);
+  const W2 = 200, H2 = 420, cx = 92, cy = 246; // (cx, cy) 為夾子咬合相紙上緣的位置
+  const c = mkCanvas(W2, H2), g = c.getContext('2d');
+  const cw = 64, ch = 266, topY = -174, botY = topY + ch;
+
+  // 真實木夾正面輪廓（上端略窄斜切 + 中段彈簧凹口 + 下段微收尖夾口）
+  const traceWoodBody = (dx = 0, dy = 0) => {
+    const hw = cw / 2, topW = hw * .90, botW = hw * .88, notchY = topY + ch * .44, notchH = 17, notchIn = 5.5;
+    g.beginPath();
+    g.moveTo(dx - topW + 4, dy + topY);
+    g.lineTo(dx + topW - 4, dy + topY);
+    g.quadraticCurveTo(dx + topW, dy + topY, dx + topW, dy + topY + 5);
+    g.lineTo(dx + hw, dy + notchY - notchH);
+    g.quadraticCurveTo(dx + hw - notchIn, dy + notchY, dx + hw, dy + notchY + notchH);
+    g.lineTo(dx + botW, dy + botY - 4);
+    g.quadraticCurveTo(dx + botW, dy + botY, dx + botW - 3, dy + botY);
+    g.lineTo(dx - botW + 3, dy + botY);
+    g.quadraticCurveTo(dx - botW, dy + botY, dx - botW, dy + botY - 4);
+    g.lineTo(dx - hw, dy + notchY + notchH);
+    g.quadraticCurveTo(dx - hw + notchIn, dy + notchY, dx - hw, dy + notchY - notchH);
+    g.lineTo(dx - topW, dy + topY + 5);
+    g.quadraticCurveTo(dx - topW, dy + topY, dx - topW + 4, dy + topY);
+    g.closePath();
+  };
+
+  g.translate(cx, cy);
+
+  // 1. 物理漸變投影（上端翹離牆面投影較遠且柔，下端緊夾相紙投影緊密銳利）
+  g.save();
+  g.filter = 'blur(8px)';
+  g.fillStyle = 'rgba(18,10,4,0.34)';
+  traceWoodBody(18, 16); g.fill();
+  g.restore();
+  g.save();
+  g.filter = 'blur(2.5px)';
+  g.fillStyle = 'rgba(14,8,3,0.44)';
+  g.fillRect(-cw * .46 + 4, botY - 22, cw * .94, 28);
+  g.restore();
+
+  // 2. 右側木頭立體厚度側面（3D extrusion thickness）
+  g.save();
+  traceWoodBody(6, 5);
+  g.fillStyle = `rgb(${T.r - 58},${T.g - 48},${T.b - 36})`;
+  g.fill();
+  g.restore();
+
+  // 3. 左右兩側探出的螺旋彈簧鋼絲線圈（在木頭凹口外側）
+  const notchY = topY + ch * .44;
+  for (const side of [-1, 1]){
+    g.save();
+    const sx = side * (cw / 2 + 2);
+    g.fillStyle = 'rgba(15,10,6,0.42)';
+    g.beginPath(); g.ellipse(sx + 5, notchY + 5, 8.5, 13, 0, 0, 6.283); g.fill();
+    const cg = g.createLinearGradient(sx - 8, notchY - 12, sx + 8, notchY + 12);
+    cg.addColorStop(0, '#44484f'); cg.addColorStop(.35, '#eef2f6'); cg.addColorStop(.65, '#8c929c'); cg.addColorStop(1, '#2d3036');
+    g.fillStyle = cg;
+    g.beginPath(); g.ellipse(sx, notchY, 7.5, 12.5, 0, 0, 6.283); g.fill();
+    // 內圈螺旋暗洞
+    g.fillStyle = '#2a2c30';
+    g.beginPath(); g.ellipse(sx, notchY, 3.2, 6.5, 0, 0, 6.283); g.fill();
+    g.restore();
+  }
+
+  // 4. 木夾正面本體與精細原木紋理
+  g.save();
+  traceWoodBody(0, 0);
+  const wg = g.createLinearGradient(-cw / 2, 0, cw / 2, 0);
+  wg.addColorStop(0, `rgb(${T.r + 16},${T.g + 14},${T.b + 10})`);
+  wg.addColorStop(.14, `rgb(${T.r + 22},${T.g + 19},${T.b + 14})`);
+  wg.addColorStop(.52, `rgb(${T.r},${T.g},${T.b})`);
+  wg.addColorStop(.86, `rgb(${T.r - 20},${T.g - 17},${T.b - 13})`);
+  wg.addColorStop(1, `rgb(${T.r - 36},${T.g - 30},${T.b - 22})`);
+  g.fillStyle = wg; g.fill();
+  g.clip();
+
+  // 上下端面受光漸變（中段按壓處微暗、上下端微亮）
+  const vg = g.createLinearGradient(0, topY, 0, botY);
+  vg.addColorStop(0, 'rgba(255,246,232,0.22)');
+  vg.addColorStop(.42, 'rgba(0,0,0,0.06)');
+  vg.addColorStop(.52, 'rgba(255,244,225,0.12)');
+  vg.addColorStop(1, 'rgba(35,18,6,0.22)');
+  g.fillStyle = vg; g.fillRect(-cw, topY, cw * 2, ch);
+
+  // 有機流動木紋纖維線
+  const ph = r() * 6.283;
+  for (let i = 0; i < 24; i++){
+    const lx = -cw / 2 + (i / 23) * cw + (r() - .5) * 2.5;
+    g.strokeStyle = i % 3 === 0 ? `rgba(68,38,14,${.12 + r() * .16})` : `rgba(255,232,198,${.08 + r() * .12})`;
+    g.lineWidth = .8 + r() * 1.9;
+    g.beginPath();
+    for (let y = topY; y <= botY; y += 16){
+      const sw = Math.sin(y * .022 + ph + lx * .09) * 2.6;
+      if (y === topY) g.moveTo(lx + sw, y); else g.lineTo(lx + sw, y);
+    }
+    g.stroke();
+  }
+  // 細微深色木導管毛細孔
+  for (let i = 0; i < 120; i++){
+    g.fillStyle = `rgba(52,28,10,${.12 + r() * .2})`;
+    g.fillRect(-cw / 2 + r() * cw, topY + r() * ch, 1 + r() * .8, 5 + r() * 14);
+  }
+  // 兩側立體斜角切面（左受光亮邊、右微暗折面）
+  g.fillStyle = 'rgba(255,248,236,0.26)'; g.fillRect(-cw / 2, topY, 6.5, ch);
+  g.fillStyle = 'rgba(48,24,8,0.24)'; g.fillRect(cw / 2 - 7, topY, 7, ch);
+
+  // 彈簧橫槽壓痕陰影
+  g.fillStyle = 'rgba(36,18,6,0.52)'; g.fillRect(-cw, notchY - 4, cw * 2, 13);
+  g.restore();
+
+  // 5. 橫跨正面的立體金屬彈簧鋼絲橋（帶接觸陰影 + 鍍鉻高光）
+  g.save();
+  g.fillStyle = 'rgba(18,10,4,0.45)';
+  rr(g, -cw * .56, notchY - 2, cw * 1.12, 10, 4); g.fill();
+  const mg = g.createLinearGradient(0, notchY - 6, 0, notchY + 6);
+  mg.addColorStop(0, '#4a4e56'); mg.addColorStop(.28, '#f4f7fa'); mg.addColorStop(.58, '#9aa0aa'); mg.addColorStop(1, '#2c2f36');
+  g.fillStyle = mg;
+  rr(g, -cw * .58, notchY - 6, cw * 1.16, 10.5, 4.5); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(-cw * .5, notchY - 3.2); g.lineTo(cw * .5, notchY - 3.2); g.stroke();
+  g.restore();
+
+  // 6. 木夾外緣精細收邊
+  g.strokeStyle = 'rgba(56,30,10,0.36)'; g.lineWidth = 1.4;
+  traceWoodBody(0, 0); g.stroke();
+
+  c.anchorX = cx / W2; c.anchorY = cy / H2; c.bodyW = cw;
+  return c;
+}
+function makeBinderSprite(styleIdx){
+  // 高解析度擬真金屬長尾夾（消光黑金 / 復古拉絲黃銅 / 槍灰鍍鉻銀）
+  const styles = [
+    { name: 'blackgold', body0: '#3c3e45', body1: '#23252a', body2: '#111216', lip0: '#f5dc98', lip1: '#c69a4a', lip2: '#6b4d1b', wire0: '#f2f5f9', wire1: '#9aa2ad', wire2: '#3f444c', brushed: false },
+    { name: 'brass',     body0: '#e8cb82', body1: '#b88b3d', body2: '#6b4b18', lip0: '#fff0c2', lip1: '#d4a652', lip2: '#75531a', wire0: '#f8e6b4', wire1: '#b89044', wire2: '#5c4116', brushed: true },
+    { name: 'gunmetal',  body0: '#767d88', body1: '#4c525c', body2: '#272b32', lip0: '#eef2f7', lip1: '#a2aab6', lip2: '#474c56', wire0: '#ffffff', wire1: '#adb4bf', wire2: '#454a54', brushed: true },
+  ];
+  const st = styles[styleIdx % styles.length];
+  const W2 = 260, H2 = 280, cx = 122, cy = 180; // (cx, cy) 夾身中下段壓住相紙上緣
+  const c = mkCanvas(W2, H2), g = c.getContext('2d');
+  const w = 114, h = 92;
+  g.translate(cx, cy);
+
+  const traceWire = (dx = 0, dy = 0, scaleY = 1) => {
+    g.beginPath();
+    g.moveTo(dx - w * .24, dy - h * .34);
+    g.bezierCurveTo(dx - w * .48, dy - h * .72 * scaleY, dx - w * .44, dy - h * 1.38 * scaleY, dx, dy - h * 1.44 * scaleY);
+    g.bezierCurveTo(dx + w * .44, dy - h * 1.38 * scaleY, dx + w * .48, dy - h * .72 * scaleY, dx + w * .24, dy - h * .34);
+  };
+  const traceBody = (dx = 0, dy = 0) => {
+    g.beginPath();
+    g.moveTo(dx - w * .42, dy - h * .38);
+    g.lineTo(dx + w * .42, dy - h * .38);
+    g.lineTo(dx + w * .52, dy + h * .40);
+    g.lineTo(dx - w * .52, dy + h * .40);
+    g.closePath();
+  };
+
+  // 1. 獨立鋼絲提柄柔焦牆面投影 + 夾身漸變投影
+  g.save();
+  g.filter = 'blur(6px)';
+  g.strokeStyle = 'rgba(12,8,4,0.30)'; g.lineWidth = 10; g.lineCap = 'round';
+  traceWire(16, 18, 1); g.stroke();
+  g.fillStyle = 'rgba(12,8,4,0.36)';
+  traceBody(13, 14); g.fill();
+  g.restore();
+
+  // 底部咬合相紙的濃黑銳利 Contact AO
+  g.save();
+  g.filter = 'blur(2px)';
+  g.fillStyle = 'rgba(8,6,4,0.58)';
+  rr(g, -w * .54 + 3, h * .32, w * 1.08, h * .24, 6); g.fill();
+  g.restore();
+
+  // 2. 立體管狀金屬鋼絲提柄（底暗層 + 金屬亮層 + 頂部鏡面高光線）
+  g.save();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // 背面微露的第二提柄輪廓增加真實立體度
+  g.strokeStyle = st.wire2; g.lineWidth = 8.5; traceWire(3, -3, .94); g.stroke();
+  // 主提柄
+  g.strokeStyle = st.wire2; g.lineWidth = 9.5; traceWire(0, 0, 1); g.stroke();
+  const wg = g.createLinearGradient(-w * .45, -h * 1.4, w * .45, -h * .3);
+  wg.addColorStop(0, st.wire0); wg.addColorStop(.45, st.wire1); wg.addColorStop(.75, st.wire0); wg.addColorStop(1, st.wire2);
+  g.strokeStyle = wg; g.lineWidth = 6.2; traceWire(-.4, -.6, 1); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.82)'; g.lineWidth = 2.0; traceWire(-1.4, -1.6, 1); g.stroke();
+  g.restore();
+
+  // 3. 頂部左右金屬圓筒捲耳（Rolled Wire Hinges）
+  for (const side of [-1, 1]){
+    const ex = side * w * .29, ey = -h * .38, ew = w * .22, eh = 16;
+    const hg = g.createLinearGradient(ex, ey - eh / 2, ex, ey + eh / 2);
+    hg.addColorStop(0, st.lip2); hg.addColorStop(.32, st.lip0); hg.addColorStop(.7, st.lip1); hg.addColorStop(1, st.lip2);
+    g.fillStyle = hg;
+    rr(g, ex - ew / 2, ey - eh / 2, ew, eh, 6); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1.2; g.stroke();
+  }
+
+  // 4. 折彎彈簧鋼片梯形夾身
+  g.save();
+  traceBody(0, 0);
+  const bg = g.createLinearGradient(-w * .5, -h * .38, w * .5, h * .4);
+  bg.addColorStop(0, st.body0); bg.addColorStop(.36, st.body1); bg.addColorStop(.72, st.body2); bg.addColorStop(1, st.body1);
+  g.fillStyle = bg; g.fill();
+  g.clip();
+  // 斜向環境反光高光帶（讓金屬面有真實立體反光）
+  const sg = g.createLinearGradient(-w * .6, -h * .4, w * .6, h * .4);
+  sg.addColorStop(0, 'rgba(255,255,255,0.04)');
+  sg.addColorStop(.26, 'rgba(255,255,255,0.22)');
+  sg.addColorStop(.38, 'rgba(255,255,255,0.03)');
+  sg.addColorStop(.68, 'rgba(0,0,0,0.22)');
+  sg.addColorStop(1, 'rgba(255,255,255,0.08)');
+  g.fillStyle = sg; g.fillRect(-w, -h, w * 2, h * 2);
+  // 材質細節：拉絲金屬橫紋 vs 消光烤漆微顆粒
+  const r = mulberry32(411 + styleIdx * 29);
+  if (st.brushed){
+    for (let y = -h * .4; y < h * .45; y += 2.2){
+      g.fillStyle = r() < .5 ? `rgba(255,255,255,${.04 + r() * .08})` : `rgba(0,0,0,${.04 + r() * .07})`;
+      g.fillRect(-w, y, w * 2, 1.2);
+    }
+  } else {
+    for (let i = 0; i < 420; i++){
+      g.fillStyle = r() < .5 ? `rgba(255,255,255,${r() * .055})` : `rgba(0,0,0,${r() * .16})`;
+      g.fillRect(-w * .55 + r() * w * 1.1, -h * .4 + r() * h * .85, 1.6, 1.6);
+    }
+  }
+  // 頂部圓弧折背亮線
+  g.strokeStyle = 'rgba(255,255,255,0.34)'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(-w * .42, -h * .34); g.lineTo(w * .42, -h * .34); g.stroke();
+  g.restore();
+  g.strokeStyle = 'rgba(0,0,0,0.42)'; g.lineWidth = 1.4; traceBody(0, 0); g.stroke();
+
+  // 5. 底部圓弧反捲夾唇（Rolled Lip，帶有強烈圓柱金屬反光）
+  const ly = h * .33, lh = h * .19;
+  const lg = g.createLinearGradient(0, ly, 0, ly + lh);
+  lg.addColorStop(0, st.lip2); lg.addColorStop(.28, st.lip0); lg.addColorStop(.58, st.lip1); lg.addColorStop(1, st.lip2);
+  g.fillStyle = lg;
+  rr(g, -w * .55, ly, w * 1.1, lh, lh * .48); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.68)'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(-w * .48, ly + lh * .28); g.lineTo(w * .48, ly + lh * .28); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1.1;
+  rr(g, -w * .55, ly, w * 1.1, lh, lh * .48); g.stroke();
+
+  c.anchorX = cx / W2; c.anchorY = cy / H2; c.bodyW = w;
+  return c;
+}
+function buildFasteners(){
+  buildTapes();
+  pinSprites = PINS.map(makePinSprite);
+  clipSprites = [0, 1, 2, 3].map(makeClipSprite);
+  binderSprites = [0, 1, 2].map(makeBinderSprite);
+}
 
 function makeNote(text){
   const lines = text.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
@@ -1254,6 +2193,14 @@ function rebuildLayout(){
   const r = mulberry32(S.seed);
   const slots = [];
 
+  const pickSizeScale = (sv) => {
+    if (sv <= .001) return 1;
+    const u = r();
+    if (u < .24) return clamp(1 - sv * (.38 + r() * .26), .52, 1);
+    if (u > .78) return clamp(1 + sv * (.42 + r() * .36), 1, 1.58);
+    return 1 + sv * ((r() - .5) * .36);
+  };
+
   if (S.layout === 'string'){
     // 麻繩掛牆：依照片數量計算最自然的繩子排數（2–6 條）
     const rows = clamp(Math.round(Math.sqrt(n * 0.72)), 2, 6);
@@ -1281,7 +2228,7 @@ function rebuildLayout(){
         const ry = ropeY(rope, x);
         const ang = ropeSlopeAng(rope, x);
         const cellW = spanW / Math.max(k, 2.2);
-        const box = Math.min(cellW * 1.05, rowStep * .82) * S.density * (.92 + r() * .12);
+        const box = Math.min(cellW * 1.05, rowStep * .82) * S.density * lerp(1, pickSizeScale(S.sizeVar), .45);
         slots.push({ x, y: ry, ropeY: ry, ropeAng: ang, onRope: true, box, row: ri, col: j });
       }
     });
@@ -1316,7 +2263,7 @@ function rebuildLayout(){
       const rx = W * .39 * rad, ry = H * .38 * rad;
       const x = W / 2 + Math.cos(ang) * rx + (r() - .5) * 70;
       const y = H / 2 + Math.sin(ang) * ry + (r() - .5) * 90;
-      slots.push({ x: clamp(x, 120, W - 120), y: clamp(y, 170, H - 170), box: baseBox * (.88 + r() * .24), scatter: true });
+      slots.push({ x: clamp(x, 120, W - 120), y: clamp(y, 170, H - 170), box: baseBox * pickSizeScale(S.sizeVar), scatter: true });
     }
     if (S.order === 'random') shuffle(slots, r);
     else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
@@ -1332,39 +2279,88 @@ function rebuildLayout(){
     for (let i = 0; i < outerN; i++){
       const th = (i / outerN) * Math.PI * 2;
       const pt = heartPt(th, .98 + (r() - .5) * .08);
-      slots.push({ x: pt.x, y: pt.y, box: boxBase * (.92 + r() * .16) });
+      slots.push({ x: pt.x, y: pt.y, box: boxBase * lerp(1, pickSizeScale(S.sizeVar), .4) });
     }
     for (let i = 0; i < innerN; i++){
       const th = (i / Math.max(1, innerN)) * Math.PI * 2 + .25;
       const sc = .22 + .52 * Math.sqrt((i + .5) / Math.max(1, innerN));
       const pt = heartPt(th, sc);
-      slots.push({ x: pt.x + (r() - .5) * 30, y: pt.y + (r() - .5) * 30, box: boxBase * (.94 + r() * .16) });
+      slots.push({ x: pt.x + (r() - .5) * 30, y: pt.y + (r() - .5) * 30, box: boxBase * lerp(1, pickSizeScale(S.sizeVar), .45) });
     }
     if (S.order === 'random') shuffle(slots, r);
     else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, a.y - H * .48) - Math.hypot(b.x - W / 2, b.y - H * .48));
     else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
   } else {
-    // 隨性照片牆（預設）
+    // 隨性照片牆（預設）：大小不一＋自然邊角重疊＋有機呼吸留白
+    const padX = 64, padY = 105, usableW = W - padX * 2, usableH = H - padY * 2;
     let rows = 1, bestErr = 1e9;
     for (let k = 1; k <= n; k++){
-      const per = n / k, cw = W / per, ch = H / k, err = Math.abs(Math.log((ch / cw) / 1.2));
+      const per = n / k, cw = usableW / per, ch = usableH / k, err = Math.abs(Math.log((ch / cw) / 1.18));
       if (err < bestErr){ bestErr = err; rows = k; }
     }
     const base = Math.floor(n / rows), extra = n % rows;
     const counts = new Array(rows).fill(base);
     shuffle([...Array(rows).keys()], r).slice(0, extra).forEach(i => counts[i]++);
-    const ch = H / rows;
+    const ch = usableH / rows, ov = S.overlap;
     counts.forEach((k, ri) => {
-      const cw = W / k;
+      const cw = usableW / k;
+      // 每列左右略有錯落感，不死板對齊
+      const rowShift = (r() - .5) * cw * (.14 + ov * .28);
       for (let j = 0; j < k; j++){
-        const box = Math.min(cw, ch / 1.2) * S.density * (.93 + r() * .14);
-        slots.push({ x: (j + .5) * cw + (r() - .5) * cw * .2, y: (ri + .5) * ch + (r() - .5) * ch * .16, box });
+        const baseBox = Math.min(cw, ch / 1.15) * S.density * lerp(.96, 1.12, ov);
+        const box = baseBox * pickSizeScale(S.sizeVar);
+        const x = padX + (j + .5) * cw + rowShift + (r() - .5) * cw * (.14 + ov * .58);
+        const y = padY + (ri + .5) * ch + (r() - .5) * ch * (.12 + ov * .52);
+        slots.push({ x, y, box, casualWall: true });
       }
     });
+    // 有機群聚拉近：隨機挑約 42% 照片向鄰近照片微靠，自然產生邊角重疊與呼吸縫隙
+    if (ov > .12 && slots.length > 2){
+      for (let i = 0; i < slots.length; i++){
+        if (r() > .42) continue;
+        let bestJ = -1, bestD = 1e9;
+        for (let j = 0; j < slots.length; j++){
+          if (i === j) continue;
+          const d = Math.hypot(slots[i].x - slots[j].x, slots[i].y - slots[j].y);
+          if (d < bestD){ bestD = d; bestJ = j; }
+        }
+        if (bestJ >= 0){
+          const pull = (.14 + r() * .2) * ov;
+          slots[i].x = lerp(slots[i].x, slots[bestJ].x, pull);
+          slots[i].y = lerp(slots[i].y, slots[bestJ].y, pull);
+        }
+      }
+    }
+    // 柔化防完全遮蓋：允許邊角自然交疊，但避免兩張照片中心幾乎重疊而被蓋死
+    for (let iter = 0; iter < 4; iter++){
+      for (let i = 0; i < slots.length; i++){
+        for (let j = i + 1; j < slots.length; j++){
+          const a = slots[i], b = slots[j];
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let d = Math.hypot(dx, dy);
+          const minD = (a.box + b.box) * lerp(.54, .31, ov);
+          if (d < minD){
+            if (d < 1){ dx = (r() - .5) * 2; dy = (r() - .5) * 2; d = Math.hypot(dx, dy) || 1; }
+            const push = (minD - d) * .42;
+            const ux = dx / d, uy = dy / d;
+            a.x -= ux * push; a.y -= uy * push;
+            b.x += ux * push; b.y += uy * push;
+          }
+        }
+      }
+      for (const sl of slots){
+        const mx = Math.min(W * .35, padX + sl.box * .22);
+        const my = Math.min(H * .35, padY + sl.box * .22);
+        sl.x = clamp(sl.x, mx, W - mx);
+        sl.y = clamp(sl.y, my, H - my);
+      }
+    }
     if (S.order === 'random') shuffle(slots, r);
     else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
+    else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
   }
 
+  let prevSign = 1;
   S.photos.forEach((p, i) => {
     const sl = slots[i], sp = p.sprite;
     const scale = Math.min(sl.box * 1.12 / sp.width, sl.box * 1.25 / sp.height);
@@ -1372,17 +2368,36 @@ function rebuildLayout(){
     let fast = S.fastener;
     if (fast === 'mixed') fast = sl.onRope ? 'clip' : (r() < .58 ? 'tape' : 'pin');
     let rot;
-    if (sl.onRope) rot = sl.ropeAng + (r() * 2 - 1) * Math.min(S.tilt, 12) * .45 * Math.PI / 180;
+    if (sl.onRope) rot = sl.ropeAng + (r() * 2 - 1) * Math.min(S.tilt, 14) * .45 * Math.PI / 180;
     else if (sl.gallery) rot = (r() * 2 - 1) * Math.min(S.tilt, 2.5) * Math.PI / 180;
-    else if (sl.scatter) rot = (r() * 2 - 1) * Math.max(S.tilt, 18) * 1.35 * Math.PI / 180;
-    else rot = (r() * 2 - 1) * S.tilt * Math.PI / 180;
+    else if (sl.scatter) rot = (r() * 2 - 1) * Math.max(S.tilt, 20) * 1.35 * Math.PI / 180;
+    else {
+      // 隨性照片牆：混合微歪、自然斜角與大膽斜貼，左右方向自然交錯
+      let sign = r() < .5 ? -1 : 1;
+      if (sign === prevSign && r() < .62) sign = -sign;
+      prevSign = sign;
+      const u = r();
+      let mag;
+      if (u < .20) mag = (.04 + r() * .20) * S.tilt;
+      else if (u < .70) mag = (.28 + r() * .48) * S.tilt;
+      else mag = (.78 + r() * .42) * S.tilt;
+      rot = sign * clamp(mag, 0, 48) * Math.PI / 180;
+    }
+    // 隨性照片牆 / 散落模式時，圖釘可自然釘在上方中間或左右角（像手釘畫布板）
+    let pinOffX = 0;
+    if (sl.casualWall || sl.scatter){
+      const pm = r();
+      if (pm < .36) pinOffX = (r() - .5) * .12;
+      else if (pm < .68) pinOffX = -.34 + (r() - .5) * .08;
+      else pinOffX = .34 + (r() - .5) * .08;
+    }
     // 麻繩模式時，座標 y 要讓照片頂端剛好夾在繩子上
     const py = sl.onRope ? sl.ropeY + fh * .47 : sl.y;
     const place = {
       x: sl.x, y: py, w: fw, rot, onRope: !!sl.onRope,
       fast, tapeMode: r() < .55 ? 'top' : 'corners', tape: Math.floor(r() * tapes.length), tape2: Math.floor(r() * tapes.length),
-      tapeAng: (r() * 2 - 1) * .14, pin: Math.floor(r() * PINS.length),
-      clipTone: r(), swayPhase: r() * 6.283,
+      tapeAng: (r() * 2 - 1) * .14, pin: Math.floor(r() * PINS.length), pinOffX,
+      clipTone: r(), clipIdx: Math.floor(r() * 4), binderIdx: Math.floor(r() * 3), swayPhase: r() * 6.283,
       flyAng: sl.onRope ? (Math.PI / 2 + (r() - .5) * .9) : r() * Math.PI * 2,
       flyRot: (r() < .5 ? -1 : 1) * (.32 + r() * .42), flyDist: 900,
     };
@@ -1474,97 +2489,57 @@ function cameraAt(t){
 }
 
 /* ================= rendering ================= */
-function drawTape(g, tape, x, y, L, ang, alpha, s){
+function drawTape(g, tape, x, y, L, ang, alpha, s, hasEdgeCrease = false){
   g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s); g.globalAlpha = alpha;
-  const hgt = L * tape.height / tape.width; g.drawImage(tape, -L / 2, -hgt / 2, L, hgt); g.restore();
-}
-function drawPin(g, x, y, R, cols, alpha, s){
-  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
-  g.fillStyle = 'rgba(0,0,0,0.34)'; g.beginPath(); g.ellipse(R * .55, R * .78, R * .98, R * .74, .3, 0, 6.283); g.fill();
-  const gr = g.createRadialGradient(-R * .35, -R * .4, R * .08, 0, 0, R);
-  gr.addColorStop(0, cols[0]); gr.addColorStop(.55, cols[1]); gr.addColorStop(1, cols[2]);
-  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill();
-  g.fillStyle = 'rgba(255,255,255,0.78)'; g.beginPath(); g.ellipse(-R * .35, -R * .4, R * .28, R * .18, -.6, 0, 6.283); g.fill();
-  g.restore();
-}
-function drawClip(g, x, y, cw, ch, tone, alpha, s){
-  // 擬真原木小木夾（立體雙側斜角、木紋、金屬彈簧圈與投射陰影）
-  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
-  const w = cw, h = ch;
-  // 投射在相紙與牆面上的立體軟影
-  g.save();
-  g.fillStyle = 'rgba(18,10,4,0.36)';
-  rr(g, -w * .36 + w * .22, -h * .62 + h * .1, w * .92, h * 1.02, w * .18); g.fill();
-  g.restore();
-  // 原木夾身底色（隨 tone 略有樺木/暖橡木深淺變化）
-  const r0 = Math.round(196 + tone * 24), g0 = Math.round(150 + tone * 20), b0 = Math.round(98 + tone * 16);
-  const wg = g.createLinearGradient(-w / 2, 0, w / 2, 0);
-  wg.addColorStop(0, `rgb(${r0 - 28},${g0 - 24},${b0 - 18})`);
-  wg.addColorStop(.28, `rgb(${r0 + 18},${g0 + 16},${b0 + 12})`);
-  wg.addColorStop(.68, `rgb(${r0},${g0},${b0})`);
-  wg.addColorStop(1, `rgb(${r0 - 36},${g0 - 30},${b0 - 22})`);
-  g.fillStyle = wg;
-  rr(g, -w / 2, -h * .65, w, h, w * .16); g.fill();
-  // 細緻直向木紋線
-  g.strokeStyle = 'rgba(72,42,16,0.22)'; g.lineWidth = Math.max(1, w * .045);
-  for (let i = -1; i <= 1; i++){
-    g.beginPath(); g.moveTo(i * w * .22, -h * .62); g.lineTo(i * w * .2, h * .32); g.stroke();
+  const hgt = L * tape.height / tape.width;
+  g.drawImage(tape, -L / 2, -hgt / 2, L, hgt);
+  // 跨過相紙上緣時的真實階梯壓痕反光（模擬相紙厚度在膠帶下形成的微小折線）
+  if (hasEdgeCrease){
+    g.fillStyle = 'rgba(40,30,18,0.16)'; g.fillRect(-L * .44, -1.2, L * .88, 1.4);
+    g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(-L * .44, .2, L * .88, 1.3);
   }
-  // 夾子上半部按壓凹槽與金屬彈簧圈
-  g.fillStyle = 'rgba(55,32,12,0.38)';
-  g.fillRect(-w * .52, -h * .18, w * 1.04, h * .09);
-  const mg = g.createLinearGradient(-w * .55, -h * .16, w * .55, -h * .1);
-  mg.addColorStop(0, '#5a5d62'); mg.addColorStop(.35, '#e8ebef'); mg.addColorStop(.7, '#9ea3ab'); mg.addColorStop(1, '#3d4045');
-  g.fillStyle = mg;
-  rr(g, -w * .56, -h * .18, w * 1.12, h * .085, w * .08); g.fill();
-  // 夾尖微高光
-  g.fillStyle = 'rgba(255,244,225,0.32)';
-  g.fillRect(-w * .32, -h * .62, w * .22, h * .92);
-  g.strokeStyle = 'rgba(65,38,14,0.32)'; g.lineWidth = 1.2;
-  rr(g, -w / 2, -h * .65, w, h, w * .16); g.stroke();
   g.restore();
 }
-function drawBinder(g, x, y, sz, alpha, s){
-  // 復古消光黑金金屬長尾夾
+function drawPin(g, x, y, R, pinIdx, alpha, s){
+  const sp = pinSprites[pinIdx % pinSprites.length];
+  if (!sp) return;
   g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
-  const w = sz, h = sz * .82;
-  // 陰影
-  g.fillStyle = 'rgba(0,0,0,0.34)';
-  rr(g, -w * .45 + sz * .14, -h * .3 + sz * .16, w * .95, h * .75, 4); g.fill();
-  // 上方金屬銀線提柄
-  g.strokeStyle = '#d8dce2'; g.lineWidth = Math.max(2, sz * .075);
-  g.beginPath();
-  g.moveTo(-w * .22, -h * .25); g.lineTo(-w * .36, -h * .92);
-  g.quadraticCurveTo(0, -h * 1.18, w * .36, -h * .92); g.lineTo(w * .22, -h * .25);
-  g.stroke();
-  // 消光黑夾身梯形
-  const bg = g.createLinearGradient(-w / 2, -h * .3, w / 2, h * .45);
-  bg.addColorStop(0, '#3e4047'); bg.addColorStop(.35, '#25262b'); bg.addColorStop(1, '#121316');
-  g.fillStyle = bg;
-  g.beginPath();
-  g.moveTo(-w * .42, -h * .32); g.lineTo(w * .42, -h * .32);
-  g.lineTo(w * .52, h * .42); g.lineTo(-w * .52, h * .42); g.closePath(); g.fill();
-  // 夾底金色金屬捲邊
-  g.fillStyle = '#d4b26f';
-  rr(g, -w * .54, h * .34, w * 1.08, h * .14, h * .07); g.fill();
+  const sc = R / sp.pinR;
+  g.drawImage(sp, -sp.width * sp.anchorX * sc, -sp.height * sp.anchorY * sc, sp.width * sc, sp.height * sc);
+  g.restore();
+}
+function drawClip(g, x, y, cw, clipIdx, alpha, s){
+  const sp = clipSprites[clipIdx % clipSprites.length];
+  if (!sp) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
+  const sc = cw / sp.bodyW;
+  g.drawImage(sp, -sp.width * sp.anchorX * sc, -sp.height * sp.anchorY * sc, sp.width * sc, sp.height * sc);
+  g.restore();
+}
+function drawBinder(g, x, y, sz, binderIdx, alpha, s){
+  const sp = binderSprites[binderIdx % binderSprites.length];
+  if (!sp) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
+  const sc = sz / sp.bodyW;
+  g.drawImage(sp, -sp.width * sp.anchorX * sc, -sp.height * sp.anchorY * sc, sp.width * sc, sp.height * sc);
   g.restore();
 }
 function drawFastener(g, P, fw, fh, dt){
   const q = clamp((dt - .03) / .12, 0, 1); if (q <= 0 || P.fast === 'none') return;
   const s = 1 + (1 - easeOutCubic(q)) * .35;
-  if (P.fast === 'pin'){ drawPin(g, 0, -fh / 2 + fh * .055, fw * .045, PINS[P.pin], q, s); return; }
+  if (P.fast === 'pin'){ drawPin(g, fw * (P.pinOffX || 0), -fh / 2 + fh * .055, fw * .044, P.pin || 0, q, s); return; }
   if (P.fast === 'clip'){
-    drawClip(g, 0, -fh / 2 + fw * .035, fw * .092, fw * .26, P.clipTone || .5, q, s); return;
+    drawClip(g, 0, -fh / 2 + fw * .055, fw * .096, P.clipIdx || 0, q, s); return;
   }
   if (P.fast === 'binder'){
-    drawBinder(g, 0, -fh / 2 + fw * .02, fw * .17, q, s); return;
+    drawBinder(g, 0, -fh / 2 + fw * .015, fw * .175, P.binderIdx || 0, q, s); return;
   }
   if (P.tapeMode === 'top'){
-    drawTape(g, tapes[P.tape], 0, -fh / 2 + fw * .02, fw * .42, P.tapeAng, q, s);
+    drawTape(g, tapes[P.tape], 0, -fh / 2 + fw * .018, fw * .44, P.tapeAng, q, s, true);
   } else {
-    const L = fw * .32, o = L * .2;
-    drawTape(g, tapes[P.tape], -fw / 2 + o, -fh / 2 + o, L, -Math.PI / 4 + P.tapeAng, q, s);
-    drawTape(g, tapes[P.tape2], fw / 2 - o, -fh / 2 + o, L, Math.PI / 4 + P.tapeAng, q, s);
+    const L = fw * .33, o = L * .2;
+    drawTape(g, tapes[P.tape], -fw / 2 + o, -fh / 2 + o, L, -Math.PI / 4 + P.tapeAng, q, s, false);
+    drawTape(g, tapes[P.tape2], fw / 2 - o, -fh / 2 + o, L, Math.PI / 4 + P.tapeAng, q, s, false);
   }
 }
 function drawRopes(g){
@@ -2177,6 +3152,8 @@ function renderThumbs(){
   const box = $('#thumbs'); box.innerHTML = '';
   S.photos.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'thumb'; d.draggable = true;
+    const dateTip = p.takenAt ? ` · 拍攝日期 ${fmtDateYMD(p.takenAt)}${p.dateSource ? `（${p.dateSource}）` : ''}` : '';
+    d.title = `${p.name}${dateTip}`;
     d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span><button class="x" title="移除">×</button>`;
     d.querySelector('.x').onclick = e => { e.stopPropagation(); S.photos.splice(i, 1); onPhotosChanged(); };
     d.onclick = () => { pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); needsDraw = true; };
@@ -2195,10 +3172,10 @@ function makeThumb(bmp){
   const c = mkCanvas(120, 120), g = c.getContext('2d'), s = Math.min(bmp.width, bmp.height);
   g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 120, 120); return c.toDataURL('image/jpeg', .75);
 }
-function addPhoto(bmp, name){
+function addPhoto(bmp, name, takenAt = null, dateSource = ''){
   const idx = S.photos.length;
-  const sprite = makeSprite(bmp, S.frame, S.filter, S.stamp, idx);
-  S.photos.push({ id: Math.random().toString(36).slice(2), name, bmp, thumb: makeThumb(bmp), sprite, shadow: makeShadow(sprite) });
+  const sprite = makeSprite(bmp, S.frame, S.filter, S.stamp, idx, takenAt);
+  S.photos.push({ id: Math.random().toString(36).slice(2), name, bmp, takenAt, dateSource, thumb: makeThumb(bmp), sprite, shadow: makeShadow(sprite) });
 }
 async function addFiles(files){
   const list = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|heic|bmp)$/i.test(f.name));
@@ -2207,12 +3184,13 @@ async function addFiles(files){
   for (const f of list){
     if (S.photos.length >= MAX_PHOTOS) break;
     try {
-      let bmp = await createImageBitmap(f);
+      const [bmpRaw, meta] = await Promise.all([createImageBitmap(f), extractPhotoDate(f)]);
+      let bmp = bmpRaw;
       const mx = Math.max(bmp.width, bmp.height);
       if (mx > 2400){ const s = 2400 / mx;
         const b2 = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * s), resizeHeight: Math.round(bmp.height * s), resizeQuality: 'high' });
         bmp.close && bmp.close(); bmp = b2; }
-      addPhoto(bmp, f.name);
+      addPhoto(bmp, f.name, meta.date, meta.source);
     } catch (e){ failed.push(f.name); }
   }
   showBusy(false);
@@ -2255,12 +3233,13 @@ async function makeDemoPhotos(n = 20){
     g.globalAlpha = 1;
     g.font = `${Math.min(w, h) * .22}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(emojis[i % emojis.length], w / 2, h * .46);
-    addPhoto(await createImageBitmap(c), `demo-${i + 1}`);
+    const demoDate = new Date(2025, 6, 10 + (i % 18));
+    addPhoto(await createImageBitmap(c), `demo-${i + 1}`, demoDate, '示範日期');
   }
   showBusy(false); onPhotosChanged();
 }
 function rebuildSprites(){
-  S.photos.forEach((p, i) => { p.sprite = makeSprite(p.bmp, S.frame, S.filter, S.stamp, i); p.shadow = makeShadow(p.sprite); });
+  S.photos.forEach((p, i) => { p.sprite = makeSprite(p.bmp, S.frame, S.filter, S.stamp, i, p.takenAt); p.shadow = makeShadow(p.sprite); });
   rebuildLayout(); rebuildTimeline(); needsDraw = true;
 }
 function setWall(){
@@ -2326,8 +3305,23 @@ $('#order').onchange = e => { S.order = e.target.value; rebuildLayout(); rebuild
 $('#filter').onchange = e => { S.filter = e.target.value; rebuildSprites(); };
 $('#stamp').onchange = e => { S.stamp = e.target.value; rebuildSprites(); };
 bindRange('tilt', v => v + '°', v => { S.tilt = v; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
+bindRange('sizeVar', v => v + '%', v => { S.sizeVar = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
+bindRange('overlap', v => v + '%', v => { S.overlap = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
 bindRange('density', v => v + '%', v => { S.density = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
 $('#relayout').onclick = () => { S.seed = (Math.random() * 1e9) | 0; rebuildSprites(); };
+$('#canvasPreset').onclick = () => {
+  S.wall = 'linen'; setSegUI('wallSeg', 'linen');
+  $('#solidRow').classList.add('hidden'); $('#customWallRow').classList.add('hidden');
+  S.layout = 'wall'; setSegUI('layoutSeg', 'wall'); $('#stringOpts').classList.add('hidden');
+  S.frame = 'borderless'; setSegUI('frameSeg', 'borderless');
+  S.fastener = 'pin'; $('#fastener').value = 'pin';
+  S.tilt = 22; $('#tilt').value = 22; $('#tiltV').textContent = '22°';
+  S.sizeVar = .58; $('#sizeVar').value = 58; $('#sizeVarV').textContent = '58%';
+  S.overlap = .76; $('#overlap').value = 76; $('#overlapV').textContent = '76%';
+  S.density = 1.16; $('#density').value = 116; $('#densityV').textContent = '116%';
+  S.seed = (Math.random() * 1e9) | 0;
+  setWall(); rebuildSprites();
+};
 // music
 function musicChanged(){
   $('#uploadBox').classList.toggle('hidden', S.music !== 'upload');
@@ -2375,7 +3369,7 @@ $('#quality').onchange = e => { S.quality = e.target.value; if (S.photos.length)
 $('#export').onclick = exportVideo;
 
 /* ================= boot ================= */
-vignette = makeVignette(); grainCanvas = makeFilmGrain(); buildTapes(); setWall(); rebuildTimeline(); scheduleMix();
+vignette = makeVignette(); grainCanvas = makeFilmGrain(); buildFasteners(); setWall(); rebuildTimeline(); scheduleMix();
 requestAnimationFrame(tick);
 // dev hooks: ?demo=16&wall=molding&layout=string&frame=mixed&t=14
 (async () => {
@@ -2389,12 +3383,14 @@ requestAnimationFrame(tick);
   }
   if (q.get('frame')){ S.frame = q.get('frame'); setSegUI('frameSeg', S.frame); }
   if (q.get('fastener')){ S.fastener = q.get('fastener'); $('#fastener').value = S.fastener; }
+  if (q.get('tilt')){ S.tilt = +q.get('tilt'); $('#tilt').value = S.tilt; $('#tiltV').textContent = S.tilt + '°'; }
+  if (q.get('sizeVar')){ S.sizeVar = +q.get('sizeVar') / 100; $('#sizeVar').value = +q.get('sizeVar'); $('#sizeVarV').textContent = q.get('sizeVar') + '%'; }
+  if (q.get('overlap')){ S.overlap = +q.get('overlap') / 100; $('#overlap').value = +q.get('overlap'); $('#overlapV').textContent = q.get('overlap') + '%'; }
   if (q.get('stamp')){ S.stamp = q.get('stamp'); $('#stamp').value = S.stamp; }
   if (q.get('title')){ S.title = q.get('title'); $('#title').value = S.title; S.note = makeNote(S.title); }
   if (q.get('demo')){ await makeDemoPhotos(+q.get('demo') > 1 ? +q.get('demo') : 16); }
   if (q.get('t')){ curT = +q.get('t'); needsDraw = true; render(curT); }
 })();
 </script>
-
 </body>
 </html>
