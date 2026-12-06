@@ -2769,6 +2769,36 @@
 #boothHeaderControls .mode-btn {padding-inline:4px}
 }
 </style>
+<style>
+#framePanel {width:100%;max-height:none;overflow:visible;padding:12px;border-radius:14px;background:#f6f1e8;border-color:#e6dccd}
+#framePanel .panel-line {margin:0;gap:6px}
+#framePanel :is(button,select) {font-size:13px;padding:7px 10px;border-radius:10px;min-height:44px}
+#framePanel #paperSwatches {gap:9px;margin:14px 3px}
+#framePanel #paperSwatches button {padding:0;min-height:0}
+#framePanel #hex {font:12px var(--mono)}
+#framePanel #tint {width:46px;cursor:pointer}
+#framePanel label {font-size:13px}
+#framePanel small {font-size:12px}
+.frame-actions {display:grid;grid-template-columns:1fr 2fr;gap:8px}
+#openFrame::after {content:'＋';float:right}
+#openFrame {text-align:left;padding-inline:16px}
+#editDrawer {overscroll-behavior:contain;scrollbar-width:thin}
+#editDrawer > * {flex-shrink:0}
+#editDrawer .drawer-tab-panel,#editDrawer .drawer-sec {min-width:0}
+@media(max-width:899px){
+  #stagePrint.editing-open .edit-drawer.open {padding:0 12px max(16px,env(safe-area-inset-bottom));transition:none}
+  #editDrawer .drawer-head {position:sticky;top:0;z-index:3;background:var(--surface-hi);padding:6px 0;border-bottom:1px solid var(--line)}
+  #btnCloseEdit {min-height:40px;min-width:60px}
+  #editDrawer .drawer-tab-btn {min-height:42px}
+  #stagePrint.editing-open .printer-stage {flex-basis:43%}
+}
+@media(max-width:360px),(min-width:900px) and (max-width:960px){
+  #framePanel {padding:8px}
+  #framePanel :is(button,select) {font-size:12px;padding-inline:6px}
+  #framePanel #paperSwatches {gap:7px}
+  #framePanel #tint {width:36px}
+}
+</style>
 </head>
 <body>
 
@@ -2931,14 +2961,6 @@
         <button class="btn-dock-sec" id="btnSaveVideo" type="button">MP4</button>
       </div>
 
-      <dialog class="studio-panel" id="framePanel" aria-label="相框設定">
-        <header><h2>相紙與主題</h2><button id="cancelFrame">取消</button></header>
-        <div class="panel-line"><select id="frameChoice" aria-label="主題"></select><button id="shuffleFrame">⤨ 隨機主題</button></div>
-        <div id="paperSwatches" class="paper-grid"></div>
-        <div class="panel-line"><label for="tint">自訂底色</label><input type="color" id="tint"><output id="hex"></output><button id="resetTint">原配色</button></div>
-        <small>換主題會保留自選底色。選「純色相紙」可移除花紋。</small>
-        <button id="applyFrame" class="primary">套用相框</button>
-      </dialog>
       <dialog id="shotPicker" aria-labelledby="shotTitle">
         <h3 id="shotTitle">選一張重拍</h3>
         <div id="shotChoices"></div>
@@ -2997,7 +3019,14 @@
               <div class="drawer-label">相紙與主題</div>
               <span class="drawer-active-name" id="activePaperName"></span>
             </div>
-            <button id="openFrame" type="button">選底色 ＋ 挑主題</button>
+            <button id="openFrame" type="button" aria-controls="framePanel" aria-expanded="false">選擇底色與主題</button>
+      <section hidden class="studio-panel" id="framePanel" aria-label="相框設定">
+        <div class="panel-line"><select id="frameChoice" aria-label="主題"></select><button id="shuffleFrame">↻ 隨機主題</button></div>
+        <div id="paperSwatches" class="paper-grid"></div>
+        <div class="panel-line"><label for="tint">自訂底色</label><input type="color" id="tint"><output id="hex"></output><button id="resetTint">原配色</button></div>
+        <small>換主題會保留自選底色。選「純色相紙」可移除花紋。</small>
+        <div class="frame-actions"><button id="cancelFrame">取消</button><button id="applyFrame" class="primary">套用相框</button></div>
+      </section>
           </div>
           <div class="drawer-sec">
             <div class="drawer-label">底片調色</div>
@@ -3008,7 +3037,7 @@
             <div class="drawer-label">底部印字與字體</div>
             <div class="stamp-row">
               <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="想到就來拍一下" placeholder="輸入底部文字">
-              <button class="date-toggle active" id="btnToggleDate" type="button" aria-pressed="true" aria-label="顯示日期" title="顯示日期">DAT<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off-mark" d="M3 3L21 21"/></svg></button>
+              <button class="date-toggle active" id="btnToggleDate" type="button" aria-pressed="true" aria-label="顯示日期" title="顯示日期">DATE<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off-mark" d="M3 3L21 21"/></svg></button>
             </div>
             <label class="panel-line" style="margin-top:12px">字幕大小 <input type="range" min="60" max="150" step="5" value="100" id="captionSize"><output id="sizeLabel">100%</output></label>
             <div class="font-seg" id="fontSeg">
@@ -4926,6 +4955,7 @@
   let printAnimTimer = null;
 
   function setDrawerOpen(open) {
+    if (!open && !document.getElementById('framePanel').hidden) document.getElementById('cancelFrame').click();
     const mobileSplit = open && !wideBooth.matches;
     stagePrint.classList.toggle('editing-open', mobileSplit);
     drawerBackdrop.classList.toggle('open', false);
@@ -5509,10 +5539,23 @@
       btn.onclick=()=>{draftTint=p.bg;syncDraft()};
       paperSwatches.append(btn);
     });
-    document.getElementById('openFrame').onclick=()=>{
+    const openFrame = document.getElementById('openFrame');
+    function foldFrame(){
+      panel.hidden=true;
+      openFrame.hidden=false;
+      openFrame.setAttribute('aria-expanded','false');
+      openFrame.focus({preventScroll:true});
+      editDrawer.scrollTop=0;
+    }
+    openFrame.onclick=()=>{
       frameChoice.value=state.paperId;
       draftTint=state.tint;
-      syncDraft(); panel.showModal();
+      syncDraft();
+      openFrame.hidden=true;
+      openFrame.setAttribute('aria-expanded','true');
+      panel.hidden=false;
+      frameChoice.focus({preventScroll:true});
+      editDrawer.scrollTop=panel.getBoundingClientRect().top-editDrawer.getBoundingClientRect().top+editDrawer.scrollTop-(wideBooth.matches?12:60);
     };
     frameChoice.onchange=syncDraft;
     color.oninput=()=>{draftTint=color.value;syncDraft()};
@@ -5522,11 +5565,11 @@
       syncDraft();
     };
     document.getElementById('resetTint').onclick=()=>{draftTint=null;syncDraft()};
-    document.getElementById('cancelFrame').onclick=()=>panel.close();
+    document.getElementById('cancelFrame').onclick=foldFrame;
     document.getElementById('applyFrame').onclick=()=>{
       state.paperId=frameChoice.value;
       state.tint=draftTint;
-      panel.close(); syncPaperUI();
+      foldFrame(); syncPaperUI();
     };
     bindHistory();
   }
@@ -7349,6 +7392,7 @@
   }
 
   function setDrawerTab(tabName) {
+    if(tabName !== 'paper' && !document.getElementById('framePanel').hidden) document.getElementById('cancelFrame').click();
     document.querySelectorAll('#drawerTabs .drawer-tab-btn').forEach(btn => {
       const active = btn.dataset.drawerTab === tabName;
       btn.classList.toggle('active', active);
@@ -8165,6 +8209,11 @@
 
   function handleMod4Keydown(e) {
     if (document.querySelector('dialog[open]')) return;
+    if (e.key==='Escape' && !document.getElementById('framePanel').hidden) {
+      e.preventDefault();
+      document.getElementById('cancelFrame').click();
+      return;
+    }
     // 正在中文輸入法組字或搭配系統修飾鍵時不攔截
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
 
