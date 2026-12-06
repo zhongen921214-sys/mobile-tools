@@ -2753,6 +2753,25 @@
     .edit-drawer > * { flex-shrink: 0; }
   }
 </style>
+<style>
+#previewCanvas {touch-action:none;user-select:none;-webkit-touch-callout:none}
+#btnBackBooth,#pickShot,#btnCancelRetake,#stampActionBar button,#resultDock button,#shotPicker button,#btnReplayPrint {min-height:48px;min-width:48px}
+#shotPicker {width:min(92vw,400px);border:1px solid #b79970;border-radius:20px;background:#faf5eb;color:#45392e;padding:20px;text-align:center}
+#shotPicker::backdrop {background:#241a1366}
+#shotPicker h3 {margin:0 0 14px}
+#shotChoices {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#shotChoices button {background:#fffaf3;border:1px solid #c9b99e;border-radius:12px;padding:6px;color:inherit;font:bold 15px var(--sans);cursor:pointer}
+#shotChoices canvas {display:block;width:100%;height:min(17dvh,128px);object-fit:contain;margin-bottom:5px}
+@media(max-width:899px){
+.stage-print .booth-plate,.stage-print #boothLed,#stampActionLabel {display:none}
+.stage-print .fascia-bar {gap:3px}
+.stage-print .mini-key {padding:0 8px;font-size:12px}
+#stampActionBar {position:static;transform:none;order:1;flex:none;margin:4px auto max(6px,env(safe-area-inset-bottom));padding:4px;gap:3px;max-width:100%}
+#stampActionBar button {padding:0 6px;font-size:12px}
+#stagePrint:has(#stampActionBar.open) #resultDock {display:none}
+#resultDock {padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
 
@@ -2762,7 +2781,7 @@
     <header class="fascia">
       <div class="fascia-bar">
         <div class="fascia-left">
-          <button class="mini-key" id="btnBackBooth" type="button" style="display:none;font-family:var(--sans);">← 重拍</button>
+          <button class="mini-key" id="btnBackBooth" type="button" style="display:none;font-family:var(--sans);">整組重拍</button>
           <span class="screw" id="headerScrew"></span>
           <span class="led" id="boothLed"></span>
           <span class="booth-plate">ZN STUDIO</span>
@@ -2784,6 +2803,7 @@
         </div>
 
         <div class="fascia-controls" id="printHeaderControls" style="display:none;">
+          <button class="mini-key" id="pickShot" type="button">單張重拍</button>
           <button class="mini-key" id="btnReplayPrint" type="button" style="font-family:var(--sans);">重播吐紙</button>
         </div>
       </div>
@@ -2902,7 +2922,11 @@
         <button class="btn-dock-sec" id="btnSaveVideo" type="button">MP4</button>
       </div>
 
-      <!-- Single Slot Retake / Album Import Menu (Mod 2) -->
+      <dialog id="shotPicker" aria-labelledby="shotTitle">
+        <h3 id="shotTitle">選一張重拍</h3>
+        <div id="shotChoices"></div>
+        <form method="dialog"><button class="mini-key">取消</button></form>
+      </dialog>
       <div class="slot-action-menu" id="slotActionMenu" role="menu" aria-label="單格照片操作選單">
         <div class="slot-menu-head">
           <span class="slot-menu-title">
@@ -5560,7 +5584,29 @@
     btnDownloadPreviewVideo.addEventListener('click', downloadPreviewedVideo);
     document.getElementById('btnCloseVideoModal').addEventListener('click', () => { playClick(); closeVideoModal(); });
     videoModal.addEventListener('click', e => { if (e.target === videoModal) closeVideoModal(); });
-    btnBackBooth.addEventListener('click', backToBooth);
+    btnBackBooth.addEventListener('click', () => {
+      if (confirm('整組重拍？開始拍攝後會清除目前所有照片、貼圖與塗鴉。')) backToBooth();
+    });
+    const picker = document.getElementById('shotPicker');
+    document.getElementById('pickShot').onclick = () => {
+      if (state.isPrinting) return showToast('請等拍貼印好再選擇');
+      closeSlotActionMenu();
+      const choices = document.getElementById('shotChoices');
+      choices.replaceChildren();
+      const lay = getLayout();
+      state.photos.slice(0, lay.slots).forEach((photo,i) => {
+        if (!photo) return;
+        const button = document.createElement('button');
+        const tile = document.createElement('canvas');
+        tile.width = 240;
+        tile.height = Math.round(240 * lay.cellH / lay.cellW);
+        drawCell(tile.getContext('2d'),photo,0,0,tile.width,tile.height,i,getPaper(),getFilter());
+        button.append(tile, '重拍第 ' + (i+1) + ' 張');
+        button.onclick = () => { picker.close(); startSingleSlotRetake(i); };
+        choices.append(button);
+      });
+      picker.showModal();
+    };
     document.getElementById('btnReplayPrint').addEventListener('click', () => { playClick(); triggerPrinterAnimation(); });
   }
 
@@ -5945,13 +5991,14 @@
 
   function updateRetakeHudUI() {
     const isRetaking = state.retakeSlotIdx !== null;
+    document.getElementById('layoutRocker').inert = isRetaking;
     if (vfRetakePill) vfRetakePill.classList.toggle('show', isRetaking);
     if (viewfinderEl) viewfinderEl.classList.toggle('retake-mode', isRetaking);
     if (btnCancelRetake) btnCancelRetake.disabled = !!state.isShooting;
 
     if (isRetaking) {
       const slotNum = `0${state.retakeSlotIdx + 1}`;
-      if (vfRetakeText) vfRetakeText.textContent = `補拍 ${slotNum}`;
+      if (vfRetakeText) vfRetakeText.textContent = `重拍第 ${slotNum} 張`;
       if (!state.isShooting) {
         vfCounter.textContent = `補拍 ${slotNum}`;
         shutterCaption.textContent = state.stream ? `RETAKE ${slotNum}` : 'START';
@@ -6058,7 +6105,13 @@
       await startCamera();
       updateRetakeHudUI();
     }
-    showToast(`準備單張補拍第 0${slotIdx + 1} 格`);
+    if (state.retakeSlotIdx !== slotIdx) return;
+    if (!state.stream) {
+      cancelSingleRetake(true);
+      showToast('無法啟動相機，已保留原照片。請檢查相機權限。');
+      return;
+    }
+    showToast('按快門重拍第 ' + (slotIdx + 1) + ' 張');
   }
 
   function loadAndCropUploadedPhoto(file) {
@@ -6929,8 +6982,6 @@
   let mod3ActivePointerId = null;
   let mod3SelectedStampId = null;
   let mod3DraggingStampId = null;
-  let mod3DragOffsetX = 0;
-  let mod3DragOffsetY = 0;
   let mod3StampInteractionUntil = 0;
   let mod3RenderRaf = 0;
   let mod3StampSeq = 1;
@@ -6974,7 +7025,9 @@
     };
   }
 
-  function hitTestStamp(x, y) {
+  function hitTestStamp(x, y, touch = false) {
+    const radius = touch ? 24 * canvas.width / canvas.getBoundingClientRect().width : 0;
+    let near = null, nearest = Infinity;
     ensureMod3State();
     const w = canvas.width;
     const h = canvas.height;
@@ -6996,8 +7049,13 @@
       if (Math.abs(lx) <= bw * 0.56 && Math.abs(ly) <= bh * 0.56) {
         return { stamp: st, index: i, cx, cy };
       }
+      const distance = Math.hypot(dx,dy);
+      if (distance <= radius && distance < nearest) {
+        near = { stamp: st, index: i, cx, cy };
+        nearest = distance;
+      }
     }
-    return null;
+    return near;
   }
 
   /* -------------------------------------------------------------------------
@@ -7146,7 +7204,7 @@
     const stampTip = document.getElementById('stampCountTip');
     if (stampTip) {
       stampTip.textContent = stampCount > 0
-        ? `已貼 ${stampCount} 張貼圖・在相紙上拖曳可調位`
+        ? `已貼 ${stampCount} 張貼圖・單指移動・雙指縮放與旋轉`
         : '尚未貼上貼圖';
     }
 
@@ -7303,7 +7361,7 @@
     setDrawerOpen(false);
     syncMod3UI();
     renderCanvas();
-    showToast(`已貼上「${def.name}」，可拖曳移動或縮放旋轉`);
+    showToast('單指移動・雙指縮放與旋轉');
   }
 
   function clearAllStamps() {
@@ -7390,6 +7448,27 @@
   }
 
   function bindMod3CanvasPointers() {
+    const fingers = new Map();
+    let base;
+    function geometry() {
+      const [a,b=a] = fingers.values();
+      return {x:(a.x+b.x)/2, y:(a.y+b.y)/2,
+        distance:Math.hypot(b.x-a.x,b.y-a.y), angle:Math.atan2(b.y-a.y,b.x-a.x)};
+    }
+    function anchor(st) {
+      base = {...geometry(), cx:st.nx*canvas.width, cy:st.ny*canvas.height,
+        scale:st.scale || 1, rot:st.rot || 0};
+    }
+    function finishDrag() {
+      fingers.clear();
+      mod3DraggingStampId = null;
+      mod3ActivePointerId = null;
+      mod3StampInteractionUntil = Date.now()+320;
+      canvas.classList.remove('stamp-dragging');
+      syncMod3UI();
+      scheduleMod3Render();
+    }
+    window.addEventListener('blur', () => { if (fingers.size) finishDrag(); });
     // 使用 capture 階段優先攔截手繪與印章命中，避免與模組 2 單張重拍選單衝突
     canvas.addEventListener('pointerdown', e => {
       if (state.stage !== 'print' || state.isPrinting) return;
@@ -7427,7 +7506,18 @@
       }
 
       // 模式 B：非手繪模式下命中已蓋上的印章 → 選取並開始拖曳
-      const hit = hitTestStamp(pt.x, pt.y);
+      if (mod3DraggingStampId !== null) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const st = state.stamps.find(s => s.id === mod3DraggingStampId);
+        if (st && fingers.size === 1 && e.pointerType === 'touch') {
+          fingers.set(e.pointerId, pt);
+          canvas.setPointerCapture(e.pointerId);
+          anchor(st);
+        }
+        return;
+      }
+      const hit = hitTestStamp(pt.x, pt.y, e.pointerType === 'touch');
       if (hit) {
         e.preventDefault();
         e.stopPropagation();
@@ -7440,12 +7530,14 @@
         mod3SelectedStampId = hit.stamp.id;
         mod3DraggingStampId = hit.stamp.id;
         mod3ActivePointerId = e.pointerId;
-        mod3DragOffsetX = pt.x - hit.cx;
-        mod3DragOffsetY = pt.y - hit.cy;
+        fingers.clear();
+        closeSlotActionMenu();
         mod3StampInteractionUntil = Date.now() + 450;
         canvas.classList.add('stamp-dragging');
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         syncMod3UI();
+        fingers.set(e.pointerId, clientToCanvasPoint(e.clientX,e.clientY));
+        anchor(hit.stamp);
         scheduleMod3Render();
         return;
       }
@@ -7483,14 +7575,20 @@
       }
 
       // 正在拖曳印章
-      if (mod3DraggingStampId !== null && e.pointerId === mod3ActivePointerId) {
+      if (mod3DraggingStampId !== null && fingers.has(e.pointerId)) {
         e.preventDefault();
         const pt = clientToCanvasPoint(e.clientX, e.clientY);
         if (!pt) return;
         const st = state.stamps.find(s => s.id === mod3DraggingStampId);
         if (!st) return;
-        const nextX = pt.x - mod3DragOffsetX;
-        const nextY = pt.y - mod3DragOffsetY;
+        fingers.set(e.pointerId,pt);
+        const g = geometry();
+        if (fingers.size === 2 && base.distance > 1 && g.distance > 1) {
+          st.scale = Math.max(.4, Math.min(2.4, base.scale*g.distance/base.distance));
+          st.rot = base.rot + g.angle - base.angle;
+        }
+        const nextX = base.cx + g.x - base.x;
+        const nextY = base.cy + g.y - base.y;
         st.nx = Math.max(0.06, Math.min(0.94, nextX / canvas.width));
         st.ny = Math.max(0.04, Math.min(0.96, nextY / canvas.height));
         mod3StampInteractionUntil = Date.now() + 350;
@@ -7515,18 +7613,17 @@
         syncMod3UI();
         renderCanvas();
       }
-      if (mod3DraggingStampId !== null && (e.pointerId === undefined || e.pointerId === mod3ActivePointerId)) {
-        mod3DraggingStampId = null;
-        mod3ActivePointerId = null;
-        mod3StampInteractionUntil = Date.now() + 320;
-        canvas.classList.remove('stamp-dragging');
-        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-        renderCanvas();
-      }
+      if (!fingers.delete(e.pointerId) || mod3DraggingStampId === null) return;
+      const st = state.stamps.find(s => s.id === mod3DraggingStampId);
+      if (st && fingers.size) {
+        mod3ActivePointerId = fingers.keys().next().value;
+        anchor(st);
+      } else finishDrag();
     };
 
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('lostpointercapture', endPointer);
   }
 
   /* -------------------------------------------------------------------------
