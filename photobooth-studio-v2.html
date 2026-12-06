@@ -922,51 +922,6 @@
   }
 
   /* 8 Luxury Theme Frames Grid */
-  .theme-frame-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-  }
-  .theme-frame-btn {
-    border: 1.5px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
-    border-radius: 10px;
-    padding: 5px 5px 6px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    box-shadow: 0 1px 2px rgba(58, 51, 44, 0.08);
-    transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
-  }
-  .theme-frame-btn:hover { border-color: var(--brass); }
-  .theme-frame-btn:active { transform: scale(0.97); }
-  .theme-frame-btn.active {
-    border-color: var(--brass-dk);
-    background: #F4ECE0;
-    color: var(--ink);
-    box-shadow: 0 2px 8px rgba(176, 124, 46, 0.2), inset 0 1px 0 #ffffff;
-  }
-  .theme-frame-thumb {
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    display: block;
-    border-radius: 5px;
-    box-shadow: 0 1px 4px rgba(32, 29, 26, 0.16);
-    pointer-events: none;
-  }
-  .theme-frame-name {
-    font-family: var(--sans);
-    font-size: 10px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-
   .stamp-row { display: flex; gap: 7px; align-items: center; }
   .stamp-input {
     flex: 1;
@@ -2772,19 +2727,72 @@
 #resultDock {padding-bottom:max(10px,env(safe-area-inset-bottom))}
 }
 </style>
+<style>
+.studio-panel {width:min(94vw,460px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #d5c7b3;border-radius:20px;background:#fcf9f3;color:#372e25;padding:18px;font:14px var(--sans)}
+.studio-panel::backdrop {background:#241a1380}
+.studio-panel h2 {margin:0;font:700 20px var(--serif)}
+.studio-panel header,.panel-line {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.studio-panel button,.studio-panel select,#openFrame {min-height:46px;border:1px solid #d6c8b5;border-radius:12px;padding:8px 12px;color:inherit;background:#fffdf9;font:600 14px var(--sans);cursor:pointer}
+.studio-panel select {min-width:0;flex:1}
+.studio-panel .primary,#openFrame {background:#29241e;color:#fffaf1;width:100%}
+.studio-panel small {display:block;color:#756654;line-height:1.65;margin:10px 0}
+#paperSwatches {margin:12px 3px;grid-template-columns:repeat(7,1fr)}
+#paperSwatches button {padding:0;min-height:0;border-radius:10px}
+#tint {width:64px;height:44px;border:none;background:none}
+#captionSize {flex:1;min-width:60px;accent-color:#a4773c}
+#historyList section {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#historyList button {padding:5px;font-size:12px}
+#historyList img {display:block;width:100%;height:142px;object-fit:contain;margin-bottom:5px}
+#savedImage {display:block;width:100%;height:56dvh;object-fit:contain;margin:10px auto}
+#historyList h3 {font:600 14px var(--sans);margin:16px 0 8px}
+#openHistory {min-height:42px;white-space:nowrap}
+#boothFilterRow .film-key {min-height:46px;padding:8px 2px;justify-content:center}
+#resultDock {grid-template-columns:auto 1fr auto auto;gap:6px}
+#resultDock button {padding-inline:8px;white-space:nowrap;min-width:0}
+#btnToggleDate {display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px}
+#btnToggleDate.active .off-mark {display:none}
+@media(min-width:900px){#resultDock {grid-template-columns:1fr auto auto}}
+@media(max-width:899px){.fascia-left .booth-plate,.fascia-left .screw {display:none!important}
+.fascia-left {gap:4px}.fascia-bar {gap:4px}#openHistory {padding:0 8px;font-size:12px}
+#resultDock button {font-size:13px}#resultDock {padding-inline:8px}
+.fascia {padding:6px 6px 4px}
+.fascia-bar {padding:5px;justify-content:space-between}
+#boothLed {display:none}
+#boothHeaderControls,#printHeaderControls {gap:4px}
+#boothHeaderControls .mode-btn {padding:8px 6px;font-size:12px}
+#boothHeaderControls .mini-key {padding-inline:7px}
+.stage-print .mini-key,#openHistory {padding-inline:6px;letter-spacing:0}
+}
+@media(max-width:365px){
+#btnReplayPrint {font-size:0}
+#btnReplayPrint::before {content:'↻';font-size:20px}
+#boothHeaderControls .mode-btn {padding-inline:4px}
+}
+</style>
 </head>
 <body>
 
 <div class="machine-wrap">
   <div class="cabinet" id="cabinetEl">
     <!-- Vintage Cream Hardware Top Bar -->
+    <dialog class="studio-panel" id="album" aria-label="我的拍貼">
+      <header><h2>我的拍貼</h2><button id="albumClose">關閉</button></header>
+      <div id="albumIndex">
+        <small>依儲存日期排列。僅保存在這台裝置的此瀏覽器與網址，不會自動下載。無痕視窗關閉或清除網站資料後可能遺失，重要照片請另行下載。</small>
+        <div id="historyList"></div>
+      </div>
+      <div id="albumDetail" hidden>
+        <img id="savedImage" alt="已儲存的拍貼">
+        <div class="panel-line"><button id="albumBack">返回</button><button id="albumDownload">下載 PNG</button><button id="albumDelete">刪除</button></div>
+      </div>
+    </dialog>
     <header class="fascia">
       <div class="fascia-bar">
         <div class="fascia-left">
           <button class="mini-key" id="btnBackBooth" type="button" style="display:none;font-family:var(--sans);">整組重拍</button>
           <span class="screw" id="headerScrew"></span>
           <span class="led" id="boothLed"></span>
-          <span class="booth-plate">ZN STUDIO</span>
+          <span class="booth-plate">ZN STUDIO</span><button type="button" class="mini-key" id="openHistory">我的拍貼</button>
         </div>
 
         <div class="fascia-controls" id="boothHeaderControls">
@@ -2804,7 +2812,7 @@
 
         <div class="fascia-controls" id="printHeaderControls" style="display:none;">
           <button class="mini-key" id="pickShot" type="button">單張重拍</button>
-          <button class="mini-key" id="btnReplayPrint" type="button" style="font-family:var(--sans);">重播吐紙</button>
+          <button class="mini-key" id="btnReplayPrint" aria-label="重播吐紙" type="button" style="font-family:var(--sans);">重播吐紙</button>
         </div>
       </div>
     </header>
@@ -2869,7 +2877,7 @@
       <div class="filmstrip" id="filmstrip" role="group" aria-label="已拍縮圖，點選可重拍該格"></div>
       <div class="booth-lower">
         <div class="capture-options" id="captureOptions">
-          <button class="mini-key active" id="btnMirror" type="button" aria-pressed="true">鏡像 開</button>
+          <button class="mini-key active" id="btnMirror" type="button" aria-pressed="true">鏡像 ↔</button>
           <button class="mini-key" id="btnFlashTone" type="button" title="切換螢幕柔光補光色溫" disabled>暖柔光</button>
         </div>
         <!-- 6 Curated Film Looks -->
@@ -2918,10 +2926,19 @@
 
       <div class="result-dock" id="resultDock">
         <button class="btn-dock-sec" id="btnOpenEdit" type="button">編輯</button>
-        <button class="btn-save-main" id="btnSavePhoto" type="button">儲存拍貼相片</button>
+        <button class="btn-save-main" id="keepPhoto" type="button">存入紀錄</button>
+        <button class="btn-dock-sec" id="btnSavePhoto" type="button">下載</button>
         <button class="btn-dock-sec" id="btnSaveVideo" type="button">MP4</button>
       </div>
 
+      <dialog class="studio-panel" id="framePanel" aria-label="相框設定">
+        <header><h2>相紙與主題</h2><button id="cancelFrame">取消</button></header>
+        <div class="panel-line"><select id="frameChoice" aria-label="主題"></select><button id="shuffleFrame">⤨ 隨機主題</button></div>
+        <div id="paperSwatches" class="paper-grid"></div>
+        <div class="panel-line"><label for="tint">自訂底色</label><input type="color" id="tint"><output id="hex"></output><button id="resetTint">原配色</button></div>
+        <small>換主題會保留自選底色。選「純色相紙」可移除花紋。</small>
+        <button id="applyFrame" class="primary">套用相框</button>
+      </dialog>
       <dialog id="shotPicker" aria-labelledby="shotTitle">
         <h3 id="shotTitle">選一張重拍</h3>
         <div id="shotChoices"></div>
@@ -2977,19 +2994,11 @@
         <div class="drawer-tab-panel active" id="drawerTabPaper" role="tabpanel">
           <div class="drawer-sec">
             <div class="drawer-label-row">
-              <div class="drawer-label">純色相紙（點擊色塊）</div>
-              <span class="drawer-active-name" id="activePaperName">奶油微黃</span>
+              <div class="drawer-label">相紙與主題</div>
+              <span class="drawer-active-name" id="activePaperName"></span>
             </div>
-            <div class="paper-grid" id="paperSwatches"></div>
+            <button id="openFrame" type="button">選底色 ＋ 挑主題</button>
           </div>
-
-          <div class="drawer-sec">
-            <div class="drawer-label-row">
-              <div class="drawer-label">質感主題相框（聖誕限定 &amp; 精品店款）</div>
-            </div>
-            <div class="theme-frame-grid" id="themeFrameGrid"></div>
-          </div>
-
           <div class="drawer-sec">
             <div class="drawer-label">底片調色</div>
             <div class="film-grid" id="resultFilterRow"></div>
@@ -2999,8 +3008,9 @@
             <div class="drawer-label">底部印字與字體</div>
             <div class="stamp-row">
               <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="想到就來拍一下" placeholder="輸入底部文字">
-              <button class="date-toggle active" id="btnToggleDate" type="button">日期 開</button>
+              <button class="date-toggle active" id="btnToggleDate" type="button" aria-pressed="true" aria-label="顯示日期" title="顯示日期">DAT<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off-mark" d="M3 3L21 21"/></svg></button>
             </div>
+            <label class="panel-line" style="margin-top:12px">字幕大小 <input type="range" min="60" max="150" step="5" value="100" id="captionSize"><output id="sizeLabel">100%</output></label>
             <div class="font-seg" id="fontSeg">
               <button class="font-opt active" data-font="serif" type="button" style="font-family:var(--serif);">文青明體</button>
               <button class="font-opt" data-font="hand" type="button" style="font-family:var(--hand);">日系手寫</button>
@@ -3095,7 +3105,7 @@
   'use strict';
 
   /* =========================================================================
-     1. 6 CURATED FILM FILTERS, 14 SOLID PAPERS & 8 LUXURY THEME FRAMES
+     1. 6 CURATED FILM FILTERS, 14 PAPER PRESETS & 16 THEME FRAMES
      ========================================================================= */
   const FILTERS = [
     { id: 'natural',        name: '自然原色', css: 'brightness(1.03) contrast(1.03) saturate(0.98)', softLight: null, screenGlow: 0, grain: 0.03, vignette: 0.06 },
@@ -3107,7 +3117,7 @@
   ];
 
   const PAPERS = [
-    // 14 款純色質感相紙（僅色塊點選）
+    // 14 款純色質感相紙預設色
     { id: 'white',      name: '純白相紙', code: 'PAPER 01', bg: '#faf9f6', ink: '#1a1816', sub: '#7a746c', chip: '#faf9f6', deco: 'clean', dark: false, isTheme: false },
     { id: 'cream',      name: '奶油微黃', code: 'PAPER 02', bg: '#f2eadc', ink: '#2c251d', sub: '#877a6b', chip: '#f2eadc', deco: 'paper', dark: false, isTheme: false },
     { id: 'linen',      name: '燕麥亞麻', code: 'PAPER 03', bg: '#e6ddd0', ink: '#2f2923', sub: '#7c7267', chip: '#e6ddd0', deco: 'linen', dark: false, isTheme: false },
@@ -3133,6 +3143,14 @@
     { id: 'midnight-chrome', name: '午夜銀箔', code: 'CHROME',   bg: '#15181C', ink: '#E8EDF5', sub: '#8E97A6', chip: '#15181C', deco: 'midnight-chrome', dark: true,  isTheme: true }
   ];
 
+  // Repeating edge ornaments stay outside the photo and caption areas.
+  [
+    ['聖誕燈串','#173e35','●','lights'], ['雪花星夜','#243554','❄','snow'],
+    ['冬日糖杖','#fff1e6','╱','candy'], ['櫻花手帳','#f9dedf','✿','blossom'],
+    ['月相日記','#292642','☾','moon'], ['海岸浪花','#d6efed','∿','wave'],
+    ['棋盤派對','#eadffd','▪','checks'], ['莓果愛心','#7a2440','♥','hearts']
+  ].forEach(([name,bg,mark,id],i) => PAPERS.push({id,name,bg,mark,code:'ART 0'+(i+1),deco:'pattern',isTheme:true}));
+
   const LAYOUTS = [
     { id: '1x4', name: '四格', cols: 1, rows: 4, slots: 4, cellW: 920, cellH: 690, padX: 88, padTop: 88, padBottom: 210, gap: 26 },
     { id: '2x2', name: '2×2', cols: 2, rows: 2, slots: 4, cellW: 640, cellH: 740, padX: 84, padTop: 88, padBottom: 205, gap: 24 },
@@ -3149,7 +3167,7 @@
     paperId: 'cream',
     caption: '想到就來拍一下',
     captionFont: 'serif',
-    showDate: true,
+    showDate: true, captionScale: 1, tint: null,
     flashOn: false,
     timerSec: 3,
     sessionInProgress: false,
@@ -3231,7 +3249,7 @@
   const drawerBackdrop = document.getElementById('drawerBackdrop');
   const editDrawer = document.getElementById('editDrawer');
   const paperSwatches = document.getElementById('paperSwatches');
-  const themeFrameGrid = document.getElementById('themeFrameGrid');
+  const frameChoice = document.getElementById('frameChoice');
   const activePaperName = document.getElementById('activePaperName');
   const inputCaption = document.getElementById('inputCaption');
   const btnToggleDate = document.getElementById('btnToggleDate');
@@ -3248,7 +3266,15 @@
 
   const getLayout = () => LAYOUTS.find(l => l.id === state.layoutId) || LAYOUTS[0];
   const getFilter = () => FILTERS.find(f => f.id === state.filterId) || FILTERS[0];
-  const getPaper = () => PAPERS.find(p => p.id === state.paperId) || PAPERS[0];
+  function getPaper() {
+    const p = PAPERS.find(p => p.id === state.paperId) || PAPERS[0];
+    if (!state.tint && !p.mark) return p;
+    const bg = state.tint || p.bg;
+    const [r,g,b] = bg.slice(1).match(/../g).map(v=>parseInt(v,16)/255)
+      .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const dark = .2126*r+.7152*g+.0722*b < .2;
+    return {...p,bg,dark,ink:dark?'#fffaf0':'#171411',sub:dark?'#fff5df':'#28231f'};
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -3267,7 +3293,11 @@
     document.documentElement.style.setProperty('--cell-ratio', `${lay.cellW} / ${lay.cellH}`);
     if (state.stage !== 'booth') return;
 
-    const stageW = Math.max(200, monitorStage.clientWidth - 24);
+    const css = getComputedStyle(monitorStage);
+    const bezel = getComputedStyle(monitorBezel);
+    const inset = 2 * (parseFloat(bezel.paddingLeft) + parseFloat(bezel.borderLeftWidth));
+    const stageW = monitorStage.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    if (stageW <= inset) return;
     const machine = cabinetEl.parentElement;
     const frameStyle = getComputedStyle(machine);
     const hints = document.getElementById('kbdHintBar');
@@ -3276,15 +3306,10 @@
       + filmstrip.offsetHeight + (hints.offsetHeight ? hints.offsetHeight + 10 : 0);
     const maxH = wideBooth.matches ? Math.max(80, monitorStage.clientHeight - 36)
       : Math.max(176, machine.clientHeight - reservedHeight - 42);
-    let w = stageW - 12;
-    let h = w / ratio;
-    if (h > maxH) {
-      h = maxH;
-      w = h * ratio;
-    }
-    monitorBezel.style.width = `${Math.floor(w + 12)}px`;
+    const w = Math.min(stageW - inset, maxH * ratio);
+    monitorBezel.style.width = (w + inset) + 'px';
     viewfinderEl.style.width = '100%';
-    viewfinderEl.style.height = `${Math.floor(h)}px`;
+    viewfinderEl.style.height = 'auto';
   }
 
   /* =========================================================================
@@ -3625,12 +3650,40 @@
 
   function drawThemeFrameBackground(targetCtx, w, h, lay, paper) {
     const deco = paper.deco;
+    if (paper.mark) {
+      const c = targetCtx;
+      c.save();
+      c.fillStyle = paper.bg;
+      c.fillRect(0,0,w,h);
+      c.strokeStyle = paper.ink;
+      c.globalAlpha = .65;
+      c.lineWidth = 2;
+      c.strokeRect(56,56,w-112,h-112);
+      c.textAlign='center'; c.textBaseline='middle';
+      c.font='bold 32px "Segoe UI Symbol",sans-serif';
+      const edge = length => {
+        const n = Math.round((length-64)/66);
+        for(let i=0;i<n;i++){
+          const x = 32+i*(length-64)/n;
+          c.fillStyle = paper.ink;
+          if(paper.id==='lights') c.fillStyle=['#fcbd4e','#ec6960','#6fcbb4','#f4e6b9'][i%4];
+          if(paper.id==='candy') c.fillStyle=i%2?'#ca3840':'#32816a';
+          if(paper.id==='checks') {
+            for(let k=0;k<2;k++) c.fillRect(x+(k%2)*14,18+(k%2)*14,14,14);
+          } else c.fillText(paper.mark,x,32);
+        }
+        c.translate(length,0); c.rotate(Math.PI/2);
+      };
+      [w,h,w,h].forEach(edge);
+      c.restore();
+      return;
+    }
     if (deco === 'xmas-pine') {
       const bgGrad = targetCtx.createLinearGradient(0, 0, 0, h);
       bgGrad.addColorStop(0, '#182D24');
       bgGrad.addColorStop(0.55, '#12221B');
       bgGrad.addColorStop(1, '#0D1914');
-      targetCtx.fillStyle = bgGrad;
+      targetCtx.fillStyle = state.tint || bgGrad;
       targetCtx.fillRect(0, 0, w, h);
 
       targetCtx.save();
@@ -3658,7 +3711,7 @@
       drawPineBranchAccent(targetCtx, w - m2 - 10, h - m2 - 12, 96, Math.PI + 0.22, 'rgba(232, 200, 128, 0.52)', 1.5);
 
       // 頂部精品襯線文字
-      targetCtx.fillStyle = '#E8CB85';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#E8CB85';
       targetCtx.font = '600 21px "Cormorant Garamond", Georgia, serif';
       targetCtx.textAlign = 'center';
       targetCtx.fillText('JOYEUX NOËL  ·  2026', w / 2, Math.max(58, lay.padTop * 0.62));
@@ -3670,7 +3723,7 @@
       vGrad.addColorStop(0, '#54171F');
       vGrad.addColorStop(0.55, '#3A0E14');
       vGrad.addColorStop(1, '#25070B');
-      targetCtx.fillStyle = vGrad;
+      targetCtx.fillStyle = state.tint || vGrad;
       targetCtx.fillRect(0, 0, w, h);
 
       targetCtx.save();
@@ -3704,7 +3757,7 @@
       targetCtx.lineWidth = 1;
       targetCtx.strokeRect(34, 34, w - 68, h - 68);
 
-      targetCtx.fillStyle = '#F0D7A7';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#F0D7A7';
       targetCtx.font = '600 20px "Cormorant Garamond", Georgia, serif';
       targetCtx.textAlign = 'center';
       targetCtx.fillText('MERRY & BRIGHT  ·  WINTER', w / 2, Math.max(58, lay.padTop * 0.62));
@@ -3715,7 +3768,7 @@
       const sGrad = targetCtx.createLinearGradient(0, 0, 0, h);
       sGrad.addColorStop(0, '#F7F4EE');
       sGrad.addColorStop(1, '#EAE3D8');
-      targetCtx.fillStyle = sGrad;
+      targetCtx.fillStyle = state.tint || sGrad;
       targetCtx.fillRect(0, 0, w, h);
 
       targetCtx.save();
@@ -3736,7 +3789,7 @@
       drawDelicateSnowflake(targetCtx, 82, h - 66, 19, 'rgba(176, 157, 130, 0.72)', 1.5);
       drawDelicateSnowflake(targetCtx, w - 82, h - 66, 19, 'rgba(176, 157, 130, 0.72)', 1.5);
 
-      targetCtx.fillStyle = '#756654';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#756654';
       targetCtx.font = '600 19px "Cormorant Garamond", Georgia, serif';
       targetCtx.textAlign = 'center';
       targetCtx.fillText('SILENT NIGHT  ·  DEC. 2026', w / 2, Math.max(58, lay.padTop * 0.62));
@@ -3746,7 +3799,7 @@
     if (deco === 'film') {
       targetCtx.fillStyle = paper.bg;
       targetCtx.fillRect(0, 0, w, h);
-      targetCtx.fillStyle = '#ece6db';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#ece6db';
       for (let y = 44; y < h - 44; y += 84) {
         drawRoundedRect(targetCtx, 24, y, 28, 42, 6); targetCtx.fill();
         drawRoundedRect(targetCtx, w - 52, y, 28, 42, 6); targetCtx.fill();
@@ -3759,20 +3812,20 @@
     }
 
     if (deco === 'editorial-mag') {
-      targetCtx.fillStyle = '#F7F5F0';
+      targetCtx.fillStyle = state.tint || '#F7F5F0';
       targetCtx.fillRect(0, 0, w, h);
       targetCtx.strokeStyle = '#1B1917';
       targetCtx.lineWidth = 3;
       targetCtx.strokeRect(24, 24, w - 48, h - 48);
 
       const headerY = Math.max(58, lay.padTop * 0.64);
-      targetCtx.fillStyle = '#1B1917';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#1B1917';
       targetCtx.font = '700 25px "Cormorant Garamond", Georgia, serif';
       targetCtx.textAlign = 'center';
       targetCtx.fillText('ZN EDITION', w / 2, headerY);
 
       targetCtx.font = '700 14px "JetBrains Mono", monospace';
-      targetCtx.fillStyle = '#5F5A52';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#5F5A52';
       targetCtx.textAlign = 'left';
       targetCtx.fillText('NO. 12', 46, headerY - 2);
       targetCtx.textAlign = 'right';
@@ -3784,7 +3837,7 @@
       const rGrad = targetCtx.createLinearGradient(0, 0, 0, h);
       rGrad.addColorStop(0, '#EAEEF3');
       rGrad.addColorStop(1, '#D8DFE7');
-      targetCtx.fillStyle = rGrad;
+      targetCtx.fillStyle = state.tint || rGrad;
       targetCtx.fillRect(0, 0, w, h);
 
       targetCtx.strokeStyle = '#929EAD';
@@ -3817,7 +3870,7 @@
     }
 
     if (deco === 'museum-ticket') {
-      targetCtx.fillStyle = '#EFE7D8';
+      targetCtx.fillStyle = state.tint || '#EFE7D8';
       targetCtx.fillRect(0, 0, w, h);
       targetCtx.save();
       targetCtx.globalAlpha = 0.06;
@@ -3835,7 +3888,7 @@
       targetCtx.strokeRect(36, 36, w - 72, h - 72);
       targetCtx.restore();
 
-      targetCtx.fillStyle = '#4B3E31';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#4B3E31';
       targetCtx.font = '700 17px "JetBrains Mono", monospace';
       targetCtx.textAlign = 'center';
       targetCtx.fillText('ADMIT ONE  ·  PHOTO ARCHIVE', w / 2, Math.max(58, lay.padTop * 0.62));
@@ -3847,7 +3900,7 @@
       mGrad.addColorStop(0, '#121519');
       mGrad.addColorStop(0.5, '#1B2027');
       mGrad.addColorStop(1, '#101216');
-      targetCtx.fillStyle = mGrad;
+      targetCtx.fillStyle = state.tint || mGrad;
       targetCtx.fillRect(0, 0, w, h);
 
       const silver = targetCtx.createLinearGradient(0, 0, w, h);
@@ -3871,7 +3924,7 @@
         targetCtx.stroke();
       });
 
-      targetCtx.fillStyle = '#DCE3EE';
+      targetCtx.fillStyle = state.tint ? paper.ink : '#DCE3EE';
       targetCtx.font = '700 16px "JetBrains Mono", monospace';
       targetCtx.textAlign = 'center';
       targetCtx.fillText('ZN STUDIO // SILVER EDITION', w / 2, Math.max(56, lay.padTop * 0.60));
@@ -4013,12 +4066,18 @@
       const chars = Array.from(text);
       const widths = chars.map(ch => c.measureText(ch).width);
       const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+      c.save();
+      const factor = Math.min(y === centerY ? state.captionScale : 1, (w - 2*lay.padX) / totalW);
+      c.translate(cx,y);
+      c.scale(factor,factor);
+      c.translate(-cx,-y);
       let x = cx - totalW / 2;
       c.textAlign = 'left';
       for (let i = 0; i < chars.length; i++) {
         c.fillText(chars[i], x, y);
         x += widths[i] + tracking;
       }
+      c.restore();
     }
 
     targetCtx.fillStyle = paper.ink;
@@ -4036,7 +4095,7 @@
     if (state.showDate) {
       targetCtx.fillStyle = paper.sub;
       targetCtx.font = '500 20px "JetBrains Mono", "Consolas", monospace';
-      drawTrackedText(targetCtx, getTodayStamp(), w / 2, centerY + 50, 4);
+      drawTrackedText(targetCtx, getTodayStamp(), w / 2, centerY + 58, 4);
     }
 
     if (typeof drawOverlayDecorations === 'function') {
@@ -4126,7 +4185,7 @@
     state.mirrored = state.mirrorPreference ?? defaultMirror;
     video.classList.toggle('mirrored', state.mirrored);
     bridgeCamImg.classList.toggle('mirrored', state.mirrored);
-    btnMirror.textContent = state.mirrored ? '鏡像 開' : '鏡像 關';
+    btnMirror.textContent = state.mirrored ? '鏡像 ↔' : '鏡像 ⇥';
     btnMirror.classList.toggle('active', state.mirrored);
     btnMirror.setAttribute('aria-pressed', String(state.mirrored));
   }
@@ -4987,6 +5046,120 @@
     }
   }
 
+  function bindHistory() {
+    const el = id=>document.getElementById(id);
+    const album=el('album'), list=el('historyList'), keep=el('keepPhoto');
+    const urls=new Set();
+    let selected=null, generation=0;
+    function url(blob){
+      const src=URL.createObjectURL(blob);
+      urls.add(src); return src;
+    }
+    function cleanup(){
+      generation++;
+      selected=null;
+      el('savedImage').removeAttribute('src');
+      list.replaceChildren();
+      urls.forEach(src=>URL.revokeObjectURL(src)); urls.clear();
+    }
+    // Separate thumbnail records keep full-resolution files out of the list query.
+    async function store(action,key,value) {
+      const db=await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('zn-studio-v2-album',1);
+        req.onupgradeneeded=()=>{
+          req.result.createObjectStore('index',{keyPath:'id',autoIncrement:true});
+          req.result.createObjectStore('images');
+        };
+        req.onerror=()=>reject(req.error);
+        req.onsuccess=()=>resolve(req.result);
+      });
+      try {
+        return await new Promise((resolve,reject)=>{
+          const write=action==='add'||action==='delete';
+          const tx=db.transaction(['index','images'],write?'readwrite':'readonly');
+          const index=tx.objectStore('index'), images=tx.objectStore('images');
+          let req;
+          tx.oncomplete=()=>resolve(req?.result);
+          tx.onabort=()=>reject(tx.error);
+          if(action==='add'){
+            req=index.add(key);
+            req.onsuccess=()=>images.add(value,req.result);
+          } else if(action==='delete'){
+            index.delete(key);images.delete(key);
+          } else req=action==='list'?index.getAll():images.get(key);
+        });
+      } finally { db.close(); }
+    }
+    const encode=(c,type)=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('encode')),type,.84));
+    keep.onclick=async()=>{
+      if(state.isPrinting||keep.disabled)return;
+      keep.disabled=true;
+      try {
+        const full=document.createElement('canvas');
+        const {w,h}=getCanvasDims();
+        full.width=w;full.height=h;
+        renderStripToContext(full.getContext('2d'),1,state.photos);
+        const small=document.createElement('canvas');
+        small.height=360;small.width=Math.round(360*w/h);
+        small.getContext('2d').drawImage(full,0,0,small.width,360);
+        const [file,thumb]=await Promise.all([encode(full,'image/png'),encode(small,'image/jpeg')]);
+        await store('add',{time:Date.now(),thumb},file);
+        showToast('已存入「我的拍貼」');
+      } catch {showToast('無法存入紀錄，請檢查瀏覽器儲存權限或空間，或改用下載');}
+      finally {keep.disabled=false;}
+    };
+    async function showList(){
+      cleanup();
+      const token=generation;
+      el('albumIndex').hidden=false;el('albumDetail').hidden=true;
+      list.textContent='讀取中…';
+      try {
+        const items=await store('list');
+        if(token!==generation)return;
+        list.textContent=items.length?'':'還沒有拍貼。拍完後按「存入紀錄」，就能在這裡回看。';
+        let day,group;
+        for(const item of items.sort((a,b)=>b.time-a.time||b.id-a.id)){
+          const date=new Date(item.time), label=date.toLocaleDateString('zh-TW');
+          if(day!==label){
+            day=label;
+            const title=document.createElement('h3');
+            title.textContent=day;
+            group=document.createElement('section');list.append(title,group);
+          }
+          const btn=document.createElement('button'), image=new Image();
+          image.loading='lazy';image.src=url(item.thumb);image.alt='拍貼';
+          btn.append(image,date.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}));
+          btn.onclick=async()=>{
+            const current=++generation;
+            try{
+              const file=await store('get',item.id);
+              if(current!==generation)return;
+              if(!file)return showList();
+              selected={...item,file};
+              el('savedImage').src=url(file);
+              el('albumIndex').hidden=true;el('albumDetail').hidden=false;
+              album.scrollTop=0;
+            }catch{alert('讀取拍貼失敗，請重試。')}
+          };
+          group.append(btn);
+        }
+      }catch{if(token===generation)list.textContent='無法讀取紀錄，請檢查瀏覽器的網站儲存權限。'}
+    }
+    el('openHistory').onclick=()=>{
+      if(state.isShooting||state.isPrinting)return showToast('請等拍攝或列印完成');
+      album.showModal();showList();
+    };
+    el('albumClose').onclick=()=>album.close();
+    album.onclose=cleanup;
+    el('albumBack').onclick=showList;
+    el('albumDownload').onclick=()=>triggerBlobDownload(selected.file,'ZN_'+selected.time+'.png');
+    el('albumDelete').onclick=async()=>{
+      if(!selected||!confirm('刪除這張拍貼？刪除後無法復原。'))return;
+      try{await store('delete',selected.id);if(album.open)showList()}
+      catch{alert('刪除失敗，請再試一次。')}
+    };
+  }
+
   async function savePhoto() {
     playClick();
     renderCanvas();
@@ -5269,92 +5442,20 @@
   }
 
   function syncPaperUI() {
-    document.querySelectorAll('.color-swatch-btn, .theme-frame-btn').forEach(el => {
-      el.classList.toggle('active', el.dataset.paper === state.paperId);
-    });
     const activePaper = getPaper();
     paperCode.textContent = activePaper.code;
-    if (activePaperName) activePaperName.textContent = activePaper.name;
+    if (activePaperName) activePaperName.textContent = (activePaper.isTheme ? activePaper.name : '純色') + ' · ' + activePaper.bg.toUpperCase();
     if (state.stage === 'print') renderCanvas();
   }
 
-  function drawThemePreviewThumb(thumbCanvas, paper) {
-    const virtLay = { cols: 1, rows: 2, slots: 2, cellW: 920, cellH: 660, padX: 88, padTop: 94, padBottom: 170, gap: 28 };
-    const vw = virtLay.padX * 2 + virtLay.cellW;
-    const vh = virtLay.padTop + virtLay.padBottom + virtLay.rows * virtLay.cellH + virtLay.gap;
-    const cw = thumbCanvas.width;
-    const ch = thumbCanvas.height;
-    const sc = cw / vw;
-    const tc = thumbCanvas.getContext('2d');
-    tc.save();
-    tc.scale(sc, sc);
-    drawThemeFrameBackground(tc, vw, vh, virtLay, paper);
-
-    const cellRects = [];
-    for (let r = 0; r < 2; r++) {
-      const cx = virtLay.padX;
-      const cy = virtLay.padTop + r * (virtLay.cellH + virtLay.gap);
-      cellRects.push({ x: cx, y: cy, w: virtLay.cellW, h: virtLay.cellH, idx: r });
-      tc.fillStyle = paper.dark ? '#252320' : '#E2DDD5';
-      drawRoundedRect(tc, cx, cy, virtLay.cellW, virtLay.cellH, 10);
-      tc.fill();
-    }
-    drawThemeFrameOverlay(tc, vw, vh, virtLay, paper, cellRects);
-
-    tc.fillStyle = paper.ink;
-    tc.fillRect(vw / 2 - 140, vh - virtLay.padBottom * 0.56, 280, 14);
-    tc.fillStyle = paper.sub;
-    tc.fillRect(vw / 2 - 80, vh - virtLay.padBottom * 0.34, 160, 8);
-    tc.restore();
-  }
-
-  let defaultFilterSampleCanvas = null;
   let lastFilterThumbSrc = null;
-
-  function getDefaultFilterSampleCanvas() {
-    if (defaultFilterSampleCanvas) return defaultFilterSampleCanvas;
-    const c = document.createElement('canvas');
-    c.width = 120;
-    c.height = 74;
-    const g = c.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, 120, 74);
-    bg.addColorStop(0, '#9EC3DE');
-    bg.addColorStop(0.48, '#E6D6C3');
-    bg.addColorStop(1, '#5B4639');
-    g.fillStyle = bg;
-    g.fillRect(0, 0, 120, 74);
-
-    // 柔和人像暖膚圓光與奶油色襯衫構圖，方便直覺對比底片色溫
-    const sun = g.createRadialGradient(28, 18, 2, 28, 18, 42);
-    sun.addColorStop(0, 'rgba(255, 246, 224, 0.9)');
-    sun.addColorStop(1, 'rgba(255, 246, 224, 0)');
-    g.fillStyle = sun;
-    g.fillRect(0, 0, 120, 74);
-
-    g.fillStyle = '#E8BE9E';
-    g.beginPath();
-    g.arc(62, 33, 14, 0, Math.PI * 2);
-    g.fill();
-
-    g.fillStyle = '#F7F1E5';
-    g.beginPath();
-    g.ellipse(62, 66, 28, 20, 0, Math.PI, 0, false);
-    g.fill();
-
-    g.fillStyle = '#2B241E';
-    g.beginPath();
-    g.arc(62, 27, 13, Math.PI, 0, false);
-    g.fill();
-    defaultFilterSampleCanvas = c;
-    return c;
-  }
-
   function refreshFilterThumbnails(force = false) {
-    const sampleSrc = state.photos.find(Boolean) || getDefaultFilterSampleCanvas();
+    const sampleSrc = state.photos.find(Boolean);
+    if (!sampleSrc) { lastFilterThumbSrc = null; return; }
     if (!force && sampleSrc === lastFilterThumbSrc) return;
     lastFilterThumbSrc = sampleSrc;
     const neutralPaper = PAPERS[0];
-    document.querySelectorAll('.film-key').forEach(btn => {
+    document.querySelectorAll('#resultFilterRow .film-key').forEach(btn => {
       const f = FILTERS.find(item => item.id === btn.dataset.filter);
       const tc = btn.querySelector('.film-preview-canvas');
       if (!f || !tc) return;
@@ -5372,6 +5473,7 @@
         btn.className = 'film-key';
         btn.dataset.filter = f.id;
         btn.innerHTML = `<canvas class="film-preview-canvas" width="120" height="74" aria-hidden="true"></canvas><span class="film-key-label">${f.name}</span>`;
+        if (row === boothFilterRow) btn.querySelector('canvas').remove();
         btn.addEventListener('click', () => {
           playClick();
           state.filterId = f.id;
@@ -5382,51 +5484,51 @@
     });
     refreshFilterThumbnails(true);
 
-    PAPERS.filter(p => !p.isTheme).forEach(p => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'color-swatch-btn' + (p.dark ? ' is-dark' : '');
-      btn.dataset.paper = p.id;
-      btn.title = p.name;
-      btn.setAttribute('aria-label', p.name);
-      btn.style.background = p.chip;
-      btn.addEventListener('click', () => {
-        playClick();
-        state.paperId = p.id;
-        syncPaperUI();
-      });
-      paperSwatches.appendChild(btn);
-    });
-
-    if (themeFrameGrid) {
-      themeFrameGrid.innerHTML = '';
-      PAPERS.filter(p => p.isTheme).forEach(p => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'theme-frame-btn';
-        btn.dataset.paper = p.id;
-        btn.title = p.name;
-
-        const thumb = document.createElement('canvas');
-        thumb.className = 'theme-frame-thumb';
-        thumb.width = 140;
-        thumb.height = 210;
-        drawThemePreviewThumb(thumb, p);
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'theme-frame-name';
-        nameEl.textContent = p.name;
-
-        btn.appendChild(thumb);
-        btn.appendChild(nameEl);
-        btn.addEventListener('click', () => {
-          playClick();
-          state.paperId = p.id;
-          syncPaperUI();
-        });
-        themeFrameGrid.appendChild(btn);
-      });
+    const panel = document.getElementById('framePanel');
+    const color = document.getElementById('tint');
+    const themes = PAPERS.filter(p=>p.isTheme);
+    let draftTint;
+    frameChoice.add(new Option('純色相紙','cream'));
+    themes.forEach(p=>frameChoice.add(new Option(p.name,p.id)));
+    function syncDraft(){
+      const p = PAPERS.find(p=>p.id===frameChoice.value);
+      color.value = draftTint || p.bg;
+      document.getElementById('hex').value = color.value.toUpperCase();
+      for (const btn of paperSwatches.children) {
+        const active = btn.dataset.hex === color.value;
+        btn.classList.toggle('active',active);
+        btn.setAttribute('aria-pressed',String(active));
+      }
     }
+    PAPERS.filter(p=>!p.isTheme).forEach(p=>{
+      const btn=document.createElement('button');
+      btn.className='color-swatch-btn'+(p.dark?' is-dark':'');
+      btn.dataset.hex=p.bg.toLowerCase();
+      btn.style.background=p.bg;
+      btn.title=p.name; btn.setAttribute('aria-label',p.name);
+      btn.onclick=()=>{draftTint=p.bg;syncDraft()};
+      paperSwatches.append(btn);
+    });
+    document.getElementById('openFrame').onclick=()=>{
+      frameChoice.value=state.paperId;
+      draftTint=state.tint;
+      syncDraft(); panel.showModal();
+    };
+    frameChoice.onchange=syncDraft;
+    color.oninput=()=>{draftTint=color.value;syncDraft()};
+    document.getElementById('shuffleFrame').onclick=()=>{
+      const pool=themes.filter(p=>p.id!==frameChoice.value);
+      frameChoice.value=pool[Math.floor(Math.random()*pool.length)].id;
+      syncDraft();
+    };
+    document.getElementById('resetTint').onclick=()=>{draftTint=null;syncDraft()};
+    document.getElementById('cancelFrame').onclick=()=>panel.close();
+    document.getElementById('applyFrame').onclick=()=>{
+      state.paperId=frameChoice.value;
+      state.tint=draftTint;
+      panel.close(); syncPaperUI();
+    };
+    bindHistory();
   }
 
   function bindEvents() {
@@ -5571,10 +5673,15 @@
       renderCanvas();
     });
 
+    document.getElementById('captionSize').oninput = e => {
+      state.captionScale = e.target.valueAsNumber / 100;
+      document.getElementById('sizeLabel').value = e.target.value + '%';
+      renderCanvas();
+    };
     btnToggleDate.addEventListener('click', () => {
       playClick();
       state.showDate = !state.showDate;
-      btnToggleDate.textContent = state.showDate ? '日期 開' : '日期 關';
+      btnToggleDate.setAttribute('aria-pressed',String(state.showDate));
       btnToggleDate.classList.toggle('active', state.showDate);
       renderCanvas();
     });
@@ -8057,6 +8164,7 @@
   }
 
   function handleMod4Keydown(e) {
+    if (document.querySelector('dialog[open]')) return;
     // 正在中文輸入法組字或搭配系統修飾鍵時不攔截
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
 
