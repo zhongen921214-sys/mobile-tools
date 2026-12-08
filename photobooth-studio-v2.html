@@ -2749,8 +2749,8 @@
 #boothFilterRow .film-key {min-height:46px;padding:8px 2px;justify-content:center}
 #resultDock {grid-template-columns:auto 1fr auto auto;gap:6px}
 #resultDock button {padding-inline:8px;white-space:nowrap;min-width:0}
-#btnToggleDate {display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px}
-#btnToggleDate.active .off-mark {display:none}
+#btnToggleTime {display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;min-height:44px;padding:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);opacity:.36;box-shadow:none;transform:none;transition:opacity .2s ease,transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease}
+#btnToggleTime.active {opacity:1;border-color:var(--brass-dk);background:#FFFDF8;color:var(--ink);box-shadow:0 3px 10px rgba(45,34,22,.14);transform:translateY(-1px)}
 @media(min-width:900px){#resultDock {grid-template-columns:1fr auto auto}}
 @media(max-width:899px){.fascia-left .booth-plate,.fascia-left .screw {display:none!important}
 .fascia-left {gap:4px}.fascia-bar {gap:4px}#openHistory {padding:0 8px;font-size:12px}
@@ -2819,6 +2819,14 @@
 [data-filter="classic-chrome"] .filter-tone {background:linear-gradient(90deg,#475d71,#8cadbb,#d3dfdf)}
 [data-filter="ilford-bw"] .filter-tone {background:linear-gradient(90deg,#292929,#929292,#ebebeb)}
 [data-filter="soft-glow"] .filter-tone {background:linear-gradient(90deg,#b893ba,#f3c6be,#f8eac8)}
+#framePanel .frame-sec-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}
+#framePanel .frame-sec-head label {margin:0;font-weight:700}
+#framePanel #shuffleFrame {min-height:34px;padding:4px 10px;font-size:12px;border-radius:999px}
+#framePanel .theme-chip-rail {display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 1px 6px;margin-bottom:8px;scrollbar-width:thin}
+#framePanel .theme-chip {display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 11px;border-radius:999px;border:1px solid #d6c8b5;background:#fffdf9;color:#372e25;font:600 12.5px var(--sans);white-space:nowrap;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+#framePanel .theme-chip .chip-dot {width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(41,36,30,.22)}
+#framePanel .theme-chip.active {background:#29241e;color:#fffaf1;border-color:#29241e}
+#framePanel .theme-chip.active .chip-dot {border-color:rgba(255,250,241,.65)}
 #framePanel > label {display:block;font-weight:700;margin:4px 0 6px}
 #framePanel .panel-line + label {margin-top:12px}
 #framePanel #paperSwatches {margin:0 2px 5px}
@@ -3064,10 +3072,11 @@
             </div>
             <button id="openFrame" type="button" aria-controls="framePanel" aria-expanded="false">選擇底色與主題</button>
       <section hidden class="studio-panel" id="framePanel" aria-label="相框設定">
-        <label for="frameChoice">主題</label><div class="panel-line"><select id="frameChoice" aria-label="主題"></select><button id="shuffleFrame">↻ 隨機主題</button></div>
+        <div class="frame-sec-head"><label>主題</label><button id="shuffleFrame" type="button">↻ 隨機主題</button></div>
+        <div id="frameChoice" class="theme-chip-rail" role="listbox" aria-label="主題"></div>
         <label for="tint">底色</label><div id="paperSwatches" class="paper-grid"></div>
-        <div class="panel-line"><input type="color" id="tint" aria-label="自訂底色"><label for="tint">自訂色</label><button id="resetTint">原配色</button></div>
-        <div class="frame-actions"><button id="cancelFrame">取消</button><button id="applyFrame" class="primary">套用相框</button></div>
+        <div class="panel-line"><input type="color" id="tint" aria-label="自訂底色"><label for="tint">自訂色</label><button id="resetTint" type="button">原配色</button></div>
+        <div class="frame-actions"><button id="cancelFrame" type="button">取消</button><button id="applyFrame" class="primary" type="button">套用相框</button></div>
       </section>
           </div>
           <div class="drawer-sec">
@@ -3079,7 +3088,7 @@
             <div class="drawer-label">底部印字與字體</div>
             <div class="stamp-row">
               <input class="stamp-input" id="inputCaption" type="text" maxlength="26" value="想到就來拍一下" placeholder="輸入底部文字">
-              <button class="date-toggle active" id="btnToggleDate" type="button" aria-pressed="true" aria-label="顯示日期" title="顯示日期">DATE<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off-mark" d="M3 3L21 21"/></svg></button>
+              <button class="date-toggle" id="btnToggleTime" type="button" aria-pressed="false" aria-label="顯示時間（AM/PM）" title="顯示時間（AM/PM）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></button>
             </div>
             <label class="panel-line" style="margin-top:12px">字幕大小 <input type="range" min="60" max="150" step="5" value="100" id="captionSize"><output id="sizeLabel">100%</output></label>
             <div class="font-seg" id="fontSeg">
@@ -3203,7 +3212,8 @@
     { id: 'forest',     name: '墨綠森林', code: 'PAPER 12', bg: '#1e3028', ink: '#edf2ee', sub: '#95ada2', chip: '#1e3028', deco: 'dark',  dark: true,  isTheme: false },
     { id: 'navy',       name: '深夜藏青', code: 'PAPER 13', bg: '#1c2636', ink: '#edf1f7', sub: '#95a5ba', chip: '#1c2636', deco: 'dark',  dark: true,  isTheme: false },
     { id: 'black',      name: '經典純黑', code: 'PAPER 14', bg: '#141312', ink: '#f2eee7', sub: '#8f887f', chip: '#141312', deco: 'dark',  dark: true,  isTheme: false },
-    // 8 款高級感主題相框（聖誕限定 + 精品實體店款）
+    // 9 款高級感主題相框（聖誕限定 + 精品實體店款）
+    { id: 'xmas-crayon',     name: '蠟筆聖誕', code: 'NOËL ART', bg: '#FAF4E8', ink: '#2F4838', sub: '#8C6E58', chip: '#C85247', deco: 'xmas-crayon',     dark: false, isTheme: true },
     { id: 'xmas-pine',       name: '松林金箔', code: 'NOËL 01',  bg: '#14261E', ink: '#EED69C', sub: '#B8A074', chip: '#14261E', deco: 'xmas-pine',       dark: true,  isTheme: true },
     { id: 'xmas-velvet',     name: '絲絨聖誕', code: 'NOËL 02',  bg: '#3E1117', ink: '#F3DFBE', sub: '#C7A689', chip: '#3E1117', deco: 'xmas-velvet',     dark: true,  isTheme: true },
     { id: 'xmas-snow',       name: '香檳雪夜', code: 'NOËL 03',  bg: '#F3EFE8', ink: '#3B3228', sub: '#8C7E6C', chip: '#F3EFE8', deco: 'xmas-snow',       dark: false, isTheme: true },
@@ -3238,7 +3248,7 @@
     paperId: 'cream',
     caption: '想到就來拍一下',
     captionFont: 'serif',
-    showDate: true, captionScale: 1, tint: null,
+    showDate: true, showTime: false, captionScale: 1, tint: null,
     flashOn: false,
     timerSec: 3,
     sessionInProgress: false,
@@ -3323,7 +3333,7 @@
   const frameChoice = document.getElementById('frameChoice');
   const activePaperName = document.getElementById('activePaperName');
   const inputCaption = document.getElementById('inputCaption');
-  const btnToggleDate = document.getElementById('btnToggleDate');
+  const btnToggleTime = document.getElementById('btnToggleTime');
   const btnSavePhoto = document.getElementById('btnSavePhoto');
   const btnSaveVideo = document.getElementById('btnSaveVideo');
   const videoModal = document.getElementById('videoModal');
@@ -3544,6 +3554,15 @@
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function getTimeStamp() {
+    const d = new Date();
+    const rawH = d.getHours();
+    const period = rawH >= 12 ? 'PM' : 'AM';
+    const h12 = rawH % 12 || 12;
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${h12}:${mm} ${period}`;
+  }
+
   function getCanvasDims() {
     const lay = getLayout();
     const w = lay.padX * 2 + lay.cols * lay.cellW + (lay.cols - 1) * lay.gap;
@@ -3719,8 +3738,252 @@
     c.restore();
   }
 
+  function makeCrayonRng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function drawCrayonStroke(c, x1, y1, x2, y2, color, width, rng, alpha = 0.85) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(4, Math.ceil(dist / 5));
+    c.save();
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.strokeStyle = color;
+    // 2 overlapping organic dry-crayon passes
+    for (let pass = 0; pass < 2; pass++) {
+      c.globalAlpha = alpha * (pass === 0 ? 0.68 : 0.42);
+      c.lineWidth = Math.max(1, width * (pass === 0 ? 0.92 : 0.6));
+      c.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const j = width * 0.34;
+        const px = x1 + (x2 - x1) * t + (rng() - 0.5) * j;
+        const py = y1 + (y2 - y1) * t + (rng() - 0.5) * j;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.stroke();
+    }
+    // Wax-paper pigment grain stipples along the stroke
+    c.fillStyle = color;
+    const specks = Math.max(4, Math.ceil(dist / 3.4));
+    for (let i = 0; i < specks; i++) {
+      const t = rng();
+      const spread = width * 0.68;
+      const sx = x1 + (x2 - x1) * t + (rng() - 0.5) * spread;
+      const sy = y1 + (y2 - y1) * t + (rng() - 0.5) * spread;
+      c.globalAlpha = alpha * (0.28 + rng() * 0.45);
+      c.beginPath();
+      c.arc(sx, sy, Math.max(0.7, width * (0.14 + rng() * 0.2)), 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  function drawCrayonDot(c, cx, cy, r, color, rng, alpha = 0.88) {
+    c.save();
+    c.fillStyle = color;
+    for (let i = 0; i < 6; i++) {
+      const ox = (rng() - 0.5) * r * 0.7;
+      const oy = (rng() - 0.5) * r * 0.7;
+      const rr = r * (0.45 + rng() * 0.48);
+      c.globalAlpha = alpha * (0.35 + rng() * 0.45);
+      c.beginPath();
+      c.arc(cx + ox, cy + oy, rr, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  function drawCrayonSnowflake(c, cx, cy, r, rng, color = '#FFFDF7') {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate((rng() - 0.5) * 0.5);
+    // Subtle warm shadow halo so white crayon flakes stay legible over bright or dark photos
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i + (rng() - 0.5) * 0.08;
+      const armLen = r * (0.9 + rng() * 0.16);
+      const ex = Math.cos(ang) * armLen;
+      const ey = Math.sin(ang) * armLen;
+      drawCrayonStroke(c, 0, 0, ex, ey, 'rgba(42, 34, 26, 0.22)', Math.max(2.6, r * 0.19), rng, 0.6);
+      drawCrayonStroke(c, 0, 0, ex, ey, color, Math.max(2.1, r * 0.15), rng, 0.92);
+      const bDist = armLen * 0.62;
+      const bx = Math.cos(ang) * bDist;
+      const by = Math.sin(ang) * bDist;
+      const twig = r * 0.34;
+      for (const side of [-1, 1]) {
+        const ta = ang + side * 0.62;
+        drawCrayonStroke(c, bx, by, bx + Math.cos(ta) * twig, by + Math.sin(ta) * twig, color, Math.max(1.6, r * 0.11), rng, 0.86);
+      }
+    }
+    drawCrayonDot(c, 0, 0, Math.max(2.2, r * 0.15), color, rng, 0.92);
+    c.restore();
+  }
+
+  function drawCrayonTree(c, cx, baseY, scale, rng) {
+    c.save();
+    c.translate(cx, baseY);
+    c.scale(scale, scale);
+    // Soft shadow under tree so it reads crisply over photos
+    c.fillStyle = 'rgba(28, 22, 16, 0.16)';
+    c.beginPath();
+    c.ellipse(0, 3, 24, 6, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Hand-drawn wooden trunk
+    for (let x = -5; x <= 5; x += 2.5) {
+      drawCrayonStroke(c, x, -12, x + (rng() - 0.5) * 1.4, 3, '#7C5338', 3.4, rng, 0.9);
+    }
+
+    // 3 organic sketchy crayon evergreen tiers (bottom to top)
+    const tiers = [
+      { yTop: -40, yBot: -11, halfW: 27, colA: '#355E43', colB: '#4E7D5B' },
+      { yTop: -62, yBot: -30, halfW: 21, colA: '#3E6E4E', colB: '#5B8E67' },
+      { yTop: -82, yBot: -52, halfW: 14, colA: '#4A7B59', colB: '#6C9E76' }
+    ];
+    tiers.forEach(t => {
+      // Soft chalky base fill
+      c.save();
+      c.globalAlpha = 0.72;
+      c.fillStyle = t.colA;
+      c.beginPath();
+      c.moveTo((rng() - 0.5) * 2, t.yTop);
+      c.lineTo(t.halfW, t.yBot);
+      c.lineTo(-t.halfW, t.yBot);
+      c.closePath();
+      c.fill();
+      c.restore();
+
+      // Scribbled hand-colored crayon hatching across the tier
+      const rows = 6;
+      for (let i = 0; i <= rows; i++) {
+        const frac = i / rows;
+        const yy = t.yTop + (t.yBot - t.yTop) * frac;
+        const hw = Math.max(2, t.halfW * frac);
+        const col = i % 2 === 0 ? t.colB : t.colA;
+        drawCrayonStroke(c, -hw, yy + (rng() - 0.5) * 2, hw, yy + (rng() - 0.5) * 2, col, 4.2, rng, 0.85);
+      }
+      // Loose hand-sketched pine outline
+      drawCrayonStroke(c, 0, t.yTop, -t.halfW - 1, t.yBot, '#274733', 2.4, rng, 0.85);
+      drawCrayonStroke(c, 0, t.yTop, t.halfW + 1, t.yBot, '#274733', 2.4, rng, 0.85);
+    });
+
+    // Tiny hand-drawn crayon star on top
+    const sy = -87;
+    drawCrayonStroke(c, 0, sy - 6.5, 0, sy + 6.5, '#F0C451', 2.6, rng, 0.95);
+    drawCrayonStroke(c, -6, sy, 6, sy, '#F0C451', 2.6, rng, 0.95);
+    drawCrayonStroke(c, -4.2, sy - 4.2, 4.2, sy + 4.2, '#F6D574', 2.0, rng, 0.88);
+    drawCrayonStroke(c, 4.2, sy - 4.2, -4.2, sy + 4.2, '#F6D574', 2.0, rng, 0.88);
+
+    // Subtle tiny crayon ornaments (berry red, cream snow, warm gold)
+    const ornaments = [
+      [-9, -22, '#D15249'], [11, -19, '#F1C65A'], [0, -29, '#FFF8E8'],
+      [-7, -43, '#F1C65A'], [8, -40, '#D15249'], [-2, -62, '#D15249']
+    ];
+    ornaments.forEach(([ox, oy, ocol]) => drawCrayonDot(c, ox, oy, 3.1, ocol, rng, 0.92));
+    c.restore();
+  }
+
+  function drawCrayonBells(c, cx, cy, scale, rng) {
+    c.save();
+    c.translate(cx, cy);
+    c.scale(scale, scale);
+
+    function drawOneBell(bx, by, rot) {
+      c.save();
+      c.translate(bx, by);
+      c.rotate(rot);
+      // Warm pastel bell body
+      c.save();
+      c.globalAlpha = 0.86;
+      c.fillStyle = '#E4B34C';
+      c.beginPath();
+      c.moveTo(0, -12);
+      c.bezierCurveTo(10, -11, 13, 2, 16, 10);
+      c.lineTo(-16, 10);
+      c.bezierCurveTo(-13, 2, -10, -11, 0, -12);
+      c.closePath();
+      c.fill();
+      c.restore();
+
+      // Crayon shading strokes inside bell
+      drawCrayonStroke(c, -9, 6, 9, 6, '#F5D67D', 4.5, rng, 0.78);
+      drawCrayonStroke(c, -7, -1, 7, -1, '#D59D35', 4.0, rng, 0.72);
+      drawCrayonStroke(c, -4, -7, 4, -7, '#F5D67D', 3.4, rng, 0.75);
+
+      // Sketchy warm brown-gold bell contour
+      drawCrayonStroke(c, 0, -12, -11, 0, '#9E6E24', 2.3, rng, 0.85);
+      drawCrayonStroke(c, -11, 0, -16, 10, '#9E6E24', 2.3, rng, 0.85);
+      drawCrayonStroke(c, 0, -12, 11, 0, '#9E6E24', 2.3, rng, 0.85);
+      drawCrayonStroke(c, 11, 0, 16, 10, '#9E6E24', 2.3, rng, 0.85);
+      drawCrayonStroke(c, -16, 10, 16, 10, '#9E6E24', 2.4, rng, 0.88);
+      // Clapper dot
+      drawCrayonDot(c, 0, 13, 3.6, '#A97324', rng, 0.92);
+      c.restore();
+    }
+
+    drawOneBell(-11, 6, 0.28);
+    drawOneBell(12, 7, -0.26);
+
+    // Small hand-drawn cranberry crayon ribbon bow on top
+    drawCrayonStroke(c, 0, -8, -14, -15, '#C74B44', 3.8, rng, 0.92);
+    drawCrayonStroke(c, -14, -15, -12, -4, '#C74B44', 3.6, rng, 0.88);
+    drawCrayonStroke(c, -12, -4, 0, -8, '#C74B44', 3.4, rng, 0.88);
+    drawCrayonStroke(c, 0, -8, 14, -15, '#C74B44', 3.8, rng, 0.92);
+    drawCrayonStroke(c, 14, -15, 12, -4, '#C74B44', 3.6, rng, 0.88);
+    drawCrayonStroke(c, 12, -4, 0, -8, '#C74B44', 3.4, rng, 0.88);
+    drawCrayonStroke(c, -2, -6, -9, 3, '#B23E38', 2.8, rng, 0.82);
+    drawCrayonStroke(c, 2, -6, 9, 3, '#B23E38', 2.8, rng, 0.82);
+    drawCrayonDot(c, 0, -8, 3.6, '#A83833', rng, 0.95);
+    c.restore();
+  }
+
   function drawThemeFrameBackground(targetCtx, w, h, lay, paper) {
     const deco = paper.deco;
+    if (deco === 'xmas-crayon') {
+      const rng = makeCrayonRng(20261225);
+      const bgGrad = targetCtx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#FCF7EE');
+      bgGrad.addColorStop(0.55, '#F8F0E1');
+      bgGrad.addColorStop(1, '#F2E7D4');
+      targetCtx.fillStyle = state.tint || bgGrad;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Sketchbook toothy paper grain
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.065;
+      targetCtx.fillStyle = getGrainPattern(targetCtx);
+      targetCtx.fillRect(0, 0, w, h);
+      targetCtx.restore();
+
+      // Organic hand-drawn wax crayon border
+      const m = 24;
+      const greenBorder = state.tint && paper.dark ? 'rgba(182, 218, 188, 0.72)' : '#446F51';
+      const redBorder = state.tint && paper.dark ? 'rgba(242, 168, 158, 0.58)' : 'rgba(199, 82, 74, 0.62)';
+      drawCrayonStroke(targetCtx, m, m, w - m, m, greenBorder, 3.6, rng, 0.72);
+      drawCrayonStroke(targetCtx, w - m, m, w - m, h - m, greenBorder, 3.6, rng, 0.72);
+      drawCrayonStroke(targetCtx, w - m, h - m, m, h - m, greenBorder, 3.6, rng, 0.72);
+      drawCrayonStroke(targetCtx, m, h - m, m, m, greenBorder, 3.6, rng, 0.72);
+
+      const m2 = 34;
+      drawCrayonStroke(targetCtx, m2, m2, w - m2, m2, redBorder, 2.0, rng, 0.55);
+      drawCrayonStroke(targetCtx, w - m2, m2, w - m2, h - m2, redBorder, 2.0, rng, 0.55);
+      drawCrayonStroke(targetCtx, w - m2, h - m2, m2, h - m2, redBorder, 2.0, rng, 0.55);
+      drawCrayonStroke(targetCtx, m2, h - m2, m2, m2, redBorder, 2.0, rng, 0.55);
+
+      // Cozy handwritten header
+      targetCtx.fillStyle = state.tint ? paper.ink : '#355842';
+      targetCtx.font = '600 24px "Klee One", "Cormorant Garamond", Georgia, serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText('Merry Christmas', w / 2, Math.max(60, lay.padTop * 0.66));
+      return;
+    }
     if (paper.mark) {
       const c = targetCtx;
       c.save();
@@ -4004,6 +4267,60 @@
 
   function drawThemeFrameOverlay(targetCtx, w, h, lay, paper, cellRects) {
     const deco = paper.deco;
+    if (deco === 'xmas-crayon') {
+      const rng = makeCrayonRng(20261224 + lay.slots * 97);
+      // Soft hand-drawn crayon outline around each photo slot
+      const frameCol = state.tint && paper.dark ? 'rgba(248, 240, 224, 0.52)' : 'rgba(68, 108, 80, 0.45)';
+      cellRects.forEach(rc => {
+        drawCrayonStroke(targetCtx, rc.x, rc.y, rc.x + rc.w, rc.y, frameCol, 2.4, rng, 0.72);
+        drawCrayonStroke(targetCtx, rc.x + rc.w, rc.y, rc.x + rc.w, rc.y + rc.h, frameCol, 2.4, rng, 0.72);
+        drawCrayonStroke(targetCtx, rc.x + rc.w, rc.y + rc.h, rc.x, rc.y + rc.h, frameCol, 2.4, rng, 0.72);
+        drawCrayonStroke(targetCtx, rc.x, rc.y + rc.h, rc.x, rc.y, frameCol, 2.4, rng, 0.72);
+      });
+
+      // Small hand-drawn crayon snowflakes in front of photos (tucked near corners/edges, never blocking faces)
+      cellRects.forEach((rc, i) => {
+        const leftSide = i % 2 === 0;
+        const fx1 = leftSide ? rc.x + rc.w * 0.095 : rc.x + rc.w * 0.905;
+        const fy1 = rc.y + rc.h * 0.15;
+        drawCrayonSnowflake(targetCtx, fx1, fy1, 21 + (i % 2) * 4, rng);
+
+        const fx2 = leftSide ? rc.x + rc.w * 0.91 : rc.x + rc.w * 0.09;
+        const fy2 = rc.y + rc.h * 0.84;
+        drawCrayonSnowflake(targetCtx, fx2, fy2, 18 + ((i + 1) % 2) * 3, rng);
+
+        // Delicate falling snow-dots along the outer corners of the photo
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.055, rc.y + rc.h * 0.36, 4.2, '#FFFDF7', rng, 0.8);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.945, rc.y + rc.h * 0.30, 3.8, '#FFFDF7', rng, 0.78);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.925, rc.y + rc.h * 0.67, 4.2, '#FFFDF7', rng, 0.76);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.065, rc.y + rc.h * 0.70, 3.6, '#FFFDF7', rng, 0.76);
+      });
+
+      const first = cellRects[0];
+      const last = cellRects[cellRects.length - 1];
+      const topRight = lay.cols > 1 ? cellRects[lay.cols - 1] : first;
+      const botLeft = lay.cols > 1 ? cellRects[(lay.rows - 1) * lay.cols] : last;
+
+      if (first) {
+        // Dainty hand-drawn golden crayon bells + red bow at top-left corner in front of photo 1
+        drawCrayonBells(targetCtx, first.x + 36, first.y + 24, 1.25, rng);
+      }
+      if (topRight) {
+        // Small hand-drawn crayon Christmas tree tucked near top-right corner
+        drawCrayonTree(targetCtx, topRight.x + topRight.w - 30, topRight.y + 92, 1.02, rng);
+      }
+      if (botLeft) {
+        // Small hand-drawn crayon Christmas tree tucked at bottom-left corner overlapping photo edge
+        drawCrayonTree(targetCtx, botLeft.x + 34, botLeft.y + botLeft.h + 16, 1.22, rng);
+      }
+      if (last) {
+        // Small companion crayon bells & footer snowflakes near bottom-right corner
+        drawCrayonBells(targetCtx, last.x + last.w - 38, last.y + last.h - 26, 0.96, rng);
+        drawCrayonSnowflake(targetCtx, w - 68, h - 72, 18, rng, state.tint && paper.dark ? '#FFFDF7' : '#A5B6C6');
+        drawCrayonSnowflake(targetCtx, 74, h - 66, 16, rng, state.tint && paper.dark ? '#FFFDF7' : '#A5B6C6');
+      }
+      return;
+    }
     if (deco === 'xmas-pine' || deco === 'xmas-velvet') {
       targetCtx.save();
       targetCtx.strokeStyle = 'rgba(232, 200, 130, 0.62)';
@@ -4129,10 +4446,11 @@
     }
 
     const footerTop = h - lay.padBottom;
-    const centerY = footerTop + lay.padBottom * 0.44;
+    const centerY = footerTop + lay.padBottom * (state.showTime ? 0.36 : 0.44);
     const captionText = (state.caption || '').trim();
     const captionPixels = Math.round(w * 0.045);
     const datePixels = Math.round(w * 0.023);
+    const timePixels = Math.round(w * 0.020);
 
     function drawTrackedText(c, text, cx, y, tracking) {
       if (!text) return;
@@ -4165,10 +4483,16 @@
       drawTrackedText(targetCtx, captionText, w / 2, centerY, 6);
     }
 
-    if (state.showDate) {
-      targetCtx.fillStyle = paper.sub;
-      targetCtx.font = '600 ' + datePixels + 'px "JetBrains Mono", "Consolas", monospace';
-      drawTrackedText(targetCtx, getTodayStamp(), w / 2, centerY + 67, 3);
+    targetCtx.fillStyle = paper.sub;
+    targetCtx.font = '600 ' + datePixels + 'px "JetBrains Mono", "Consolas", monospace';
+    const dateY = state.showTime ? centerY + 52 : centerY + 67;
+    drawTrackedText(targetCtx, getTodayStamp(), w / 2, dateY, 3);
+    if (state.showTime) {
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.88;
+      targetCtx.font = '600 ' + timePixels + 'px "JetBrains Mono", "Consolas", monospace';
+      drawTrackedText(targetCtx, getTimeStamp(), w / 2, dateY + Math.round(datePixels * 1.42), 2.5);
+      targetCtx.restore();
     }
 
     if (typeof drawOverlayDecorations === 'function') {
@@ -4999,7 +5323,7 @@
   let printAnimTimer = null;
 
   function setDrawerOpen(open) {
-    if (!open && !document.getElementById('framePanel').hidden) document.getElementById('cancelFrame').click();
+    if (!open && !document.getElementById('framePanel').hidden) document.getElementById('applyFrame').click();
     const mobileSplit = open && !wideBooth.matches;
     stagePrint.classList.toggle('editing-open', mobileSplit);
     drawerBackdrop.classList.toggle('open', false);
@@ -5566,25 +5890,65 @@
     const panel = document.getElementById('framePanel');
     const color = document.getElementById('tint');
     const themes = PAPERS.filter(p=>p.isTheme);
-    let draftTint;
-    frameChoice.add(new Option('純色相紙','cream'));
-    themes.forEach(p=>frameChoice.add(new Option(p.name,p.id)));
-    function syncDraft(){
-      const p = PAPERS.find(p=>p.id===frameChoice.value);
-      color.value = draftTint || p.bg;
+    let savedPaperId = state.paperId;
+    let savedTint = state.tint;
+    const themeOptions = [{ id: 'cream', name: '純色相紙', chip: '#f2eadc', bg: '#f2eadc' }, ...themes];
+    function currentThemeChipId() {
+      const p = PAPERS.find(item => item.id === state.paperId);
+      return p && p.isTheme ? p.id : 'cream';
+    }
+    themeOptions.forEach(item => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'theme-chip';
+      chip.role = 'option';
+      chip.dataset.paperId = item.id;
+      const dot = document.createElement('span');
+      dot.className = 'chip-dot';
+      dot.style.background = item.chip || item.bg;
+      chip.append(dot, document.createTextNode(item.name));
+      chip.onclick = () => {
+        playClick();
+        state.paperId = item.id;
+        state.tint = null;
+        syncDraft();
+        syncPaperUI();
+      };
+      frameChoice.append(chip);
+    });
+    function syncDraft(scrollActive = false){
+      const p = PAPERS.find(item => item.id === state.paperId) || PAPERS[0];
+      const activeId = currentThemeChipId();
+      let activeChip = null;
+      for (const chip of frameChoice.children) {
+        const active = chip.dataset.paperId === activeId;
+        chip.classList.toggle('active', active);
+        chip.setAttribute('aria-selected', String(active));
+        if (active) activeChip = chip;
+      }
+      if (scrollActive && activeChip) {
+        activeChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
+      color.value = (state.tint || p.bg).toLowerCase();
       for (const btn of paperSwatches.children) {
         const active = btn.dataset.hex === color.value;
-        btn.classList.toggle('active',active);
-        btn.setAttribute('aria-pressed',String(active));
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       }
     }
     PAPERS.filter(p=>!p.isTheme).forEach(p=>{
       const btn=document.createElement('button');
+      btn.type='button';
       btn.className='color-swatch-btn'+(p.dark?' is-dark':'');
       btn.dataset.hex=p.bg.toLowerCase();
       btn.style.background=p.bg;
       btn.title=p.name; btn.setAttribute('aria-label',p.name);
-      btn.onclick=()=>{draftTint=p.bg;syncDraft()};
+      btn.onclick=()=>{
+        playClick();
+        state.tint=p.bg;
+        syncDraft();
+        syncPaperUI();
+      };
       paperSwatches.append(btn);
     });
     const openFrame = document.getElementById('openFrame');
@@ -5596,28 +5960,46 @@
       (wideBooth.matches ? document.getElementById('drawerTabPaper') : editDrawer).scrollTop=0;
     }
     openFrame.onclick=()=>{
-      frameChoice.value=state.paperId;
-      draftTint=state.tint;
-      syncDraft();
+      savedPaperId = state.paperId;
+      savedTint = state.tint;
       openFrame.hidden=true;
       openFrame.setAttribute('aria-expanded','true');
       panel.hidden=false;
-      frameChoice.focus({preventScroll:true});
+      syncDraft(true);
       if (!wideBooth.matches) editDrawer.scrollTop=panel.getBoundingClientRect().top-editDrawer.getBoundingClientRect().top+editDrawer.scrollTop-60;
     };
-    frameChoice.onchange=syncDraft;
-    color.oninput=()=>{draftTint=color.value;syncDraft()};
-    document.getElementById('shuffleFrame').onclick=()=>{
-      const pool=themes.filter(p=>p.id!==frameChoice.value);
-      frameChoice.value=pool[Math.floor(Math.random()*pool.length)].id;
+    color.oninput=()=>{
+      state.tint=color.value;
       syncDraft();
+      syncPaperUI();
     };
-    document.getElementById('resetTint').onclick=()=>{draftTint=null;syncDraft()};
-    document.getElementById('cancelFrame').onclick=foldFrame;
+    document.getElementById('shuffleFrame').onclick=()=>{
+      playClick();
+      const pool=themes.filter(p=>p.id!==state.paperId);
+      const picked=pool[Math.floor(Math.random()*pool.length)];
+      if (!picked) return;
+      state.paperId=picked.id;
+      state.tint=null;
+      syncDraft(true);
+      syncPaperUI();
+    };
+    document.getElementById('resetTint').onclick=()=>{
+      playClick();
+      state.tint=null;
+      syncDraft();
+      syncPaperUI();
+    };
+    document.getElementById('cancelFrame').onclick=()=>{
+      playClick();
+      state.paperId = savedPaperId;
+      state.tint = savedTint;
+      foldFrame();
+      syncPaperUI();
+    };
     document.getElementById('applyFrame').onclick=()=>{
-      state.paperId=frameChoice.value;
-      state.tint=draftTint;
-      foldFrame(); syncPaperUI();
+      playClick();
+      foldFrame();
+      syncPaperUI();
     };
     bindHistory();
   }
@@ -5772,11 +6154,11 @@
       document.getElementById('sizeLabel').value = e.target.value + '%';
       renderCanvas();
     };
-    btnToggleDate.addEventListener('click', () => {
+    btnToggleTime.addEventListener('click', () => {
       playClick();
-      state.showDate = !state.showDate;
-      btnToggleDate.setAttribute('aria-pressed',String(state.showDate));
-      btnToggleDate.classList.toggle('active', state.showDate);
+      state.showTime = !state.showTime;
+      btnToggleTime.setAttribute('aria-pressed', String(state.showTime));
+      btnToggleTime.classList.toggle('active', state.showTime);
       renderCanvas();
     });
 
@@ -7443,7 +7825,7 @@
   }
 
   function setDrawerTab(tabName) {
-    if(tabName !== 'paper' && !document.getElementById('framePanel').hidden) document.getElementById('cancelFrame').click();
+    if(tabName !== 'paper' && !document.getElementById('framePanel').hidden) document.getElementById('applyFrame').click();
     document.querySelectorAll('#drawerTabs .drawer-tab-btn').forEach(btn => {
       const active = btn.dataset.drawerTab === tabName;
       btn.classList.toggle('active', active);
