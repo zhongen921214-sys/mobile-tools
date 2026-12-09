@@ -3017,6 +3017,14 @@
         <div id="shotChoices"></div>
         <form method="dialog"><button class="mini-key">取消</button></form>
       </dialog>
+      <dialog class="studio-panel" id="retakeConfirmDialog" aria-labelledby="retakeConfirmTitle">
+        <h2 id="retakeConfirmTitle" style="font-size:18px;margin-bottom:8px;">整組重拍？</h2>
+        <small style="margin:0 0 16px;">回到拍攝畫面後，開始新一輪拍攝會清除目前所有照片、貼圖與塗鴉。</small>
+        <div class="frame-actions">
+          <button id="btnCancelFullRetake" type="button">取消</button>
+          <button id="btnConfirmFullRetake" class="primary" type="button">確認重拍</button>
+        </div>
+      </dialog>
       <div class="slot-action-menu" id="slotActionMenu" role="menu" aria-label="單格照片操作選單">
         <div class="slot-menu-head">
           <span class="slot-menu-title">
@@ -3212,8 +3220,11 @@
     { id: 'forest',     name: '墨綠森林', code: 'PAPER 12', bg: '#1e3028', ink: '#edf2ee', sub: '#95ada2', chip: '#1e3028', deco: 'dark',  dark: true,  isTheme: false },
     { id: 'navy',       name: '深夜藏青', code: 'PAPER 13', bg: '#1c2636', ink: '#edf1f7', sub: '#95a5ba', chip: '#1c2636', deco: 'dark',  dark: true,  isTheme: false },
     { id: 'black',      name: '經典純黑', code: 'PAPER 14', bg: '#141312', ink: '#f2eee7', sub: '#8f887f', chip: '#141312', deco: 'dark',  dark: true,  isTheme: false },
-    // 9 款高級感主題相框（聖誕限定 + 精品實體店款）
+    // 聖誕特輯（7 款風格各異的聖誕限定相框 + 繽紛前景特效）
     { id: 'xmas-crayon',     name: '蠟筆聖誕', code: 'NOËL ART', bg: '#FAF4E8', ink: '#2F4838', sub: '#8C6E58', chip: '#C85247', deco: 'xmas-crayon',     dark: false, isTheme: true },
+    { id: 'xmas-party',      name: '繽紛彩燈', code: 'NOËL 04',  bg: '#172A2E', ink: '#FFF4D9', sub: '#A4C2C4', chip: '#E85D56', deco: 'xmas-party',      dark: true,  isTheme: true },
+    { id: 'xmas-ginger',     name: '薑餅粉彩', code: 'NOËL 05',  bg: '#F6E8D7', ink: '#5C3824', sub: '#9C6D4E', chip: '#D88C51', deco: 'xmas-ginger',     dark: false, isTheme: true },
+    { id: 'xmas-aurora',     name: '極光星雪', code: 'NOËL 06',  bg: '#151D30', ink: '#E4F2FF', sub: '#98B7D4', chip: '#4BA3A8', deco: 'xmas-aurora',     dark: true,  isTheme: true },
     { id: 'xmas-pine',       name: '松林金箔', code: 'NOËL 01',  bg: '#14261E', ink: '#EED69C', sub: '#B8A074', chip: '#14261E', deco: 'xmas-pine',       dark: true,  isTheme: true },
     { id: 'xmas-velvet',     name: '絲絨聖誕', code: 'NOËL 02',  bg: '#3E1117', ink: '#F3DFBE', sub: '#C7A689', chip: '#3E1117', deco: 'xmas-velvet',     dark: true,  isTheme: true },
     { id: 'xmas-snow',       name: '香檳雪夜', code: 'NOËL 03',  bg: '#F3EFE8', ink: '#3B3228', sub: '#8C7E6C', chip: '#F3EFE8', deco: 'xmas-snow',       dark: false, isTheme: true },
@@ -3944,6 +3955,149 @@
     c.restore();
   }
 
+  function drawSparkleStar(c, cx, cy, r, color, alpha = 0.9, glow = 0) {
+    c.save();
+    c.translate(cx, cy);
+    c.globalAlpha = alpha;
+    if (glow > 0) {
+      c.shadowColor = color;
+      c.shadowBlur = glow;
+    }
+    c.fillStyle = color;
+    c.beginPath();
+    const inner = r * 0.24;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : inner;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawFivePointStar(c, cx, cy, r, color, rot = 0, alpha = 0.92, glow = 0) {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(rot);
+    c.globalAlpha = alpha;
+    if (glow > 0) {
+      c.shadowColor = color;
+      c.shadowBlur = glow;
+    }
+    c.fillStyle = color;
+    c.beginPath();
+    const inner = r * 0.44;
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? r : inner;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawCrayonStar(c, cx, cy, r, color, rng, alpha = 0.92) {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate((rng() - 0.5) * 0.6);
+    const pts = [];
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      pts.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+    }
+    // Warm soft fill + sketchy 5-point crayon star strokes
+    c.globalAlpha = alpha * 0.48;
+    c.fillStyle = color;
+    c.beginPath();
+    [0, 2, 4, 1, 3].forEach((idx, k) => {
+      if (k === 0) c.moveTo(pts[idx][0], pts[idx][1]);
+      else c.lineTo(pts[idx][0], pts[idx][1]);
+    });
+    c.closePath();
+    c.fill();
+    c.globalAlpha = 1;
+    for (let k = 0; k < 5; k++) {
+      const a = pts[(k * 2) % 5];
+      const b = pts[((k + 1) * 2) % 5];
+      drawCrayonStroke(c, a[0], a[1], b[0], b[1], color, Math.max(1.8, r * 0.22), rng, alpha);
+    }
+    c.restore();
+  }
+
+  function drawFestivePhotoParticles(c, cellRects, rng, opts) {
+    const {
+      snowColors = ['rgba(255, 253, 248, 0.92)'],
+      starColors = ['#F7D57E'],
+      dotColors = ['rgba(255, 253, 248, 0.78)'],
+      snowCount = 3,
+      starCount = 3,
+      dotCount = 7,
+      fivePointStars = false,
+      glow = 0
+    } = opts;
+
+    // Safe perimeter anchors around each photo so central faces stay unobstructed
+    const cornerZones = [
+      [0.08, 0.14], [0.92, 0.15], [0.09, 0.84], [0.91, 0.85],
+      [0.06, 0.48], [0.94, 0.50], [0.22, 0.09], [0.78, 0.91]
+    ];
+
+    cellRects.forEach((rc, slotIdx) => {
+      c.save();
+      drawRoundedRect(c, rc.x, rc.y, rc.w, rc.h, 4);
+      c.clip();
+
+      for (let i = 0; i < snowCount; i++) {
+        const z = cornerZones[(slotIdx * 3 + i * 2) % cornerZones.length];
+        const sx = rc.x + rc.w * (z[0] + (rng() - 0.5) * 0.05);
+        const sy = rc.y + rc.h * (z[1] + (rng() - 0.5) * 0.06);
+        const sr = 12 + rng() * 11;
+        const col = snowColors[(slotIdx + i) % snowColors.length];
+        drawDelicateSnowflake(c, sx, sy, sr, col, 1.7);
+      }
+
+      for (let i = 0; i < starCount; i++) {
+        const z = cornerZones[(slotIdx * 2 + i * 3 + 1) % cornerZones.length];
+        const sx = rc.x + rc.w * (z[0] + (rng() - 0.5) * 0.05);
+        const sy = rc.y + rc.h * (z[1] + (rng() - 0.5) * 0.06);
+        const sr = 8 + rng() * 8;
+        const col = starColors[(slotIdx + i) % starColors.length];
+        if (fivePointStars && i % 2 === 0) {
+          drawFivePointStar(c, sx, sy, sr, col, rng() * Math.PI, 0.9, glow);
+        } else {
+          drawSparkleStar(c, sx, sy, sr * 1.15, col, 0.92, glow);
+        }
+      }
+
+      for (let i = 0; i < dotCount; i++) {
+        const onLeft = i % 2 === 0;
+        const dx = onLeft ? rc.x + rc.w * (0.03 + rng() * 0.16) : rc.x + rc.w * (0.81 + rng() * 0.16);
+        const dy = rc.y + rc.h * (0.07 + rng() * 0.86);
+        const dr = 2.4 + rng() * 3.8;
+        c.save();
+        c.globalAlpha = 0.52 + rng() * 0.38;
+        c.fillStyle = dotColors[(slotIdx + i) % dotColors.length];
+        if (glow > 0) {
+          c.shadowColor = c.fillStyle;
+          c.shadowBlur = glow * 0.7;
+        }
+        c.beginPath();
+        c.arc(dx, dy, dr, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+      c.restore();
+    });
+  }
+
   function drawThemeFrameBackground(targetCtx, w, h, lay, paper) {
     const deco = paper.deco;
     if (deco === 'xmas-crayon') {
@@ -4130,6 +4284,148 @@
       return;
     }
 
+    if (deco === 'xmas-party') {
+      const pGrad = targetCtx.createLinearGradient(0, 0, 0, h);
+      pGrad.addColorStop(0, '#1B3338');
+      pGrad.addColorStop(0.55, '#132428');
+      pGrad.addColorStop(1, '#0F1B1E');
+      targetCtx.fillStyle = state.tint || pGrad;
+      targetCtx.fillRect(0, 0, w, h);
+
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.04;
+      targetCtx.fillStyle = getGrainPattern(targetCtx);
+      targetCtx.fillRect(0, 0, w, h);
+      targetCtx.restore();
+
+      const rng = makeCrayonRng(20261226);
+      const bulbColors = ['#FF6B63', '#FFD166', '#6EE7B7', '#7DD3FC', '#F9A8D4'];
+      // Festive glowing string lights draped across top & bottom margins
+      function drawLightGarland(yBase, sag) {
+        targetCtx.save();
+        targetCtx.strokeStyle = 'rgba(226, 232, 224, 0.48)';
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(24, yBase);
+        targetCtx.quadraticCurveTo(w * 0.25, yBase + sag, w * 0.5, yBase + sag * 0.25);
+        targetCtx.quadraticCurveTo(w * 0.75, yBase + sag, w - 24, yBase);
+        targetCtx.stroke();
+        const count = 11;
+        for (let i = 0; i < count; i++) {
+          const t = (i + 0.5) / count;
+          const lx = 28 + (w - 56) * t;
+          const wave = Math.sin(t * Math.PI * 2);
+          const ly = yBase + Math.abs(wave) * sag * 0.72 + 8;
+          const col = bulbColors[i % bulbColors.length];
+          targetCtx.fillStyle = col;
+          targetCtx.shadowColor = col;
+          targetCtx.shadowBlur = 14;
+          targetCtx.beginPath();
+          targetCtx.arc(lx, ly, 6.2, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.shadowBlur = 0;
+          targetCtx.fillStyle = '#FFFDF7';
+          targetCtx.beginPath();
+          targetCtx.arc(lx - 1.6, ly - 1.6, 2, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+        targetCtx.restore();
+      }
+      drawLightGarland(24, 14);
+      drawLightGarland(h - 24, 6);
+
+      // Colorful confetti sparkles on frame background
+      for (let i = 0; i < 24; i++) {
+        const px = 26 + rng() * (w - 52);
+        const py = 28 + rng() * (h - 56);
+        const col = bulbColors[i % bulbColors.length];
+        drawSparkleStar(targetCtx, px, py, 6 + rng() * 7, col, 0.55, 6);
+      }
+
+      targetCtx.fillStyle = state.tint ? paper.ink : '#FFF3D4';
+      targetCtx.font = '700 20px "Cormorant Garamond", Georgia, serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText('HAPPY HOLIDAYS  ★  2026', w / 2, Math.max(66, lay.padTop * 0.74));
+      return;
+    }
+
+    if (deco === 'xmas-ginger') {
+      const gGrad = targetCtx.createLinearGradient(0, 0, 0, h);
+      gGrad.addColorStop(0, '#FAF0E2');
+      gGrad.addColorStop(0.55, '#F4E3CE');
+      gGrad.addColorStop(1, '#EDD7BE');
+      targetCtx.fillStyle = state.tint || gGrad;
+      targetCtx.fillRect(0, 0, w, h);
+
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.055;
+      targetCtx.fillStyle = getGrainPattern(targetCtx);
+      targetCtx.fillRect(0, 0, w, h);
+      targetCtx.restore();
+
+      // Candy-cane striped outer frame accents at corners
+      targetCtx.save();
+      targetCtx.strokeStyle = '#C95A4E';
+      targetCtx.lineWidth = 3;
+      targetCtx.setLineDash([16, 12]);
+      drawRoundedRect(targetCtx, 22, 22, w - 44, h - 44, 18);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = '#4B7B5C';
+      targetCtx.lineDashOffset = 14;
+      drawRoundedRect(targetCtx, 22, 22, w - 44, h - 44, 18);
+      targetCtx.stroke();
+      targetCtx.restore();
+
+      // White sugar-icing scalloped inner border
+      targetCtx.save();
+      targetCtx.strokeStyle = 'rgba(255, 252, 245, 0.9)';
+      targetCtx.lineWidth = 2.4;
+      drawRoundedRect(targetCtx, 33, 33, w - 66, h - 66, 14);
+      targetCtx.stroke();
+      targetCtx.restore();
+
+      targetCtx.fillStyle = state.tint ? paper.ink : '#6B4229';
+      targetCtx.font = '700 22px "Klee One", "Cormorant Garamond", Georgia, serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText('Sweet Winter · Noël', w / 2, Math.max(60, lay.padTop * 0.65));
+      return;
+    }
+
+    if (deco === 'xmas-aurora') {
+      const aGrad = targetCtx.createLinearGradient(0, 0, w, h);
+      aGrad.addColorStop(0, '#12192B');
+      aGrad.addColorStop(0.5, '#19293D');
+      aGrad.addColorStop(1, '#1A1C33');
+      targetCtx.fillStyle = state.tint || aGrad;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Soft aurora borealis ribbons behind frames
+      if (!state.tint) {
+        const auroras = [
+          [w * 0.2, h * 0.16, w * 0.45, 'rgba(84, 224, 198, 0.22)'],
+          [w * 0.82, h * 0.42, w * 0.48, 'rgba(130, 170, 255, 0.20)'],
+          [w * 0.25, h * 0.78, w * 0.46, 'rgba(222, 145, 245, 0.18)']
+        ];
+        auroras.forEach(([ax, ay, ar, acol]) => {
+          const rg = targetCtx.createRadialGradient(ax, ay, 0, ax, ay, ar);
+          rg.addColorStop(0, acol);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          targetCtx.fillStyle = rg;
+          targetCtx.fillRect(0, 0, w, h);
+        });
+      }
+
+      targetCtx.strokeStyle = 'rgba(186, 226, 255, 0.45)';
+      targetCtx.lineWidth = 1.8;
+      targetCtx.strokeRect(24, 24, w - 48, h - 48);
+
+      targetCtx.fillStyle = state.tint ? paper.ink : '#E2F2FF';
+      targetCtx.font = '600 20px "Cormorant Garamond", Georgia, serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText('AURORA WINTER  ✦  2026', w / 2, Math.max(58, lay.padTop * 0.62));
+      return;
+    }
+
     if (deco === 'film') {
       targetCtx.fillStyle = paper.bg;
       targetCtx.fillRect(0, 0, w, h);
@@ -4278,7 +4574,8 @@
         drawCrayonStroke(targetCtx, rc.x, rc.y + rc.h, rc.x, rc.y, frameCol, 2.4, rng, 0.72);
       });
 
-      // Small hand-drawn crayon snowflakes in front of photos (tucked near corners/edges, never blocking faces)
+      // Hand-drawn crayon snowflakes & colorful crayon stars in front of photos (safe perimeter zones)
+      const starPalette = ['#F2C14E', '#D95B52', '#64A67A', '#7FB3D5'];
       cellRects.forEach((rc, i) => {
         const leftSide = i % 2 === 0;
         const fx1 = leftSide ? rc.x + rc.w * 0.095 : rc.x + rc.w * 0.905;
@@ -4289,11 +4586,18 @@
         const fy2 = rc.y + rc.h * 0.84;
         drawCrayonSnowflake(targetCtx, fx2, fy2, 18 + ((i + 1) % 2) * 3, rng);
 
-        // Delicate falling snow-dots along the outer corners of the photo
-        drawCrayonDot(targetCtx, rc.x + rc.w * 0.055, rc.y + rc.h * 0.36, 4.2, '#FFFDF7', rng, 0.8);
-        drawCrayonDot(targetCtx, rc.x + rc.w * 0.945, rc.y + rc.h * 0.30, 3.8, '#FFFDF7', rng, 0.78);
-        drawCrayonDot(targetCtx, rc.x + rc.w * 0.925, rc.y + rc.h * 0.67, 4.2, '#FFFDF7', rng, 0.76);
-        drawCrayonDot(targetCtx, rc.x + rc.w * 0.065, rc.y + rc.h * 0.70, 3.6, '#FFFDF7', rng, 0.76);
+        // Colorful hand-drawn crayon stars tucked in opposite edges
+        drawCrayonStar(targetCtx, leftSide ? rc.x + rc.w * 0.915 : rc.x + rc.w * 0.085, rc.y + rc.h * 0.16, 13, starPalette[i % starPalette.length], rng, 0.92);
+        drawCrayonStar(targetCtx, leftSide ? rc.x + rc.w * 0.085 : rc.x + rc.w * 0.915, rc.y + rc.h * 0.78, 11, starPalette[(i + 1) % starPalette.length], rng, 0.9);
+        drawCrayonStar(targetCtx, rc.x + rc.w * (leftSide ? 0.21 : 0.79), rc.y + rc.h * 0.09, 9.5, starPalette[(i + 2) % starPalette.length], rng, 0.88);
+
+        // Delicate falling snow-dots & festive berry dots along the outer edges
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.055, rc.y + rc.h * 0.36, 4.2, '#FFFDF7', rng, 0.84);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.945, rc.y + rc.h * 0.32, 3.8, '#FFFDF7', rng, 0.82);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.925, rc.y + rc.h * 0.64, 4.2, '#F2C14E', rng, 0.82);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.065, rc.y + rc.h * 0.66, 3.8, '#D95B52', rng, 0.80);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.14, rc.y + rc.h * 0.91, 3.2, '#FFFDF7', rng, 0.78);
+        drawCrayonDot(targetCtx, rc.x + rc.w * 0.86, rc.y + rc.h * 0.08, 3.2, '#FFFDF7', rng, 0.78);
       });
 
       const first = cellRects[0];
@@ -4302,34 +4606,59 @@
       const botLeft = lay.cols > 1 ? cellRects[(lay.rows - 1) * lay.cols] : last;
 
       if (first) {
-        // Dainty hand-drawn golden crayon bells + red bow at top-left corner in front of photo 1
         drawCrayonBells(targetCtx, first.x + 36, first.y + 24, 1.25, rng);
       }
       if (topRight) {
-        // Small hand-drawn crayon Christmas tree tucked near top-right corner
         drawCrayonTree(targetCtx, topRight.x + topRight.w - 30, topRight.y + 92, 1.02, rng);
       }
       if (botLeft) {
-        // Small hand-drawn crayon Christmas tree tucked at bottom-left corner overlapping photo edge
         drawCrayonTree(targetCtx, botLeft.x + 34, botLeft.y + botLeft.h + 16, 1.22, rng);
       }
       if (last) {
-        // Small companion crayon bells & footer snowflakes near bottom-right corner
         drawCrayonBells(targetCtx, last.x + last.w - 38, last.y + last.h - 26, 0.96, rng);
         drawCrayonSnowflake(targetCtx, w - 68, h - 72, 18, rng, state.tint && paper.dark ? '#FFFDF7' : '#A5B6C6');
         drawCrayonSnowflake(targetCtx, 74, h - 66, 16, rng, state.tint && paper.dark ? '#FFFDF7' : '#A5B6C6');
+        drawCrayonStar(targetCtx, w - 110, h - 54, 10, '#F2C14E', rng, 0.9);
+        drawCrayonStar(targetCtx, 114, h - 56, 9.5, '#D95B52', rng, 0.88);
       }
       return;
     }
-    if (deco === 'xmas-pine' || deco === 'xmas-velvet') {
+
+    if (deco === 'xmas-pine') {
       targetCtx.save();
-      targetCtx.strokeStyle = 'rgba(232, 200, 130, 0.62)';
+      targetCtx.strokeStyle = 'rgba(232, 200, 130, 0.68)';
       targetCtx.lineWidth = 1.8;
       cellRects.forEach(rc => {
         drawRoundedRect(targetCtx, rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, 4);
         targetCtx.stroke();
       });
       targetCtx.restore();
+      const rng = makeCrayonRng(20261201 + lay.slots * 31);
+      drawFestivePhotoParticles(targetCtx, cellRects, rng, {
+        snowColors: ['rgba(246, 224, 168, 0.88)', 'rgba(255, 251, 240, 0.86)'],
+        starColors: ['#F4D27A', '#FFEAB3'],
+        dotColors: ['rgba(244, 210, 122, 0.78)', 'rgba(255, 252, 242, 0.75)'],
+        snowCount: 3, starCount: 4, dotCount: 8, glow: 8
+      });
+      return;
+    }
+
+    if (deco === 'xmas-velvet') {
+      targetCtx.save();
+      targetCtx.strokeStyle = 'rgba(232, 200, 130, 0.65)';
+      targetCtx.lineWidth = 1.8;
+      cellRects.forEach(rc => {
+        drawRoundedRect(targetCtx, rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, 4);
+        targetCtx.stroke();
+      });
+      targetCtx.restore();
+      const rng = makeCrayonRng(20261202 + lay.slots * 37);
+      drawFestivePhotoParticles(targetCtx, cellRects, rng, {
+        snowColors: ['rgba(255, 246, 230, 0.90)', 'rgba(246, 214, 152, 0.85)'],
+        starColors: ['#F6D47D', '#FF9F8E', '#FFF3D6'],
+        dotColors: ['rgba(246, 212, 125, 0.82)', 'rgba(230, 96, 92, 0.78)', 'rgba(255, 248, 236, 0.78)'],
+        snowCount: 3, starCount: 4, dotCount: 9, fivePointStars: true, glow: 9
+      });
       return;
     }
 
@@ -4342,6 +4671,70 @@
         targetCtx.stroke();
       });
       targetCtx.restore();
+      const rng = makeCrayonRng(20261203 + lay.slots * 41);
+      drawFestivePhotoParticles(targetCtx, cellRects, rng, {
+        snowColors: ['rgba(255, 255, 255, 0.92)', 'rgba(222, 238, 252, 0.88)'],
+        starColors: ['#FFFDF6', '#CFE5F8', '#E9D5AC'],
+        dotColors: ['rgba(255, 255, 255, 0.84)', 'rgba(218, 236, 250, 0.78)'],
+        snowCount: 4, starCount: 3, dotCount: 10, glow: 6
+      });
+      return;
+    }
+
+    if (deco === 'xmas-party') {
+      targetCtx.save();
+      targetCtx.strokeStyle = 'rgba(255, 243, 212, 0.55)';
+      targetCtx.lineWidth = 1.8;
+      cellRects.forEach(rc => {
+        drawRoundedRect(targetCtx, rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, 4);
+        targetCtx.stroke();
+      });
+      targetCtx.restore();
+      const rng = makeCrayonRng(20261204 + lay.slots * 43);
+      drawFestivePhotoParticles(targetCtx, cellRects, rng, {
+        snowColors: ['rgba(255, 255, 255, 0.92)', 'rgba(180, 242, 255, 0.88)'],
+        starColors: ['#FFD166', '#FF6B63', '#6EE7B7', '#7DD3FC', '#F9A8D4'],
+        dotColors: ['#FFD166', '#FF6B63', '#6EE7B7', '#7DD3FC', '#FFFDF7'],
+        snowCount: 3, starCount: 5, dotCount: 11, fivePointStars: true, glow: 10
+      });
+      return;
+    }
+
+    if (deco === 'xmas-ginger') {
+      targetCtx.save();
+      targetCtx.strokeStyle = 'rgba(255, 252, 245, 0.85)';
+      targetCtx.lineWidth = 2.4;
+      cellRects.forEach(rc => {
+        drawRoundedRect(targetCtx, rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, 6);
+        targetCtx.stroke();
+      });
+      targetCtx.restore();
+      const rng = makeCrayonRng(20261205 + lay.slots * 47);
+      drawFestivePhotoParticles(targetCtx, cellRects, rng, {
+        snowColors: ['rgba(255, 253, 248, 0.94)'],
+        starColors: ['#F4C452', '#E06458', '#5EA274'],
+        dotColors: ['#FFFDF8', '#F4C452', '#E06458', '#5EA274'],
+        snowCount: 3, starCount: 4, dotCount: 9, fivePointStars: true, glow: 4
+      });
+      return;
+    }
+
+    if (deco === 'xmas-aurora') {
+      targetCtx.save();
+      targetCtx.strokeStyle = 'rgba(176, 224, 255, 0.56)';
+      targetCtx.lineWidth = 1.6;
+      cellRects.forEach(rc => {
+        drawRoundedRect(targetCtx, rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, 4);
+        targetCtx.stroke();
+      });
+      targetCtx.restore();
+      const rng = makeCrayonRng(20261206 + lay.slots * 53);
+      drawFestivePhotoParticles(targetCtx, cellRects, rng, {
+        snowColors: ['rgba(232, 248, 255, 0.92)', 'rgba(182, 245, 232, 0.88)'],
+        starColors: ['#9BF6E4', '#BCE3FF', '#F3C4FB', '#FFFDF8'],
+        dotColors: ['rgba(155, 246, 228, 0.82)', 'rgba(188, 227, 255, 0.82)', 'rgba(255, 255, 255, 0.86)'],
+        snowCount: 4, starCount: 5, dotCount: 11, glow: 11
+      });
       return;
     }
 
@@ -5393,13 +5786,47 @@
     }
   }
 
+  async function resumeCameraInBooth() {
+    if (state.stage !== 'booth') return;
+    if (state.bridgeActive) {
+      startViewfinderLoop();
+      return;
+    }
+    if (!state.stream) return;
+    const track = state.stream.getVideoTracks?.()[0];
+    if (!track || track.readyState !== 'live') {
+      // iOS Safari may end/suspend camera tracks while #stageBooth is hidden
+      stopCamera(true);
+      await startCamera();
+      return;
+    }
+    if (video.srcObject !== state.stream) video.srcObject = state.stream;
+    video.style.display = 'block';
+    try {
+      if (video.paused || video.readyState < 2) {
+        await video.play();
+      }
+    } catch (_) {
+      stopCamera(true);
+      await startCamera();
+      return;
+    }
+    if (state.stage === 'booth' && state.stream) {
+      startViewfinderLoop();
+    }
+  }
+
   function backToBooth() {
     playClick();
     clearTimeout(printAnimTimer);
     setDrawerOpen(false);
     exitDoodleMode();
     closeSlotActionMenu();
+    if (videoModal && videoModal.classList.contains('open')) closeVideoModal();
     state.isPrinting = false;
+    state.isShooting = false;
+    state.queuedRetake = null;
+    state.autoSequence = false;
     state.stage = 'booth';
     cabinetEl.classList.remove('stage-print');
     stagePrint.classList.remove('active');
@@ -5408,9 +5835,11 @@
     btnBackBooth.style.display = 'none';
     boothHeaderControls.style.display = 'flex';
     printHeaderControls.style.display = 'none';
+    lockCaptureControls(false);
     updateBoothLed(state.stream ? 'ready' : '');
     updateBoothCounterAndPrint();
-    if (state.stream) startViewfinderLoop();
+    updateRetakeHudUI();
+    resumeCameraInBooth();
     requestAnimationFrame(fitViewfinder);
   }
 
@@ -6167,8 +6596,24 @@
     btnDownloadPreviewVideo.addEventListener('click', downloadPreviewedVideo);
     document.getElementById('btnCloseVideoModal').addEventListener('click', () => { playClick(); closeVideoModal(); });
     videoModal.addEventListener('click', e => { if (e.target === videoModal) closeVideoModal(); });
+    const retakeDialog = document.getElementById('retakeConfirmDialog');
     btnBackBooth.addEventListener('click', () => {
-      if (confirm('整組重拍？開始拍攝後會清除目前所有照片、貼圖與塗鴉。')) backToBooth();
+      playClick();
+      if (retakeDialog && typeof retakeDialog.showModal === 'function') {
+        if (!retakeDialog.open) retakeDialog.showModal();
+      } else {
+        state.retakeSlotIdx = null;
+        backToBooth();
+      }
+    });
+    document.getElementById('btnCancelFullRetake')?.addEventListener('click', () => {
+      playClick();
+      retakeDialog?.close();
+    });
+    document.getElementById('btnConfirmFullRetake')?.addEventListener('click', () => {
+      retakeDialog?.close();
+      state.retakeSlotIdx = null;
+      backToBooth();
     });
     const picker = document.getElementById('shotPicker');
     document.getElementById('pickShot').onclick = () => {
