@@ -1116,10 +1116,44 @@ button[data-nav].active #navCountBadge {
   }
 }
 
+.inspiration-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-only-pill,
+.mobile-only-close {
+  display: none;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  background: rgba(15, 20, 18, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.vault-quick-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
 /* ==========================================================================
    手機現代 RWD 與 Compact Dock 鐵律 (<= 899px)
    ========================================================================== */
 @media (max-width: 899px) {
+  .mobile-only-pill {
+    display: inline-flex;
+  }
+
+  .mobile-only-close {
+    display: inline-flex;
+  }
+
   #topNav {
     height: calc(var(--nav-h-mobile) + env(safe-area-inset-top, 0px));
     padding-left: 12px;
@@ -1138,26 +1172,216 @@ button[data-nav].active #navCountBadge {
     font-size: 12.5px;
   }
 
+  /* 手機拍攝首頁：單屏免捲動，快門與所有常用按鈕一打開就按得到 */
+  #appRoot[data-stage="shoot"] {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   #stageShoot.active {
-    padding: 12px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--nav-h-mobile) - env(safe-area-inset-top, 0px));
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+
+  .home-shoot-wrap {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+    gap: 0;
   }
 
   .shoot-hero-stage {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .shoot-stage-col {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .shoot-hud-bar {
+    flex: 0 0 auto;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .shoot-hud-bar .v3-pill {
+    min-height: 32px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+
+  .cam-status-badge {
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   #viewfinderEl {
-    max-height: 52dvh;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border-width: 4px;
+    border-radius: 14px;
   }
 
   .shoot-control-panel {
-    padding: 16px;
-    gap: 14px;
+    flex: 0 0 auto;
+    padding: 10px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .shoot-hero-head,
+  .shoot-label {
+    display: none;
+  }
+
+  .shoot-panel-section {
+    gap: 0;
+  }
+
+  #shootPoolStrip {
+    gap: 6px;
+  }
+
+  .pool-thumb {
+    height: 46px;
+    aspect-ratio: auto;
+    border-radius: 6px;
+  }
+
+  .pool-retake-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 10.5px;
+    bottom: 2px;
+    right: 2px;
+  }
+
+  .shoot-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .shoot-actions-grid .v3-pill {
+    min-height: 34px;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    gap: 3px;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shoot-shutter-stack {
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 0;
+  }
+
+  #btnShutter {
+    flex: 1.25 1 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+    gap: 8px;
+  }
+
+  #btnGoStudio {
+    flex: 0.9 1 0;
+    min-height: 48px;
+    padding: 10px 10px;
+    font-size: 13.5px;
+  }
+
+  /* 手機端「風格預覽」改為底部彈出清單（Bottom Sheet），不佔拍攝頁面高度 */
+  .inspiration-preview-section {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 86;
+    max-height: 76dvh;
+    overflow-y: auto;
+    background: var(--noel-cream);
+    border-top: 1.5px solid var(--noel-gold);
+    border-radius: 20px 20px 0 0;
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.34);
+    gap: 12px;
+  }
+
+  .inspiration-preview-section.open {
+    display: flex;
+  }
+
+  .inspiration-head {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .inspiration-head h2 {
+    font-size: 16px;
+  }
+
+  .inspiration-head p {
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  .inspiration-hint-badge {
+    display: none;
   }
 
   .inspiration-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .inspiration-card {
+    padding: 7px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+
+  .inspiration-thumb {
+    padding: 5px;
+    border-radius: 7px;
+  }
+
+  .inspiration-tag {
+    display: none;
+  }
+
+  .inspiration-meta h3 {
+    font-size: 11.5px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .inspiration-meta p {
+    font-size: 10px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   #appRoot[data-stage="studio"] {
@@ -1313,19 +1537,28 @@ button[data-nav].active #navCountBadge {
 
 #vaultGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 14px;
 }
 
 .vault-card {
   background: var(--noel-surface);
   border: 1px solid var(--noel-line);
   border-radius: var(--radius-md);
-  padding: 12px;
+  padding: 10px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-atelier), border-color 0.18s;
+}
+
+@media (hover: hover) {
+  .vault-card:hover {
+    border-color: var(--noel-gold);
+    transform: translateY(-2px);
+  }
 }
 
 .vault-card-img {
@@ -1382,6 +1615,112 @@ button[data-nav].active #navCountBadge {
   height: 100%;
   background: linear-gradient(90deg, var(--noel-pine), var(--noel-gold));
   transition: width 0.2s linear;
+}
+
+/* 手機端收藏庫總覽網格覆寫（高權重確保不被行內樣式蓋過） */
+@media (max-width: 899px) {
+  #stageVault.active {
+    padding: 12px 10px calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #stageVault .vault-shell {
+    gap: 10px;
+  }
+
+  #stageVault .vault-toolbar {
+    gap: 8px;
+  }
+
+  #stageVault .vault-title-block h2 {
+    font-size: 18px;
+  }
+
+  #stageVault .vault-subtitle {
+    display: none;
+  }
+
+  #stageVault .vault-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #stageVault .vault-filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 5px;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+
+  #stageVault .vault-filter-group .v3-pill {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  #stageVault .vault-quick-btns {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  #stageVault .vault-quick-btns .v3-btn-sm,
+  #stageVault .vault-quick-btns .v3-pill {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  #stageVault #vaultGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #stageVault .vault-card {
+    padding: 5px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  #stageVault .vault-card-img {
+    aspect-ratio: 3 / 4;
+    padding: 3px;
+    border-radius: 6px;
+  }
+
+  #stageVault .vault-ver-badge {
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+
+  #stageVault .vault-star-btn {
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  #stageVault .vault-card h4 {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #stageVault .vault-meta {
+    font-size: 9.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #stageVault .vault-card-actions {
+    display: none;
+  }
 }
 
 
@@ -1901,6 +2240,8 @@ button[data-nav].active #navCountBadge {
             <div class="shoot-actions-grid">
               <button type="button" id="btnTimer" class="v3-pill">⏱ 3秒倒數</button>
               <button type="button" id="btnFlash" class="v3-pill">💡 補光關</button>
+              <button type="button" id="btnOpenInspirationSheet" class="v3-pill mobile-only-pill">✨ 風格預覽</button>
+              <label class="v3-pill mobile-only-pill" style="cursor:pointer;" for="inputShootUpload">🖼️ 相簿</label>
             </div>
           </div>
 
@@ -1914,14 +2255,20 @@ button[data-nav].active #navCountBadge {
         </aside>
       </section>
 
-      <!-- 首頁下方：冬日／節慶靈感風格純視覺示意區（不在這一步選擇） -->
-      <section class="inspiration-preview-section" aria-label="冬日靈感風格示意預覽">
+      <!-- 手機端彈出式靈感預覽遮罩 -->
+      <div id="inspirationBackdrop" class="sheet-backdrop" hidden></div>
+
+      <!-- 首頁下方：冬日／節慶靈感風格純視覺示意區（手機版改為底部彈出清單，不影響拍攝畫面） -->
+      <section id="inspirationSheet" class="inspiration-preview-section" aria-label="冬日靈感風格示意預覽">
         <div class="inspiration-head">
           <div>
             <h2>✨ 冬日／節慶靈感風格預覽</h2>
             <p>完成四連拍後，即可在編輯頁套用以下風格濾鏡、12 款隨機聖誕相框與自訂底色</p>
           </div>
-          <span class="inspiration-hint-badge">拍完 4 張自動解鎖編輯</span>
+          <div class="inspiration-head-right">
+            <span class="inspiration-hint-badge">拍完 4 張自動解鎖編輯</span>
+            <button type="button" id="btnCloseInspirationSheet" class="modal-close mobile-only-close" aria-label="關閉預覽">×</button>
+          </div>
         </div>
         <div id="inspirationWall" class="inspiration-grid"></div>
       </section>
@@ -2083,9 +2430,9 @@ button[data-nav].active #navCountBadge {
   <main id="stageVault" class="v3-stage" aria-label="我的收藏庫">
     <div class="vault-shell">
       <div class="vault-toolbar">
-        <div>
-          <h2 style="margin:0;font-family:var(--font-ming);color:var(--noel-pine);">我的收藏庫（V1 · V2 · V3 整合）</h2>
-          <p style="margin:4px 0 0;font-size:13px;color:var(--noel-muted);">自動同步讀取 V2「我的拍貼」與 V3 收藏作品，也能匯入 V1 舊作 PNG 統一珍藏</p>
+        <div class="vault-title-block">
+          <h2 style="margin:0;font-family:var(--font-ming);color:var(--noel-pine);">我的收藏庫</h2>
+          <p class="vault-subtitle" style="margin:4px 0 0;font-size:13px;color:var(--noel-muted);">自動同步 V2／V3 作品，點選任一張縮圖即可放大檢視與下載</p>
         </div>
         <div class="vault-toolbar-actions">
           <div class="vault-filter-group" role="group" aria-label="篩選收藏版本">
@@ -2095,15 +2442,18 @@ button[data-nav].active #navCountBadge {
             <button type="button" class="v3-pill" data-vfilter="v2">V2</button>
             <button type="button" class="v3-pill" data-vfilter="v1">V1</button>
           </div>
-          <label class="v3-btn v3-btn-sm" style="cursor:pointer;" title="匯入 V1 或本機既有的拍貼 PNG 檔案">
-            📥 匯入 V1/V2 舊作
-            <input type="file" id="inputImportVault" accept="image/*" multiple hidden>
-          </label>
-          <button type="button" id="btnVaultNewShoot" class="v3-btn v3-btn-primary v3-btn-sm">+ 拍一組新的</button>
+          <div class="vault-quick-btns">
+            <label class="v3-btn v3-btn-sm" style="cursor:pointer;" title="匯入 V1 或本機既有的拍貼 PNG 檔案">
+              📥 匯入
+              <input type="file" id="inputImportVault" accept="image/*" multiple hidden>
+            </label>
+            <button type="button" id="btnToggleVaultNote" class="v3-pill" title="同步說明" aria-expanded="false">💡</button>
+            <button type="button" id="btnVaultNewShoot" class="v3-btn v3-btn-primary v3-btn-sm">+ 拍新的</button>
+          </div>
         </div>
       </div>
-      <p class="vault-sync-note">
-        💡 <strong>V2 ↔ V3 同源即時互通：</strong>在同一個瀏覽器與網址下，你在 V2 按「存入紀錄」或 V3 按「存入我的收藏庫」，兩邊都會自動看到彼此的作品；若想把以前 V1 下載過的拍貼也收進來，點右上角「匯入 V1/V2 舊作」即可批次加入。
+      <p id="vaultSyncNote" class="vault-sync-note" hidden>
+        💡 <strong>V2 ↔ V3 同源即時互通：</strong>在同一個瀏覽器與網址下，你在 V2 按「存入紀錄」或 V3 按「存入我的收藏庫」，兩邊都會自動看到彼此的作品；若想把以前 V1 下載過的拍貼也收進來，點「📥 匯入」即可批次加入。
       </p>
       <div id="vaultGrid"></div>
     </div>
@@ -6725,6 +7075,12 @@ button[data-nav].active #navCountBadge {
     btnShutter: document.getElementById('btnShutter'),
     shutterLabel: document.getElementById('shutterLabel'),
     inspirationWall: document.getElementById('inspirationWall'),
+    inspirationSheet: document.getElementById('inspirationSheet'),
+    inspirationBackdrop: document.getElementById('inspirationBackdrop'),
+    btnOpenInspirationSheet: document.getElementById('btnOpenInspirationSheet'),
+    btnCloseInspirationSheet: document.getElementById('btnCloseInspirationSheet'),
+    btnToggleVaultNote: document.getElementById('btnToggleVaultNote'),
+    vaultSyncNote: document.getElementById('vaultSyncNote'),
 
     // Studio
     studioPreviewPane: document.getElementById('studioPreviewPane'),
@@ -8298,10 +8654,14 @@ button[data-nav].active #navCountBadge {
         await renderVaultView();
       });
 
-      card.querySelector('.vault-thumb-wrap').addEventListener('click', () => openVaultDetailModal(work.id));
-      card.querySelector('.js-v-open').addEventListener('click', () => openVaultDetailModal(work.id));
+      card.addEventListener('click', () => openVaultDetailModal(work.id));
+      card.querySelector('.js-v-open').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openVaultDetailModal(work.id);
+      });
 
-      card.querySelector('.js-v-dl').addEventListener('click', async () => {
+      card.querySelector('.js-v-dl').addEventListener('click', async (e) => {
+        e.stopPropagation();
         const fullWork = await V3Vault.getWork(work.id);
         const dlUrl = (fullWork && fullWork.dataUrl) || work.dataUrl || work.thumbDataUrl;
         if (dlUrl) {
@@ -8310,7 +8670,8 @@ button[data-nav].active #navCountBadge {
         }
       });
 
-      card.querySelector('.js-v-del').addEventListener('click', async () => {
+      card.querySelector('.js-v-del').addEventListener('click', async (e) => {
+        e.stopPropagation();
         await V3Vault.deleteWork(work.id);
         await updateNavBadgeCount();
         await renderVaultView();
@@ -8390,6 +8751,24 @@ button[data-nav].active #navCountBadge {
       syncShootControlLabels();
     });
     el.btnShutter?.addEventListener('click', handleRealShutter);
+    const setInspirationSheetOpen = (open) => {
+      if (open) renderInspirationWall();
+      el.inspirationSheet?.classList.toggle('open', open);
+      if (el.inspirationBackdrop) el.inspirationBackdrop.hidden = !open;
+    };
+    el.btnOpenInspirationSheet?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      setInspirationSheetOpen(true);
+    });
+    el.btnCloseInspirationSheet?.addEventListener('click', () => setInspirationSheetOpen(false));
+    el.inspirationBackdrop?.addEventListener('click', () => setInspirationSheetOpen(false));
+    el.btnToggleVaultNote?.addEventListener('click', () => {
+      if (!el.vaultSyncNote) return;
+      const nextHidden = !el.vaultSyncNote.hidden;
+      el.vaultSyncNote.hidden = nextHidden;
+      el.btnToggleVaultNote.setAttribute('aria-expanded', String(!nextHidden));
+      el.btnToggleVaultNote.classList.toggle('active', !nextHidden);
+    });
     el.inputShootUpload?.addEventListener('change', async (e) => {
       await appendFilesToPool(e.target.files);
       e.target.value = '';
