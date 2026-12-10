@@ -867,6 +867,10 @@ button[data-nav].active #navCountBadge {
   white-space: nowrap;
 }
 
+.floating-sticker-dock {
+  display: none;
+}
+
 #studioEditorPane {
   background: var(--noel-cream);
   border-left: 1px solid var(--noel-line);
@@ -1176,7 +1180,11 @@ button[data-nav].active #navCountBadge {
     overflow: hidden;
   }
 
-  #studioEditorPane {
+  .floating-sticker-dock {
+  display: none;
+}
+
+#studioEditorPane {
     flex: 0 0 38%;
     width: 38%;
     height: 100%;
@@ -1488,7 +1496,11 @@ button[data-nav].active #navCountBadge {
     overflow: hidden;
   }
 
-  #studioEditorPane {
+  .floating-sticker-dock {
+  display: none;
+}
+
+#studioEditorPane {
     flex: 0 0 48%;
     height: 48%;
     max-height: 48dvh;
@@ -1695,6 +1707,111 @@ button[data-nav].active #navCountBadge {
   }
 
   .studio-export-bar {
+    display: none;
+  }
+
+  /* 手機「貼圖塗鴉」全版畫布 ＋ 筆記軟體風格浮動視窗 */
+  #stageStudio[data-tab="sticker"] {
+    position: relative;
+  }
+
+  #stageStudio[data-tab="sticker"] #studioPreviewPane {
+    flex: 1 1 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 6px 8px calc(94px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #stageStudio[data-tab="sticker"] #studioEditorPane {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    flex: none;
+    height: auto;
+    max-height: 62dvh;
+    width: auto;
+    padding-bottom: 0;
+    background: transparent;
+    border: none;
+    overflow: visible;
+    pointer-events: none;
+    gap: 6px;
+    z-index: 25;
+  }
+
+  #stageStudio[data-tab="sticker"] #studioTabContent {
+    order: 1;
+    pointer-events: auto;
+    max-height: 34dvh;
+    padding: 10px 10px 12px;
+    border-radius: 18px;
+    background: rgba(251, 248, 242, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(214, 178, 114, 0.65);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  }
+
+  #stageStudio[data-tab="sticker"] #studioEditorPane.float-collapsed #studioTabContent {
+    display: none;
+  }
+
+  #stageStudio[data-tab="sticker"] #floatingStickerDock {
+    order: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    background: rgba(251, 248, 242, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(214, 178, 114, 0.6);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    pointer-events: auto;
+  }
+
+  #stageStudio[data-tab="sticker"] #floatingStickerDock .v3-pill {
+    flex: 1 1 0;
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+
+  #stageStudio[data-tab="sticker"] #studioTabs {
+    order: 3;
+    height: 38px;
+    padding: 3px 6px;
+    border-radius: 999px;
+    background: rgba(23, 50, 40, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(214, 178, 114, 0.45);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    pointer-events: auto;
+  }
+
+  #stageStudio[data-tab="sticker"] #studioTabs button[data-tab] {
+    min-height: 30px;
+    padding: 3px 7px;
+    font-size: 11.5px;
+    color: rgba(246, 241, 231, 0.82);
+  }
+
+  #stageStudio[data-tab="sticker"] #studioTabs button[data-tab].active {
+    background: var(--noel-gold);
+    color: var(--noel-pine-deep);
+  }
+
+  /* 浮動視窗內按模式只顯示貼圖或只顯示筆刷，更精簡不擋畫布 */
+  #stageStudio[data-tab="sticker"] #studioEditorPane[data-float-mode="sticker"] [data-pane="sticker"] .studio-section:nth-child(2) {
+    display: none;
+  }
+
+  #stageStudio[data-tab="sticker"] #studioEditorPane[data-float-mode="brush"] [data-pane="sticker"] .studio-section:nth-child(1) {
     display: none;
   }
 }
@@ -2504,6 +2621,14 @@ button[data-nav].active #navCountBadge {
     </section>
 
     <aside id="studioEditorPane">
+      <!-- 手機貼圖塗鴉模式專用：筆記軟體風格浮動快捷膠囊 -->
+      <div id="floatingStickerDock" class="floating-sticker-dock" aria-label="浮動貼圖與筆刷工具列">
+        <button type="button" id="btnFloatOpenStickers" class="v3-pill active">🎀 貼圖箱</button>
+        <button type="button" id="btnFloatOpenBrush" class="v3-pill">✏️ 筆刷</button>
+        <button type="button" id="btnFloatAutoStickers" class="v3-pill">✨ 隨機搭</button>
+        <button type="button" id="btnFloatTogglePanel" class="v3-pill">收起 ▾</button>
+      </div>
+
       <div id="studioTabs" role="tablist">
         <button type="button" class="active" data-tab="style" role="tab" aria-selected="true">風格與相框</button>
         <button type="button" data-tab="text" role="tab" aria-selected="false">標題文字</button>
@@ -2694,7 +2819,7 @@ button[data-nav].active #navCountBadge {
       <button type="button" class="modal-close" id="btnCloseExportModal" aria-label="關閉">×</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="btnModalDownloadPng" class="v3-btn v3-btn-primary" style="flex:1 1 auto;">⬇ 下載高畫質 PNG</button>
+      <button type="button" id="btnModalDownloadPng" class="v3-btn v3-btn-primary" style="flex:1 1 auto;">⬇ 存到相簿 / 下載 PNG</button>
       <button type="button" id="btnModalSaveVault" class="v3-btn v3-btn-gold" style="flex:1 1 auto;">★ 存入我的收藏庫</button>
     </div>
 
@@ -2725,7 +2850,7 @@ button[data-nav].active #navCountBadge {
       </div>
       <div id="videoPreviewWrap" class="video-preview-wrap" hidden>
         <video id="videoPreviewPlayer" controls playsinline></video>
-        <button type="button" id="btnDownloadVideoFile" class="v3-btn v3-btn-primary" style="margin-top:8px;width:100%;">⬇ 下載影片檔</button>
+        <button type="button" id="btnDownloadVideoFile" class="v3-btn v3-btn-primary" style="margin-top:8px;width:100%;">⬇ 存到相簿 / 下載影片</button>
       </div>
     </div>
 
@@ -3841,299 +3966,357 @@ button[data-nav].active #navCountBadge {
     };
   }
 
-  // ---------- 18 款立體感向量貼飾繪製 ----------
+  // ---------- 18 款手繪蠟筆風（Crayon / Oil Pastel）貼飾繪製 ----------
+
+  function crayonGrainOverlay(ctx, x, y, w, h, color, rng, density) {
+    const count = density || 26;
+    ctx.save();
+    ctx.fillStyle = color;
+    for (let i = 0; i < count; i++) {
+      const gx = x + rng() * w;
+      const gy = y + rng() * h;
+      const gr = 0.7 + rng() * 1.6;
+      ctx.globalAlpha = 0.14 + rng() * 0.24;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function crayonLine(ctx, x1, y1, x2, y2, color, width, rng) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy) || 1;
+    const steps = Math.max(4, Math.ceil(dist / 5));
+    const jitter = Math.min(2.2, 0.55 + (width || 2) * 0.22);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = color;
+
+    // 雙層微微錯位手繪線條，營造蠟筆粗糙邊緣感
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.globalAlpha = pass === 0 ? 0.88 : 0.42;
+      ctx.lineWidth = (width || 2.4) * (pass === 0 ? 1 : 0.65);
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const px = x1 + dx * t + (rng() - 0.5) * jitter * (i === 0 || i === steps ? 0.4 : 1.2);
+        const py = y1 + dy * t + (rng() - 0.5) * jitter * (i === 0 || i === steps ? 0.4 : 1.2);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // 乾蠟筆顆粒飛白點
+    ctx.fillStyle = color;
+    const dots = Math.max(3, Math.floor(dist / 4.5));
+    for (let i = 0; i < dots; i++) {
+      const t = rng();
+      const px = x1 + dx * t + (rng() - 0.5) * (width || 2) * 1.1;
+      const py = y1 + dy * t + (rng() - 0.5) * (width || 2) * 1.1;
+      ctx.globalAlpha = 0.22 + rng() * 0.35;
+      ctx.beginPath();
+      ctx.arc(px, py, 0.6 + rng() * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function crayonBlob(ctx, cx, cy, rx, ry, fillColor, strokeColor, lineWidth, rng) {
+    const segs = 16;
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const ang = (i / segs) * Math.PI * 2;
+      const wob = 1 + (rng() - 0.5) * 0.13;
+      pts.push([cx + Math.cos(ang) * rx * wob, cy + Math.sin(ang) * ry * wob]);
+    }
+    crayonPoly(ctx, pts, fillColor, strokeColor, lineWidth, rng, true);
+  }
+
+  function crayonPoly(ctx, pts, fillColor, strokeColor, lineWidth, rng, closed) {
+    if (!pts || pts.length < 2) return;
+    const isClosed = closed !== false;
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach(function (p, idx) {
+      if (idx === 0) ctx.moveTo(p[0], p[1]);
+      else ctx.lineTo(p[0], p[1]);
+    });
+    if (isClosed) ctx.closePath();
+
+    if (fillColor) {
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      // 剪裁內加入斜向蠟筆塗色筆觸與細微紙紋
+      ctx.clip();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      pts.forEach(function (p) {
+        if (p[0] < minX) minX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] > maxY) maxY = p[1];
+      });
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.22)';
+      ctx.lineWidth = 2.2;
+      for (let d = minX - (maxY - minY); d < maxX + (maxY - minY); d += 6.5) {
+        ctx.beginPath();
+        ctx.moveTo(d + (rng() - 0.5) * 2, minY - 4);
+        ctx.lineTo(d + (maxY - minY) * 0.65, maxY + 4);
+        ctx.stroke();
+      }
+      crayonGrainOverlay(ctx, minX, minY, maxX - minX, maxY - minY, 'rgba(255, 252, 244, 0.5)', rng, 20);
+      ctx.restore();
+    }
+
+    if (strokeColor) {
+      const len = isClosed ? pts.length : pts.length - 1;
+      for (let i = 0; i < len; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        crayonLine(ctx, a[0], a[1], b[0], b[1], strokeColor, lineWidth || 2.2, rng);
+      }
+    }
+    ctx.restore();
+  }
+
+  function crayonRoundedBox(ctx, x, y, w, h, fillColor, strokeColor, lineWidth, rng) {
+    const pts = [
+      [x + 4, y], [x + w * 0.5, y - 1], [x + w - 4, y],
+      [x + w, y + 4], [x + w + 1, y + h * 0.5], [x + w, y + h - 4],
+      [x + w - 4, y + h], [x + w * 0.5, y + h + 1], [x + 4, y + h],
+      [x, y + h - 4], [x - 1, y + h * 0.5], [x, y + 4]
+    ];
+    crayonPoly(ctx, pts, fillColor, strokeColor, lineWidth || 2.2, rng, true);
+  }
 
   function drawSticker(ctx, stickerId, x, y, size, rot) {
     const s = (size || 130) / 100;
+    let seed = 921214;
+    const idStr = String(stickerId || 'x');
+    for (let i = 0; i < idStr.length; i++) seed = (seed * 37 + idStr.charCodeAt(i)) >>> 0;
+    const rng = makeRng(seed);
+
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
     ctx.scale(s, s);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
     switch (stickerId) {
       case 'pinecone': {
-        ctx.fillStyle = '#4B2E1E';
-        ctx.beginPath(); ctx.ellipse(0, 2, 26, 36, 0, 0, Math.PI * 2); ctx.fill();
+        crayonLine(ctx, 0, -38, 4, -26, '#5D3E28', 3.4, rng);
+        crayonBlob(ctx, 0, 4, 24, 32, '#8F5E3B', '#4D2E1B', 2.4, rng);
         const rows = [
-          { y: -24, count: 3, w: 12 },
-          { y: -12, count: 4, w: 13 },
-          { y: 2,   count: 4, w: 14 },
-          { y: 16,  count: 3, w: 13 },
-          { y: 27,  count: 2, w: 11 }
+          { y: -18, xs: [-9, 0, 9] },
+          { y: -6,  xs: [-14, -4, 5, 14] },
+          { y: 7,   xs: [-13, -4, 5, 13] },
+          { y: 19,  xs: [-9, 0, 9] }
         ];
-        rows.forEach(function (row, ri) {
-          for (let i = 0; i < row.count; i++) {
-            const ox = (i - (row.count - 1) / 2) * (row.w * 1.15);
-            ctx.fillStyle = ri % 2 === 0 ? '#7D4E2E' : '#96613C';
-            ctx.strokeStyle = '#3C2314';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.ellipse(ox, row.y, row.w * 0.65, 9, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(235,210,160,0.45)';
-            ctx.beginPath();
-            ctx.ellipse(ox, row.y + 4, row.w * 0.4, 2.2, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
+        rows.forEach(function (r) {
+          r.xs.forEach(function (ox) {
+            crayonPoly(ctx, [
+              [ox - 7, r.y - 3], [ox, r.y + 7], [ox + 7, r.y - 3]
+            ], '#A8734C', '#4D2E1B', 1.8, rng, false);
+          });
         });
         break;
       }
       case 'holly-berry': {
-        function drawLeaf(ang) {
+        function drawCrayonLeaf(ang) {
           ctx.save();
           ctx.rotate(ang);
-          ctx.fillStyle = '#1D4936';
-          ctx.strokeStyle = '#112B20';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(18, -22, 38, -14);
-          ctx.quadraticCurveTo(26, -2, 42, 6);
-          ctx.quadraticCurveTo(20, 14, 0, 0);
-          ctx.fill();
-          ctx.stroke();
+          crayonPoly(ctx, [
+            [0, 0], [10, -14], [24, -10], [36, -15], [31, -2], [41, 6], [24, 11], [12, 13]
+          ], '#396B50', '#1D3E2D', 2.2, rng, true);
+          crayonLine(ctx, 4, 0, 32, -2, '#D9E5D6', 1.5, rng);
           ctx.restore();
         }
-        drawLeaf(-0.55);
-        drawLeaf(0.45);
-        [[0, 0], [-9, 10], [9, 9]].forEach(function (b) {
-          ctx.fillStyle = '#A8242D';
-          ctx.beginPath(); ctx.arc(b[0], b[1], 8.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.55)';
-          ctx.beginPath(); ctx.arc(b[0] - 2.6, b[1] - 2.6, 2.6, 0, Math.PI * 2); ctx.fill();
+        drawCrayonLeaf(-0.55);
+        drawCrayonLeaf(0.45);
+        [[-8, 9], [9, 8], [0, -1]].forEach(function (b) {
+          crayonBlob(ctx, b[0], b[1], 8.2, 8.2, '#C84448', '#781E24', 2.0, rng);
+          crayonBlob(ctx, b[0] - 2.5, b[1] - 2.5, 2.2, 2.2, '#FFF7EE', null, 0, rng);
         });
         break;
       }
       case 'hand-tree': {
-        ctx.fillStyle = '#5C3A23';
-        ctx.fillRect(-6, 24, 12, 16);
-        const tiers = [[-22, 26, 22, -4], [-28, 12, 28, -18], [-34, -2, 34, -34]];
-        // 從下到上繪製三層三角樹冠
-        [
-          { top: -10, bot: 26, hw: 34, col: '#173228' },
-          { top: -26, bot: 10, hw: 26, col: '#1F4536' },
-          { top: -40, bot: -6, hw: 18, col: '#285744' }
-        ].forEach(function (t) {
-          ctx.fillStyle = t.col;
-          ctx.beginPath();
-          ctx.moveTo(0, t.top);
-          ctx.lineTo(-t.hw, t.bot);
-          ctx.quadraticCurveTo(0, t.bot + 5, t.hw, t.bot);
-          ctx.closePath();
-          ctx.fill();
+        crayonRoundedBox(ctx, -6, 22, 12, 17, '#8B5A38', '#52321C', 2, rng);
+        crayonPoly(ctx, [[0, -10], [-33, 24], [0, 27], [33, 24]], '#2F5E47', '#193829', 2.4, rng, true);
+        crayonPoly(ctx, [[0, -26], [-25, 8], [0, 11], [25, 8]], '#3D7357', '#193829', 2.4, rng, true);
+        crayonPoly(ctx, [[0, -40], [-18, -8], [0, -5], [18, -8]], '#4D8768', '#193829', 2.3, rng, true);
+        crayonLine(ctx, 0, -50, 0, -34, '#E2B45C', 2.8, rng);
+        crayonLine(ctx, -8, -42, 8, -42, '#E2B45C', 2.8, rng);
+        crayonLine(ctx, -5, -47, 5, -37, '#E2B45C', 2.0, rng);
+        crayonLine(ctx, 5, -47, -5, -37, '#E2B45C', 2.0, rng);
+        [[-11, 5, '#D45753'], [12, 13, '#E8BE6B'], [-14, 18, '#FAF3E6'], [6, -13, '#E8BE6B'], [-4, -22, '#D45753']].forEach(function (o) {
+          crayonBlob(ctx, o[0], o[1], 3.8, 3.8, o[2], '#3B2B22', 1.2, rng);
         });
-        drawFourPointStar(ctx, 0, -43, 10, '#EBD2A0', 1);
-        [[-10, 6, '#C84B42'], [12, 14, '#D6B272'], [-14, 20, '#F6F1E7'], [6, -12, '#D6B272']].forEach(function (o) {
-          ctx.fillStyle = o[2];
-          ctx.beginPath(); ctx.arc(o[0], o[1], 3.4, 0, Math.PI * 2); ctx.fill();
-        });
-        void tiers;
         break;
       }
       case 'mistletoe': {
-        ctx.strokeStyle = '#D6B272';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 4, 32, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#255440';
-        [[-14, -20, -0.5], [14, -20, 0.5], [-6, -24, -0.2], [6, -24, 0.2]].forEach(function (l) {
+        crayonBlob(ctx, 0, 4, 30, 30, null, '#48765B', 4.5, rng);
+        crayonBlob(ctx, 0, 4, 27, 27, null, '#284B37', 2.2, rng);
+        [[-18, -16, -0.6], [18, -16, 0.6], [-24, 6, -1.2], [24, 6, 1.2], [0, -24, 0]].forEach(function (l) {
           ctx.save(); ctx.translate(l[0], l[1]); ctx.rotate(l[2]);
-          ctx.beginPath(); ctx.ellipse(0, 8, 6, 14, 0, 0, Math.PI * 2); ctx.fill();
+          crayonBlob(ctx, 0, 0, 6, 12, '#3C6E52', '#1F3E2D', 1.8, rng);
           ctx.restore();
         });
-        [[-4, -24], [5, -22], [0, -17]].forEach(function (b) {
-          ctx.fillStyle = '#F6F1E7';
-          ctx.beginPath(); ctx.arc(b[0], b[1], 4.2, 0, Math.PI * 2); ctx.fill();
+        [[-5, -24], [5, -23], [0, -18]].forEach(function (b) {
+          crayonBlob(ctx, b[0], b[1], 4.2, 4.2, '#D14C4F', '#7A2228', 1.4, rng);
         });
         break;
       }
       case 'snowflake': {
-        drawSnowflakeVector(ctx, 0, 0, 38, '#5E88B4', 4.6, 0.92);
-        drawSnowflakeVector(ctx, 0, 0, 38, '#EAF4FE', 2.0, 0.95);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i * Math.PI) / 3;
+          const ex = Math.cos(ang) * 34;
+          const ey = Math.sin(ang) * 34;
+          crayonLine(ctx, 0, 0, ex, ey, '#6B95BE', 3.4, rng);
+          crayonLine(ctx, 0, 0, ex * 0.96, ey * 0.96, '#F4F9FE', 1.6, rng);
+          const bx = Math.cos(ang) * 21;
+          const by = Math.sin(ang) * 21;
+          crayonLine(ctx, bx, by, bx + Math.cos(ang + 0.65) * 10, by + Math.sin(ang + 0.65) * 10, '#6B95BE', 2.4, rng);
+          crayonLine(ctx, bx, by, bx + Math.cos(ang - 0.65) * 10, by + Math.sin(ang - 0.65) * 10, '#6B95BE', 2.4, rng);
+        }
+        crayonBlob(ctx, 0, 0, 5.5, 5.5, '#F4F9FE', '#6B95BE', 1.8, rng);
         break;
       }
       case 'hot-cocoa': {
-        ctx.strokeStyle = '#6B1F27';
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(24, 8, 12, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-        ctx.fillStyle = '#7E242E';
-        drawRoundedRectPath(ctx, -26, -12, 48, 44, 10);
-        ctx.fill();
-        ctx.fillStyle = '#4B281B';
-        ctx.beginPath(); ctx.ellipse(-2, -12, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+        crayonPoly(ctx, [[20, -2], [33, -1], [35, 11], [29, 20], [20, 19]], null, '#9D3A40', 4.2, rng, false);
+        crayonRoundedBox(ctx, -26, -12, 46, 44, '#B5454B', '#6A2126', 2.4, rng);
+        crayonBlob(ctx, -3, -12, 21, 6, '#5D3624', '#3D2014', 1.8, rng);
         [[-10, -14], [0, -16], [9, -13]].forEach(function (m) {
-          ctx.fillStyle = '#FAF6EE';
-          ctx.beginPath(); ctx.arc(m[0], m[1], 6, 0, Math.PI * 2); ctx.fill();
+          crayonBlob(ctx, m[0], m[1], 5.6, 5.2, '#FFF9F0', '#C9B8A3', 1.5, rng);
         });
-        ctx.strokeStyle = 'rgba(246,241,231,0.7)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-8, -24); ctx.quadraticCurveTo(-14, -32, -6, -40);
-        ctx.moveTo(6, -24); ctx.quadraticCurveTo(12, -32, 4, -40);
-        ctx.stroke();
+        crayonPoly(ctx, [[-8, -23], [-13, -30], [-6, -39]], null, '#E9DFCE', 2.4, rng, false);
+        crayonPoly(ctx, [[6, -23], [11, -30], [4, -39]], null, '#E9DFCE', 2.4, rng, false);
         break;
       }
       case 'gingerbread': {
-        ctx.fillStyle = '#B87340';
-        ctx.strokeStyle = '#7D4822';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, -22, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#B87340';
-        ctx.lineWidth = 13;
-        ctx.beginPath(); ctx.moveTo(-24, -2); ctx.lineTo(24, -2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-10, 14); ctx.lineTo(-14, 36); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(10, 14); ctx.lineTo(14, 36); ctx.stroke();
-        drawRoundedRectPath(ctx, -14, -10, 28, 30, 10); ctx.fill();
-        ctx.fillStyle = '#FFFDF8';
-        ctx.beginPath(); ctx.arc(-5, -24, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(5, -24, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#9B242E';
-        ctx.beginPath(); ctx.arc(0, 2, 3.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 12, 3.5, 0, Math.PI * 2); ctx.fill();
+        crayonLine(ctx, -23, -1, 23, -1, '#C4804A', 12, rng);
+        crayonLine(ctx, -9, 13, -14, 34, '#C4804A', 11, rng);
+        crayonLine(ctx, 9, 13, 14, 34, '#C4804A', 11, rng);
+        crayonRoundedBox(ctx, -14, -9, 28, 28, '#C4804A', '#7A4620', 2.2, rng);
+        crayonBlob(ctx, 0, -21, 14.5, 14, '#C4804A', '#7A4620', 2.2, rng);
+        crayonBlob(ctx, -5, -23, 2.4, 2.4, '#FFFDF7', null, 0, rng);
+        crayonBlob(ctx, 5, -23, 2.4, 2.4, '#FFFDF7', null, 0, rng);
+        crayonPoly(ctx, [[-5, -16], [0, -13], [5, -16]], null, '#FFFDF7', 2.0, rng, false);
+        crayonBlob(ctx, 0, 1, 3.6, 3.6, '#C84448', '#781E24', 1.2, rng);
+        crayonBlob(ctx, 0, 11, 3.6, 3.6, '#3B6E52', '#1E3D2C', 1.2, rng);
         break;
       }
       case 'wax-seal': {
-        drawWaxSealShape(ctx, 0, 0, 36, '#6B1F27', '#EBD2A0', 'N');
+        crayonBlob(ctx, 0, 0, 33, 31, '#9E323B', '#5E1A20', 2.6, rng);
+        crayonBlob(ctx, 0, 0, 23, 22, null, '#EBD2A0', 2.0, rng);
+        ctx.fillStyle = '#F7E7C6';
+        ctx.font = '700 22px "Klee One", Georgia, cursive';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('N', 0, 2);
         break;
       }
       case 'knit-beanie': {
-        ctx.fillStyle = '#F6F1E7';
-        ctx.beginPath(); ctx.arc(0, -34, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#7E242E';
-        ctx.beginPath(); ctx.arc(0, 6, 30, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#EFE7D8';
-        drawRoundedRectPath(ctx, -34, 4, 68, 16, 7);
-        ctx.fill();
-        ctx.strokeStyle = '#C9B99F';
-        ctx.lineWidth = 1.6;
+        crayonBlob(ctx, 0, -33, 10, 9.5, '#F8F2E7', '#B9A993', 2.0, rng);
+        crayonPoly(ctx, [
+          [-29, 7], [-26, -12], [-15, -24], [0, -27], [15, -24], [26, -12], [29, 7]
+        ], '#B8444A', '#6A2126', 2.4, rng, true);
+        crayonRoundedBox(ctx, -33, 4, 66, 16, '#F4ECE0', '#A89680', 2.2, rng);
         for (let lx = -24; lx <= 24; lx += 8) {
-          ctx.beginPath(); ctx.moveTo(lx, 5); ctx.lineTo(lx, 19); ctx.stroke();
+          crayonLine(ctx, lx, 6, lx, 18, '#B8A68F', 1.8, rng);
         }
         break;
       }
       case 'ribbon-bow': {
-        ctx.fillStyle = '#8C2F39';
-        ctx.beginPath();
-        ctx.moveTo(0, -4); ctx.bezierCurveTo(-36, -32, -44, 18, 0, 6);
-        ctx.moveTo(0, -4); ctx.bezierCurveTo(36, -32, 44, 18, 0, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#6B1F27';
-        ctx.lineWidth = 8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-4, 4); ctx.quadraticCurveTo(-18, 24, -22, 38);
-        ctx.moveTo(4, 4); ctx.quadraticCurveTo(18, 24, 22, 38);
-        ctx.stroke();
-        ctx.fillStyle = '#A83A46';
-        ctx.beginPath(); ctx.arc(0, 1, 8, 0, Math.PI * 2); ctx.fill();
+        crayonPoly(ctx, [[0, -3], [-24, -22], [-35, -6], [-28, 12], [0, 5]], '#C04850', '#6E1E25', 2.4, rng, true);
+        crayonPoly(ctx, [[0, -3], [24, -22], [35, -6], [28, 12], [0, 5]], '#C04850', '#6E1E25', 2.4, rng, true);
+        crayonPoly(ctx, [[-3, 4], [-14, 21], [-21, 36]], null, '#9D333B', 6.5, rng, false);
+        crayonPoly(ctx, [[3, 4], [14, 21], [21, 36]], null, '#9D333B', 6.5, rng, false);
+        crayonBlob(ctx, 0, 1, 8.2, 7.6, '#D1575F', '#6E1E25', 2.2, rng);
         break;
       }
       case 'candle-glow': {
-        const g = ctx.createRadialGradient(0, -24, 2, 0, -24, 30);
-        g.addColorStop(0, 'rgba(255, 228, 155, 0.9)');
-        g.addColorStop(1, 'rgba(255, 228, 155, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(0, -24, 30, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#F7C972';
-        ctx.beginPath();
-        ctx.moveTo(0, -38);
-        ctx.quadraticCurveTo(10, -22, 0, -14);
-        ctx.quadraticCurveTo(-10, -22, 0, -38);
-        ctx.fill();
-        ctx.fillStyle = '#F6F1E7';
-        drawRoundedRectPath(ctx, -16, -8, 32, 44, 5); ctx.fill();
-        ctx.fillStyle = '#D6B272';
-        ctx.fillRect(-16, 12, 32, 8);
+        crayonBlob(ctx, 0, -24, 22, 22, 'rgba(255, 224, 146, 0.45)', null, 0, rng);
+        crayonPoly(ctx, [[0, -39], [8, -24], [0, -14], [-8, -24]], '#F2BD5C', '#C47E28', 2.0, rng, true);
+        crayonRoundedBox(ctx, -16, -9, 32, 44, '#FAF3E6', '#B9A78E', 2.2, rng);
+        crayonRoundedBox(ctx, -16, 11, 32, 8, '#D9AF64', '#946F30', 1.8, rng);
         break;
       }
       case 'post-stamp': {
-        ctx.fillStyle = '#F6F1E7';
-        ctx.strokeStyle = '#173228';
-        ctx.lineWidth = 2;
-        ctx.fillRect(-34, -40, 68, 80);
-        ctx.strokeRect(-34, -40, 68, 80);
-        ctx.fillStyle = '#173228';
-        ctx.fillRect(-26, -32, 52, 48);
-        drawSnowflakeVector(ctx, 0, -8, 16, '#EBD2A0', 1.6, 0.95);
-        ctx.fillStyle = '#6B1F27';
-        ctx.font = '700 11px "JetBrains Mono", monospace';
+        crayonRoundedBox(ctx, -34, -39, 68, 78, '#FAF4E8', '#2A4E3C', 2.4, rng);
+        crayonRoundedBox(ctx, -25, -30, 50, 46, '#2D5844', '#183327', 2.0, rng);
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          crayonLine(ctx, 0, -7, Math.cos(a) * 14, -7 + Math.sin(a) * 14, '#F2DBA7', 2.0, rng);
+        }
+        ctx.fillStyle = '#8C2F39';
+        ctx.font = '700 11px "Klee One", Georgia, cursive';
         ctx.textAlign = 'center';
         ctx.fillText('NOËL 25¢', 0, 30);
         break;
       }
       case 'bell-charm': {
-        [[-14, 0, -0.25], [14, 0, 0.25]].forEach(function (b) {
+        [[-14, 1, -0.24], [14, 1, 0.24]].forEach(function (b) {
           ctx.save();
           ctx.translate(b[0], b[1]);
           ctx.rotate(b[2]);
-          ctx.fillStyle = '#D6B272';
-          ctx.beginPath();
-          ctx.moveTo(-14, 16);
-          ctx.quadraticCurveTo(-12, -16, 0, -18);
-          ctx.quadraticCurveTo(12, -16, 14, 16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#9D793B';
-          ctx.beginPath(); ctx.arc(0, 18, 4.5, 0, Math.PI * 2); ctx.fill();
+          crayonPoly(ctx, [
+            [-14, 16], [-11, -5], [-5, -16], [5, -16], [11, -5], [14, 16]
+          ], '#E4BC6A', '#966F2D', 2.2, rng, true);
+          crayonBlob(ctx, 0, 18, 4.4, 4.4, '#A87D36', '#6A4C1B', 1.6, rng);
           ctx.restore();
         });
-        ctx.fillStyle = '#8C2F39';
-        ctx.beginPath(); ctx.arc(0, -18, 6, 0, Math.PI * 2); ctx.fill();
+        crayonBlob(ctx, 0, -17, 6.5, 6.5, '#C0444C', '#6E1E25', 2.0, rng);
         break;
       }
       case 'star-ornament': {
-        ctx.strokeStyle = '#D6B272';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(0, -24); ctx.stroke();
-        drawFourPointStar(ctx, 0, 2, 34, '#D6B272', 1);
-        drawFourPointStar(ctx, 0, 2, 20, '#FFF6DF', 0.9);
+        crayonLine(ctx, 0, -44, 0, -24, '#C89E4F', 2.2, rng);
+        crayonPoly(ctx, [
+          [0, -28], [8, -6], [30, 2], [8, 10], [0, 32], [-8, 10], [-30, 2], [-8, -6]
+        ], '#E9C373', '#9E742D', 2.4, rng, true);
+        crayonBlob(ctx, 0, 2, 7, 7, '#FFF7E2', null, 0, rng);
         break;
       }
       case 'tag-noel26': {
-        ctx.fillStyle = '#173228';
-        drawRoundedRectPath(ctx, -46, -18, 92, 36, 18); ctx.fill();
-        ctx.strokeStyle = '#D6B272';
-        ctx.lineWidth = 1.6;
-        drawRoundedRectPath(ctx, -42, -14, 84, 28, 14); ctx.stroke();
-        ctx.fillStyle = '#EBD2A0';
-        ctx.font = '700 18px "Cormorant Garamond", Georgia, serif';
+        crayonRoundedBox(ctx, -46, -18, 92, 36, '#2A5240', '#163024', 2.4, rng);
+        crayonRoundedBox(ctx, -41, -13, 82, 26, null, '#E6C37A', 1.6, rng);
+        ctx.fillStyle = '#F7E7C6';
+        ctx.font = '700 18px "Klee One", "Cormorant Garamond", cursive';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText("Noël '26", 0, 1);
         break;
       }
       case 'tag-merry': {
-        ctx.fillStyle = '#6B1F27';
-        drawRoundedRectPath(ctx, -48, -17, 96, 34, 6); ctx.fill();
-        ctx.strokeStyle = '#D6B272';
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(-44, -13, 88, 26);
-        ctx.fillStyle = '#F6EAD7';
-        ctx.font = '700 12.5px "Cormorant Garamond", Georgia, serif';
+        crayonRoundedBox(ctx, -48, -17, 96, 34, '#9B353E', '#5E1A20', 2.4, rng);
+        crayonLine(ctx, -42, -12, 42, -12, '#E8C57B', 1.5, rng);
+        crayonLine(ctx, -42, 12, 42, 12, '#E8C57B', 1.5, rng);
+        ctx.fillStyle = '#FAF0DE';
+        ctx.font = '700 12.5px "Klee One", Georgia, cursive';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('MERRY & BRIGHT', 0, 1);
+        ctx.fillText('Merry & Bright', 0, 1);
         break;
       }
       case 'tag-cozy': {
-        ctx.fillStyle = '#F6F1E7';
-        ctx.strokeStyle = '#173228';
-        ctx.lineWidth = 2;
-        drawRoundedRectPath(ctx, -46, -16, 92, 32, 16); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#173228';
-        ctx.font = '600 14px "Klee One", Georgia, cursive';
+        crayonRoundedBox(ctx, -46, -16, 92, 32, '#FAF4E8', '#2D5542', 2.4, rng);
+        ctx.fillStyle = '#244737';
+        ctx.font = '700 14.5px "Klee One", Georgia, cursive';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('Cozy Winter', 0, 1);
         break;
       }
       case 'tag-dec25': {
-        ctx.strokeStyle = '#9B242E';
-        ctx.lineWidth = 2.6;
-        ctx.strokeRect(-42, -16, 84, 32);
-        ctx.fillStyle = '#9B242E';
-        ctx.font = '700 16px "JetBrains Mono", monospace';
+        crayonRoundedBox(ctx, -42, -16, 84, 32, '#FAF3E6', '#B53B42', 2.6, rng);
+        ctx.fillStyle = '#A83239';
+        ctx.font = '700 16px "Klee One", "JetBrains Mono", cursive';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('DEC. 25', 0, 1);
@@ -6030,7 +6213,10 @@ button[data-nav].active #navCountBadge {
       composeFrame(0);
 
       videoStream = recCanvas.captureStream(30);
-      audioBundle = scheduleVideoAudioTrack(audioTheme, totalMs / 1000);
+      // iOS Safari 混入 WebAudio MediaStreamAudioDestinationNode 容易產出無法播放的壞 MP4，於 iOS 自動採用純視訊錄製確保可播可存相簿
+      const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      audioBundle = isIOS ? null : scheduleVideoAudioTrack(audioTheme, totalMs / 1000);
       let fmt = pickVideoFormat(Boolean(audioBundle));
       if (!fmt) throw new Error('找不到可用的視訊編碼器');
 
@@ -6412,7 +6598,7 @@ button[data-nav].active #navCountBadge {
   }
 
   function createThumbnail(dataUrl, maxDim) {
-    maxDim = maxDim || 480;
+    maxDim = maxDim || 1400;
     return new Promise(function (resolve) {
       if (!dataUrl || typeof document === 'undefined') {
         resolve(dataUrl || '');
@@ -7446,6 +7632,11 @@ button[data-nav].active #navCountBadge {
 
     // Studio
     studioPreviewPane: document.getElementById('studioPreviewPane'),
+    studioEditorPane: document.getElementById('studioEditorPane'),
+    btnFloatOpenStickers: document.getElementById('btnFloatOpenStickers'),
+    btnFloatOpenBrush: document.getElementById('btnFloatOpenBrush'),
+    btnFloatAutoStickers: document.getElementById('btnFloatAutoStickers'),
+    btnFloatTogglePanel: document.getElementById('btnFloatTogglePanel'),
     previewStage: document.getElementById('previewStage'),
     previewCanvas: document.getElementById('previewCanvas'),
     doodleHint: document.getElementById('doodleHint'),
@@ -8053,8 +8244,24 @@ button[data-nav].active #navCountBadge {
     renderPreviewCanvas();
   }
 
+  function setFloatingStickerPanel(mode, collapsed) {
+    if (!el.studioEditorPane) return;
+    if (mode) el.studioEditorPane.dataset.floatMode = mode;
+    const isCollapsed = Boolean(collapsed);
+    el.studioEditorPane.classList.toggle('float-collapsed', isCollapsed);
+    const curMode = el.studioEditorPane.dataset.floatMode || 'sticker';
+    el.btnFloatOpenStickers?.classList.toggle('active', !isCollapsed && curMode === 'sticker');
+    el.btnFloatOpenBrush?.classList.toggle('active', (!isCollapsed && curMode === 'brush') || state.doodleMode);
+    if (el.btnFloatTogglePanel) {
+      el.btnFloatTogglePanel.textContent = isCollapsed ? '展開 ▴' : '收起 ▾';
+    }
+  }
+
   function setStudioTab(tabId) {
     state.studioTab = tabId;
+    if (el.stages.studio) {
+      el.stages.studio.dataset.tab = tabId;
+    }
     el.studioTabs.forEach((btn) => {
       const active = btn.dataset.tab === tabId;
       btn.classList.toggle('active', active);
@@ -8063,7 +8270,9 @@ button[data-nav].active #navCountBadge {
     el.tabPanes.forEach((pane) => {
       pane.classList.toggle('active', pane.dataset.pane === tabId);
     });
-    if (tabId !== 'sticker' && state.doodleMode) {
+    if (tabId === 'sticker') {
+      setFloatingStickerPanel('sticker', false);
+    } else if (state.doodleMode) {
       setDoodleMode(false);
     }
   }
@@ -8395,6 +8604,9 @@ button[data-nav].active #navCountBadge {
     };
     state.stickers.push(item);
     state.selectedStickerId = item.id;
+    if (window.innerWidth <= 899 && state.studioTab === 'sticker') {
+      setFloatingStickerPanel('sticker', true);
+    }
     renderPreviewCanvas();
   }
 
@@ -8882,15 +9094,49 @@ button[data-nav].active #navCountBadge {
 
   function buildThumbDataUrl() {
     const lay = V3Frames.getLayout(state.layoutId);
-    const scale = Math.min(1, 420 / lay.totalW);
+    const scale = Math.min(1, 760 / lay.totalW);
     const off = document.createElement('canvas');
     off.width = Math.round(lay.totalW * scale);
     off.height = Math.round(lay.totalH * scale);
     const octx = off.getContext('2d');
     renderComposite(octx, scale, state.pool, { isExport: true });
-    const url = off.toDataURL('image/jpeg', 0.86);
+    const url = off.toDataURL('image/jpeg', 0.92);
     V3Optics.disposeCanvas(off);
     return url;
+  }
+
+  function isMobileDevice() {
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod|Android|Mobile/i.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  async function tryMobileShare(file, title) {
+    if (!navigator.share || !navigator.canShare) return false;
+    try {
+      if (!navigator.canShare({ files: [file] })) return false;
+      await navigator.share({ files: [file], title });
+      return true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'aborted';
+      return false;
+    }
+  }
+
+  function dataUrlToBlobSync(dataUrl, fallbackMime = 'image/png') {
+    if (!dataUrl || typeof dataUrl !== 'string') return null;
+    try {
+      const parts = dataUrl.split(',');
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+      const mime = (mimeMatch && mimeMatch[1]) || fallbackMime;
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (_) {
+      return null;
+    }
   }
 
   function triggerDownload(url, filename) {
@@ -8902,16 +9148,43 @@ button[data-nav].active #navCountBadge {
     document.body.removeChild(a);
   }
 
-  function downloadHighResPng() {
+  async function saveBlobToDevice(blob, filename, shareTitle, isVideo = false) {
+    if (!blob) return;
+    if (isMobileDevice()) {
+      const file = new File([blob], filename, { type: blob.type || (isVideo ? 'video/mp4' : 'image/png') });
+      const res = await tryMobileShare(file, shareTitle);
+      if (res === true) {
+        showToast(isVideo ? '已開啟分享選單（點「儲存影片」存入 iPhone 相簿）' : '已開啟分享選單（點「儲存影像」存入 iPhone 相簿）');
+        return;
+      }
+      if (res === 'aborted') return;
+    }
+    const objUrl = URL.createObjectURL(blob);
+    triggerDownload(objUrl, filename);
+    setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 4000);
+    showToast(isVideo ? '已下載高畫質動態影片！' : '已下載高畫質 PNG 成品圖！');
+  }
+
+  async function saveDataUrlToDevice(dataUrl, filename, shareTitle) {
+    if (!dataUrl) return;
+    const blob = dataUrlToBlobSync(dataUrl, 'image/png');
+    if (blob) {
+      await saveBlobToDevice(blob, filename, shareTitle, false);
+    } else {
+      triggerDownload(dataUrl, filename);
+      showToast('已下載高畫質 PNG 成品圖！');
+    }
+  }
+
+  async function downloadHighResPng() {
     if (!isReadyForStudio()) {
       showToast('目前沒有可匯出的拍貼作品');
       return;
     }
     const dataUrl = buildExportDataUrl('image/png');
     const stamp = new Date().toISOString().slice(0, 10);
-    triggerDownload(dataUrl, `zn-noel-v3-${state.layoutId}-${stamp}.png`);
     V3Optics.sfx.paperCut();
-    showToast('已下載高畫質 PNG 成品圖！');
+    await saveDataUrlToDevice(dataUrl, `zn-noel-v3-${state.layoutId}-${stamp}.png`, 'ZN STUDIO v3 拍貼相片');
   }
 
   async function saveCurrentToVault(markStarred = false) {
@@ -9009,13 +9282,13 @@ button[data-nav].active #navCountBadge {
       state.lastVideoResult = res;
 
       if (el.videoProgressBar) el.videoProgressBar.style.width = '100%';
-      if (el.videoStatusText) el.videoStatusText.textContent = `完成！可預覽或下載（.${res.ext}）`;
+      if (el.videoStatusText) el.videoStatusText.textContent = `完成！點下方按鈕存到相簿或下載（.${res.ext}）`;
       if (el.videoPreviewWrap && el.videoPreviewPlayer) {
         el.videoPreviewPlayer.src = res.url;
+        el.videoPreviewPlayer.load();
         el.videoPreviewWrap.hidden = false;
       }
-      triggerDownload(res.url, `zn-noel-v3-${state.layoutId}.${res.ext}`);
-      showToast('1080p 動態影片已匯出！');
+      showToast('1080p 動態影片已完成！請點下方按鈕存到手機相簿');
     } catch (err) {
       if (el.videoStatusText) {
         el.videoStatusText.textContent = `錄製不支援或失敗（${err?.message || '未知錯誤'}），請改用「匯出 PNG 序列」`;
@@ -9103,7 +9376,7 @@ button[data-nav].active #navCountBadge {
 
       card.innerHTML = `
         <div class="vault-thumb-wrap">
-          <img class="vault-card-img" src="${work.thumbDataUrl || work.dataUrl}" alt="${escapeHtml(work.title || '拍貼收藏')}" loading="lazy">
+          <img class="vault-card-img" src="${work.dataUrl || work.thumbDataUrl}" alt="${escapeHtml(work.title || '拍貼收藏')}" loading="lazy">
           <span class="vault-ver-badge ver-${escapeHtml(ver)}">${escapeHtml(verLabel)}</span>
           <button type="button" class="vault-star-btn ${work.starred ? 'starred' : ''}" title="切換精選 ★" aria-label="切換精選">
             ${work.starred ? '★' : '☆'}
@@ -9117,6 +9390,16 @@ button[data-nav].active #navCountBadge {
           <button type="button" class="v3-btn v3-btn-sm js-v-del">刪除</button>
         </div>
       `;
+
+      // V2 作品清單預設只帶小縮圖，於背景自動升級成完整高畫質原圖
+      if (ver === 'v2') {
+        const imgEl = card.querySelector('.vault-card-img');
+        V3Vault.getWork(work.id).then((fullWork) => {
+          if (fullWork && fullWork.dataUrl && imgEl && imgEl.isConnected) {
+            imgEl.src = fullWork.dataUrl;
+          }
+        }).catch(() => {});
+      }
 
       card.querySelector('.vault-star-btn').addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -9137,8 +9420,7 @@ button[data-nav].active #navCountBadge {
         const fullWork = await V3Vault.getWork(work.id);
         const dlUrl = (fullWork && fullWork.dataUrl) || work.dataUrl || work.thumbDataUrl;
         if (dlUrl) {
-          triggerDownload(dlUrl, `zn-${ver}-${work.id}.png`);
-          showToast('已下載高畫質收藏 PNG');
+          await saveDataUrlToDevice(dlUrl, `zn-${ver}-${work.id}.png`, 'ZN STUDIO 拍貼收藏');
         }
       });
 
@@ -9372,6 +9654,35 @@ button[data-nav].active #navCountBadge {
       });
     });
 
+    // 手機「貼圖塗鴉」浮動工具列控制（筆記軟體風格）
+    el.btnFloatOpenStickers?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      if (state.doodleMode) setDoodleMode(false);
+      const isSameOpen = el.studioEditorPane && !el.studioEditorPane.classList.contains('float-collapsed') && el.studioEditorPane.dataset.floatMode === 'sticker';
+      setFloatingStickerPanel('sticker', isSameOpen);
+    });
+    el.btnFloatOpenBrush?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      const isSameOpen = el.studioEditorPane && !el.studioEditorPane.classList.contains('float-collapsed') && el.studioEditorPane.dataset.floatMode === 'brush';
+      if (!isSameOpen && !state.doodleMode) setDoodleMode(true);
+      setFloatingStickerPanel('brush', isSameOpen);
+    });
+    el.btnFloatAutoStickers?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      autoDecorateStickers();
+      if (window.innerWidth <= 899) setFloatingStickerPanel('sticker', true);
+    });
+    el.btnFloatTogglePanel?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      const collapsed = el.studioEditorPane?.classList.contains('float-collapsed');
+      setFloatingStickerPanel(el.studioEditorPane?.dataset.floatMode || 'sticker', !collapsed);
+    });
+    el.previewCanvas?.addEventListener('pointerdown', () => {
+      if (window.innerWidth <= 899 && state.studioTab === 'sticker' && el.studioEditorPane && !el.studioEditorPane.classList.contains('float-collapsed')) {
+        setFloatingStickerPanel(el.studioEditorPane.dataset.floatMode || 'sticker', true);
+      }
+    });
+
     el.btnRandomFrame?.addEventListener('click', pickNextRandomChristmasFrame);
     el.btnToggleFgDecor?.addEventListener('click', () => {
       V3Optics.sfx.click();
@@ -9505,9 +9816,14 @@ button[data-nav].active #navCountBadge {
     });
     el.btnStartVideoExport?.addEventListener('click', startVideoExport);
     el.btnPngSeqFallback?.addEventListener('click', startPngSequenceFallback);
-    el.btnDownloadVideoFile?.addEventListener('click', () => {
-      if (state.lastVideoResult?.url) {
-        triggerDownload(state.lastVideoResult.url, `zn-noel-v3-${state.layoutId}.${state.lastVideoResult.ext}`);
+    el.btnDownloadVideoFile?.addEventListener('click', async () => {
+      const res = state.lastVideoResult;
+      if (!res) return;
+      const filename = `zn-noel-v3-${state.layoutId}.${res.ext || 'mp4'}`;
+      if (res.blob) {
+        await saveBlobToDevice(res.blob, filename, 'ZN STUDIO v3 動態拍貼影片', true);
+      } else if (res.url) {
+        triggerDownload(res.url, filename);
       }
     });
     el.btnModalBackShoot?.addEventListener('click', () => {
@@ -9564,7 +9880,7 @@ button[data-nav].active #navCountBadge {
       const work = await V3Vault.getWork(state.activeVaultWorkId);
       if (work && (work.dataUrl || work.thumbDataUrl)) {
         const ver = (work.sourceVersion || 'v3').toLowerCase();
-        triggerDownload(work.dataUrl || work.thumbDataUrl, `zn-${ver}-${work.id}.png`);
+        await saveDataUrlToDevice(work.dataUrl || work.thumbDataUrl, `zn-${ver}-${work.id}.png`, 'ZN STUDIO 拍貼收藏');
       }
     });
     el.btnVaultDetailDelete?.addEventListener('click', async () => {
