@@ -813,7 +813,7 @@ button[data-nav].active #navCountBadge {
    Stage 2: Studio 編輯頁 (#stageStudio) — Preview-First 雙端鐵律
    ========================================================================== */
 #stageStudio.active {
-  display: flex;
+  display: grid;
   overflow: hidden;
 }
 
@@ -823,20 +823,202 @@ button[data-nav].active #navCountBadge {
     radial-gradient(circle at 50% 42%, rgba(214, 178, 114, 0.11), transparent 58%),
     linear-gradient(160deg, #1D1916 0%, #12100E 100%);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 16px;
+  justify-content: flex-start;
+  padding: 12px 16px 14px;
   overflow: hidden;
+  min-height: 0;
 }
 
-#previewStage {
-  position: relative;
+/* v2 經典印相機頭與 3D 吐紙出紙口動畫 */
+.printer-slot-bar {
+  flex: none;
   width: 100%;
+  max-width: 296px;
+  background: linear-gradient(180deg, #FAF8F5 0%, #E5DFD3 100%);
+  border: 1px solid rgba(214, 178, 114, 0.45);
+  border-radius: 12px;
+  padding: 7px 12px 10px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 #ffffff;
+  position: relative;
+  z-index: 5;
+}
+.printer-slot-bar.vibrating {
+  animation: rollerHum 0.11s linear infinite;
+}
+@keyframes rollerHum {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-0.7px); }
+  75% { transform: translateX(0.7px); }
+}
+.printer-slot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.printer-slot-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #3D352D;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.printer-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9E9488;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+.printer-led.busy {
+  background: #D96B27;
+  box-shadow: 0 0 8px rgba(217, 107, 39, 0.85);
+  animation: printerLedPulse 0.5s ease-in-out infinite alternate;
+}
+.printer-led.done {
+  background: #2F7D57;
+  box-shadow: 0 0 7px rgba(47, 125, 87, 0.72);
+}
+@keyframes printerLedPulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+.printer-slot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.paper-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: #776C5F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.printer-replay-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(58, 51, 44, 0.22);
+  background: rgba(255, 255, 255, 0.75);
+  color: #3D352D;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s, background 0.14s;
+}
+.printer-replay-btn:hover {
+  background: #ffffff;
+}
+.printer-replay-btn:active {
+  transform: scale(0.92);
+}
+.printer-slot-mouth {
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #0D0B09 0%, #24201C 100%);
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.95);
+  position: relative;
+}
+
+#previewStage,
+.paper-chute {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: -5px;
+  padding: 10px 8px 12px;
+  z-index: 2;
+  perspective: 950px;
+}
+.paper-chute::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 268px;
+  max-width: 92%;
+  height: 22px;
+  background: linear-gradient(180deg, rgba(10, 8, 6, 0.56) 0%, rgba(10, 8, 6, 0.18) 52%, transparent 100%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.paper-sheet {
+  position: relative;
   height: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  transform-origin: top center;
+  will-change: transform;
+}
+.paper-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(118deg, transparent 35%, rgba(255, 252, 245, 0.34) 50%, transparent 65%);
+  opacity: 0;
+  border-radius: 3px;
+}
+.paper-sheet.printing {
+  animation: printerFeed3D 2.55s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+.paper-sheet.printing::after {
+  animation: paperSheen 2.55s ease-in-out forwards;
+}
+.paper-sheet.cut-pop {
+  animation: paperCutDrop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes printerFeed3D {
+  0%   { transform: translateY(-106%) rotateX(14deg) scale(0.985); }
+  12%  { transform: translateY(-86%) rotateX(11deg) scale(0.99); }
+  18%  { transform: translateY(-85%) rotateX(11deg) scale(0.99); }
+  31%  { transform: translateY(-64%) rotateX(9deg) scale(0.992); }
+  37%  { transform: translateY(-63%) rotateX(9deg) scale(0.992); }
+  51%  { transform: translateY(-42%) rotateX(6deg) scale(0.995); }
+  57%  { transform: translateY(-41%) rotateX(6deg) scale(0.995); }
+  72%  { transform: translateY(-19%) rotateX(4deg) scale(0.998); }
+  78%  { transform: translateY(-18%) rotateX(4deg) scale(0.998); }
+  94%  { transform: translateY(-2%) rotateX(2deg) scale(1); }
+  100% { transform: translateY(0%) rotateX(0deg) scale(1); }
+}
+@keyframes paperSheen {
+  0% { opacity: 0; background-position: -120% 0; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes paperCutDrop {
+  0%   { transform: translateY(0) rotate(0deg); }
+  35%  { transform: translateY(11px) rotate(-0.7deg); }
+  72%  { transform: translateY(2px) rotate(0.25deg); }
+  100% { transform: translateY(0) rotate(0deg); }
 }
 
 #previewCanvas {
@@ -863,7 +1045,7 @@ button[data-nav].active #navCountBadge {
   color: var(--noel-gold-lt);
   font-size: 12px;
   font-weight: 600;
-  z-index: 6;
+  z-index: 8;
   white-space: nowrap;
 }
 
@@ -1144,19 +1326,87 @@ button[data-nav].active #navCountBadge {
   height: 38px;
 }
 
-/* Studio 底部匯出動作區 */
-.studio-export-bar {
-  flex-shrink: 0;
-  padding: 12px 16px;
+/* v2 直覺底部匯出列 (#resultDock) — 單擊直接存收藏 / 下載 / MP4 */
+.result-dock {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--noel-line);
-  background: rgba(251, 248, 242, 0.96);
-  display: flex;
-  flex-wrap: wrap;
+  background: rgba(251, 248, 242, 0.98);
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   gap: 8px;
+  align-items: center;
+  transition: opacity 0.25s;
 }
-
-.studio-export-bar .v3-btn {
-  flex: 1 1 auto;
+.result-dock.dimmed {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.result-dock .btn-save-main {
+  border: none;
+  background: var(--noel-pine);
+  color: var(--noel-cream);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(23, 50, 40, 0.22);
+  transition: transform 0.14s, background 0.14s;
+}
+.result-dock .btn-save-main:hover {
+  background: var(--noel-pine-deep);
+}
+.result-dock .btn-save-main:active {
+  transform: translateY(1px);
+}
+.result-dock .btn-save-main:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.result-dock .btn-dock-sec {
+  border: 1px solid var(--noel-line);
+  background: var(--noel-surface);
+  color: var(--noel-ink);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 13px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(168, 158, 144, 0.24);
+  transition: transform 0.14s, border-color 0.14s;
+}
+.result-dock .btn-dock-sec:hover {
+  border-color: var(--noel-gold);
+}
+.result-dock .btn-dock-sec:active {
+  transform: translateY(1px);
+}
+.result-dock .btn-dock-sec:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.result-dock .btn-dock-ghost {
+  border: 1px solid var(--noel-line);
+  background: transparent;
+  color: var(--noel-muted);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 11px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -1170,25 +1420,31 @@ button[data-nav].active #navCountBadge {
 
   #stageStudio.active {
     height: calc(100dvh - var(--nav-h));
-    flex-direction: row;
+    grid-template-columns: 62% 38%;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   #studioPreviewPane {
-    flex: 0 0 62%;
-    width: 62%;
+    grid-area: 1 / 1 / 3 / 2;
+    width: 100%;
     height: 100%;
     overflow: hidden;
   }
 
   .floating-sticker-dock {
-  display: none;
-}
+    display: none;
+  }
 
-#studioEditorPane {
-    flex: 0 0 38%;
-    width: 38%;
+  #studioEditorPane {
+    grid-area: 1 / 2 / 2 / 3;
+    width: 100%;
     height: 100%;
     overflow: hidden;
+  }
+
+  #resultDock {
+    grid-area: 2 / 2 / 3 / 3;
+    border-left: 1px solid var(--noel-line);
   }
 
   #studioTabContent {
@@ -1482,28 +1738,60 @@ button[data-nav].active #navCountBadge {
     overflow: hidden;
   }
 
-  /* 手機編輯頁（預設 1x4 直式）：左 54% 全高完整拍貼 ＋ 右 46% 直式工具欄，零遮擋！ */
+  /* 手機編輯頁（預設 1x4 直式）：上層左 54% 吐紙機頭＋完整拍貼、右 46% 直式工具欄；底部全寬 v2 匯出列 */
   #stageStudio.active {
-    flex-direction: row;
+    grid-template-columns: 54% 46%;
+    grid-template-rows: minmax(0, 1fr) auto;
     height: calc(100dvh - var(--nav-h-mobile) - env(safe-area-inset-top, 0px));
     overflow: hidden;
   }
 
   #studioPreviewPane {
-    flex: 0 0 54%;
-    width: 54%;
+    grid-area: 1 / 1 / 2 / 2;
+    width: 100%;
     height: 100%;
     min-height: 0;
-    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 5px 6px;
     overflow: hidden;
   }
 
+  .printer-slot-bar {
+    max-width: 100%;
+    border-radius: 9px;
+    padding: 4px 7px 6px;
+  }
+  .printer-slot-meta {
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+  .printer-slot-label {
+    font-size: 8.5px;
+    letter-spacing: 0.7px;
+    gap: 4px;
+  }
+  .paper-tag {
+    display: none;
+  }
+  .printer-replay-btn {
+    width: 21px;
+    height: 21px;
+    font-size: 12px;
+  }
+  .printer-slot-mouth {
+    height: 7px;
+  }
+  #previewStage,
+  .paper-chute {
+    padding: 7px 4px 8px;
+  }
+
   #studioEditorPane {
-    flex: 0 0 46%;
-    width: 46%;
+    grid-area: 1 / 2 / 2 / 3;
+    width: 100%;
     height: 100%;
+    min-height: 0;
     max-height: none;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: 0;
     border-left: 1px solid var(--noel-line);
     border-top: none;
     display: flex;
@@ -1511,24 +1799,36 @@ button[data-nav].active #navCountBadge {
     overflow: hidden;
   }
 
-  /* 右側直式工具欄頂部：2x2 緊湊分頁鍵 */
+  #resultDock {
+    grid-area: 2 / 1 / 3 / 3;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  #resultDock .btn-save-main,
+  #resultDock .btn-dock-sec,
+  #resultDock .btn-dock-ghost {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  /* 右側直式工具欄頂部：精簡 3 欄單列分頁鍵 */
   #studioTabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     height: auto;
-    padding: 6px;
-    gap: 5px;
+    padding: 5px;
+    gap: 4px;
     overflow: visible;
     flex-shrink: 0;
   }
 
-  #studioTabs button[data-tab],
-  #studioTabs .studio-tab-export {
+  #studioTabs button[data-tab] {
     flex: none;
     width: 100%;
     min-height: 32px;
-    padding: 4px 4px;
-    font-size: 11.5px;
+    padding: 4px 2px;
+    font-size: 11px;
     text-align: center;
   }
 
@@ -1797,28 +2097,33 @@ button[data-nav].active #navCountBadge {
     height: 24px;
   }
 
-  .studio-export-bar {
-    display: none;
-  }
-
-  /* 當切換為 2x2 寬版四格時，自動切回「上圖＋下完整工具區」雙欄 */
+  /* 當切換為 2x2 寬版四格時，自動切回「上圖＋中工具區＋底匯出列」 */
   #stageStudio[data-layout="2x2"].active {
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 44%) minmax(0, 1fr) auto;
   }
 
   #stageStudio[data-layout="2x2"] #studioPreviewPane {
-    flex: 0 0 46%;
+    grid-area: 1 / 1 / 2 / 2;
     width: 100%;
-    height: 46%;
-    padding: 8px 10px;
+    height: 100%;
+    padding: 6px 10px;
+  }
+
+  #stageStudio[data-layout="2x2"] .printer-slot-bar {
+    max-width: 260px;
   }
 
   #stageStudio[data-layout="2x2"] #studioEditorPane {
-    flex: 1 1 54%;
+    grid-area: 2 / 1 / 3 / 2;
     width: 100%;
-    height: 54%;
+    height: 100%;
     border-left: none;
     border-top: 1px solid var(--noel-line);
+  }
+
+  #stageStudio[data-layout="2x2"] #resultDock {
+    grid-area: 3 / 1 / 4 / 2;
   }
 
   #stageStudio[data-layout="2x2"] #studioTabs {
@@ -1948,22 +2253,6 @@ button[data-nav].active #navCountBadge {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.v3-progress-track {
-  width: 100%;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--noel-paper);
-  overflow: hidden;
-  border: 1px solid var(--noel-line);
-}
-
-#videoProgressBar {
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, var(--noel-pine), var(--noel-gold));
-  transition: width 0.2s linear;
 }
 
 /* 手機端收藏庫總覽網格覆寫（高權重確保不被行內樣式蓋過） */
@@ -2265,19 +2554,7 @@ button[data-nav].active #navCountBadge {
   font-size: 11px;
   font-weight: 700;
 }
-.studio-tab-export {
-  display: none;
-  flex: 0 0 auto;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--noel-wine);
-  color: var(--noel-cream);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
 @media (max-width: 899px) {
-  .studio-tab-export { display: inline-flex; align-items: center; }
   .studio-section-title-mobile-hide { display: none !important; }
 }
 .layout-pill {
@@ -2480,26 +2757,172 @@ button[data-nav].active #navCountBadge {
   align-items: center;
   justify-content: center;
 }
-.video-export-box {
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background: var(--noel-surface);
-  border: 1px solid var(--noel-line);
+/* v2 直覺動態影片預覽視窗 (#videoModal) 與 PNG 序列保底卡 */
+.video-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 16, 14, 0.62);
+  backdrop-filter: blur(6px);
+  display: none;
+  place-items: center;
+  padding: 16px;
+  z-index: 120;
+}
+.video-modal-backdrop.open {
+  display: grid;
+}
+.video-modal-card {
+  width: min(440px, 100%);
+  max-height: 90dvh;
+  background: var(--noel-cream);
+  border: 1.5px solid var(--noel-line);
+  border-radius: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  box-shadow: 0 24px 54px rgba(14, 12, 10, 0.42);
+  overflow: hidden;
 }
-.video-opts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
-.video-opts-row select {
-  width: 100%;
-  min-height: 38px;
-  margin-top: 4px;
-  padding: 6px 8px;
-  border-radius: var(--radius-sm);
+.video-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.video-modal-title {
+  font-family: var(--font-ming);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--noel-pine);
+}
+.video-meta-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--noel-muted);
+}
+.video-preview-stage {
+  background: #171412;
   border: 1px solid var(--noel-line);
-  background: var(--noel-cream);
+  border-radius: 12px;
+  min-height: 230px;
+  max-height: 56dvh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  overflow: hidden;
 }
-.video-preview-wrap video { width: 100%; max-height: 240px; border-radius: var(--radius-sm); background: #000; }
+.video-preview-stage video {
+  max-width: 100%;
+  max-height: 50dvh;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  display: none;
+}
+.video-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 11px;
+  color: #EFE8DC;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px;
+}
+.video-progress-track {
+  width: 190px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.video-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--noel-gold), #F2D89F);
+  transition: width 0.14s linear;
+}
+.video-fallback-box {
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: var(--noel-cream);
+  border: 1px dashed var(--noel-gold);
+}
+.video-fallback-box.show {
+  display: flex;
+}
+.video-fallback-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--noel-pine);
+  background: rgba(214, 178, 114, 0.24);
+  border: 1px solid var(--noel-gold);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.video-fallback-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--noel-ink);
+}
+.video-fallback-reason,
+.video-fallback-tip {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--noel-muted);
+}
+.video-fallback-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--noel-pine);
+}
+.video-modal-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+.video-modal-actions .btn-dock-sec {
+  border: 1px solid var(--noel-line);
+  background: var(--noel-surface);
+  color: var(--noel-ink);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.video-modal-actions .btn-save-main {
+  border: none;
+  background: var(--noel-pine);
+  color: var(--noel-cream);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.video-modal-actions .btn-save-main:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .vault-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 640px) { .vault-detail-grid { grid-template-columns: 1fr; } }
 .vault-detail-img-wrap { background: transparent; border-radius: var(--radius-md); padding: 0; text-align: center; }
@@ -2632,11 +3055,27 @@ button[data-nav].active #navCountBadge {
     </div>
   </main>
 
-  <!-- 階段 2：質感編輯室 (Studio) — 拍完 4 張後才顯示 -->
+  <!-- 階段 2：質感編輯室 (Studio) — 拍完 4 張後自動吐紙並顯示編輯與直覺匯出列 -->
   <main id="stageStudio" class="v3-stage" aria-label="拍貼編輯室">
     <section id="studioPreviewPane">
-      <div id="previewStage">
-        <canvas id="previewCanvas"></canvas>
+      <div class="printer-slot-bar" id="printerSlotBar">
+        <div class="printer-slot-meta">
+          <span class="printer-slot-label">
+            <span class="printer-led done" id="printerLed"></span>
+            <span id="printerLabel">PHOTO READY</span>
+          </span>
+          <div class="printer-slot-right">
+            <span class="paper-tag" id="paperCode">NOËL POST</span>
+            <button type="button" class="printer-replay-btn" id="btnReplayPrint" title="重播吐紙動畫" aria-label="重播吐紙動畫">↻</button>
+          </div>
+        </div>
+        <div class="printer-slot-mouth"></div>
+      </div>
+
+      <div id="previewStage" class="paper-chute">
+        <div class="paper-sheet" id="paperSheet">
+          <canvas id="previewCanvas"></canvas>
+        </div>
         <div id="doodleHint" hidden>
           <span>✏️ 手繪筆刷開啟中</span>
           <button type="button" id="btnExitDoodleQuick">完成</button>
@@ -2646,10 +3085,9 @@ button[data-nav].active #navCountBadge {
 
     <aside id="studioEditorPane">
       <div id="studioTabs" role="tablist">
-        <button type="button" class="active" data-tab="style" role="tab" aria-selected="true">風格與相框</button>
+        <button type="button" class="active" data-tab="style" role="tab" aria-selected="true">風格相框</button>
         <button type="button" data-tab="text" role="tab" aria-selected="false">標題文字</button>
         <button type="button" data-tab="sticker" role="tab" aria-selected="false">貼圖塗鴉</button>
-        <button type="button" id="btnOpenExportSheet" class="studio-tab-export">匯出 ★</button>
       </div>
 
       <div id="studioTabContent">
@@ -2747,10 +3185,10 @@ button[data-nav].active #navCountBadge {
         <section class="studio-tab-pane" data-pane="sticker">
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>🎀 節慶點綴貼圖（點選加入 · 可拖曳縮放旋轉）</span>
+              <span>🖍️ 蠟筆手繪貼圖（34 款 · 點選加入或隨機排版）</span>
             </div>
             <div class="sticker-auto-bar">
-              <button type="button" id="btnAutoStickers" class="v3-btn v3-btn-gold v3-btn-sm">✨ 隨機幫我搭（大小角度錯落）</button>
+              <button type="button" id="btnAutoStickers" class="v3-btn v3-btn-gold v3-btn-sm">🎲 隨機貼圖（隨機大小位置）</button>
               <button type="button" id="btnClearStickers" class="v3-pill">🗑 清空貼圖</button>
             </div>
             <div id="stickerGrid"></div>
@@ -2776,15 +3214,15 @@ button[data-nav].active #navCountBadge {
           </div>
         </section>
       </div>
-
-      <!-- 桌機固定匯出動作列 -->
-      <footer class="studio-export-bar">
-        <button type="button" id="btnDownloadPng" class="v3-btn v3-btn-primary">⬇ 下載高畫質 PNG</button>
-        <button type="button" id="btnExportVideo" class="v3-btn v3-btn-gold">🎬 1080p 動態影片</button>
-        <button type="button" id="btnSaveVault" class="v3-btn">★ 存入我的收藏庫</button>
-        <button type="button" id="btnBackToShoot" class="v3-btn v3-btn-ghost">← 重新拍攝</button>
-      </footer>
     </aside>
+
+    <!-- v2 直覺底部匯出列：單擊直接存收藏 / 下載 PNG / 一鍵錄製預覽 MP4 -->
+    <div class="result-dock" id="resultDock">
+      <button type="button" class="btn-dock-ghost" id="btnBackToShoot" title="回到拍攝頁重拍">← 重拍</button>
+      <button type="button" class="btn-save-main" id="btnSaveVault">★ 存入收藏</button>
+      <button type="button" class="btn-dock-sec" id="btnDownloadPng">下載</button>
+      <button type="button" class="btn-dock-sec" id="btnExportVideo">MP4</button>
+    </div>
   </main>
 
   <!-- 階段 3：我的收藏庫 (Vault) — 整合 V1 / V2 / V3 全部收藏 -->
@@ -2827,50 +3265,38 @@ button[data-nav].active #navCountBadge {
 <!-- 提示氣泡 -->
 <div id="toast" class="v3-toast" role="status" aria-live="polite"></div>
 
-<!-- 匯出與收藏行動彈窗 -->
-<div id="exportModal" class="v3-modal">
-  <div class="v3-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
-    <div class="modal-head">
-      <h3 id="exportModalTitle">匯出與收藏成品</h3>
-      <button type="button" class="modal-close" id="btnCloseExportModal" aria-label="關閉">×</button>
+<!-- v2 直覺 MP4 動態影片預覽彈窗（點 MP4 立即開始製作並預覽） -->
+<div class="video-modal-backdrop" id="videoModal">
+  <div class="video-modal-card" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="video-modal-head">
+      <span class="video-modal-title" id="videoModalTitle">動態影片預覽</span>
+      <span class="video-meta-tag" id="videoMetaTag">MP4 · 8s · 1080×1920</span>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="btnModalDownloadPng" class="v3-btn v3-btn-primary" style="flex:1 1 auto;">⬇ 存到相簿 / 下載 PNG</button>
-      <button type="button" id="btnModalSaveVault" class="v3-btn v3-btn-gold" style="flex:1 1 auto;">★ 存入我的收藏庫</button>
-    </div>
-
-    <div class="video-export-box">
-      <strong style="font-size:13px;color:var(--noel-pine);">🎬 1080p 動態拍貼影片（含縮時花絮）</strong>
-      <div class="video-opts-row">
-        <label>比例
-          <select id="selectVideoMode">
-            <option value="ig916">IG 限動 9:16 (1080×1920)</option>
-            <option value="strip">相紙原比例高畫質</option>
-          </select>
-        </label>
-        <label>配樂
-          <select id="selectVideoAudio">
-            <option value="musicbox">🎄 聖誕八音盒</option>
-            <option value="retro">🎞️ 復古快門音效</option>
-            <option value="mute">🔇 靜音</option>
-          </select>
-        </label>
+    <div class="video-preview-stage">
+      <div class="video-loading" id="videoLoading">
+        <span id="videoLoadingText">正在製作 8 秒 1080p 高畫質 IG 動態影片...</span>
+        <div class="video-progress-track"><div class="video-progress-fill" id="videoProgressFill"></div></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="btnStartVideoExport" class="v3-btn v3-btn-wine" style="flex:1 1 auto;">開始錄製動態影片</button>
-        <button type="button" id="btnPngSeqFallback" class="v3-btn v3-btn-sm">匯出 PNG 序列（保底）</button>
-      </div>
-      <div id="videoProgressWrap" hidden>
-        <div class="v3-progress-track"><div id="videoProgressBar"></div></div>
-        <p id="videoStatusText" style="margin:6px 0 0;font-size:12px;color:var(--noel-muted);">準備錄製中…</p>
-      </div>
-      <div id="videoPreviewWrap" class="video-preview-wrap" hidden>
-        <video id="videoPreviewPlayer" controls playsinline></video>
-        <button type="button" id="btnDownloadVideoFile" class="v3-btn v3-btn-primary" style="margin-top:8px;width:100%;">⬇ 存到相簿 / 下載影片</button>
+      <video id="videoPreviewPlayer" autoplay loop muted playsinline controls></video>
+      <div class="video-fallback-box" id="videoFallbackBox" aria-live="polite">
+        <span class="video-fallback-badge">PNG 序列保底模式</span>
+        <p class="video-fallback-title">目前瀏覽器無法直接錄製動態影片</p>
+        <p class="video-fallback-reason" id="videoFallbackReason">
+          偵測到瀏覽器不支援即時錄影（常見於舊版 Safari 或部分內建瀏覽器）。
+        </p>
+        <p class="video-fallback-tip">
+          點下方按鈕會將每一格逐張匯出為高畫質 PNG 序列檔（間隔約 0.28 秒自動下載）。
+        </p>
+        <button class="v3-btn v3-btn-gold v3-btn-sm" id="btnVideoPngFallback" type="button">
+          改存 PNG 序列圖（保底）
+        </button>
+        <div class="video-fallback-status" id="videoFallbackStatus"></div>
       </div>
     </div>
-
-    <button type="button" id="btnModalBackShoot" class="v3-btn v3-btn-ghost">← 回到拍攝頁重拍</button>
+    <div class="video-modal-actions">
+      <button class="btn-dock-sec" id="btnCloseVideoModal" type="button">關閉</button>
+      <button class="btn-save-main" id="btnDownloadPreviewVideo" type="button" disabled>儲存／分享影片</button>
+    </div>
   </div>
 </div>
 
@@ -2953,24 +3379,40 @@ button[data-nav].active #navCountBadge {
   ];
 
   const STICKERS = [
-    { id: 'pinecone',      name: '立體松果',     category: 'deco', defaultSize: 132 },
-    { id: 'holly-berry',   name: '冬青漿果',     category: 'deco', defaultSize: 136 },
-    { id: 'hand-tree',     name: '手繪聖誕樹',   category: 'deco', defaultSize: 148 },
-    { id: 'mistletoe',     name: '槲寄生環',     category: 'deco', defaultSize: 136 },
-    { id: 'snowflake',     name: '晶透雪花',     category: 'deco', defaultSize: 126 },
-    { id: 'hot-cocoa',     name: '棉花糖可可',   category: 'deco', defaultSize: 134 },
-    { id: 'gingerbread',   name: '糖霜薑餅人',   category: 'deco', defaultSize: 134 },
-    { id: 'wax-seal',      name: '火漆蠟封章',   category: 'deco', defaultSize: 124 },
-    { id: 'knit-beanie',   name: '針織毛線帽',   category: 'deco', defaultSize: 132 },
-    { id: 'ribbon-bow',    name: '絲絨蝴蝶結',   category: 'deco', defaultSize: 136 },
-    { id: 'candle-glow',   name: '香氛暖燭',     category: 'deco', defaultSize: 134 },
-    { id: 'post-stamp',    name: '聖誕郵票',     category: 'deco', defaultSize: 138 },
-    { id: 'bell-charm',    name: '黃銅鈴鐺',     category: 'deco', defaultSize: 132 },
-    { id: 'star-ornament', name: '香檳金星',     category: 'deco', defaultSize: 128 },
-    { id: 'tag-noel26',    name: "Noël '26",     category: 'word', defaultSize: 168 },
-    { id: 'tag-merry',     name: 'Merry&Bright', category: 'word', defaultSize: 184 },
-    { id: 'tag-cozy',      name: 'Cozy Winter',  category: 'word', defaultSize: 176 },
-    { id: 'tag-dec25',     name: 'DEC. 25',      category: 'word', defaultSize: 164 }
+    { id: 'pinecone',       name: '立體松果',     category: 'deco', defaultSize: 132 },
+    { id: 'holly-berry',    name: '冬青漿果',     category: 'deco', defaultSize: 136 },
+    { id: 'hand-tree',      name: '手繪聖誕樹',   category: 'deco', defaultSize: 148 },
+    { id: 'mistletoe',      name: '槲寄生環',     category: 'deco', defaultSize: 136 },
+    { id: 'snowflake',      name: '晶透雪花',     category: 'deco', defaultSize: 126 },
+    { id: 'hot-cocoa',      name: '棉花糖可可',   category: 'deco', defaultSize: 134 },
+    { id: 'gingerbread',    name: '糖霜薑餅人',   category: 'deco', defaultSize: 134 },
+    { id: 'wax-seal',       name: '火漆蠟封章',   category: 'deco', defaultSize: 124 },
+    { id: 'knit-beanie',    name: '針織毛線帽',   category: 'deco', defaultSize: 132 },
+    { id: 'ribbon-bow',     name: '絲絨蝴蝶結',   category: 'deco', defaultSize: 136 },
+    { id: 'candle-glow',    name: '香氛暖燭',     category: 'deco', defaultSize: 134 },
+    { id: 'post-stamp',     name: '聖誕郵票',     category: 'deco', defaultSize: 138 },
+    { id: 'bell-charm',     name: '黃銅鈴鐺',     category: 'deco', defaultSize: 132 },
+    { id: 'star-ornament',  name: '香檳金星',     category: 'deco', defaultSize: 128 },
+    { id: 'candy-cane',     name: '條紋拐杖糖',   category: 'deco', defaultSize: 134 },
+    { id: 'snowman',        name: '微笑雪人',     category: 'deco', defaultSize: 142 },
+    { id: 'mittens',        name: '毛線暖手套',   category: 'deco', defaultSize: 136 },
+    { id: 'santa-hat',      name: '聖誕小紅帽',   category: 'deco', defaultSize: 138 },
+    { id: 'gift-box',       name: '蝴蝶結禮盒',   category: 'deco', defaultSize: 136 },
+    { id: 'reindeer',       name: '紅鼻小麋鹿',   category: 'deco', defaultSize: 142 },
+    { id: 'cookie-star',    name: '糖霜星餅乾',   category: 'deco', defaultSize: 130 },
+    { id: 'sparkle-trio',   name: '手繪金星芒',   category: 'deco', defaultSize: 124 },
+    { id: 'crayon-heart',   name: '蠟筆暖愛心',   category: 'deco', defaultSize: 122 },
+    { id: 'crescent-moon',  name: '彎月小星',     category: 'deco', defaultSize: 130 },
+    { id: 'cozy-scarf',     name: '格紋暖圍巾',   category: 'deco', defaultSize: 138 },
+    { id: 'christmas-sock', name: '聖誕長襪',     category: 'deco', defaultSize: 138 },
+    { id: 'snow-globe',     name: '冬日水晶球',   category: 'deco', defaultSize: 140 },
+    { id: 'music-notes',    name: '歡樂小音符',   category: 'deco', defaultSize: 124 },
+    { id: 'tag-noel26',     name: "Noël '26",     category: 'word', defaultSize: 168 },
+    { id: 'tag-merry',      name: 'Merry&Bright', category: 'word', defaultSize: 184 },
+    { id: 'tag-cozy',       name: 'Cozy Winter',  category: 'word', defaultSize: 176 },
+    { id: 'tag-dec25',      name: 'DEC. 25',      category: 'word', defaultSize: 164 },
+    { id: 'tag-xoxo',       name: 'XOXO ♥',       category: 'word', defaultSize: 158 },
+    { id: 'tag-winter',     name: "WINTER '26",   category: 'word', defaultSize: 172 }
   ];
 
   // ---------- 幾何與配色工具 ----------
@@ -4338,6 +4780,221 @@ button[data-nav].active #navCountBadge {
         ctx.fillText('DEC. 25', 0, 1);
         break;
       }
+      case 'candy-cane': {
+        const canePts = [
+          [-12, -14], [-14, -28], [-4, -37], [11, -36], [19, -24], [14, -8], [3, 14], [-9, 36]
+        ];
+        crayonPoly(ctx, canePts, null, '#FAF4E8', 13, rng, false);
+        crayonPoly(ctx, canePts, null, '#7E2027', 2.0, rng, false);
+        [
+          [-16, -24, -7, -20],
+          [-2, -39, 5, -30],
+          [11, -28, 21, -20],
+          [8, -11, 18, -5],
+          [2, 3, 12, 9],
+          [-4, 16, 6, 22],
+          [-11, 28, -1, 34]
+        ].forEach(function (st) {
+          crayonLine(ctx, st[0], st[1], st[2], st[3], '#C83E45', 4.6, rng);
+        });
+        crayonPoly(ctx, [[10, -4], [24, -12], [27, -2], [18, 4]], '#3A6F52', '#1C3C2B', 1.8, rng, true);
+        crayonPoly(ctx, [[10, -4], [-2, -11], [-4, -1], [5, 5]], '#3A6F52', '#1C3C2B', 1.8, rng, true);
+        crayonBlob(ctx, 10, -2, 4.2, 4.2, '#D95358', '#781E24', 1.5, rng);
+        break;
+      }
+      case 'snowman': {
+        crayonLine(ctx, -18, 8, -36, -3, '#6B4429', 2.8, rng);
+        crayonLine(ctx, -29, 1, -36, -11, '#6B4429', 2.2, rng);
+        crayonLine(ctx, 18, 8, 36, -2, '#6B4429', 2.8, rng);
+        crayonLine(ctx, 29, 2, 36, -10, '#6B4429', 2.2, rng);
+        crayonBlob(ctx, 0, 17, 22, 20, '#FBF8F1', '#95A7B8', 2.2, rng);
+        crayonBlob(ctx, 0, -10, 15.5, 14.5, '#FBF8F1', '#95A7B8', 2.2, rng);
+        crayonRoundedBox(ctx, -16, 1, 32, 8, '#C14248', '#6F1E24', 1.9, rng);
+        crayonPoly(ctx, [[5, 7], [15, 7], [18, 22], [8, 21]], '#C14248', '#6F1E24', 1.8, rng, true);
+        crayonPoly(ctx, [[2, -9], [17, -7], [2, -4]], '#E58035', '#9A4816', 1.6, rng, true);
+        crayonBlob(ctx, -5.5, -13.5, 2.2, 2.2, '#2B2521', null, 0, rng);
+        crayonBlob(ctx, 4.5, -13.5, 2.2, 2.2, '#2B2521', null, 0, rng);
+        crayonBlob(ctx, -9, -8.5, 3.2, 2.1, 'rgba(224, 114, 118, 0.55)', null, 0, rng);
+        crayonBlob(ctx, 0, 14, 2.4, 2.4, '#2B2521', null, 0, rng);
+        crayonBlob(ctx, 0, 23, 2.4, 2.4, '#2B2521', null, 0, rng);
+        crayonRoundedBox(ctx, -13, -34, 26, 12, '#2D5240', '#162C21', 2.0, rng);
+        crayonLine(ctx, -18, -22, 18, -22, '#2D5240', 3.4, rng);
+        break;
+      }
+      case 'mittens': {
+        crayonPoly(ctx, [[-18, -22], [0, -34], [18, -22]], null, '#C99B4E', 2.2, rng, false);
+        [[-18, 4, -0.22, 1], [18, 6, 0.24, -1]].forEach(function (m) {
+          ctx.save();
+          ctx.translate(m[0], m[1]);
+          ctx.rotate(m[2]);
+          crayonBlob(ctx, 0, 4, 14, 20, '#BA464D', '#6E1E25', 2.2, rng);
+          crayonBlob(ctx, m[3] * 13, 3, 6.2, 8.2, '#BA464D', '#6E1E25', 2.0, rng);
+          crayonRoundedBox(ctx, -14, -20, 28, 10, '#FAF3E6', '#A7957E', 2.0, rng);
+          crayonLine(ctx, -6, 6, 6, 6, '#F7E7C6', 2.0, rng);
+          crayonLine(ctx, 0, 0, 0, 12, '#F7E7C6', 2.0, rng);
+          ctx.restore();
+        });
+        break;
+      }
+      case 'santa-hat': {
+        crayonPoly(ctx, [
+          [-28, 10], [-20, -14], [-3, -31], [18, -27], [30, -9], [24, 10]
+        ], '#C43E45', '#6E1D23', 2.4, rng, true);
+        crayonRoundedBox(ctx, -33, 6, 62, 16, '#FAF5EC', '#B4A48E', 2.2, rng);
+        crayonBlob(ctx, 31, -4, 9.5, 9.5, '#FAF5EC', '#B4A48E', 2.2, rng);
+        crayonLine(ctx, -12, -8, 10, -17, 'rgba(255, 240, 224, 0.45)', 2.4, rng);
+        break;
+      }
+      case 'gift-box': {
+        crayonRoundedBox(ctx, -26, -12, 52, 44, '#2F5E48', '#173326', 2.4, rng);
+        crayonRoundedBox(ctx, -30, -21, 60, 13, '#3B7257', '#173326', 2.3, rng);
+        crayonRoundedBox(ctx, -6, -21, 12, 53, '#E4B85F', '#8F6A26', 1.8, rng);
+        crayonRoundedBox(ctx, -26, 4, 52, 10, '#E4B85F', '#8F6A26', 1.8, rng);
+        crayonPoly(ctx, [[0, -22], [-18, -36], [-23, -24], [-6, -20]], '#D25257', '#7A2026', 2.0, rng, true);
+        crayonPoly(ctx, [[0, -22], [18, -36], [23, -24], [6, -20]], '#D25257', '#7A2026', 2.0, rng, true);
+        crayonBlob(ctx, 0, -21, 5.5, 5, '#E46368', '#7A2026', 1.8, rng);
+        break;
+      }
+      case 'reindeer': {
+        crayonLine(ctx, -11, -18, -24, -39, '#6C472B', 3.2, rng);
+        crayonLine(ctx, -18, -30, -31, -29, '#6C472B', 2.4, rng);
+        crayonLine(ctx, -19, -32, -15, -42, '#6C472B', 2.4, rng);
+        crayonLine(ctx, 11, -18, 24, -39, '#6C472B', 3.2, rng);
+        crayonLine(ctx, 18, -30, 31, -29, '#6C472B', 2.4, rng);
+        crayonLine(ctx, 19, -32, 15, -42, '#6C472B', 2.4, rng);
+        crayonBlob(ctx, -23, -10, 9, 5.5, '#A9734B', '#5A371E', 2.0, rng);
+        crayonBlob(ctx, 23, -10, 9, 5.5, '#A9734B', '#5A371E', 2.0, rng);
+        crayonBlob(ctx, 0, 4, 22, 24, '#B57D53', '#5E391F', 2.4, rng);
+        crayonBlob(ctx, 0, 14, 14, 11, '#E9D3B4', '#8F6543', 1.6, rng);
+        crayonBlob(ctx, -8, -3, 2.8, 3.2, '#2B1F18', null, 0, rng);
+        crayonBlob(ctx, 8, -3, 2.8, 3.2, '#2B1F18', null, 0, rng);
+        crayonBlob(ctx, 0, 10, 7.2, 6.2, '#CE3D44', '#741A20', 2.0, rng);
+        crayonBlob(ctx, -2.4, 8, 2.1, 2.1, '#FFF6EB', null, 0, rng);
+        break;
+      }
+      case 'cookie-star': {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = i % 2 === 0 ? 34 : 16;
+          pts.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+        }
+        crayonPoly(ctx, pts, '#D49A56', '#855321', 2.4, rng, true);
+        const innerPts = pts.map(function (p) { return [p[0] * 0.72, p[1] * 0.72]; });
+        crayonPoly(ctx, innerPts, null, '#FFF7EA', 2.2, rng, true);
+        [[-7, -5, '#C84448'], [8, -4, '#3B6E52'], [0, 8, '#E6B856'], [-9, 7, '#FFF7EA'], [7, 8, '#C84448']].forEach(function (sp) {
+          crayonBlob(ctx, sp[0], sp[1], 2.7, 2.7, sp[2], null, 0, rng);
+        });
+        break;
+      }
+      case 'sparkle-trio': {
+        function drawSpark(cx, cy, r, fill, stroke) {
+          const ir = r * 0.28;
+          crayonPoly(ctx, [
+            [cx, cy - r], [cx + ir, cy - ir],
+            [cx + r, cy], [cx + ir, cy + ir],
+            [cx, cy + r], [cx - ir, cy + ir],
+            [cx - r, cy], [cx - ir, cy - ir]
+          ], fill, stroke, 1.9, rng, true);
+        }
+        drawSpark(-10, -4, 24, '#F0CA74', '#A57B2C');
+        drawSpark(21, -20, 13, '#F8DF9D', '#B68A38');
+        drawSpark(18, 17, 15, '#E4B358', '#986F26');
+        crayonBlob(ctx, -28, 20, 3.2, 3.2, '#F2CF80', null, 0, rng);
+        crayonBlob(ctx, 2, -31, 2.6, 2.6, '#FAF0D2', null, 0, rng);
+        break;
+      }
+      case 'crayon-heart': {
+        const hPts = [
+          [0, 31], [-18, 15], [-31, -2], [-29, -18], [-16, -28], [-3, -21],
+          [0, -14], [3, -21], [16, -28], [29, -18], [31, -2], [18, 15]
+        ];
+        crayonPoly(ctx, hPts, '#CC4B52', '#792027', 2.6, rng, true);
+        const hPts2 = hPts.map(function (p) { return [p[0] * 0.78 - 2, p[1] * 0.78 - 2]; });
+        crayonPoly(ctx, hPts2, null, '#F8D4CF', 1.7, rng, true);
+        crayonBlob(ctx, -14, -14, 4.5, 3.2, '#FFF2EE', null, 0, rng);
+        break;
+      }
+      case 'crescent-moon': {
+        crayonPoly(ctx, [
+          [12, -32], [-6, -28], [-22, -14], [-26, 6], [-16, 25], [4, 33], [24, 28],
+          [10, 21], [-2, 10], [-4, -8], [4, -22]
+        ], '#EBC574', '#9A722B', 2.4, rng, true);
+        crayonLine(ctx, 16, -24, 16, -4, '#C89E4F', 1.8, rng);
+        crayonPoly(ctx, [
+          [16, -12], [19, -3], [27, 0], [19, 3], [16, 12], [13, 3], [5, 0], [13, -3]
+        ], '#F8E3AA', '#A57B2C', 1.7, rng, true);
+        break;
+      }
+      case 'cozy-scarf': {
+        crayonRoundedBox(ctx, -30, -24, 60, 18, '#B84248', '#6B1E24', 2.3, rng);
+        crayonPoly(ctx, [[4, -8], [22, -8], [25, 30], [7, 30]], '#C84E54', '#6B1E24', 2.2, rng, true);
+        crayonPoly(ctx, [[-16, -8], [2, -8], [-2, 22], [-19, 22]], '#A2373E', '#6B1E24', 2.2, rng, true);
+        crayonLine(ctx, -28, -15, 28, -15, '#E9C478', 2.6, rng);
+        crayonLine(ctx, 7, 6, 23, 6, '#E9C478', 2.4, rng);
+        crayonLine(ctx, 8, 17, 24, 17, '#2E5B45', 2.6, rng);
+        crayonLine(ctx, -16, 7, -1, 7, '#2E5B45', 2.6, rng);
+        [9, 14, 19, 23].forEach(function (fx) {
+          crayonLine(ctx, fx, 30, fx + 1, 39, '#E9C478', 2.0, rng);
+        });
+        [-17, -12, -7, -3].forEach(function (fx) {
+          crayonLine(ctx, fx, 22, fx - 1, 30, '#E9C478', 2.0, rng);
+        });
+        break;
+      }
+      case 'christmas-sock': {
+        crayonPoly(ctx, [
+          [-14, -22], [14, -22], [14, 8], [28, 17], [26, 32], [6, 36], [-16, 28], [-16, 4]
+        ], '#BE4047', '#6E1E24', 2.4, rng, true);
+        crayonRoundedBox(ctx, -19, -34, 38, 15, '#FAF3E6', '#A7947D', 2.2, rng);
+        crayonBlob(ctx, 21, 24, 8, 8.5, '#2F5E48', '#173326', 1.8, rng);
+        crayonBlob(ctx, -11, 20, 7, 7, '#E6BE6C', '#936E28', 1.6, rng);
+        crayonLine(ctx, -14, -10, 14, -10, '#FAF3E6', 2.2, rng);
+        crayonLine(ctx, -14, 0, 14, 0, '#E6BE6C', 2.2, rng);
+        break;
+      }
+      case 'snow-globe': {
+        crayonBlob(ctx, 0, -7, 30, 29, '#E6F1F8', '#5E829F', 2.4, rng);
+        crayonPoly(ctx, [[0, -24], [-13, -1], [13, -1]], '#35694E', '#193929', 2.0, rng, true);
+        crayonPoly(ctx, [[0, -14], [-17, 10], [17, 10]], '#2C5942', '#193929', 2.0, rng, true);
+        crayonRoundedBox(ctx, -23, 17, 46, 17, '#8E5338', '#4F2A1A', 2.3, rng);
+        crayonRoundedBox(ctx, -14, 22, 28, 7, '#E5BE6C', '#8F6A26', 1.5, rng);
+        [[-16, -15], [14, -18], [-18, 2], [17, -2], [2, -28], [-6, -24]].forEach(function (sd) {
+          crayonBlob(ctx, sd[0], sd[1], 2.4, 2.4, '#FFFFFF', null, 0, rng);
+        });
+        break;
+      }
+      case 'music-notes': {
+        crayonLine(ctx, -12, -26, 20, -34, '#2C5A44', 5.2, rng);
+        crayonLine(ctx, -12, -26, -12, 16, '#2C5A44', 3.4, rng);
+        crayonLine(ctx, 20, -34, 20, 8, '#2C5A44', 3.4, rng);
+        crayonBlob(ctx, -20, 18, 10.5, 8, '#C8454B', '#731E24', 2.2, rng);
+        crayonBlob(ctx, 12, 10, 10.5, 8, '#E6B85C', '#8E6723', 2.2, rng);
+        crayonBlob(ctx, -28, -14, 3.2, 3.2, '#E6B85C', null, 0, rng);
+        crayonBlob(ctx, 29, -12, 2.8, 2.8, '#C8454B', null, 0, rng);
+        break;
+      }
+      case 'tag-xoxo': {
+        crayonRoundedBox(ctx, -42, -16, 84, 32, '#FAF2E7', '#B53E47', 2.5, rng);
+        crayonRoundedBox(ctx, -37, -11, 74, 22, null, '#E0A49E', 1.4, rng);
+        ctx.fillStyle = '#A8323B';
+        ctx.font = '700 16px "Klee One", Georgia, cursive';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('XOXO ♥', 0, 1);
+        break;
+      }
+      case 'tag-winter': {
+        crayonRoundedBox(ctx, -47, -17, 94, 34, '#1F4134', '#10241C', 2.4, rng);
+        crayonLine(ctx, -40, -11, 40, -11, '#E6C278', 1.5, rng);
+        crayonLine(ctx, -40, 11, 40, 11, '#E6C278', 1.5, rng);
+        ctx.fillStyle = '#F7E7C6';
+        ctx.font = '700 13.5px "Klee One", "JetBrains Mono", cursive';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText("WINTER '26", 0, 1);
+        break;
+      }
     }
     ctx.restore();
   }
@@ -5601,14 +6258,14 @@ button[data-nav].active #navCountBadge {
       simulate = false,
       slotIdx = 0,
       frameStep = 0,
-      maxEdge = 640
+      maxEdge = 960
     } = opts || {};
 
     const src = simulate ? null : getActiveSource();
     if (!src) {
-      const simCanvas = generateDemoFrame(640, 480, slotIdx, 9000 + slotIdx * 313 + frameStep * 17);
+      const simCanvas = generateDemoFrame(960, 720, slotIdx, 9000 + slotIdx * 313 + frameStep * 17);
       try {
-        return simCanvas.toDataURL('image/jpeg', 0.80);
+        return simCanvas.toDataURL('image/jpeg', 0.86);
       } finally {
         disposeCanvas(simCanvas);
       }
@@ -5629,7 +6286,7 @@ button[data-nav].active #navCountBadge {
     }
     try {
       octx.drawImage(src.el, 0, 0, tw, th);
-      return off.toDataURL('image/jpeg', 0.82);
+      return off.toDataURL('image/jpeg', 0.88);
     } catch (_) {
       return null;
     } finally {
@@ -6043,40 +6700,52 @@ button[data-nav].active #navCountBadge {
       return entry ? (entry.img || entry) : null;
     });
 
-    // 載入每個啟動格位對應的縮時影格（支援以 poolIdx 或 slotIdx 為 key）
+    // 載入每個格位的縮時連拍影格（比照 V2 最多取 14 張均勻採樣，確保動作自然流暢）
+    const sampleArr = (arr, maxN) => (arr.length <= maxN
+      ? arr
+      : Array.from({ length: maxN }, (_, i) => arr[Math.floor((i * arr.length) / maxN)]));
+
     const loadedTimelapse = [];
-    let totalTlCount = 0;
     for (let slotIdx = 0; slotIdx < totalSlots; slotIdx++) {
       const poolIdx = activeIndices[slotIdx];
       const rawArr = (timelapseBySlot && (timelapseBySlot[poolIdx] || timelapseBySlot[slotIdx])) || [];
-      const sampleStep = rawArr.length > 12 ? rawArr.length / 12 : 1;
+      const picked = sampleArr(rawArr, 14);
       const sampled = [];
-      for (let i = 0; i < Math.min(12, rawArr.length); i++) {
-        const item = rawArr[Math.floor(i * sampleStep)];
-        const loaded = await loadImageFromSource(item);
+      for (let i = 0; i < picked.length; i++) {
+        const loaded = await loadImageFromSource(picked[i]);
         if (loaded) sampled.push(loaded);
       }
       loadedTimelapse.push(sampled);
-      totalTlCount += sampled.length;
     }
 
+    // 僅在至少有一格擁有 >= 2 張真實連拍縮時影格時，才播放四格同步 GIF 連拍循環；
+    // 若為相簿匯入靜態照（每格僅 0~1 張），則完全比照 V2 走逐格依序顯影輪播，絕不卡成靜止圖。
+    const hasRealMotion = loadedTimelapse.some(arr => arr.length >= 2);
+    const uniqueFrames = [];
     const sequence = [];
-    if (totalTlCount >= 3) {
-      const maxSteps = Math.max(1, ...loadedTimelapse.map(a => a.length));
-      const cycles = Math.max(2, Math.round((TARGET_VIDEO_MS - 1200) / (maxSteps * 140)));
-      const animMs = TARGET_VIDEO_MS - 1100;
-      const frameMs = Math.max(80, Math.round(animMs / (cycles * maxSteps)));
+
+    if (hasRealMotion) {
+      const count = Math.max(2, ...loadedTimelapse.map(a => a.length));
+      for (let f = 0; f < count; f++) {
+        uniqueFrames.push(
+          loadedTimelapse.map((arr, i) => (arr.length ? arr[f % arr.length] : activePhotos[i]))
+        );
+      }
+      // 比照 V2：無縫循環滿 8 秒（約 150ms/格、絲滑潤透不突兀停頓）
+      const cycles = Math.max(2, Math.round(TARGET_VIDEO_MS / (count * 150)));
+      const totalFrames = cycles * count;
+      const frameMs = Math.round(TARGET_VIDEO_MS / totalFrames);
       for (let c = 0; c < cycles; c++) {
-        for (let f = 0; f < maxSteps; f++) {
-          sequence.push({
-            photos: loadedTimelapse.map((arr, i) => (arr.length ? arr[f % arr.length] : activePhotos[i])),
-            ms: frameMs
-          });
+        for (let f = 0; f < count; f++) {
+          sequence.push({ frameIdx: f, photos: uniqueFrames[f], ms: frameMs });
         }
       }
-      sequence.push({ photos: activePhotos, ms: 1100 });
     } else {
-      // 逐格依序顯影動態輪播
+      // V2 經典 3 輪逐格依序顯影動態輪播
+      for (let step = 0; step < totalSlots; step++) {
+        uniqueFrames.push(activePhotos.map((p, i) => (i <= step ? p : null)));
+      }
+      const fullFrameIdx = totalSlots - 1;
       const cycles = 3;
       const cycleMs = TARGET_VIDEO_MS / cycles;
       const holdMs = 950;
@@ -6084,12 +6753,9 @@ button[data-nav].active #navCountBadge {
       const actualHoldMs = Math.max(400, Math.round(cycleMs - stepMs * totalSlots));
       for (let c = 0; c < cycles; c++) {
         for (let step = 0; step < totalSlots; step++) {
-          sequence.push({
-            photos: activePhotos.map((p, i) => (i <= step ? p : null)),
-            ms: stepMs
-          });
+          sequence.push({ frameIdx: step, photos: uniqueFrames[step], ms: stepMs });
         }
-        sequence.push({ photos: activePhotos, ms: actualHoldMs });
+        sequence.push({ frameIdx: fullFrameIdx, photos: uniqueFrames[fullFrameIdx], ms: actualHoldMs });
       }
     }
 
@@ -6097,7 +6763,7 @@ button[data-nav].active #navCountBadge {
     const cues = sequence.map(item => {
       const start = totalMs;
       totalMs += item.ms;
-      return { photos: item.photos, start, end: totalMs };
+      return { frameIdx: item.frameIdx, photos: item.photos, start, end: totalMs };
     });
 
     const cleanupImages = () => {
@@ -6108,7 +6774,7 @@ button[data-nav].active #navCountBadge {
       }));
     };
 
-    return { cues, totalMs, activePhotos, cleanupImages };
+    return { cues, uniqueFrames, totalMs, activePhotos, cleanupImages };
   }
 
   async function exportAnimatedVideo(opts = {}) {
@@ -6116,8 +6782,8 @@ button[data-nav].active #navCountBadge {
       mode = 'ig916',
       layout,
       renderStripAt,
-      audioTheme = 'musicbox',
-      darkBackdrop = true,
+      audioTheme = 'mute',
+      darkBackdrop = false,
       onProgress
     } = opts || {};
 
@@ -6144,7 +6810,7 @@ button[data-nav].active #navCountBadge {
       outW = 1080;
       outH = 1920;
       const padX = 72;
-      const padY = 88;
+      const padY = 84;
       const stripScale = Math.min((outW - padX * 2) / fullW, (outH - padY * 2) / fullH);
       stripW = Math.max(240, Math.round(fullW * stripScale));
       stripH = Math.max(240, Math.round(fullH * stripScale));
@@ -6153,18 +6819,10 @@ button[data-nav].active #navCountBadge {
     }
     const exactScale = stripW / fullW;
 
-    const stripCanvas = document.createElement('canvas');
-    stripCanvas.width = stripW;
-    stripCanvas.height = stripH;
-    const sg = stripCanvas.getContext('2d');
-    sg.imageSmoothingEnabled = true;
-    sg.imageSmoothingQuality = 'high';
-
     const recCanvas = document.createElement('canvas');
     recCanvas.width = outW;
     recCanvas.height = outH;
     if (typeof recCanvas.captureStream !== 'function') {
-      disposeCanvas(stripCanvas);
       disposeCanvas(recCanvas);
       throw new Error('目前瀏覽器不支援畫布串流錄影（captureStream）');
     }
@@ -6177,23 +6835,18 @@ button[data-nav].active #navCountBadge {
     bgCanvas.height = outH;
     const bg = bgCanvas.getContext('2d');
     if (mode === 'ig916') {
+      // 比照 V2 溫潤柔透棚拍背景漸層
       const grad = bg.createLinearGradient(0, 0, outW, outH);
       if (darkBackdrop) {
-        grad.addColorStop(0, '#173228');
-        grad.addColorStop(0.55, '#0F221B');
-        grad.addColorStop(1, '#231C18');
+        grad.addColorStop(0, '#23201D');
+        grad.addColorStop(0.5, '#171513');
+        grad.addColorStop(1, '#26221E');
       } else {
-        grad.addColorStop(0, '#F6F1E7');
-        grad.addColorStop(0.55, '#EFE7D8');
-        grad.addColorStop(1, '#E2D6C3');
+        grad.addColorStop(0, '#F3EDE3');
+        grad.addColorStop(0.5, '#E7DFD2');
+        grad.addColorStop(1, '#DDD3C3');
       }
       bg.fillStyle = grad;
-      bg.fillRect(0, 0, outW, outH);
-      // 細膩冬日金粉氛圍光暈
-      const halo = bg.createRadialGradient(outW * 0.5, outH * 0.45, 40, outW * 0.5, outH * 0.45, outW * 0.72);
-      halo.addColorStop(0, darkBackdrop ? 'rgba(214, 178, 114, 0.14)' : 'rgba(214, 178, 114, 0.18)');
-      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      bg.fillStyle = halo;
       bg.fillRect(0, 0, outW, outH);
     }
 
@@ -6201,17 +6854,36 @@ button[data-nav].active #navCountBadge {
     let audioBundle = null;
     let videoStream = null;
     let mixedStream = null;
+    const preRenderedStrips = [];
 
     try {
       anim = await buildAnimationSequence(opts);
-      const { cues, totalMs } = anim;
+      const { cues, uniqueFrames, totalMs } = anim;
 
-      const composeFrame = (tick) => {
+      // 錄影前預先算好每一張獨立相紙影格（最多 14 張），錄製期間 30fps 純 GPU 貼圖零掉幀、超滑順！
+      for (let i = 0; i < uniqueFrames.length; i++) {
+        const sc = document.createElement('canvas');
+        sc.width = stripW;
+        sc.height = stripH;
+        const sctx = sc.getContext('2d');
+        sctx.imageSmoothingEnabled = true;
+        sctx.imageSmoothingQuality = 'high';
+        renderStripAt(sctx, uniqueFrames[i], exactScale);
+        preRenderedStrips.push(sc);
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round(6 + ((i + 1) / uniqueFrames.length) * 18));
+        }
+        await sleep(0);
+      }
+
+      const composeFrame = (frameIdx, tick) => {
+        const stripCanvas = preRenderedStrips[frameIdx] || preRenderedStrips[0];
+        if (!stripCanvas) return;
         if (mode === 'ig916') {
           g.drawImage(bgCanvas, 0, 0);
           g.save();
-          g.shadowColor = darkBackdrop ? 'rgba(0, 0, 0, 0.50)' : 'rgba(42, 32, 22, 0.24)';
-          g.shadowBlur = 48;
+          g.shadowColor = darkBackdrop ? 'rgba(0, 0, 0, 0.48)' : 'rgba(42, 32, 22, 0.22)';
+          g.shadowBlur = 46;
           g.shadowOffsetY = 18;
           g.drawImage(stripCanvas, drawX, drawY);
           g.restore();
@@ -6219,20 +6891,19 @@ button[data-nav].active #navCountBadge {
           g.clearRect(0, 0, outW, outH);
           g.drawImage(stripCanvas, 0, 0);
         }
-        // 1px 心跳像素確保 MediaRecorder 維持穩定幀率
+        // 1px 心跳像素確保 MediaRecorder 維持穩定 30fps 輸出
         g.fillStyle = (tick & 1) ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.01)';
         g.fillRect(0, 0, 1, 1);
       };
 
-      sg.clearRect(0, 0, stripW, stripH);
-      renderStripAt(sg, cues[0].photos, exactScale);
-      composeFrame(0);
+      composeFrame(cues[0].frameIdx, 0);
 
       videoStream = recCanvas.captureStream(30);
-      // iOS Safari 混入 WebAudio MediaStreamAudioDestinationNode 容易產出無法播放的壞 MP4，於 iOS 自動採用純視訊錄製確保可播可存相簿
       const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent || '') ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      audioBundle = isIOS ? null : scheduleVideoAudioTrack(audioTheme, totalMs / 1000);
+      audioBundle = (isIOS || !audioTheme || audioTheme === 'mute')
+        ? null
+        : scheduleVideoAudioTrack(audioTheme, totalMs / 1000);
       let fmt = pickVideoFormat(Boolean(audioBundle));
       if (!fmt) throw new Error('找不到可用的視訊編碼器');
 
@@ -6243,9 +6914,8 @@ button[data-nav].active #navCountBadge {
           ...audioBundle.stream.getAudioTracks()
         ]);
         try {
-          recorder = new MediaRecorder(mixedStream, fmt.mime ? { mimeType: fmt.mime, videoBitsPerSecond: 12000000 } : { videoBitsPerSecond: 12000000 });
+          recorder = new MediaRecorder(mixedStream, fmt.mime ? { mimeType: fmt.mime, videoBitsPerSecond: 14000000 } : { videoBitsPerSecond: 14000000 });
         } catch (_) {
-          // 若混音格式不支援，降回純視訊錄製
           audioBundle.close();
           audioBundle = null;
           mixedStream = null;
@@ -6253,12 +6923,12 @@ button[data-nav].active #navCountBadge {
         }
       }
       if (!recorder) {
-        const recOpts = { videoBitsPerSecond: 12000000 };
+        const recOpts = { videoBitsPerSecond: 14000000 };
         if (fmt && fmt.mime) recOpts.mimeType = fmt.mime;
         try {
           recorder = new MediaRecorder(videoStream, recOpts);
         } catch (_) {
-          recorder = new MediaRecorder(videoStream, { videoBitsPerSecond: 9000000 });
+          recorder = new MediaRecorder(videoStream, { videoBitsPerSecond: 10000000 });
         }
       }
 
@@ -6281,20 +6951,16 @@ button[data-nav].active #navCountBadge {
         const step = () => {
           const elapsed = performance.now() - recStart;
           if (elapsed >= totalMs) {
-            composeFrame(tick++);
+            composeFrame(cues[lastIdx].frameIdx, tick++);
             resolve();
             return;
           }
           let idx = lastIdx;
           while (idx < cues.length - 1 && elapsed >= cues[idx].end) idx++;
-          if (idx !== lastIdx) {
-            lastIdx = idx;
-            sg.clearRect(0, 0, stripW, stripH);
-            renderStripAt(sg, cues[idx].photos, exactScale);
-          }
-          composeFrame(tick++);
+          lastIdx = idx;
+          composeFrame(cues[idx].frameIdx, tick++);
           if (typeof onProgress === 'function') {
-            onProgress(Math.min(96, Math.round((elapsed / totalMs) * 95)));
+            onProgress(Math.min(96, Math.round(24 + (elapsed / totalMs) * 72)));
           }
           requestAnimationFrame(step);
         };
@@ -6316,8 +6982,8 @@ button[data-nav].active #navCountBadge {
       if (mixedStream) mixedStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
       if (audioBundle) audioBundle.close();
       if (anim) anim.cleanupImages();
+      while (preRenderedStrips.length) disposeCanvas(preRenderedStrips.pop());
       disposeCanvas(recCanvas);
-      disposeCanvas(stripCanvas);
       disposeCanvas(bgCanvas);
     }
   }
@@ -7575,12 +8241,14 @@ button[data-nav].active #navCountBadge {
     flashOn: false,
     mirrored: true,
     isShooting: false,
+    isPrinting: false,
     cameraStarted: false,
     cameraMode: 'none',
 
     // 貼圖與手繪筆刷
     foregroundDecor: true,
     stickers: [],
+    lastAutoStickerPositions: [],
     selectedStickerId: null,
     doodleMode: false,
     brushSize: 6,
@@ -7595,7 +8263,8 @@ button[data-nav].active #navCountBadge {
     lastVideoResult: null,
     vaultFilter: 'all',         // 'all' | 'starred' | 'v3' | 'v2' | 'v1'
     activeVaultWorkId: null,
-    toastTimer: null
+    toastTimer: null,
+    printAnimTimer: null
   };
 
   /* =========================================================================
@@ -7646,9 +8315,16 @@ button[data-nav].active #navCountBadge {
     btnToggleVaultNote: document.getElementById('btnToggleVaultNote'),
     vaultSyncNote: document.getElementById('vaultSyncNote'),
 
-    // Studio
+    // Studio & v2 Printer Stage
     studioPreviewPane: document.getElementById('studioPreviewPane'),
     studioEditorPane: document.getElementById('studioEditorPane'),
+    printerSlotBar: document.getElementById('printerSlotBar'),
+    printerLed: document.getElementById('printerLed'),
+    printerLabel: document.getElementById('printerLabel'),
+    paperCode: document.getElementById('paperCode'),
+    btnReplayPrint: document.getElementById('btnReplayPrint'),
+    paperSheet: document.getElementById('paperSheet'),
+    resultDock: document.getElementById('resultDock'),
     btnFloatOpenStickers: document.getElementById('btnFloatOpenStickers'),
     btnFloatOpenBrush: document.getElementById('btnFloatOpenBrush'),
     btnFloatAutoStickers: document.getElementById('btnFloatAutoStickers'),
@@ -7659,7 +8335,6 @@ button[data-nav].active #navCountBadge {
     btnExitDoodleQuick: document.getElementById('btnExitDoodleQuick'),
     studioTabs: Array.from(document.querySelectorAll('#studioTabs button[data-tab]')),
     tabPanes: Array.from(document.querySelectorAll('.studio-tab-pane[data-pane]')),
-    btnOpenExportSheet: document.getElementById('btnOpenExportSheet'),
     currentFrameBadge: document.getElementById('currentFrameBadge'),
     btnRandomFrame: document.getElementById('btnRandomFrame'),
     btnToggleFgDecor: document.getElementById('btnToggleFgDecor'),
@@ -7705,23 +8380,20 @@ button[data-nav].active #navCountBadge {
     btnVaultNewShoot: document.getElementById('btnVaultNewShoot'),
     vaultGrid: document.getElementById('vaultGrid'),
 
-    // Modals & Toast
+    // Modals & Toast (v2 direct video modal)
     toast: document.getElementById('toast'),
-    exportModal: document.getElementById('exportModal'),
-    btnCloseExportModal: document.getElementById('btnCloseExportModal'),
-    btnModalDownloadPng: document.getElementById('btnModalDownloadPng'),
-    btnModalSaveVault: document.getElementById('btnModalSaveVault'),
-    selectVideoMode: document.getElementById('selectVideoMode'),
-    selectVideoAudio: document.getElementById('selectVideoAudio'),
-    btnStartVideoExport: document.getElementById('btnStartVideoExport'),
-    btnPngSeqFallback: document.getElementById('btnPngSeqFallback'),
-    videoProgressWrap: document.getElementById('videoProgressWrap'),
-    videoProgressBar: document.getElementById('videoProgressBar'),
-    videoStatusText: document.getElementById('videoStatusText'),
-    videoPreviewWrap: document.getElementById('videoPreviewWrap'),
+    videoModal: document.getElementById('videoModal'),
+    videoMetaTag: document.getElementById('videoMetaTag'),
+    videoLoading: document.getElementById('videoLoading'),
+    videoLoadingText: document.getElementById('videoLoadingText'),
+    videoProgressFill: document.getElementById('videoProgressFill'),
     videoPreviewPlayer: document.getElementById('videoPreviewPlayer'),
-    btnDownloadVideoFile: document.getElementById('btnDownloadVideoFile'),
-    btnModalBackShoot: document.getElementById('btnModalBackShoot'),
+    videoFallbackBox: document.getElementById('videoFallbackBox'),
+    videoFallbackReason: document.getElementById('videoFallbackReason'),
+    btnVideoPngFallback: document.getElementById('btnVideoPngFallback'),
+    videoFallbackStatus: document.getElementById('videoFallbackStatus'),
+    btnCloseVideoModal: document.getElementById('btnCloseVideoModal'),
+    btnDownloadPreviewVideo: document.getElementById('btnDownloadPreviewVideo'),
 
     vaultModal: document.getElementById('vaultModal'),
     btnCloseVaultModal: document.getElementById('btnCloseVaultModal'),
@@ -7812,13 +8484,22 @@ button[data-nav].active #navCountBadge {
   /* =========================================================================
      4. 頁面路由 (Shoot Home / Studio / Vault)
      ========================================================================= */
-  async function setStage(nextStage) {
+  async function setStage(nextStage, opts = {}) {
     if (nextStage === 'studio' && !isReadyForStudio()) {
       showToast('請先完成四連拍（4 張）後再進入編輯室');
       nextStage = 'shoot';
     }
 
     const prevStage = state.stage;
+    if (prevStage === 'studio' && nextStage !== 'studio') {
+      clearTimeout(state.printAnimTimer);
+      state.isPrinting = false;
+      if (el.printerSlotBar) el.printerSlotBar.classList.remove('vibrating');
+      if (el.paperSheet) el.paperSheet.classList.remove('printing', 'cut-pop');
+      if (el.resultDock) el.resultDock.classList.remove('dimmed');
+      if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
+    }
+
     state.stage = nextStage;
     el.appRoot.setAttribute('data-stage', nextStage);
 
@@ -7842,7 +8523,7 @@ button[data-nav].active #navCountBadge {
     if (nextStage === 'shoot') {
       await enterShootStage();
     } else if (nextStage === 'studio') {
-      enterStudioStage();
+      enterStudioStage(Boolean(opts.printAnim));
     } else if (nextStage === 'vault') {
       await renderVaultView();
     }
@@ -8060,18 +8741,57 @@ button[data-nav].active #navCountBadge {
     }
   }
 
-  async function captureOneIntoPool(slotIdx) {
-    const timelapseFrames = [];
-    for (let t = 0; t < 2; t++) {
+  let slotTimelapseTimer = null;
+  let slotTimelapseBuffer = [];
+
+  function stopSlotTimelapse() {
+    if (slotTimelapseTimer) {
+      clearInterval(slotTimelapseTimer);
+      slotTimelapseTimer = null;
+    }
+  }
+
+  function startSlotTimelapse(slotIdx) {
+    stopSlotTimelapse();
+    slotTimelapseBuffer = [];
+    const snap = () => {
       try {
-        const tl = await V3Optics.captureTimelapseFrame({
+        const tl = V3Optics.captureTimelapseFrame({
           mirrored: state.mirrored,
           simulate: false,
-          slotIdx
+          slotIdx,
+          maxEdge: 960
         });
-        if (tl) timelapseFrames.push(tl);
+        if (tl) {
+          slotTimelapseBuffer.push(tl);
+          if (slotTimelapseBuffer.length > 20) slotTimelapseBuffer.shift();
+        }
       } catch (_) {}
-      await sleep(80);
+    };
+    snap();
+    const durationMs = Math.max(920, (state.timerSec || 3) * 920);
+    const intervalMs = Math.max(180, Math.ceil(durationMs / 14));
+    slotTimelapseTimer = setInterval(snap, intervalMs);
+  }
+
+  async function captureOneIntoPool(slotIdx, preCapturedFrames = null) {
+    stopSlotTimelapse();
+    const timelapseFrames = Array.isArray(preCapturedFrames) ? preCapturedFrames.slice() : [];
+    // 若倒數設為 0 秒未累積足夠影格，快速補抓幾張自然動態
+    if (timelapseFrames.length < 4) {
+      const need = 4 - timelapseFrames.length;
+      for (let t = 0; t < need; t++) {
+        try {
+          const tl = V3Optics.captureTimelapseFrame({
+            mirrored: state.mirrored,
+            simulate: false,
+            slotIdx,
+            maxEdge: 960
+          });
+          if (tl) timelapseFrames.push(tl);
+        } catch (_) {}
+        if (t < need - 1) await sleep(110);
+      }
     }
 
     const shot = await V3Optics.capturePhoto({
@@ -8082,6 +8802,11 @@ button[data-nav].active #navCountBadge {
     });
     V3Optics.sfx.shutter();
     triggerShutterFlash();
+
+    // 將最後定格的高畫質照片加入縮時序列尾端，讓 GIF 連拍自然收斂到最終表情
+    if (shot.dataUrl) {
+      timelapseFrames.push(shot.dataUrl);
+    }
 
     const record = {
       id: `shot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -8115,11 +8840,15 @@ button[data-nav].active #navCountBadge {
     syncShootControlLabels();
 
     try {
-      // 單張補拍模式
+      // 單張補拍模式（倒數期間同步連拍縮時影格，完全比照 V2）
       if (state.retakeTargetPoolIdx !== null) {
         const targetIdx = state.retakeTargetPoolIdx;
+        startSlotTimelapse(targetIdx);
         await runCountdown(state.timerSec);
-        await captureOneIntoPool(targetIdx);
+        stopSlotTimelapse();
+        const frames = slotTimelapseBuffer.slice();
+        slotTimelapseBuffer = [];
+        await captureOneIntoPool(targetIdx, frames);
         state.retakeTargetPoolIdx = null;
         if (isReadyForStudio()) {
           await setStage('studio');
@@ -8136,8 +8865,12 @@ button[data-nav].active #navCountBadge {
 
       const startIdx = state.pool.length;
       for (let i = startIdx; i < FIXED_SHOT_COUNT; i++) {
+        startSlotTimelapse(i);
         await runCountdown(state.timerSec);
-        await captureOneIntoPool(i);
+        stopSlotTimelapse();
+        const frames = slotTimelapseBuffer.slice();
+        slotTimelapseBuffer = [];
+        await captureOneIntoPool(i, frames);
         if (i < FIXED_SHOT_COUNT - 1) await sleep(360);
       }
 
@@ -8146,9 +8879,11 @@ button[data-nav].active #navCountBadge {
         [],
         state.layoutId
       );
-      showToast('四連拍完成！來挑選風格與隨機聖誕相框吧 🎄');
-      await setStage('studio');
+      showToast('四連拍完成！正在印出拍貼 🎄');
+      await setStage('studio', { printAnim: true });
     } finally {
+      stopSlotTimelapse();
+      slotTimelapseBuffer = [];
       state.isShooting = false;
       if (el.btnShutter) el.btnShutter.disabled = false;
       syncShootControlLabels();
@@ -8179,7 +8914,7 @@ button[data-nav].active #navCountBadge {
         img,
         width: img.naturalWidth || img.width,
         height: img.naturalHeight || img.height,
-        timelapseFrames: [dataUrl],
+        timelapseFrames: [],
         createdAt: Date.now(),
         source: 'upload'
       };
@@ -8203,15 +8938,15 @@ button[data-nav].active #navCountBadge {
       renderPreviewCanvas();
       showToast('已替換該格照片');
     } else if (isReadyForStudio()) {
-      showToast('已載入 4 張照片，進入編輯室！');
-      await setStage('studio');
+      showToast('已載入 4 張照片，正在印出拍貼！');
+      await setStage('studio', { printAnim: true });
     } else {
       showToast(`已載入 ${state.pool.length} / ${FIXED_SHOT_COUNT} 張，請再補選 ${FIXED_SHOT_COUNT - state.pool.length} 張`);
     }
   }
 
   /* =========================================================================
-     6. 階段二：質感編輯室 (Studio) — 拍完 4 張後顯示
+     6. 階段二：質感編輯室 (Studio) — 沿用 v2 印相機吐紙動畫與直覺匯出列
      ========================================================================= */
   function refillFrameShuffleQueue(excludeId) {
     const ids = V3Frames.FRAMES.map((f) => f.id).filter((id) => id !== excludeId);
@@ -8243,7 +8978,49 @@ button[data-nav].active #navCountBadge {
     showToast(`🎲 已切換聖誕相框：${fr.name}`);
   }
 
-  function enterStudioStage() {
+  function playPaperCutPop() {
+    if (!el.paperSheet) return;
+    el.paperSheet.classList.remove('printing', 'cut-pop');
+    void el.paperSheet.offsetWidth;
+    el.paperSheet.classList.add('cut-pop');
+  }
+
+  function triggerPrinterAnimation() {
+    clearTimeout(state.printAnimTimer);
+    if (state.doodleMode) setDoodleMode(false);
+    state.selectedStickerId = null;
+    state.isPrinting = true;
+    renderPreviewCanvas();
+
+    const curStyle = V3Frames.getStyle(state.styleId);
+    if (el.printerLed) el.printerLed.className = 'printer-led busy';
+    if (el.printerLabel) el.printerLabel.textContent = 'PRINTING...';
+    if (el.paperCode) el.paperCode.textContent = curStyle.code || 'NOËL POST';
+    if (el.resultDock) el.resultDock.classList.add('dimmed');
+    if (el.printerSlotBar) el.printerSlotBar.classList.add('vibrating');
+
+    if (el.paperSheet) {
+      el.paperSheet.classList.remove('printing', 'cut-pop');
+      void el.paperSheet.offsetWidth;
+      el.paperSheet.classList.add('printing');
+    }
+    V3Optics.sfx.printerFeed();
+
+    state.printAnimTimer = setTimeout(() => {
+      if (el.printerSlotBar) el.printerSlotBar.classList.remove('vibrating');
+      if (el.paperSheet) {
+        el.paperSheet.classList.remove('printing');
+        el.paperSheet.classList.add('cut-pop');
+      }
+      V3Optics.sfx.paperCut();
+      if (el.printerLed) el.printerLed.className = 'printer-led done';
+      if (el.printerLabel) el.printerLabel.textContent = 'PHOTO READY';
+      if (el.resultDock) el.resultDock.classList.remove('dimmed');
+      state.isPrinting = false;
+    }, 2560);
+  }
+
+  function enterStudioStage(withAnimation = false) {
     state.activeIndices = V3Vault.ContactSheet.reconcileSelection(
       state.pool.length,
       state.activeIndices,
@@ -8257,7 +9034,19 @@ button[data-nav].active #navCountBadge {
     renderTextControls();
     renderStickersAndDoodleUI();
     setStudioTab(state.studioTab || 'style');
-    renderPreviewCanvas();
+
+    if (withAnimation) {
+      triggerPrinterAnimation();
+    } else {
+      clearTimeout(state.printAnimTimer);
+      state.isPrinting = false;
+      renderPreviewCanvas();
+      if (el.printerSlotBar) el.printerSlotBar.classList.remove('vibrating');
+      if (el.paperSheet) el.paperSheet.classList.remove('printing', 'cut-pop');
+      if (el.printerLed) el.printerLed.className = 'printer-led done';
+      if (el.printerLabel) el.printerLabel.textContent = 'PHOTO READY';
+      if (el.resultDock) el.resultDock.classList.remove('dimmed');
+    }
   }
 
   function setFloatingStickerPanel(mode, collapsed) {
@@ -8296,6 +9085,10 @@ button[data-nav].active #navCountBadge {
   function renderFrameAndBgControls() {
     const curStyle = V3Frames.getStyle(state.styleId);
     const frameIdx = V3Frames.FRAMES.findIndex((f) => f.id === curStyle.id);
+
+    if (el.paperCode) {
+      el.paperCode.textContent = curStyle.code || 'NOËL POST';
+    }
 
     if (el.currentFrameBadge) {
       if (frameIdx >= 0) {
@@ -8597,29 +9390,38 @@ button[data-nav].active #navCountBadge {
     );
   }
 
+  function fisherYatesShuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
   function addStickerToCanvas(stickerMeta) {
     if (state.doodleMode) setDoodleMode(false);
     const lay = V3Frames.getLayout(state.layoutId);
     const w = lay.totalW;
     const h = lay.totalH;
-    const n = state.stickers.length;
-    const anchors = [
-      [w * 0.11, h * 0.10],
-      [w * 0.89, h * 0.10],
-      [w * 0.11, h * 0.46],
-      [w * 0.89, h * 0.46],
-      [w * 0.13, h * 0.86],
-      [w * 0.87, h * 0.86]
-    ];
-    const [ax, ay] = anchors[n % anchors.length];
-    const jitter = ((n % 3) - 1) * 18;
+    const baseSize = w * (stickerMeta.category === 'word' ? 0.23 : 0.155);
+    const size = Math.round(baseSize * (0.85 + Math.random() * 0.35));
+    const margin = Math.max(46, Math.round(size * 0.48));
+    const sideLeft = Math.random() < 0.5;
+    const x = sideLeft
+      ? margin + Math.random() * (w * 0.22)
+      : w - margin - Math.random() * (w * 0.22);
+    const y = margin + Math.random() * (h - margin * 2);
+    const rot = Number(((Math.random() - 0.5) * 0.42).toFixed(2));
     const item = {
       id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       stickerId: stickerMeta.id,
-      x: ax + jitter,
-      y: ay + jitter,
-      size: Math.round(w * (stickerMeta.category === 'word' ? 0.24 : 0.16)),
-      rot: 0
+      x: Math.round(Math.max(margin, Math.min(w - margin, x))),
+      y: Math.round(Math.max(margin, Math.min(h - margin, y))),
+      size,
+      rot
     };
     state.stickers.push(item);
     state.selectedStickerId = item.id;
@@ -8635,58 +9437,195 @@ button[data-nav].active #navCountBadge {
     const w = lay.totalW;
     const h = lay.totalH;
     const rects = lay.cellRects || V3Frames.getCellRects(lay);
+    const rand = (min, max) => min + Math.random() * (max - min);
 
-    // 清新節慶優先池（避免過度卡通，偏向雪花、星芒、松果、冬青、暖燭、絲帶與典雅短字）
-    const decoIds = ['snowflake', 'star-ornament', 'holly-berry', 'pinecone', 'mistletoe', 'ribbon-bow', 'candle-glow', 'bell-charm', 'wax-seal', 'post-stamp'];
-    const wordIds = ['tag-noel26', 'tag-cozy', 'tag-dec25', 'tag-merry'];
-    const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+    const allDecos = V3Frames.STICKERS.filter((s) => s.category !== 'word');
+    const allWords = V3Frames.STICKERS.filter((s) => s.category === 'word');
 
-    const chosenDecos = shuffle(decoIds).slice(0, 4);
-    const chosenWord = shuffle(wordIds)[0];
-    const chosenIds = [...chosenDecos, chosenWord];
+    // 每次隨機 5 ~ 8 個貼圖，圖案從完整蠟筆手繪池中真隨機抽取
+    const totalCount = 5 + Math.floor(Math.random() * 4); // 5, 6, 7, or 8
+    const includeWord = allWords.length > 0 && Math.random() < 0.62;
+    const decoCount = includeWord ? totalCount - 1 : totalCount;
 
-    // 精準計算「照片邊角＋格縫兩側＋底部留白邊緣」錨點，錯落有致且不遮臉
-    const spots = [];
-    if (rects.length > 0) {
-      const r0 = rects[0];
-      const rLast = rects[rects.length - 1];
-      spots.push({ x: r0.x + r0.w * 0.11, y: r0.y + r0.h * 0.12 });
-      spots.push({ x: r0.x + r0.w * 0.89, y: r0.y + r0.h * 0.88 });
-      if (rects.length >= 3) {
-        const rMid = rects[Math.floor(rects.length / 2)];
-        spots.push({ x: rMid.x + rMid.w * 0.10, y: rMid.y + rMid.h * 0.14 });
-        spots.push({ x: rMid.x + rMid.w * 0.90, y: rMid.y + rMid.h * 0.86 });
-      }
-      spots.push({ x: rLast.x + rLast.w * 0.14, y: h - lay.padBottom * 0.48 });
-      spots.push({ x: rLast.x + rLast.w * 0.86, y: rLast.y + rLast.h * 0.14 });
+    const chosenMetas = fisherYatesShuffle(allDecos).slice(0, decoCount);
+    if (includeWord) {
+      chosenMetas.push(fisherYatesShuffle(allWords)[0]);
     }
-    const pickedSpots = shuffle(spots).slice(0, chosenIds.length);
-    // 大小錯落係數（有大有小才自然）
-    const scalePresets = shuffle([0.66, 0.78, 0.92, 1.04, 1.15]);
+    const orderedMetas = fisherYatesShuffle(chosenMetas);
 
+    // 明顯大・中・小三層級尺寸差異（大主視覺約是小點綴的 2.6 ~ 3.5 倍寬）
+    const heroCount = totalCount >= 7 ? 2 : 1;
+    const medCount = Math.max(2, Math.floor((totalCount - heroCount) / 2));
+    const sizeTiers = [];
+    for (let i = 0; i < totalCount; i++) {
+      if (i < heroCount) sizeTiers.push(rand(1.34, 1.72));       // 大主視覺
+      else if (i < heroCount + medCount) sizeTiers.push(rand(0.84, 1.15)); // 中尺寸
+      else sizeTiers.push(rand(0.42, 0.68));                     // 小點綴
+    }
+    const shuffledTiers = fisherYatesShuffle(sizeTiers);
+
+    // 建立跨全畫布的連續隨機區域採樣器（絕非固定 6 個錨點換圖案）
+    const zoneTypes = [
+      'outer-edge',
+      'cell-perimeter',
+      'seam',
+      'top-header',
+      'bottom-flank',
+      'cell-perimeter',
+      'outer-edge'
+    ];
+
+    function sampleCandidate(zoneType, size, isWord) {
+      const margin = Math.max(40, size * 0.44);
+      if (zoneType === 'top-header') {
+        return {
+          x: rand(margin, w - margin),
+          y: rand(Math.max(margin, lay.padTop * 0.45), lay.padTop + (rects[0]?.h || 300) * 0.16)
+        };
+      }
+      if (zoneType === 'bottom-flank') {
+        const leftSide = Math.random() < 0.5;
+        return {
+          x: leftSide
+            ? rand(margin, Math.max(margin + 10, w * 0.25))
+            : rand(Math.min(w - margin - 10, w * 0.75), w - margin),
+          y: rand(h - lay.padBottom * 0.98, h - Math.max(margin, lay.padBottom * 0.24))
+        };
+      }
+      if (zoneType === 'seam' && rects.length >= 2) {
+        if (lay.cols === 1) {
+          const seamIdx = Math.floor(Math.random() * (rects.length - 1));
+          const rTop = rects[seamIdx];
+          const seamY = rTop.y + rTop.h + lay.gap * 0.5;
+          return {
+            x: rand(margin, w - margin),
+            y: seamY + rand(-42, 42)
+          };
+        } else {
+          if (Math.random() < 0.5) {
+            const seamY = rects[0].y + rects[0].h + lay.gap * 0.5;
+            return { x: rand(margin, w - margin), y: seamY + rand(-36, 36) };
+          } else {
+            const seamX = rects[0].x + rects[0].w + lay.gap * 0.5;
+            return { x: seamX + rand(-36, 36), y: rand(lay.padTop, h - lay.padBottom) };
+          }
+        }
+      }
+      if (zoneType === 'cell-perimeter' && rects.length > 0) {
+        const r = rects[Math.floor(Math.random() * rects.length)];
+        const side = Math.floor(Math.random() * 4);
+        if (side === 0) return { x: rand(r.x + 12, r.x + r.w - 12), y: r.y + rand(-24, r.h * 0.14) };
+        if (side === 1) return { x: rand(r.x + 12, r.x + r.w - 12), y: r.y + r.h - rand(-24, r.h * 0.14) };
+        if (side === 2) return { x: r.x + rand(-26, r.w * 0.15), y: rand(r.y + 12, r.y + r.h - 12) };
+        return { x: r.x + r.w - rand(-26, r.w * 0.15), y: rand(r.y + 12, r.y + r.h - 12) };
+      }
+      // outer-edge：整條畫布左右兩側任意高度
+      const onLeft = Math.random() < 0.5;
+      const bandMax = isWord ? w * 0.24 : w * 0.20;
+      return {
+        x: onLeft
+          ? rand(margin, Math.max(margin + 12, bandMax))
+          : rand(Math.min(w - margin - 12, w - bandMax), w - margin),
+        y: rand(margin, h - margin)
+      };
+    }
+
+    function isInsideFaceOrCaption(x, y) {
+      // 避開底部文字主區域
+      if (y > h - lay.padBottom * 0.84 && x > w * 0.24 && x < w * 0.76) {
+        return true;
+      }
+      // 避開每格照片中央人臉區域，保留四角與四邊自由度
+      for (let i = 0; i < rects.length; i++) {
+        const r = rects[i];
+        const cx = r.x + r.w * 0.5;
+        const cy = r.y + r.h * 0.47;
+        const rx = r.w * 0.26;
+        const ry = r.h * 0.28;
+        const dx = (x - cx) / rx;
+        const dy = (y - cy) / ry;
+        if (dx * dx + dy * dy < 1) return true;
+      }
+      return false;
+    }
+
+    const prevSpots = Array.isArray(state.lastAutoStickerPositions) ? state.lastAutoStickerPositions : [];
     const nextStickers = [];
-    chosenIds.forEach((sid, idx) => {
-      const meta = V3Frames.STICKERS.find((s) => s.id === sid);
-      if (!meta || !pickedSpots[idx]) return;
-      const baseSize = w * (meta.category === 'word' ? 0.21 : 0.145);
-      const scaleMul = scalePresets[idx % scalePresets.length];
-      const angleRad = (Math.random() * 0.72 - 0.36); // 約 -21° ~ +21° 自然傾斜
-      const jx = (Math.random() - 0.5) * 20;
-      const jy = (Math.random() - 0.5) * 18;
+
+    // 先放大貼圖再放小貼圖，空間配置最自然且不互相擠壓
+    const itemsToPlace = orderedMetas.map((meta, idx) => {
+      const isWord = meta.category === 'word';
+      const baseSize = w * (isWord ? 0.205 : 0.138);
+      const scaleMul = isWord ? rand(0.86, 1.32) : shuffledTiers[idx];
+      return {
+        meta,
+        isWord,
+        size: Math.round(baseSize * scaleMul)
+      };
+    }).sort((a, b) => b.size - a.size);
+
+    itemsToPlace.forEach((plan, idx) => {
+      const margin = Math.max(40, plan.size * 0.44);
+      let best = null;
+
+      for (let attempt = 0; attempt < 95; attempt++) {
+        const zType = plan.isWord && attempt < 25
+          ? (Math.random() < 0.5 ? 'top-header' : (Math.random() < 0.5 ? 'seam' : 'bottom-flank'))
+          : zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
+        const pt = sampleCandidate(zType, plan.size, plan.isWord);
+        const cx = Math.max(margin, Math.min(w - margin, pt.x));
+        const cy = Math.max(margin, Math.min(h - margin, pt.y));
+
+        if (isInsideFaceOrCaption(cx, cy)) continue;
+
+        // 彼此保持間距不重疊
+        const minGap = attempt < 65 ? 20 : 6;
+        let overlaps = false;
+        for (let k = 0; k < nextStickers.length; k++) {
+          const other = nextStickers[k];
+          if (Math.hypot(cx - other.x, cy - other.y) < (plan.size + other.size) * 0.47 + minGap) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (overlaps) continue;
+
+        // 前 55 次嘗試避開上一次隨機的位置，確保每次點擊位置都有感變化
+        if (attempt < 55 && prevSpots.length > 0) {
+          const tooClosePrev = prevSpots.some((ps) => Math.hypot(cx - ps.x, cy - ps.y) < w * 0.14);
+          if (tooClosePrev) continue;
+        }
+
+        best = { x: Math.round(cx), y: Math.round(cy) };
+        break;
+      }
+
+      if (!best) {
+        best = {
+          x: Math.round(rand(margin, w - margin)),
+          y: Math.round(rand(margin, h - margin))
+        };
+      }
+
+      const angleRad = plan.isWord
+        ? rand(-0.30, 0.30)   // 短字標籤約 -17° ~ +17°
+        : rand(-0.64, 0.64);  // 手繪插畫約 -36° ~ +36°
+
       nextStickers.push({
-        id: `stk-auto-${Date.now()}-${idx}`,
-        stickerId: meta.id,
-        x: Math.max(36, Math.min(w - 36, pickedSpots[idx].x + jx)),
-        y: Math.max(36, Math.min(h - 36, pickedSpots[idx].y + jy)),
-        size: Math.round(baseSize * scaleMul),
+        id: `stk-auto-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        stickerId: plan.meta.id,
+        x: best.x,
+        y: best.y,
+        size: plan.size,
         rot: Number(angleRad.toFixed(2))
       });
     });
 
     state.stickers = nextStickers;
+    state.lastAutoStickerPositions = nextStickers.map((s) => ({ x: s.x, y: s.y }));
     state.selectedStickerId = null;
     renderPreviewCanvas();
-    showToast('已隨機點綴 5 款節慶貼圖（再點一次可換組，或直接拖曳微調）');
+    showToast(`已隨機點綴 ${nextStickers.length} 款蠟筆手繪貼圖（大小位置皆隨機，再點可換新排版）`);
   }
 
   function setDoodleMode(on) {
@@ -9196,92 +10135,167 @@ button[data-nav].active #navCountBadge {
   }
 
   async function downloadHighResPng() {
+    if (state.isPrinting) return;
     if (!isReadyForStudio()) {
       showToast('目前沒有可匯出的拍貼作品');
       return;
     }
+    if (state.selectedStickerId) {
+      state.selectedStickerId = null;
+      renderPreviewCanvas();
+    }
     const dataUrl = buildExportDataUrl('image/png');
     const stamp = new Date().toISOString().slice(0, 10);
     V3Optics.sfx.paperCut();
+    playPaperCutPop();
     await saveDataUrlToDevice(dataUrl, `zn-noel-v3-${state.layoutId}-${stamp}.png`, 'ZN STUDIO v3 拍貼相片');
   }
 
   async function saveCurrentToVault(markStarred = false) {
+    if (state.isPrinting) return null;
     if (!isReadyForStudio()) {
       showToast('請先完成四連拍再收藏');
       return null;
     }
-    const style = V3Frames.getStyle(state.styleId);
-    const dataUrl = buildExportDataUrl('image/png');
-    const thumbDataUrl = buildThumbDataUrl();
-    const sourcePhotos = state.pool.slice(0, FIXED_SHOT_COUNT).map((p) => p.dataUrl).filter(Boolean);
-    const editState = {
-      layoutId: state.layoutId,
-      styleId: state.styleId,
-      customBg: state.customBg,
-      recipeId: state.recipeId,
-      caption: state.caption,
-      captionFont: state.captionFont,
-      captionScale: state.captionScale,
-      showDate: state.showDate,
-      showTime: state.showTime,
-      foregroundDecor: state.foregroundDecor,
-      stickers: state.stickers.map((s) => Object.assign({}, s)),
-      doodleStrokes: state.doodleStrokes.map((st) => Object.assign({}, st, { points: (st.points || []).map((pt) => Object.assign({}, pt)) }))
-    };
-    const saved = await V3Vault.saveWork({
-      dataUrl,
-      thumbDataUrl,
-      title: (state.caption || '').trim() || '想到就來拍一下',
-      note: '',
-      layout: state.layoutId,
-      frameId: state.styleId,
-      frameName: style.name,
-      paperId: state.customBg || style.bg,
-      recipeId: state.recipeId,
-      starred: markStarred,
-      frameCount: FIXED_SHOT_COUNT,
-      sourceVersion: 'v3',
-      sourcePhotos,
-      editState
-    });
-    state.lastSavedWorkId = saved.id;
-    await updateNavBadgeCount();
-    showToast('已存入「我的收藏庫」（V2 / V3 同步可見）★');
-    return saved;
+    if (el.btnSaveVault?.disabled) return null;
+    if (state.selectedStickerId) {
+      state.selectedStickerId = null;
+      renderPreviewCanvas();
+    }
+    if (el.btnSaveVault) el.btnSaveVault.disabled = true;
+    try {
+      V3Optics.sfx.click();
+      const style = V3Frames.getStyle(state.styleId);
+      const dataUrl = buildExportDataUrl('image/png');
+      const thumbDataUrl = buildThumbDataUrl();
+      const sourcePhotos = state.pool.slice(0, FIXED_SHOT_COUNT).map((p) => p.dataUrl).filter(Boolean);
+      const editState = {
+        layoutId: state.layoutId,
+        styleId: state.styleId,
+        customBg: state.customBg,
+        recipeId: state.recipeId,
+        caption: state.caption,
+        captionFont: state.captionFont,
+        captionScale: state.captionScale,
+        showDate: state.showDate,
+        showTime: state.showTime,
+        foregroundDecor: state.foregroundDecor,
+        stickers: state.stickers.map((s) => Object.assign({}, s)),
+        doodleStrokes: state.doodleStrokes.map((st) => Object.assign({}, st, { points: (st.points || []).map((pt) => Object.assign({}, pt)) }))
+      };
+      const saved = await V3Vault.saveWork({
+        dataUrl,
+        thumbDataUrl,
+        title: (state.caption || '').trim() || '想到就來拍一下',
+        note: '',
+        layout: state.layoutId,
+        frameId: state.styleId,
+        frameName: style.name,
+        paperId: state.customBg || style.bg,
+        recipeId: state.recipeId,
+        starred: markStarred,
+        frameCount: FIXED_SHOT_COUNT,
+        sourceVersion: 'v3',
+        sourcePhotos,
+        editState
+      });
+      state.lastSavedWorkId = saved.id;
+      playPaperCutPop();
+      await updateNavBadgeCount();
+      showToast('已存入「我的收藏庫」（V2 / V3 同步可見）★');
+      return saved;
+    } catch (err) {
+      console.error(err);
+      showToast('無法存入收藏，請檢查瀏覽器空間或改用下載');
+      return null;
+    } finally {
+      if (el.btnSaveVault) el.btnSaveVault.disabled = false;
+    }
   }
 
-  function openExportModal() {
-    if (!el.exportModal) return;
-    el.exportModal.classList.add('active');
+  function resetVideoFallbackUI() {
+    if (el.videoFallbackBox) el.videoFallbackBox.classList.remove('show');
+    if (el.videoFallbackStatus) el.videoFallbackStatus.textContent = '';
+    if (el.btnVideoPngFallback) el.btnVideoPngFallback.disabled = false;
   }
 
-  function closeExportModal() {
-    if (!el.exportModal) return;
-    el.exportModal.classList.remove('active');
+  function showVideoFallbackUI(reasonText) {
+    if (el.videoModal && !el.videoModal.classList.contains('open')) {
+      el.videoModal.classList.add('open');
+    }
+    if (el.videoLoading) el.videoLoading.style.display = 'none';
+    if (el.videoPreviewPlayer) {
+      el.videoPreviewPlayer.pause();
+      el.videoPreviewPlayer.style.display = 'none';
+    }
+    if (el.videoFallbackReason && reasonText) {
+      el.videoFallbackReason.textContent = reasonText;
+    }
+    if (el.videoFallbackBox) el.videoFallbackBox.classList.add('show');
+    if (el.videoMetaTag) el.videoMetaTag.textContent = 'PNG 序列保底';
+    if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = true;
+    if (el.btnExportVideo) el.btnExportVideo.disabled = false;
   }
 
-  async function startVideoExport() {
-    if (!isReadyForStudio()) return;
-    const lay = V3Frames.getLayout(state.layoutId);
-    const timelapseBySlot = state.pool.map((p) => p.timelapseFrames || [p.dataUrl]);
-    const mode = el.selectVideoMode?.value || 'ig916';
-    const audioTheme = el.selectVideoAudio?.value || 'musicbox';
+  function closeVideoModal() {
+    if (el.videoModal) el.videoModal.classList.remove('open');
+    if (el.videoPreviewPlayer) el.videoPreviewPlayer.pause();
+  }
 
-    if (el.btnStartVideoExport) el.btnStartVideoExport.disabled = true;
-    if (el.videoProgressWrap) el.videoProgressWrap.hidden = false;
-    if (el.videoPreviewWrap) el.videoPreviewWrap.hidden = true;
-    if (el.videoProgressBar) el.videoProgressBar.style.width = '5%';
-    if (el.videoStatusText) el.videoStatusText.textContent = '正在合成 1080p 動態影片…';
+  async function downloadPreviewedVideo() {
+    V3Optics.sfx.click();
+    const res = state.lastVideoResult;
+    if (!res) return;
+    const stamp = new Date().toISOString().slice(0, 10);
+    const filename = `zn-noel-v3-${state.layoutId}-${stamp}.${res.ext || 'mp4'}`;
+    if (res.blob) {
+      await saveBlobToDevice(res.blob, filename, 'ZN STUDIO v3 動態拍貼影片', true);
+    } else if (res.url) {
+      triggerDownload(res.url, filename);
+      showToast(`已下載高畫質動態影片（.${res.ext || 'mp4'}）`);
+    }
+  }
+
+  async function openVideoPreview() {
+    if (state.isPrinting) return;
+    if (!isReadyForStudio()) {
+      showToast('目前沒有可匯出的拍貼作品');
+      return;
+    }
+    V3Optics.sfx.click();
+    if (state.doodleMode) setDoodleMode(false);
+    if (state.selectedStickerId) {
+      state.selectedStickerId = null;
+      renderPreviewCanvas();
+    }
+
+    resetVideoFallbackUI();
+    if (el.videoModal) el.videoModal.classList.add('open');
+    if (el.videoLoading) el.videoLoading.style.display = 'flex';
+    if (el.videoLoadingText) el.videoLoadingText.textContent = '正在製作 8 秒 1080p 高畫質 IG 動態影片...';
+    if (el.videoProgressFill) el.videoProgressFill.style.width = '6%';
+    if (el.videoPreviewPlayer) {
+      el.videoPreviewPlayer.pause();
+      el.videoPreviewPlayer.style.display = 'none';
+    }
+    if (el.videoMetaTag) el.videoMetaTag.textContent = 'MP4 · 8s · 1080×1920';
+    if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = true;
+    if (el.btnExportVideo) el.btnExportVideo.disabled = true;
 
     try {
+      const lay = V3Frames.getLayout(state.layoutId);
+      const style = V3Frames.getStyle(state.styleId);
+      const colors = V3Frames.resolveStyleColors(style, state.customBg);
+      const timelapseBySlot = state.pool.map((p) => (Array.isArray(p.timelapseFrames) ? p.timelapseFrames : []));
+
       const res = await V3Optics.exportAnimatedVideo({
-        mode,
+        mode: 'ig916',
         layout: lay,
         pool: state.pool,
         activeIndices: state.activeIndices,
         timelapseBySlot,
-        audioTheme,
+        audioTheme: 'mute',
+        darkBackdrop: Boolean(colors.dark),
         renderStripAt: (targetCtx, photosSubset, scale) => {
           const mappedPool = [];
           state.activeIndices.forEach((pIdx, slotPos) => {
@@ -9289,9 +10303,11 @@ button[data-nav].active #navCountBadge {
           });
           renderComposite(targetCtx, scale, mappedPool, { isExport: true });
         },
-        onProgress: (pct, msg) => {
-          if (el.videoProgressBar) el.videoProgressBar.style.width = `${Math.round(pct * 100)}%`;
-          if (el.videoStatusText && msg) el.videoStatusText.textContent = msg;
+        onProgress: (pct) => {
+          const safePct = pct <= 1 && pct > 0 ? Math.round(pct * 100) : Math.round(pct);
+          if (el.videoProgressFill) {
+            el.videoProgressFill.style.width = `${Math.max(6, Math.min(98, safePct))}%`;
+          }
         }
       });
 
@@ -9300,47 +10316,61 @@ button[data-nav].active #navCountBadge {
       }
       state.lastVideoResult = res;
 
-      if (el.videoProgressBar) el.videoProgressBar.style.width = '100%';
-      if (el.videoStatusText) el.videoStatusText.textContent = `完成！點下方按鈕存到相簿或下載（.${res.ext}）`;
-      if (el.videoPreviewWrap && el.videoPreviewPlayer) {
+      if (el.videoProgressFill) el.videoProgressFill.style.width = '100%';
+      if (el.videoLoading) el.videoLoading.style.display = 'none';
+      if (el.videoPreviewPlayer) {
         el.videoPreviewPlayer.src = res.url;
+        el.videoPreviewPlayer.style.display = 'block';
         el.videoPreviewPlayer.load();
-        el.videoPreviewWrap.hidden = false;
+        try { await el.videoPreviewPlayer.play(); } catch (_) {}
       }
-      showToast('1080p 動態影片已完成！請點下方按鈕存到手機相簿');
+      const sizeBytes = res.blob?.size || 0;
+      const sizeStr = sizeBytes >= 1024 * 1024
+        ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(sizeBytes / 1024))} KB`;
+      if (el.videoMetaTag) {
+        el.videoMetaTag.textContent = `${(res.ext || 'mp4').toUpperCase()} · 8s · 1080p · ${sizeStr}`;
+      }
+      if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = false;
     } catch (err) {
-      if (el.videoStatusText) {
-        el.videoStatusText.textContent = `錄製不支援或失敗（${err?.message || '未知錯誤'}），請改用「匯出 PNG 序列」`;
-      }
-      showToast('瀏覽器不支援動態錄影，可使用 PNG 序列保底匯出');
+      const msg = err && err.message ? err.message : '瀏覽器不支援此編碼格式';
+      showVideoFallbackUI(`動態影片錄製失敗（${msg}），已切換為高畫質 PNG 序列保底模式。`);
     } finally {
-      if (el.btnStartVideoExport) el.btnStartVideoExport.disabled = false;
+      if (el.btnExportVideo) el.btnExportVideo.disabled = false;
     }
   }
 
-  async function startPngSequenceFallback() {
+  async function exportFallbackPngSequence() {
     if (!isReadyForStudio()) return;
-    const lay = V3Frames.getLayout(state.layoutId);
-    const timelapseBySlot = state.pool.map((p) => p.timelapseFrames || [p.dataUrl]);
-    if (el.videoProgressWrap) el.videoProgressWrap.hidden = false;
-    await V3Optics.exportPngSequence({
-      layout: lay,
-      pool: state.pool,
-      activeIndices: state.activeIndices,
-      timelapseBySlot,
-      renderStripAt: (targetCtx, photosSubset, scale) => {
-        const mappedPool = [];
-        state.activeIndices.forEach((pIdx, slotPos) => {
-          mappedPool[pIdx] = photosSubset[slotPos];
-        });
-        renderComposite(targetCtx, scale, mappedPool, { isExport: true });
-      },
-      onProgress: (pct, msg) => {
-        if (el.videoProgressBar) el.videoProgressBar.style.width = `${Math.round(pct * 100)}%`;
-        if (el.videoStatusText && msg) el.videoStatusText.textContent = msg;
-      }
-    });
-    showToast('已匯出高畫質 PNG 序列圖檔！');
+    if (el.btnVideoPngFallback) el.btnVideoPngFallback.disabled = true;
+    if (el.videoFallbackStatus) el.videoFallbackStatus.textContent = '正在逐張匯出高畫質 PNG 序列…';
+    try {
+      const lay = V3Frames.getLayout(state.layoutId);
+      const timelapseBySlot = state.pool.map((p) => p.timelapseFrames || [p.dataUrl]);
+      await V3Optics.exportPngSequence({
+        layout: lay,
+        pool: state.pool,
+        activeIndices: state.activeIndices,
+        timelapseBySlot,
+        renderStripAt: (targetCtx, photosSubset, scale) => {
+          const mappedPool = [];
+          state.activeIndices.forEach((pIdx, slotPos) => {
+            mappedPool[pIdx] = photosSubset[slotPos];
+          });
+          renderComposite(targetCtx, scale, mappedPool, { isExport: true });
+        },
+        onProgress: (pct) => {
+          const safePct = pct <= 1 && pct > 0 ? Math.round(pct * 100) : Math.round(pct);
+          if (el.videoFallbackStatus) el.videoFallbackStatus.textContent = `匯出進度 ${safePct}%…`;
+        }
+      });
+      if (el.videoFallbackStatus) el.videoFallbackStatus.textContent = '已完成全部高畫質 PNG 序列匯出！';
+      showToast('已匯出高畫質 PNG 序列圖檔！');
+    } catch (err) {
+      if (el.videoFallbackStatus) el.videoFallbackStatus.textContent = `匯出失敗：${err?.message || '請重試'}`;
+    } finally {
+      if (el.btnVideoPngFallback) el.btnVideoPngFallback.disabled = false;
+    }
   }
 
   /* =========================================================================
@@ -9553,7 +10583,7 @@ button[data-nav].active #navCountBadge {
           img,
           width: img.naturalWidth || img.width,
           height: img.naturalHeight || img.height,
-          timelapseFrames: [url],
+          timelapseFrames: [],
           createdAt: Date.now(),
           source: 'vault'
         });
@@ -9817,37 +10847,34 @@ button[data-nav].active #navCountBadge {
       renderPreviewCanvas();
     });
 
-    // Studio Export & Vault
+    // Studio Export & v2 Printer Animation / Direct Video Preview
+    el.btnReplayPrint?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      triggerPrinterAnimation();
+    });
     el.btnDownloadPng?.addEventListener('click', downloadHighResPng);
-    el.btnExportVideo?.addEventListener('click', openExportModal);
-    el.btnOpenExportSheet?.addEventListener('click', openExportModal);
+    el.btnExportVideo?.addEventListener('click', openVideoPreview);
     el.btnSaveVault?.addEventListener('click', () => saveCurrentToVault(false));
-    el.btnBackToShoot?.addEventListener('click', () => setStage('shoot'));
-
-    el.btnCloseExportModal?.addEventListener('click', closeExportModal);
-    el.exportModal?.addEventListener('click', (e) => {
-      if (e.target === el.exportModal) closeExportModal();
-    });
-    el.btnModalDownloadPng?.addEventListener('click', downloadHighResPng);
-    el.btnModalSaveVault?.addEventListener('click', async () => {
-      await saveCurrentToVault(true);
-      closeExportModal();
-    });
-    el.btnStartVideoExport?.addEventListener('click', startVideoExport);
-    el.btnPngSeqFallback?.addEventListener('click', startPngSequenceFallback);
-    el.btnDownloadVideoFile?.addEventListener('click', async () => {
-      const res = state.lastVideoResult;
-      if (!res) return;
-      const filename = `zn-noel-v3-${state.layoutId}.${res.ext || 'mp4'}`;
-      if (res.blob) {
-        await saveBlobToDevice(res.blob, filename, 'ZN STUDIO v3 動態拍貼影片', true);
-      } else if (res.url) {
-        triggerDownload(res.url, filename);
-      }
-    });
-    el.btnModalBackShoot?.addEventListener('click', () => {
-      closeExportModal();
+    el.btnBackToShoot?.addEventListener('click', () => {
+      V3Optics.sfx.click();
       setStage('shoot');
+    });
+
+    el.btnCloseVideoModal?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      closeVideoModal();
+    });
+    el.videoModal?.addEventListener('click', (e) => {
+      if (e.target === el.videoModal) closeVideoModal();
+    });
+    el.btnDownloadPreviewVideo?.addEventListener('click', downloadPreviewedVideo);
+    el.btnVideoPngFallback?.addEventListener('click', exportFallbackPngSequence);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
+        else if (el.vaultModal && el.vaultModal.classList.contains('active')) closeVaultDetailModal();
+      }
     });
 
     // Vault
@@ -9933,10 +10960,14 @@ button[data-nav].active #navCountBadge {
         poolLength: state.pool.length,
         activeIndices: [...state.activeIndices],
         stickersCount: state.stickers.length,
+        stickers: state.stickers.map((s) => ({ ...s })),
+        isPrinting: state.isPrinting,
         vaultFilter: state.vaultFilter
       }),
       setStage,
-      pickNextRandomChristmasFrame
+      pickNextRandomChristmasFrame,
+      autoDecorateStickers,
+      triggerPrinterAnimation
     };
   }
 
