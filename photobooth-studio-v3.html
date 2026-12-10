@@ -1482,59 +1482,62 @@ button[data-nav].active #navCountBadge {
     overflow: hidden;
   }
 
+  /* 手機編輯頁（預設 1x4 直式）：左 54% 全高完整拍貼 ＋ 右 46% 直式工具欄，零遮擋！ */
   #stageStudio.active {
-    flex-direction: column;
+    flex-direction: row;
     height: calc(100dvh - var(--nav-h-mobile) - env(safe-area-inset-top, 0px));
     overflow: hidden;
   }
 
   #studioPreviewPane {
-    flex: 1 1 52%;
-    min-height: 44dvh;
-    width: 100%;
-    padding: 8px 12px;
+    flex: 0 0 54%;
+    width: 54%;
+    height: 100%;
+    min-height: 0;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
   }
 
-  .floating-sticker-dock {
-  display: none;
-}
-
-#studioEditorPane {
-    flex: 0 0 48%;
-    height: 48%;
-    max-height: 48dvh;
+  #studioEditorPane {
+    flex: 0 0 46%;
+    width: 46%;
+    height: 100%;
+    max-height: none;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    width: 100%;
-    border-left: none;
-    border-top: 1.5px solid var(--noel-line);
+    border-left: 1px solid var(--noel-line);
+    border-top: none;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
+  /* 右側直式工具欄頂部：2x2 緊湊分頁鍵 */
   #studioTabs {
-    height: 42px;
-    padding: 4px 8px;
-    gap: 4px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    padding: 6px;
+    gap: 5px;
+    overflow: visible;
     flex-shrink: 0;
   }
 
-  #studioTabs button[data-tab] {
-    flex: 1 1 auto;
+  #studioTabs button[data-tab],
+  #studioTabs .studio-tab-export {
+    flex: none;
+    width: 100%;
     min-height: 32px;
-    padding: 4px 8px;
-    font-size: 12px;
+    padding: 4px 4px;
+    font-size: 11.5px;
+    text-align: center;
   }
 
-  /* 手機編輯內容區：乾淨的直式多欄總覽（零橫向找按鈕、零元件重疊） */
+  /* 右側直式工具內容區：從上到下完整呈現、絕不壓扁、絕不遮擋左側拍貼 */
   #studioTabContent {
     flex: 1 1 0;
     min-height: 0;
     height: auto;
-    padding: 10px 12px 16px;
+    padding: 8px 7px 18px;
     overflow-x: hidden;
     overflow-y: auto;
     display: block;
@@ -1545,7 +1548,7 @@ button[data-nav].active #navCountBadge {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 11px;
     width: 100%;
     height: auto;
   }
@@ -1558,46 +1561,64 @@ button[data-nav].active #navCountBadge {
   }
 
   .studio-section-title {
-    font-size: 11.5px;
+    font-size: 11px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .frame-current-badge {
+    font-size: 10px;
+    padding: 2px 6px;
   }
 
   .random-frame-bar {
-    gap: 6px;
-  }
-
-  .random-frame-btn {
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 12.5px;
-  }
-
-  .random-frame-bar .v3-pill {
-    min-height: 36px;
-    padding: 5px 10px;
-    font-size: 12px;
-  }
-
-  .frame-picker-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 5px;
   }
 
-  .frame-chip {
-    min-height: 32px;
-    padding: 4px 7px;
+  .random-frame-btn {
+    grid-column: 1 / -1;
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .random-frame-bar .v3-pill {
+    min-height: 30px;
+    padding: 4px 5px;
     font-size: 11px;
+    width: 100%;
+  }
+
+  .frame-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .frame-chip {
+    min-height: 30px;
+    padding: 3px 5px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+
+  .frame-chip-dot {
+    width: 9px;
+    height: 9px;
   }
 
   .studio-recipe-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .studio-recipe-row .recipe-chip {
-    min-height: 34px;
-    padding: 5px 7px;
-    font-size: 11.5px;
+    min-height: 32px;
+    padding: 4px 5px;
+    font-size: 10.5px;
+    gap: 4px;
     justify-content: flex-start;
     overflow: hidden;
   }
@@ -1608,45 +1629,87 @@ button[data-nav].active #navCountBadge {
     white-space: nowrap;
   }
 
+  .optics-tune-panel {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 7px;
+  }
+
   #paperSwatchRow {
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .paper-swatch {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .custom-color-chip {
+    min-height: 28px;
+    padding: 2px 7px;
+    font-size: 10.5px;
   }
 
   .studio-text-bar {
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
   }
 
   .studio-text-bar .v3-input {
     min-width: 0;
     flex: 1 1 100%;
-    min-height: 38px;
-    font-size: 14px;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .studio-text-bar .v3-pill {
+    flex: 1 1 0;
+    min-height: 30px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .scale-slider-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .scale-slider-wrap input[type="range"] {
+    flex: 1 1 auto;
+    width: auto;
   }
 
   #fontSelectRow,
   #captionPresetRow {
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
   }
 
   #captionPresetRow .v3-pill,
   #fontSelectRow .v3-pill {
-    min-height: 32px;
-    padding: 4px 10px;
-    font-size: 11.5px;
+    min-height: 28px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+  }
+
+  .studio-layout-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .studio-layout-row .v3-pill {
+    min-height: 30px;
+    padding: 4px 5px;
+    font-size: 10.5px;
   }
 
   #contactSheetRow {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
     overflow-x: visible;
     padding-bottom: 0;
   }
@@ -1659,15 +1722,33 @@ button[data-nav].active #navCountBadge {
   }
 
   .contact-card-img {
-    height: 52px;
+    height: 48px;
     aspect-ratio: auto;
   }
 
-  /* 貼圖與筆刷上下完全獨立分區，絕不重疊 */
+  /* 貼圖塗鴉：上方隨機搭、中間 2 欄蠟筆貼圖、下方獨立筆刷區 */
+  .sticker-auto-bar {
+    gap: 5px;
+  }
+
+  .sticker-auto-bar .v3-btn {
+    width: 100%;
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  .sticker-auto-bar .v3-pill {
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
   #stickerGrid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
   }
 
   .sticker-tile {
@@ -1678,8 +1759,8 @@ button[data-nav].active #navCountBadge {
   }
 
   .sticker-tile canvas {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .sticker-tile span {
@@ -1693,126 +1774,69 @@ button[data-nav].active #navCountBadge {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding: 8px;
+    gap: 5px;
+    padding: 7px;
     border-radius: 10px;
     background: var(--noel-surface);
     border: 1px solid var(--noel-line);
   }
 
   .studio-brush-bar .v3-pill {
-    min-height: 32px;
-    padding: 4px 9px;
-    font-size: 11.5px;
+    min-height: 28px;
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+
+  .studio-brush-bar #doodleColorRow {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .doodle-color-dot {
+    width: 24px;
+    height: 24px;
   }
 
   .studio-export-bar {
     display: none;
   }
 
-  /* 手機「貼圖塗鴉」全版畫布 ＋ 筆記軟體風格浮動視窗 */
-  #stageStudio[data-tab="sticker"] {
-    position: relative;
+  /* 當切換為 2x2 寬版四格時，自動切回「上圖＋下完整工具區」雙欄 */
+  #stageStudio[data-layout="2x2"].active {
+    flex-direction: column;
   }
 
-  #stageStudio[data-tab="sticker"] #studioPreviewPane {
-    flex: 1 1 100%;
-    height: 100%;
-    min-height: 0;
-    padding: 6px 8px calc(94px + env(safe-area-inset-bottom, 0px));
+  #stageStudio[data-layout="2x2"] #studioPreviewPane {
+    flex: 0 0 46%;
+    width: 100%;
+    height: 46%;
+    padding: 8px 10px;
   }
 
-  #stageStudio[data-tab="sticker"] #studioEditorPane {
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    flex: none;
-    height: auto;
-    max-height: 62dvh;
-    width: auto;
-    padding-bottom: 0;
-    background: transparent;
-    border: none;
-    overflow: visible;
-    pointer-events: none;
-    gap: 6px;
-    z-index: 25;
+  #stageStudio[data-layout="2x2"] #studioEditorPane {
+    flex: 1 1 54%;
+    width: 100%;
+    height: 54%;
+    border-left: none;
+    border-top: 1px solid var(--noel-line);
   }
 
-  #stageStudio[data-tab="sticker"] #studioTabContent {
-    order: 1;
-    pointer-events: auto;
-    max-height: 34dvh;
-    padding: 10px 10px 12px;
-    border-radius: 18px;
-    background: rgba(251, 248, 242, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(214, 178, 114, 0.65);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
-  }
-
-  #stageStudio[data-tab="sticker"] #studioEditorPane.float-collapsed #studioTabContent {
-    display: none;
-  }
-
-  #stageStudio[data-tab="sticker"] #floatingStickerDock {
-    order: 2;
+  #stageStudio[data-layout="2x2"] #studioTabs {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 5px;
-    padding: 5px 7px;
-    border-radius: 999px;
-    background: rgba(251, 248, 242, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(214, 178, 114, 0.6);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-    pointer-events: auto;
+    padding: 5px 8px;
   }
 
-  #stageStudio[data-tab="sticker"] #floatingStickerDock .v3-pill {
-    flex: 1 1 0;
-    min-height: 32px;
-    padding: 4px 6px;
-    font-size: 11.5px;
-    gap: 3px;
+  #stageStudio[data-layout="2x2"] .frame-picker-grid,
+  #stageStudio[data-layout="2x2"] .studio-recipe-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  #stageStudio[data-tab="sticker"] #studioTabs {
-    order: 3;
-    height: 38px;
-    padding: 3px 6px;
-    border-radius: 999px;
-    background: rgba(23, 50, 40, 0.88);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(214, 178, 114, 0.45);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    pointer-events: auto;
+  #stageStudio[data-layout="2x2"] #stickerGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  #stageStudio[data-tab="sticker"] #studioTabs button[data-tab] {
-    min-height: 30px;
-    padding: 3px 7px;
-    font-size: 11.5px;
-    color: rgba(246, 241, 231, 0.82);
-  }
-
-  #stageStudio[data-tab="sticker"] #studioTabs button[data-tab].active {
-    background: var(--noel-gold);
-    color: var(--noel-pine-deep);
-  }
-
-  /* 浮動視窗內按模式只顯示貼圖或只顯示筆刷，更精簡不擋畫布 */
-  #stageStudio[data-tab="sticker"] #studioEditorPane[data-float-mode="sticker"] [data-pane="sticker"] .studio-section:nth-child(2) {
-    display: none;
-  }
-
-  #stageStudio[data-tab="sticker"] #studioEditorPane[data-float-mode="brush"] [data-pane="sticker"] .studio-section:nth-child(1) {
-    display: none;
+  #stageStudio[data-layout="2x2"] #contactSheetRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -2060,22 +2084,22 @@ button[data-nav].active #navCountBadge {
 
 .v3-toast {
   position: fixed;
-  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  top: calc(var(--nav-h-mobile, 48px) + env(safe-area-inset-top, 0px) + 10px);
   left: 50%;
-  transform: translateX(-50%) translateY(14px);
+  transform: translateX(-50%) translateY(-10px);
   z-index: 120;
-  padding: 11px 20px;
+  padding: 9px 16px;
   border-radius: var(--radius-pill);
-  background: rgba(23, 50, 40, 0.95);
+  background: rgba(23, 50, 40, 0.94);
   color: var(--noel-cream);
   border: 1px solid var(--noel-gold);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-  font-size: 13px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  font-size: 12.5px;
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s var(--ease-atelier);
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 24px);
   text-align: center;
 }
 .v3-toast.show {
@@ -2621,14 +2645,6 @@ button[data-nav].active #navCountBadge {
     </section>
 
     <aside id="studioEditorPane">
-      <!-- 手機貼圖塗鴉模式專用：筆記軟體風格浮動快捷膠囊 -->
-      <div id="floatingStickerDock" class="floating-sticker-dock" aria-label="浮動貼圖與筆刷工具列">
-        <button type="button" id="btnFloatOpenStickers" class="v3-pill active">🎀 貼圖箱</button>
-        <button type="button" id="btnFloatOpenBrush" class="v3-pill">✏️ 筆刷</button>
-        <button type="button" id="btnFloatAutoStickers" class="v3-pill">✨ 隨機搭</button>
-        <button type="button" id="btnFloatTogglePanel" class="v3-pill">收起 ▾</button>
-      </div>
-
       <div id="studioTabs" role="tablist">
         <button type="button" class="active" data-tab="style" role="tab" aria-selected="true">風格與相框</button>
         <button type="button" data-tab="text" role="tab" aria-selected="false">標題文字</button>
@@ -8377,6 +8393,9 @@ button[data-nav].active #navCountBadge {
   }
 
   function renderLayoutSwitchers() {
+    if (el.stages.studio) {
+      el.stages.studio.dataset.layout = state.layoutId || '1x4';
+    }
     if (!el.layoutSwitchRow) return;
     el.layoutSwitchRow.innerHTML = '';
     V3Frames.LAYOUTS.forEach((lay) => {
