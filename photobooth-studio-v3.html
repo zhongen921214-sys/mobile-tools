@@ -578,44 +578,62 @@ button[data-nav].active #navCountBadge {
 .shoot-shutter-stack {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
-  margin-top: 2px;
+  margin-top: 4px;
+}
+
+.shutter-orb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 #btnShutter {
-  width: 100%;
-  min-height: 56px;
-  padding: 14px 22px;
+  width: 74px;
+  height: 74px;
+  padding: 0;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--noel-wine-lt), var(--noel-wine));
-  color: var(--noel-cream);
-  border: 1.5px solid var(--noel-gold);
-  box-shadow: 0 12px 26px rgba(107, 31, 39, 0.28);
-  transition: transform 0.15s var(--ease-atelier), box-shadow 0.2s;
+  background: radial-gradient(circle at 32% 28%, #a63b47 0%, var(--noel-wine) 62%, #4a1218 100%);
+  border: 3px solid var(--noel-gold);
+  box-shadow:
+    inset 0 0 0 4px rgba(246, 241, 231, 0.92),
+    0 10px 24px rgba(107, 31, 39, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.12s var(--ease-atelier), box-shadow 0.18s;
+  flex-shrink: 0;
 }
 
 #btnShutter:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.91);
+  box-shadow:
+    inset 0 0 0 4px rgba(246, 241, 231, 0.92),
+    0 4px 12px rgba(107, 31, 39, 0.28);
 }
 
 #btnShutter:disabled {
-  opacity: 0.55;
+  opacity: 0.52;
   cursor: not-allowed;
 }
 
 .shutter-dot {
-  width: 12px;
-  height: 12px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--noel-gold-lt);
-  box-shadow: 0 0 0 3px rgba(235, 210, 160, 0.28);
+  background: radial-gradient(circle at 35% 32%, rgba(255, 250, 238, 0.52), rgba(255, 250, 238, 0) 70%);
+  pointer-events: none;
+}
+
+.shutter-caption {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--noel-pine);
+  letter-spacing: 0.04em;
+  text-align: center;
 }
 
 #shootPoolStrip {
@@ -932,13 +950,67 @@ button[data-nav].active #navCountBadge {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .random-frame-btn {
   flex: 1 1 auto;
-  min-height: 46px;
-  font-size: 14px;
+  min-height: 42px;
+  font-size: 13.5px;
+}
+
+.frame-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.frame-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--noel-line);
+  background: var(--noel-surface);
+  color: var(--noel-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+  overflow: hidden;
+}
+
+.frame-chip-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(31, 27, 24, 0.25);
+  flex-shrink: 0;
+}
+
+.frame-chip span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-chip.active {
+  background: var(--noel-pine);
+  color: var(--noel-cream);
+  border-color: var(--noel-gold);
+}
+
+.sticker-auto-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sticker-auto-bar .v3-btn {
+  flex: 1 1 auto;
 }
 
 .studio-recipe-row {
@@ -1287,24 +1359,37 @@ button[data-nav].active #navCountBadge {
   }
 
   .shoot-shutter-stack {
+    position: relative;
     flex-direction: row;
-    gap: 8px;
-    margin-top: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 2px;
+    min-height: 70px;
+  }
+
+  .shutter-orb-wrap {
+    gap: 3px;
   }
 
   #btnShutter {
-    flex: 1.25 1 0;
-    min-height: 48px;
-    padding: 10px 12px;
-    font-size: 14.5px;
-    gap: 8px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .shutter-caption {
+    font-size: 10.5px;
+    line-height: 1.2;
   }
 
   #btnGoStudio {
-    flex: 0.9 1 0;
-    min-height: 48px;
-    padding: 10px 10px;
-    font-size: 13.5px;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 12px;
   }
 
   /* 手機端「風格預覽」改為底部彈出清單（Bottom Sheet），不佔拍攝頁面高度 */
@@ -1396,101 +1481,217 @@ button[data-nav].active #navCountBadge {
   }
 
   #studioPreviewPane {
-    flex: 1 1 auto;
-    min-height: 60dvh;
+    flex: 1 1 52%;
+    min-height: 44dvh;
     width: 100%;
-    padding: 10px 12px;
+    padding: 8px 12px;
     overflow: hidden;
   }
 
   #studioEditorPane {
-    flex: 0 0 calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
-    height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+    flex: 0 0 48%;
+    height: 48%;
+    max-height: 48dvh;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     width: 100%;
     border-left: none;
-    border-top: 1px solid var(--noel-line);
+    border-top: 1.5px solid var(--noel-line);
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
 
   #studioTabs {
-    height: 44px;
+    height: 42px;
     padding: 4px 8px;
-    gap: 5px;
+    gap: 4px;
     overflow-x: auto;
     overflow-y: hidden;
+    flex-shrink: 0;
   }
 
   #studioTabs button[data-tab] {
-    flex: 0 0 auto;
-    min-height: 34px;
-    padding: 4px 12px;
-    font-size: 12.5px;
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 12px;
   }
 
+  /* 手機編輯內容區：乾淨的直式多欄總覽（零橫向找按鈕、零元件重疊） */
   #studioTabContent {
-    height: calc(var(--dock-h) - 44px);
-    padding: 8px 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    display: flex;
-    align-items: center;
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    padding: 10px 12px 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: block;
+    -webkit-overflow-scrolling: touch;
   }
 
   .studio-tab-pane.active {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 12px;
-    flex-wrap: nowrap;
-    width: max-content;
-    height: 100%;
+    width: 100%;
+    height: auto;
   }
 
   .studio-section {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     flex-shrink: 0;
   }
 
-  .studio-recipe-row,
-  .studio-layout-row,
-  #contactSheetRow,
-  #paperSwatchRow,
+  .studio-section-title {
+    font-size: 11.5px;
+  }
+
+  .random-frame-bar {
+    gap: 6px;
+  }
+
+  .random-frame-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .random-frame-bar .v3-pill {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .frame-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .frame-chip {
+    min-height: 32px;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .studio-recipe-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .studio-recipe-row .recipe-chip {
+    min-height: 34px;
+    padding: 5px 7px;
+    font-size: 11.5px;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  .studio-recipe-row .recipe-chip span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #paperSwatchRow {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .paper-swatch {
+    width: 30px;
+    height: 30px;
+  }
+
+  .studio-text-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .studio-text-bar .v3-input {
+    min-width: 0;
+    flex: 1 1 100%;
+    min-height: 38px;
+    font-size: 14px;
+  }
+
   #fontSelectRow,
-  #captionPresetRow,
-  #doodleSizeRow,
-  #doodleStyleRow,
-  #doodleColorRow,
-  .studio-brush-bar {
-    flex-wrap: nowrap;
-    overflow: visible;
+  #captionPresetRow {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #captionPresetRow .v3-pill,
+  #fontSelectRow .v3-pill {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  #contactSheetRow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: visible;
     padding-bottom: 0;
-    align-items: center;
   }
 
   .contact-card {
-    flex: 0 0 78px;
+    flex: none;
+    width: 100%;
     padding: 3px;
     gap: 3px;
   }
 
   .contact-card-img {
-    height: 58px;
+    height: 52px;
     aspect-ratio: auto;
   }
 
+  /* 貼圖與筆刷上下完全獨立分區，絕不重疊 */
   #stickerGrid {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .sticker-tile {
-    flex: 0 0 68px;
-    min-height: 64px;
-    padding: 4px;
+    min-height: 58px;
+    padding: 4px 2px;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .sticker-tile canvas {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sticker-tile span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-brush-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--noel-surface);
+    border: 1px solid var(--noel-line);
+  }
+
+  .studio-brush-bar .v3-pill {
+    min-height: 32px;
+    padding: 4px 9px;
+    font-size: 11.5px;
   }
 
   .studio-export-bar {
@@ -1536,20 +1737,26 @@ button[data-nav].active #navCountBadge {
 }
 
 #vaultGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-  gap: 14px;
+  display: block;
+  column-count: 4;
+  column-gap: 14px;
+}
+
+.vault-empty {
+  column-span: all;
 }
 
 .vault-card {
+  break-inside: avoid;
+  margin-bottom: 14px;
   background: var(--noel-surface);
   border: 1px solid var(--noel-line);
   border-radius: var(--radius-md);
-  padding: 10px;
+  padding: 6px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   transition: transform 0.14s var(--ease-atelier), border-color 0.18s;
 }
@@ -1563,11 +1770,12 @@ button[data-nav].active #navCountBadge {
 
 .vault-card-img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: auto;
+  aspect-ratio: auto;
   object-fit: contain;
-  background: var(--noel-darkroom);
-  border-radius: 6px;
-  padding: 8px;
+  background: transparent;
+  border-radius: 7px;
+  padding: 0;
 }
 
 .v3-modal {
@@ -1673,20 +1881,26 @@ button[data-nav].active #navCountBadge {
   }
 
   #stageVault #vaultGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    display: block;
+    column-count: 2;
+    column-gap: 10px;
   }
 
   #stageVault .vault-card {
-    padding: 5px;
+    break-inside: avoid;
+    margin-bottom: 10px;
+    padding: 4px;
     gap: 4px;
     border-radius: 10px;
   }
 
   #stageVault .vault-card-img {
-    aspect-ratio: 3 / 4;
-    padding: 3px;
-    border-radius: 6px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 0;
+    background: transparent;
+    border-radius: 7px;
   }
 
   #stageVault .vault-ver-badge {
@@ -2147,8 +2361,8 @@ button[data-nav].active #navCountBadge {
 .video-preview-wrap video { width: 100%; max-height: 240px; border-radius: var(--radius-sm); background: #000; }
 .vault-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 640px) { .vault-detail-grid { grid-template-columns: 1fr; } }
-.vault-detail-img-wrap { background: var(--noel-darkroom); border-radius: var(--radius-md); padding: 10px; text-align: center; }
-.vault-detail-img-wrap img { max-width: 100%; max-height: 360px; margin: 0 auto; object-fit: contain; }
+.vault-detail-img-wrap { background: transparent; border-radius: var(--radius-md); padding: 0; text-align: center; }
+.vault-detail-img-wrap img { max-width: 100%; max-height: 54dvh; margin: 0 auto; object-fit: contain; border-radius: 8px; box-shadow: var(--shadow-card); }
 .vault-detail-meta { display: flex; flex-direction: column; gap: 10px; }
 .vault-detail-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .field-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--noel-muted); }
@@ -2246,10 +2460,12 @@ button[data-nav].active #navCountBadge {
           </div>
 
           <div class="shoot-shutter-stack">
-            <button type="button" id="btnShutter">
-              <span class="shutter-dot" aria-hidden="true"></span>
-              <span id="shutterLabel">開始拍攝（四連拍）</span>
-            </button>
+            <div class="shutter-orb-wrap">
+              <button type="button" id="btnShutter" aria-label="按下快門開始拍攝">
+                <span class="shutter-dot" aria-hidden="true"></span>
+              </button>
+              <span id="shutterLabel" class="shutter-caption">開始拍攝（四連拍）</span>
+            </div>
             <button type="button" id="btnGoStudio" class="v3-btn v3-btn-primary" hidden>進入編輯室 →</button>
           </div>
         </aside>
@@ -2296,41 +2512,32 @@ button[data-nav].active #navCountBadge {
       </div>
 
       <div id="studioTabContent">
-        <!-- Tab 1: 風格濾鏡、隨機聖誕相框、一鍵換底色與四格版型 -->
+        <!-- Tab 1: 風格濾鏡、12 款聖誕相框一覽、一鍵換底色與四格版型 -->
         <section class="studio-tab-pane active" data-pane="style">
-          <!-- 隨機切換聖誕相框 + 一鍵換底色 -->
+          <!-- 12 款聖誕相框（可直接選＋隨機＋前景穿插雪花開關） -->
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide">
-              <span>聖誕相框（12 款隨機抽選）</span>
+            <div class="studio-section-title">
+              <span>🎄 聖誕相框（12 款）</span>
               <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/12</span>
             </div>
             <div class="random-frame-bar">
               <button type="button" id="btnRandomFrame" class="v3-btn v3-btn-gold random-frame-btn">
-                🎲 隨機切換聖誕相框
+                🎲 隨機相框
+              </button>
+              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="讓雪花與松枝穿插在照片邊角之上">
+                ❄️ 雪花穿插
               </button>
               <button type="button" id="btnPlainPaper" class="v3-pill" title="切換為無聖誕裝飾的純色相紙">
-                純色相紙
+                純色
               </button>
             </div>
-          </div>
-
-          <div class="studio-section">
-            <div class="studio-section-title">
-              <span class="studio-section-title-mobile-hide">一鍵換底色</span>
-              <button type="button" id="btnResetBg" class="v3-pill">↺ 還原原配色</button>
-            </div>
-            <div id="paperSwatchRow">
-              <label class="custom-color-chip" title="自訂底色">
-                <input type="color" id="inputCustomBg" value="#F6F1E7">
-                <span>自訂</span>
-              </label>
-            </div>
+            <div id="framePickerGrid" class="frame-picker-grid"></div>
           </div>
 
           <!-- 靈感風格／濾鏡套用 -->
           <div class="studio-section">
             <div class="studio-section-title">
-              <span class="studio-section-title-mobile-hide">靈感風格／濾鏡套用</span>
+              <span>🎞️ 風格濾鏡</span>
               <button type="button" id="btnToggleOpticsTune" class="v3-pill">微調光學 ▾</button>
             </div>
             <div id="studioRecipeRow" class="studio-recipe-row"></div>
@@ -2343,18 +2550,25 @@ button[data-nav].active #navCountBadge {
             </div>
           </div>
 
-          <!-- 四格版型（1x4 / 2x2）與單格調序／補拍 -->
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide">
-              <span>四格版型</span>
+            <div class="studio-section-title">
+              <span>🎨 一鍵換底色</span>
+              <button type="button" id="btnResetBg" class="v3-pill">↺ 還原原配色</button>
             </div>
-            <div id="layoutSwitchRow" class="studio-layout-row"></div>
+            <div id="paperSwatchRow">
+              <label class="custom-color-chip" title="自訂底色">
+                <input type="color" id="inputCustomBg" value="#F6F1E7">
+                <span>自訂</span>
+              </label>
+            </div>
           </div>
 
+          <!-- 四格版型（1x4 / 2x2）與單格調序／補拍 -->
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide">
-              <span>四格排序與單格補拍</span>
+            <div class="studio-section-title">
+              <span>📐 四格版型與單格補拍</span>
             </div>
+            <div id="layoutSwitchRow" class="studio-layout-row"></div>
             <div id="contactSheetRow"></div>
             <input type="file" id="inputUploadSlot" accept="image/*" hidden>
           </div>
@@ -2363,7 +2577,7 @@ button[data-nav].active #navCountBadge {
         <!-- Tab 2: 拍貼底部大字標題 -->
         <section class="studio-tab-pane" data-pane="text">
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide"><span>底部文字與日期時間</span></div>
+            <div class="studio-section-title"><span>✍️ 底部文字與日期時間</span></div>
             <div class="studio-text-bar">
               <input type="text" id="inputCaption" class="v3-input" maxlength="30" placeholder="輸入底部文字（點畫布底部可直接編輯）" value="想到就來拍一下">
               <button type="button" id="btnToggleDate" class="v3-pill active" aria-pressed="true">日期</button>
@@ -2372,7 +2586,7 @@ button[data-nav].active #navCountBadge {
           </div>
 
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide"><span>字體與字級</span></div>
+            <div class="studio-section-title"><span>🔤 字體與字級</span></div>
             <div class="studio-inline-row">
               <div id="fontSelectRow"></div>
               <label class="scale-slider-wrap">
@@ -2383,22 +2597,28 @@ button[data-nav].active #navCountBadge {
           </div>
 
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide"><span>一鍵套用冬日短句</span></div>
+            <div class="studio-section-title"><span>✨ 一鍵套用冬日短句</span></div>
             <div id="captionPresetRow"></div>
           </div>
         </section>
 
-        <!-- Tab 3: 貼圖（保留可愛薑餅人等 18 款）與手繪筆刷 -->
+        <!-- Tab 3: 貼圖（含一鍵隨機搭配）與手繪筆刷 -->
         <section class="studio-tab-pane" data-pane="sticker">
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide"><span>點擊貼上畫布（拖曳 · 雙指縮放旋轉 · × 刪除）</span></div>
+            <div class="studio-section-title">
+              <span>🎀 節慶點綴貼圖（點選加入 · 可拖曳縮放旋轉）</span>
+            </div>
+            <div class="sticker-auto-bar">
+              <button type="button" id="btnAutoStickers" class="v3-btn v3-btn-gold v3-btn-sm">✨ 隨機幫我搭（大小角度錯落）</button>
+              <button type="button" id="btnClearStickers" class="v3-pill">🗑 清空貼圖</button>
+            </div>
             <div id="stickerGrid"></div>
           </div>
 
           <div class="studio-section">
-            <div class="studio-section-title studio-section-title-mobile-hide"><span>手繪筆刷</span></div>
+            <div class="studio-section-title"><span>✏️ 手繪筆刷</span></div>
             <div class="studio-brush-bar">
-              <button type="button" id="doodleToggleBtn" class="v3-pill">✏️ 筆刷</button>
+              <button type="button" id="doodleToggleBtn" class="v3-pill">✏️ 開啟筆刷</button>
               <div id="doodleSizeRow">
                 <button type="button" class="v3-pill active" data-brush-size="6">細</button>
                 <button type="button" class="v3-pill" data-brush-size="14">中</button>
@@ -2533,9 +2753,10 @@ button[data-nav].active #navCountBadge {
           <textarea id="vaultEditNote" class="v3-input" rows="3" placeholder="寫下拍這組底片時的小故事…"></textarea>
         </label>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+          <button type="button" id="btnVaultDetailReedit" class="v3-btn v3-btn-primary v3-btn-sm" style="flex:1 1 100%;">✏️ 載入回編輯室修改</button>
           <button type="button" id="btnVaultDetailStar" class="v3-btn v3-btn-gold v3-btn-sm">☆ 加入精選</button>
           <button type="button" id="btnVaultDetailSaveMeta" class="v3-btn v3-btn-sm">儲存筆記</button>
-          <button type="button" id="btnVaultDetailDownload" class="v3-btn v3-btn-primary v3-btn-sm">⬇ 下載 PNG</button>
+          <button type="button" id="btnVaultDetailDownload" class="v3-btn v3-btn-sm">⬇ 下載 PNG</button>
           <button type="button" id="btnVaultDetailDelete" class="v3-btn v3-btn-wine v3-btn-sm">刪除</button>
         </div>
       </div>
@@ -3372,6 +3593,142 @@ button[data-nav].active #navCountBadge {
         break;
       }
     }
+    ctx.restore();
+
+    // ---------- 穿插照片前景層（圖層在照片之上，優雅點綴邊角與接縫，絕不遮擋人臉中央） ----------
+    if (!opts || opts.foregroundDecor !== false) {
+      drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects);
+    }
+  }
+
+  function drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects) {
+    const w = lay.totalW;
+    const h = lay.totalH;
+    // 以相框 id 產生穩定但不呆板的隨機種子，讓每款相框各有獨特清新的前景層次
+    let seed = 20261225;
+    for (let i = 0; i < st.id.length; i++) {
+      seed = (seed * 31 + st.id.charCodeAt(i)) >>> 0;
+    }
+    const rng = makeRng(seed);
+
+    const snowTint = col.dark ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 253, 248, 0.92)';
+    const goldTint = col.accent || '#D6B272';
+    const pineTone = st.id === 'frost-ribbon' || st.id === 'first-snow'
+      ? '#4B6B7A'
+      : st.id === 'mulled-velvet'
+        ? '#214436'
+        : '#1D3E31';
+    const berryTone = st.id === 'frost-ribbon' || st.id === 'first-snow'
+      ? '#D6B272'
+      : '#A22A34';
+
+    ctx.save();
+
+    // 1. 優雅細緻的北歐松針細枝從相框邊緣「輕輕探入」照片邊角（圖層在照片上方，避開人像中央）
+    const sprigAnchors = [];
+    if (rects.length > 0) {
+      const first = rects[0];
+      const last = rects[rects.length - 1];
+      // 第一張左上與右上角微探入
+      sprigAnchors.push({ x: first.x - 10, y: first.y + 10, angle: 0.56, scale: 0.86 });
+      sprigAnchors.push({ x: first.x + first.w + 10, y: first.y + first.h * 0.24, angle: Math.PI - 0.35, scale: 0.72 });
+      // 中間照片接縫兩側交替輕探入
+      for (let i = 1; i < rects.length; i++) {
+        const r = rects[i];
+        const onRight = i % 2 === 1;
+        sprigAnchors.push({
+          x: onRight ? r.x + r.w + 10 : r.x - 10,
+          y: r.y - 4,
+          angle: onRight ? Math.PI - 0.52 : 0.48,
+          scale: 0.74
+        });
+      }
+      // 最後一張右下角收尾
+      sprigAnchors.push({ x: last.x + last.w + 10, y: last.y + last.h - 14, angle: Math.PI + 0.48, scale: 0.84 });
+    }
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 24, 20, 0.18)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    sprigAnchors.forEach(function (sp) {
+      drawPineSprig(ctx, sp.x, sp.y, sp.angle, sp.scale, pineTone, berryTone);
+    });
+    ctx.restore();
+
+    // 2. 精緻六角細線雪花結晶穿插於照片角落與格間接縫（不遮臉、不卡通）
+    rects.forEach(function (r, idx) {
+      const cornerSpots = [
+        [r.x + r.w * (0.08 + rng() * 0.06), r.y + r.h * (0.09 + rng() * 0.08)],
+        [r.x + r.w * (0.86 + rng() * 0.07), r.y + r.h * (0.10 + rng() * 0.09)],
+        [r.x + r.w * (0.07 + rng() * 0.06), r.y + r.h * (0.84 + rng() * 0.08)],
+        [r.x + r.w * (0.85 + rng() * 0.08), r.y + r.h * (0.83 + rng() * 0.09)]
+      ];
+      // 每格挑選 2 個對角點綴細線雪花，保持清新留白感
+      const pickA = idx % 2 === 0 ? 0 : 1;
+      const pickB = idx % 2 === 0 ? 3 : 2;
+      [cornerSpots[pickA], cornerSpots[pickB]].forEach(function (pt, pIdx) {
+        const radius = (pIdx === 0 ? 15 : 11) + rng() * 6;
+        // 淡淡白色光暈讓雪花在淺/深色照片上都清晰透亮
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+        ctx.shadowBlur = 5;
+        drawSnowflakeVector(ctx, pt[0], pt[1], radius, snowTint, 1.45, 0.78);
+        ctx.restore();
+      });
+
+      // 3. 細緻飄落微雪光點（bokeh snow）沿著照片四週外環灑落（嚴格避開中央 58% 臉部區）
+      for (let d = 0; d < 11; d++) {
+        let px, py;
+        const side = d % 4;
+        if (side === 0) {
+          px = r.x + rng() * r.w;
+          py = r.y + rng() * (r.h * 0.18);
+        } else if (side === 1) {
+          px = r.x + rng() * r.w;
+          py = r.y + r.h * (0.82 + rng() * 0.18);
+        } else if (side === 2) {
+          px = r.x + rng() * (r.w * 0.18);
+          py = r.y + rng() * r.h;
+        } else {
+          px = r.x + r.w * (0.82 + rng() * 0.18);
+          py = r.y + rng() * r.h;
+        }
+        const rad = 2.2 + rng() * 5.2;
+        const alpha = 0.24 + rng() * 0.42;
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+        grad.addColorStop(0, 'rgba(255, 255, 255, ' + alpha.toFixed(2) + ')');
+        grad.addColorStop(0.55, 'rgba(255, 252, 245, ' + (alpha * 0.55).toFixed(2) + ')');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. 香檳金極細四芒星點綴在相框與照片交界處，增添節慶微光
+      const starX = idx % 2 === 0 ? r.x + r.w - 14 : r.x + 14;
+      const starY = r.y + r.h * (0.22 + rng() * 0.14);
+      drawFourPointStar(ctx, starX, starY, 7 + rng() * 4, goldTint, 0.78);
+      drawFourPointStar(ctx, starX + (idx % 2 === 0 ? -18 : 18), starY + 14, 4 + rng() * 2.5, snowTint, 0.72);
+    });
+
+    // 5. 紙面邊緣幾顆極小細雪串連整體氛圍（避開底部文字中心）
+    for (let s = 0; s < 14; s++) {
+      const sx = 16 + rng() * (w - 32);
+      const sy = 18 + rng() * (h - 36);
+      if (sy > h - lay.padBottom + 16 && sx > w * 0.2 && sx < w * 0.8) continue;
+      const isStar = s % 3 === 0;
+      if (isStar) {
+        drawFourPointStar(ctx, sx, sy, 4 + rng() * 4, goldTint, 0.55);
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.35 + rng() * 0.35).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.8 + rng() * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     ctx.restore();
   }
 
@@ -5998,7 +6355,9 @@ button[data-nav].active #navCountBadge {
       frameCount: Number(rec.frameCount) || 4,
       sourceVersion: normalizeVersion(rec.sourceVersion),
       v2Id: rec.v2Id !== undefined ? rec.v2Id : null,
-      v2MirrorId: rec.v2MirrorId !== undefined ? rec.v2MirrorId : null
+      v2MirrorId: rec.v2MirrorId !== undefined ? rec.v2MirrorId : null,
+      sourcePhotos: Array.isArray(rec.sourcePhotos) ? rec.sourcePhotos.slice() : null,
+      editState: rec.editState ? Object.assign({}, rec.editState) : null
     };
   }
 
@@ -6491,7 +6850,9 @@ button[data-nav].active #navCountBadge {
         starred: Boolean(src.starred),
         frameCount: Number(src.frameCount) || LAYOUT_SLOTS[src.layout] || 4,
         sourceVersion: ver,
-        v2MirrorId: src.v2MirrorId !== undefined ? src.v2MirrorId : null
+        v2MirrorId: src.v2MirrorId !== undefined ? src.v2MirrorId : null,
+        sourcePhotos: Array.isArray(src.sourcePhotos) ? src.sourcePhotos.slice() : null,
+        editState: src.editState ? Object.assign({}, src.editState) : null
       };
 
       // 同時鏡像寫入 V2 收藏庫 (zn-studio-v2-album)，達成 V3 存完、開 V2 也看得到
@@ -7016,6 +7377,7 @@ button[data-nav].active #navCountBadge {
     cameraMode: 'none',
 
     // 貼圖與手繪筆刷
+    foregroundDecor: true,
     stickers: [],
     selectedStickerId: null,
     doodleMode: false,
@@ -7093,7 +7455,9 @@ button[data-nav].active #navCountBadge {
     btnOpenExportSheet: document.getElementById('btnOpenExportSheet'),
     currentFrameBadge: document.getElementById('currentFrameBadge'),
     btnRandomFrame: document.getElementById('btnRandomFrame'),
+    btnToggleFgDecor: document.getElementById('btnToggleFgDecor'),
     btnPlainPaper: document.getElementById('btnPlainPaper'),
+    framePickerGrid: document.getElementById('framePickerGrid'),
     paperSwatchRow: document.getElementById('paperSwatchRow'),
     inputCustomBg: document.getElementById('inputCustomBg'),
     btnResetBg: document.getElementById('btnResetBg'),
@@ -7115,6 +7479,8 @@ button[data-nav].active #navCountBadge {
     inputCaptionScale: document.getElementById('inputCaptionScale'),
     captionPresetRow: document.getElementById('captionPresetRow'),
     stickerGrid: document.getElementById('stickerGrid'),
+    btnAutoStickers: document.getElementById('btnAutoStickers'),
+    btnClearStickers: document.getElementById('btnClearStickers'),
     doodleToggleBtn: document.getElementById('doodleToggleBtn'),
     doodleSizeBtns: Array.from(document.querySelectorAll('#doodleSizeRow [data-brush-size]')),
     doodleStyleBtns: Array.from(document.querySelectorAll('#doodleStyleRow [data-brush-glow]')),
@@ -7156,6 +7522,7 @@ button[data-nav].active #navCountBadge {
     vaultDetailBadges: document.getElementById('vaultDetailBadges'),
     vaultEditTitle: document.getElementById('vaultEditTitle'),
     vaultEditNote: document.getElementById('vaultEditNote'),
+    btnVaultDetailReedit: document.getElementById('btnVaultDetailReedit'),
     btnVaultDetailStar: document.getElementById('btnVaultDetailStar'),
     btnVaultDetailSaveMeta: document.getElementById('btnVaultDetailSaveMeta'),
     btnVaultDetailDownload: document.getElementById('btnVaultDetailDownload'),
@@ -7719,6 +8086,31 @@ button[data-nav].active #navCountBadge {
       el.btnPlainPaper.setAttribute('aria-pressed', String(isPlain));
     }
 
+    if (el.btnToggleFgDecor) {
+      el.btnToggleFgDecor.classList.toggle('active', state.foregroundDecor);
+      el.btnToggleFgDecor.setAttribute('aria-pressed', String(state.foregroundDecor));
+    }
+
+    if (el.framePickerGrid) {
+      el.framePickerGrid.innerHTML = '';
+      V3Frames.FRAMES.forEach((f) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'frame-chip' + (state.styleId === f.id ? ' active' : '');
+        chip.title = f.name;
+        chip.innerHTML = `<span class="frame-chip-dot" style="background:${f.bg};border-color:${f.accent || '#D6B272'}"></span><span>${escapeHtml(f.name)}</span>`;
+        chip.addEventListener('click', () => {
+          V3Optics.sfx.click();
+          state.styleId = f.id;
+          state.customBg = null;
+          if (el.inputCustomBg) el.inputCustomBg.value = f.bg;
+          renderFrameAndBgControls();
+          renderPreviewCanvas();
+        });
+        el.framePickerGrid.appendChild(chip);
+      });
+    }
+
     if (el.paperSwatchRow) {
       const customLabel = el.paperSwatchRow.querySelector('.custom-color-chip');
       el.paperSwatchRow.innerHTML = '';
@@ -8006,6 +8398,66 @@ button[data-nav].active #navCountBadge {
     renderPreviewCanvas();
   }
 
+  function autoDecorateStickers() {
+    if (state.doodleMode) setDoodleMode(false);
+    const lay = V3Frames.getLayout(state.layoutId);
+    const w = lay.totalW;
+    const h = lay.totalH;
+    const rects = lay.cellRects || V3Frames.getCellRects(lay);
+
+    // 清新節慶優先池（避免過度卡通，偏向雪花、星芒、松果、冬青、暖燭、絲帶與典雅短字）
+    const decoIds = ['snowflake', 'star-ornament', 'holly-berry', 'pinecone', 'mistletoe', 'ribbon-bow', 'candle-glow', 'bell-charm', 'wax-seal', 'post-stamp'];
+    const wordIds = ['tag-noel26', 'tag-cozy', 'tag-dec25', 'tag-merry'];
+    const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+
+    const chosenDecos = shuffle(decoIds).slice(0, 4);
+    const chosenWord = shuffle(wordIds)[0];
+    const chosenIds = [...chosenDecos, chosenWord];
+
+    // 精準計算「照片邊角＋格縫兩側＋底部留白邊緣」錨點，錯落有致且不遮臉
+    const spots = [];
+    if (rects.length > 0) {
+      const r0 = rects[0];
+      const rLast = rects[rects.length - 1];
+      spots.push({ x: r0.x + r0.w * 0.11, y: r0.y + r0.h * 0.12 });
+      spots.push({ x: r0.x + r0.w * 0.89, y: r0.y + r0.h * 0.88 });
+      if (rects.length >= 3) {
+        const rMid = rects[Math.floor(rects.length / 2)];
+        spots.push({ x: rMid.x + rMid.w * 0.10, y: rMid.y + rMid.h * 0.14 });
+        spots.push({ x: rMid.x + rMid.w * 0.90, y: rMid.y + rMid.h * 0.86 });
+      }
+      spots.push({ x: rLast.x + rLast.w * 0.14, y: h - lay.padBottom * 0.48 });
+      spots.push({ x: rLast.x + rLast.w * 0.86, y: rLast.y + rLast.h * 0.14 });
+    }
+    const pickedSpots = shuffle(spots).slice(0, chosenIds.length);
+    // 大小錯落係數（有大有小才自然）
+    const scalePresets = shuffle([0.66, 0.78, 0.92, 1.04, 1.15]);
+
+    const nextStickers = [];
+    chosenIds.forEach((sid, idx) => {
+      const meta = V3Frames.STICKERS.find((s) => s.id === sid);
+      if (!meta || !pickedSpots[idx]) return;
+      const baseSize = w * (meta.category === 'word' ? 0.21 : 0.145);
+      const scaleMul = scalePresets[idx % scalePresets.length];
+      const angleRad = (Math.random() * 0.72 - 0.36); // 約 -21° ~ +21° 自然傾斜
+      const jx = (Math.random() - 0.5) * 20;
+      const jy = (Math.random() - 0.5) * 18;
+      nextStickers.push({
+        id: `stk-auto-${Date.now()}-${idx}`,
+        stickerId: meta.id,
+        x: Math.max(36, Math.min(w - 36, pickedSpots[idx].x + jx)),
+        y: Math.max(36, Math.min(h - 36, pickedSpots[idx].y + jy)),
+        size: Math.round(baseSize * scaleMul),
+        rot: Number(angleRad.toFixed(2))
+      });
+    });
+
+    state.stickers = nextStickers;
+    state.selectedStickerId = null;
+    renderPreviewCanvas();
+    showToast('已隨機點綴 5 款節慶貼圖（再點一次可換組，或直接拖曳微調）');
+  }
+
   function setDoodleMode(on) {
     state.doodleMode = Boolean(on);
     if (state.doodleMode) {
@@ -8060,7 +8512,10 @@ button[data-nav].active #navCountBadge {
       }
     }
 
-    V3Frames.drawFrameOverlay(targetCtx, lay, style, cellRects, { customBg: state.customBg });
+    V3Frames.drawFrameOverlay(targetCtx, lay, style, cellRects, {
+      customBg: state.customBg,
+      foregroundDecor: state.foregroundDecor
+    });
 
     const captionRect = V3Frames.drawCaption(targetCtx, lay, style, {
       text: state.caption,
@@ -8467,6 +8922,21 @@ button[data-nav].active #navCountBadge {
     const style = V3Frames.getStyle(state.styleId);
     const dataUrl = buildExportDataUrl('image/png');
     const thumbDataUrl = buildThumbDataUrl();
+    const sourcePhotos = state.pool.slice(0, FIXED_SHOT_COUNT).map((p) => p.dataUrl).filter(Boolean);
+    const editState = {
+      layoutId: state.layoutId,
+      styleId: state.styleId,
+      customBg: state.customBg,
+      recipeId: state.recipeId,
+      caption: state.caption,
+      captionFont: state.captionFont,
+      captionScale: state.captionScale,
+      showDate: state.showDate,
+      showTime: state.showTime,
+      foregroundDecor: state.foregroundDecor,
+      stickers: state.stickers.map((s) => Object.assign({}, s)),
+      doodleStrokes: state.doodleStrokes.map((st) => Object.assign({}, st, { points: (st.points || []).map((pt) => Object.assign({}, pt)) }))
+    };
     const saved = await V3Vault.saveWork({
       dataUrl,
       thumbDataUrl,
@@ -8479,7 +8949,9 @@ button[data-nav].active #navCountBadge {
       recipeId: state.recipeId,
       starred: markStarred,
       frameCount: FIXED_SHOT_COUNT,
-      sourceVersion: 'v3'
+      sourceVersion: 'v3',
+      sourcePhotos,
+      editState
     });
     state.lastSavedWorkId = saved.id;
     await updateNavBadgeCount();
@@ -8705,6 +9177,124 @@ button[data-nav].active #navCountBadge {
     state.activeVaultWorkId = null;
   }
 
+  async function sliceStripIntoFourPhotos(dataUrl, layoutHint) {
+    const img = await loadImageFromDataUrl(dataUrl);
+    const W = img.naturalWidth || img.width;
+    const H = img.naturalHeight || img.height;
+    const isGrid2x2 = layoutHint === '2x2' || (H / Math.max(1, W) < 1.75);
+    const rects = [];
+    if (isGrid2x2) {
+      const padX = Math.round(W * 0.055);
+      const padTop = Math.round(H * 0.055);
+      const padBottom = Math.round(H * 0.155);
+      const gap = Math.round(W * 0.028);
+      const cellW = Math.round((W - padX * 2 - gap) / 2);
+      const cellH = Math.round((H - padTop - padBottom - gap) / 2);
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          rects.push({ x: padX + c * (cellW + gap), y: padTop + r * (cellH + gap), w: cellW, h: cellH });
+        }
+      }
+    } else {
+      const padX = Math.round(W * 0.064);
+      const padTop = Math.round(H * 0.056);
+      const padBottom = Math.round(H * 0.138);
+      const gap = Math.round(H * 0.012);
+      const cellW = Math.round(W - padX * 2);
+      const cellH = Math.round((H - padTop - padBottom - gap * 3) / 4);
+      for (let i = 0; i < 4; i++) {
+        rects.push({ x: padX, y: padTop + i * (cellH + gap), w: cellW, h: cellH });
+      }
+    }
+
+    const out = [];
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      const c = document.createElement('canvas');
+      c.width = Math.max(64, r.w);
+      c.height = Math.max(64, r.h);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+      out.push(c.toDataURL('image/jpeg', 0.92));
+    }
+    return { photos: out, layoutId: isGrid2x2 ? '2x2' : '1x4' };
+  }
+
+  async function reeditWorkFromVault(workId) {
+    if (!workId) return;
+    const work = await V3Vault.getWork(workId);
+    if (!work) return;
+
+    try {
+      let photoUrls = [];
+      let nextLayout = work.layout === '2x2' ? '2x2' : '1x4';
+
+      if (Array.isArray(work.sourcePhotos) && work.sourcePhotos.length === FIXED_SHOT_COUNT) {
+        photoUrls = work.sourcePhotos;
+      } else if (work.dataUrl || work.thumbDataUrl) {
+        const sliced = await sliceStripIntoFourPhotos(work.dataUrl || work.thumbDataUrl, work.layout);
+        photoUrls = sliced.photos;
+        nextLayout = sliced.layoutId;
+      }
+
+      if (photoUrls.length < FIXED_SHOT_COUNT) {
+        showToast('找不到可載入的四格照片');
+        return;
+      }
+
+      const newPool = [];
+      for (let i = 0; i < FIXED_SHOT_COUNT; i++) {
+        const url = photoUrls[i];
+        const img = await loadImageFromDataUrl(url);
+        newPool.push({
+          id: `vault-reedit-${Date.now()}-${i}`,
+          dataUrl: url,
+          img,
+          width: img.naturalWidth || img.width,
+          height: img.naturalHeight || img.height,
+          timelapseFrames: [url],
+          createdAt: Date.now(),
+          source: 'vault'
+        });
+      }
+
+      state.pool = newPool;
+      state.activeIndices = [0, 1, 2, 3];
+
+      if (work.editState) {
+        const es = work.editState;
+        state.layoutId = es.layoutId || nextLayout;
+        state.styleId = es.styleId || work.frameId || 'nordic-pine';
+        state.customBg = es.customBg || null;
+        state.recipeId = es.recipeId || work.recipeId || 'natural';
+        applyRecipeTuning(state.recipeId);
+        state.caption = typeof es.caption === 'string' ? es.caption : (work.title || '想到就來拍一下');
+        state.captionFont = es.captionFont || 'ming';
+        state.captionScale = Number(es.captionScale) || 1;
+        state.showDate = es.showDate !== false;
+        state.showTime = Boolean(es.showTime);
+        state.foregroundDecor = es.foregroundDecor !== false;
+        state.stickers = Array.isArray(es.stickers) ? es.stickers.map((s) => Object.assign({}, s)) : [];
+        state.doodleStrokes = Array.isArray(es.doodleStrokes) ? es.doodleStrokes.slice() : [];
+      } else {
+        state.layoutId = nextLayout;
+        state.caption = work.title && work.title !== 'V2 復古拍貼紀錄' ? work.title : '想到就來拍一下';
+        state.stickers = [];
+        state.doodleStrokes = [];
+      }
+
+      state.selectedStickerId = null;
+      if (el.inputCaption) el.inputCaption.value = state.caption;
+      closeVaultDetailModal();
+      syncStudioAccessUI();
+      await setStage('studio');
+      showToast('已載入回編輯室！現在可自由換相框、濾鏡、貼圖與文字');
+    } catch (err) {
+      console.error(err);
+      showToast('載入編輯失敗，請重試');
+    }
+  }
+
   /* =========================================================================
      11. 事件綁定與初始化
      ========================================================================= */
@@ -8783,6 +9373,24 @@ button[data-nav].active #navCountBadge {
     });
 
     el.btnRandomFrame?.addEventListener('click', pickNextRandomChristmasFrame);
+    el.btnToggleFgDecor?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.foregroundDecor = !state.foregroundDecor;
+      renderFrameAndBgControls();
+      renderPreviewCanvas();
+      showToast(state.foregroundDecor ? '已開啟前景雪花與松枝穿插' : '已關閉前景雪花穿插');
+    });
+    el.btnAutoStickers?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      autoDecorateStickers();
+    });
+    el.btnClearStickers?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.stickers = [];
+      state.selectedStickerId = null;
+      renderPreviewCanvas();
+      showToast('已清空所有貼圖');
+    });
     el.btnPlainPaper?.addEventListener('click', () => {
       V3Optics.sfx.click();
       state.styleId = V3Frames.PAPERS[1]?.id || V3Frames.PAPERS[0].id;
@@ -8929,6 +9537,11 @@ button[data-nav].active #navCountBadge {
     el.btnCloseVaultModal?.addEventListener('click', closeVaultDetailModal);
     el.vaultModal?.addEventListener('click', (e) => {
       if (e.target === el.vaultModal) closeVaultDetailModal();
+    });
+    el.btnVaultDetailReedit?.addEventListener('click', async () => {
+      if (!state.activeVaultWorkId) return;
+      V3Optics.sfx.click();
+      await reeditWorkFromVault(state.activeVaultWorkId);
     });
     el.btnVaultDetailStar?.addEventListener('click', async () => {
       if (!state.activeVaultWorkId) return;
