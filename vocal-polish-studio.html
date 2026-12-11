@@ -1040,7 +1040,7 @@
       <div class="stage-card">
         <div class="video-stage" id="videoStage">
           <div class="stage-badges" id="stageBadges" style="display:none;">
-            <span class="preset-badge" id="activePresetBadge">📱 手機清音救星</span>
+            <span class="preset-badge" id="activePresetBadge">🎙️ 工作室自然溫潤</span>
             <button class="ab-toggle" id="btnAB" type="button" title="點擊切換原音與潤飾後效果">✨ 潤飾後 (點切原音)</button>
           </div>
 
@@ -1297,68 +1297,68 @@
   'use strict';
 
   // =========================================================
-  // 1. Built-in Presets (Tuned from real acoustic guitar + vocal sample)
+  // 1. Built-in Presets (Studio-grade calibrated curves)
   // =========================================================
   const BUILTIN_PRESETS = [
     {
-      id: 'phone-rescue',
-      name: '📱 手機清音救星',
-      desc: '專救沒接設備直錄：自動補音量、去悶、補自然空間',
-      reverbType: 'room',
-      loudness: 76,
-      space: 36,
-      clarity: 62,
-      tone: 56
+      id: 'studio-warm',
+      name: '🎙️ 工作室自然溫潤',
+      desc: '百搭首選：保留吉他顆粒，微補厚度與絲滑空間空氣感',
+      reverbType: 'plate',
+      loudness: 38,
+      space: 24,
+      clarity: 42,
+      tone: 46
     },
     {
-      id: 'studio-warm',
-      name: '🎙️ 工作室溫潤',
-      desc: '適合接外接麥克風：柔和壓縮＋細緻 Plate 殘響',
-      reverbType: 'plate',
-      loudness: 58,
-      space: 34,
+      id: 'phone-rescue',
+      name: '📱 手機清音救星',
+      desc: '專救沒接設備的小聲直錄：溫和托起主歌、去房間悶感',
+      reverbType: 'room',
+      loudness: 64,
+      space: 28,
       clarity: 54,
-      tone: 52
+      tone: 56
     },
     {
       id: 'warm-cafe',
       name: '☕ 深夜咖啡廳',
-      desc: '溫暖包覆感＋柔美空間殘響，抒情彈唱首選',
+      desc: '暖色包覆感＋柔美木質空間殘響，適合抒情自彈自唱',
       reverbType: 'room',
-      loudness: 62,
-      space: 52,
-      clarity: 42,
-      tone: 72
+      loudness: 44,
+      space: 38,
+      clarity: 32,
+      tone: 64
     },
     {
       id: 'ig-crisp',
       name: '✨ IG 質感清亮',
-      desc: '人聲靠前＋高頻空氣感，手機小喇叭播放超清晰',
+      desc: '人聲微靠前＋細緻高頻光澤，手機喇叭播起來更通透',
       reverbType: 'plate',
-      loudness: 72,
-      space: 28,
-      clarity: 78,
-      tone: 44
+      loudness: 52,
+      space: 20,
+      clarity: 66,
+      tone: 42
     },
     {
       id: 'live-hall',
-      name: '🎸 Live 現場空間',
-      desc: '開闊廳堂殘響，像在小場地 Live House 現場演出',
+      name: '🎸 Live 小場地空間',
+      desc: '自然開闊的現場廳堂感，有氣氛但不糊人聲',
       reverbType: 'hall',
-      loudness: 65,
-      space: 66,
-      clarity: 52,
-      tone: 50
+      loudness: 46,
+      space: 48,
+      clarity: 44,
+      tone: 48
     },
     {
       id: 'clean-level',
-      name: '🔊 純淨自動音量',
-      desc: '不加殘響不改色，只拉起主歌、壓穩副歌不爆音',
+      name: '🔊 純淨自然補音量',
+      desc: '零殘響零染色，只溫和平衡主歌與副歌音量不爆音',
       reverbType: 'room',
-      loudness: 68,
+      loudness: 50,
       space: 0,
-      clarity: 28,
-      tone: 30
+      clarity: 20,
+      tone: 25
     }
   ];
 
@@ -1374,14 +1374,14 @@
     duration: 0,
     trimStart: 0,
     trimEnd: 0,
-    activePresetId: 'phone-rescue',
-    reverbType: 'room',
+    activePresetId: 'studio-warm',
+    reverbType: 'plate',
     bypass: false,
     params: {
-      loudness: 76,
-      space: 36,
-      clarity: 62,
-      tone: 56
+      loudness: 38,
+      space: 24,
+      clarity: 42,
+      tone: 46
     },
     customPresets: loadCustomPresets(),
     cues: [], // { start: number, end: number, text: string }
@@ -1478,6 +1478,7 @@
     sat: null,
     reverbSend: null,
     reverbHPF: null,
+    reverbLPF: null,
     convolver: null,
     reverbReturn: null,
     makeup: null,
@@ -1489,41 +1490,72 @@
     meterRaf: null
   };
 
-  function createSoftClipCurve(amount = 1.6) {
+  function createSoftClipCurve(amount = 1.08) {
     const samples = 2048;
     const curve = new Float32Array(samples);
+    const norm = Math.tanh(amount);
     for (let i = 0; i < samples; i++) {
       const x = (i * 2) / samples - 1;
-      curve[i] = Math.tanh(x * amount) / Math.tanh(amount);
+      curve[i] = Math.tanh(x * amount) / norm;
     }
     return curve;
   }
 
-  function buildImpulseResponse(ctx, type = 'room') {
+  // Studio-grade stereo IR with distinct Early Reflections + smooth damped exponential tail
+  function buildImpulseResponse(ctx, type = 'plate') {
     const sr = ctx.sampleRate;
     const cfg = {
-      room:  { dur: 1.15, decay: 2.8, damp: 0.35, preDelay: 0.014 },
-      plate: { dur: 1.65, decay: 2.3, damp: 0.18, preDelay: 0.022 },
-      hall:  { dur: 2.45, decay: 1.9, damp: 0.28, preDelay: 0.032 }
-    }[type] || { dur: 1.2, decay: 2.6, damp: 0.3, preDelay: 0.016 };
+      room:  { dur: 0.95, rt60: 0.55, dampStart: 0.45, dampEnd: 0.86, preDelay: 0.018 },
+      plate: { dur: 1.35, rt60: 0.85, dampStart: 0.30, dampEnd: 0.78, preDelay: 0.024 },
+      hall:  { dur: 1.95, rt60: 1.35, dampStart: 0.38, dampEnd: 0.84, preDelay: 0.032 }
+    }[type] || { dur: 1.2, rt60: 0.75, dampStart: 0.35, dampEnd: 0.8, preDelay: 0.022 };
 
     const length = Math.floor(sr * cfg.dur);
     const preSamples = Math.floor(sr * cfg.preDelay);
     const buffer = ctx.createBuffer(2, length, sr);
 
+    // Distinct early reflection tap times (ms) & gains for natural wooden room depth
+    const erTaps = [
+      [0.011, 0.38, 0.24],
+      [0.017, 0.22, 0.36],
+      [0.023, 0.30, 0.18],
+      [0.031, 0.16, 0.28],
+      [0.041, 0.20, 0.15],
+      [0.053, 0.12, 0.19]
+    ];
+
     for (let ch = 0; ch < 2; ch++) {
       const data = buffer.getChannelData(ch);
-      let lp = 0;
-      const alpha = 1 - cfg.damp;
-      // Deterministic pseudo-random for consistent sound
-      let seed = ch === 0 ? 1234567 : 7654321;
+
+      // Early reflections
+      erTaps.forEach(([sec, gL, gR]) => {
+        const idx = Math.floor(sec * sr);
+        if (idx < length) {
+          data[idx] += (ch === 0 ? gL : gR) * 0.42;
+        }
+      });
+
+      // Smooth exponentially decaying & progressively darker stereo diffuse tail
+      let lp1 = 0;
+      let lp2 = 0;
+      let seed = ch === 0 ? 1357911 : 2468135;
+      const decayRate = 6.91 / Math.max(0.15, cfg.rt60); // -60 dB at rt60
+
       for (let i = preSamples; i < length; i++) {
         seed = (seed * 16807) % 2147483647;
         const white = (seed / 1073741823.5) - 1;
-        lp = lp + alpha * (white - lp);
-        const t = (i - preSamples) / (length - preSamples);
-        const env = Math.pow(1 - t, cfg.decay);
-        data[i] = lp * env * 0.55;
+        const sec = (i - preSamples) / sr;
+        const progress = sec / Math.max(0.1, cfg.dur - cfg.preDelay);
+        const damp = cfg.dampStart + (cfg.dampEnd - cfg.dampStart) * progress;
+        const alpha = 1 - damp;
+
+        // Two-pole gentle lowpass so tail sounds silky, never metallic or hissy
+        lp1 = lp1 + alpha * (white - lp1);
+        lp2 = lp2 + alpha * (lp1 - lp2);
+
+        const attackEnv = Math.min(1, sec / 0.028); // 28ms soft bloom
+        const decayEnv = Math.exp(-decayRate * sec);
+        data[i] += lp2 * attackEnv * decayEnv * 0.28;
       }
     }
     return buffer;
@@ -1544,57 +1576,62 @@
     audio.dryGain = ctx.createGain();
     audio.wetGain = ctx.createGain();
 
-    // EQ Chain
+    // Musical EQ Chain (gentle Q, preserves acoustic guitar body & vocal intimacy)
     audio.hpf = ctx.createBiquadFilter();
     audio.hpf.type = 'highpass';
-    audio.hpf.frequency.value = 82;
+    audio.hpf.frequency.value = 78;
     audio.hpf.Q.value = 0.7;
 
     audio.mudCut = ctx.createBiquadFilter();
     audio.mudCut.type = 'peaking';
-    audio.mudCut.frequency.value = 270;
-    audio.mudCut.Q.value = 1.2;
+    audio.mudCut.frequency.value = 250;
+    audio.mudCut.Q.value = 1.0;
 
     audio.warmth = ctx.createBiquadFilter();
     audio.warmth.type = 'lowshelf';
-    audio.warmth.frequency.value = 165;
+    audio.warmth.frequency.value = 155;
 
     audio.clarity = ctx.createBiquadFilter();
     audio.clarity.type = 'peaking';
-    audio.clarity.frequency.value = 3200;
-    audio.clarity.Q.value = 1.05;
+    audio.clarity.frequency.value = 3400;
+    audio.clarity.Q.value = 0.85;
 
     audio.air = ctx.createBiquadFilter();
     audio.air.type = 'highshelf';
-    audio.air.frequency.value = 9500;
+    audio.air.frequency.value = 10000;
 
-    // Dynamics Compressor (lifts quiet fingerpicking, tames loud strumming)
+    // Opto-style gentle compressor: 22ms attack keeps guitar pluck crisp, 220ms release prevents pumping
     audio.comp = ctx.createDynamicsCompressor();
-    audio.comp.knee.value = 18;
-    audio.comp.attack.value = 0.012;
-    audio.comp.release.value = 0.18;
+    audio.comp.knee.value = 22;
+    audio.comp.attack.value = 0.022;
+    audio.comp.release.value = 0.22;
 
-    // Gentle Analog Warmth Saturation
+    // Very subtle analog warmth (never distorts strumming)
     audio.sat = ctx.createWaveShaper();
-    audio.sat.curve = createSoftClipCurve(1.35);
+    audio.sat.curve = createSoftClipCurve(1.08);
     audio.sat.oversample = '2x';
 
-    // Reverb Send / Return
+    // Makeup gain BEFORE parallel reverb so boosting volume NEVER over-amplifies reverb!
+    audio.makeup = ctx.createGain();
+
+    // Clean Band-Limited Studio Reverb Send / Return
     audio.reverbSend = ctx.createGain();
     audio.reverbHPF = ctx.createBiquadFilter();
     audio.reverbHPF.type = 'highpass';
-    audio.reverbHPF.frequency.value = 240;
+    audio.reverbHPF.frequency.value = 320;
+    audio.reverbLPF = ctx.createBiquadFilter();
+    audio.reverbLPF.type = 'lowpass';
+    audio.reverbLPF.frequency.value = 4600;
     audio.convolver = ctx.createConvolver();
     audio.reverbReturn = ctx.createGain();
 
-    // Makeup + Brickwall Limiter
-    audio.makeup = ctx.createGain();
+    // Transparent Brickwall Limiter (-1.2 dBTP safety ceiling)
     audio.limiter = ctx.createDynamicsCompressor();
-    audio.limiter.threshold.value = -1.5;
-    audio.limiter.knee.value = 0;
-    audio.limiter.ratio.value = 20;
-    audio.limiter.attack.value = 0.002;
-    audio.limiter.release.value = 0.06;
+    audio.limiter.threshold.value = -1.2;
+    audio.limiter.knee.value = 3;
+    audio.limiter.ratio.value = 18;
+    audio.limiter.attack.value = 0.003;
+    audio.limiter.release.value = 0.08;
 
     audio.masterOut = ctx.createGain();
     audio.analyser = ctx.createAnalyser();
@@ -1612,16 +1649,17 @@
     audio.clarity.connect(audio.air);
     audio.air.connect(audio.comp);
     audio.comp.connect(audio.sat);
-
-    // Dry-in-wet path + Reverb parallel send
     audio.sat.connect(audio.makeup);
-    audio.sat.connect(audio.reverbSend);
-    audio.reverbSend.connect(audio.reverbHPF);
-    audio.reverbHPF.connect(audio.convolver);
-    audio.convolver.connect(audio.reverbReturn);
-    audio.reverbReturn.connect(audio.makeup);
 
+    // Direct signal + parallel studio reverb summed into limiter
     audio.makeup.connect(audio.limiter);
+    audio.makeup.connect(audio.reverbSend);
+    audio.reverbSend.connect(audio.reverbHPF);
+    audio.reverbHPF.connect(audio.reverbLPF);
+    audio.reverbLPF.connect(audio.convolver);
+    audio.convolver.connect(audio.reverbReturn);
+    audio.reverbReturn.connect(audio.limiter);
+
     audio.limiter.connect(audio.wetGain);
     audio.wetGain.connect(audio.masterOut);
 
@@ -1634,8 +1672,21 @@
     startMeterLoop();
   }
 
+  // Recreate ConvolverNode to flush any lingering reverb tail before export starts
+  function flushReverbTail() {
+    if (!audio.ctx || !audio.reverbLPF || !audio.reverbReturn) return;
+    try {
+      audio.reverbLPF.disconnect(audio.convolver);
+      audio.convolver.disconnect(audio.reverbReturn);
+    } catch {}
+    audio.convolver = audio.ctx.createConvolver();
+    audio.reverbLPF.connect(audio.convolver);
+    audio.convolver.connect(audio.reverbReturn);
+    applyReverbType(state.reverbType);
+  }
+
   function applyReverbType(type) {
-    state.reverbType = type || 'room';
+    state.reverbType = type || 'plate';
     if (!audio.ctx || !audio.convolver) return;
     if (!audio.irCache[state.reverbType]) {
       audio.irCache[state.reverbType] = buildImpulseResponse(audio.ctx, state.reverbType);
@@ -1650,15 +1701,15 @@
     const T = params.tone / 100;     // 0..1
 
     return {
-      hpfFreq: 68 + T * 36,                      // 68..104 Hz
-      mudGain: -(0.5 + T * 4.2),                 // -0.5..-4.7 dB @ 270 Hz
-      warmthGain: -0.5 + T * 3.8,                // -0.5..+3.3 dB @ 165 Hz
-      clarityGain: -0.5 + C * 5.2,               // -0.5..+4.7 dB @ 3.2 kHz
-      airGain: C * 4.2,                          // 0..+4.2 dB @ 9.5 kHz
-      compThreshold: -10 - L * 22,               // -10..-32 dB
-      compRatio: 2.0 + L * 3.6,                  // 2.0..5.6 : 1
-      makeupGain: Math.pow(10, (L * 11.5) / 20), // 0..+11.5 dB
-      reverbSend: S * 0.52                       // 0..0.52 wet send
+      hpfFreq: 65 + T * 30,                      // 65..95 Hz
+      mudGain: -(0.3 + T * 2.6),                 // -0.3..-2.9 dB @ 250 Hz (gentle de-mud)
+      warmthGain: -0.3 + T * 2.4,                // -0.3..+2.1 dB @ 155 Hz
+      clarityGain: -0.2 + C * 3.4,               // -0.2..+3.2 dB @ 3.4 kHz
+      airGain: C * 2.8,                          // 0..+2.8 dB @ 10 kHz
+      compThreshold: -12 - L * 14,               // -12..-26 dB (natural dynamic leveling)
+      compRatio: 1.6 + L * 2.2,                  // 1.6..3.8 : 1 (never squashes strumming)
+      makeupGain: Math.pow(10, (L * 6.5) / 20),  // 0..+6.5 dB (clean loudness lift)
+      reverbSend: Math.pow(S, 1.35) * 0.24       // 0..0.24 tasteful studio wet blend
     };
   }
 
@@ -2205,10 +2256,10 @@
     el.exportPctText.textContent = '0%';
     el.exportProgressBar.style.width = '0%';
 
-    // Prepare canvas preserving original aspect ratio (cap max edge at 1080px for iPhone stability)
+    // Prepare canvas preserving original aspect ratio (960px max edge keeps 30fps smooth on mobile Safari)
     const vw = el.video.videoWidth || 720;
     const vh = el.video.videoHeight || 1280;
-    const maxEdge = 1080;
+    const maxEdge = 960;
     const ratio = Math.min(1, maxEdge / Math.max(vw, vh));
     const cw = Math.max(2, Math.round((vw * ratio) / 2) * 2);
     const ch = Math.max(2, Math.round((vh * ratio) / 2) * 2);
@@ -2216,7 +2267,27 @@
     const canvas = document.createElement('canvas');
     canvas.width = cw;
     canvas.height = ch;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const startSec = state.trimStart || 0;
+    const endSec = state.trimEnd || state.duration;
+    const totalLen = Math.max(0.2, endSec - startSec);
+
+    // 1. Pause, seek to clean start frame, and flush any lingering reverb tail BEFORE recording!
+    el.video.pause();
+    flushReverbTail();
+    el.video.currentTime = startSec;
+    await new Promise(res => {
+      const onSeeked = () => { el.video.removeEventListener('seeked', onSeeked); res(); };
+      el.video.addEventListener('seeked', onSeeked);
+    });
+    // Wait one tick & paint clean first frame so 0:00 never flashes old frame or old audio tail
+    await new Promise(res => setTimeout(res, 80));
+    ctx.drawImage(el.video, 0, 0, cw, ch);
+    const initSub = getActiveSubtitle(startSec);
+    if (initSub) drawSubtitleOnCanvas(ctx, cw, ch, initSub.cue.text);
 
     const canvasStream = canvas.captureStream(30);
     const mixedStream = new MediaStream([
@@ -2229,7 +2300,7 @@
     const chunks = [];
     const recorder = new MediaRecorder(mixedStream, {
       ...(mimeType ? { mimeType } : {}),
-      videoBitsPerSecond: 6000000,
+      videoBitsPerSecond: 5000000,
       audioBitsPerSecond: 192000
     });
 
@@ -2237,24 +2308,15 @@
       if (e.data && e.data.size > 0) chunks.push(e.data);
     };
 
-    const startSec = state.trimStart || 0;
-    const endSec = state.trimEnd || state.duration;
-    const totalLen = Math.max(0.2, endSec - startSec);
-
     const finished = new Promise((resolve) => {
       recorder.onstop = () => resolve();
     });
 
-    // Seek to start and wait
-    el.video.pause();
-    el.video.currentTime = startSec;
-    await new Promise(res => {
-      const onSeeked = () => { el.video.removeEventListener('seeked', onSeeked); res(); };
-      el.video.addEventListener('seeked', onSeeked);
-    });
-
     let rafId = null;
-    const drawFrame = () => {
+    let vfcId = null;
+    const useVfc = typeof el.video.requestVideoFrameCallback === 'function';
+
+    const renderStep = () => {
       const t = el.video.currentTime;
       ctx.drawImage(el.video, 0, 0, cw, ch);
       const found = getActiveSubtitle(t);
@@ -2269,15 +2331,26 @@
         if (recorder.state === 'recording') recorder.stop();
         return;
       }
-      rafId = requestAnimationFrame(drawFrame);
+      if (useVfc) {
+        vfcId = el.video.requestVideoFrameCallback(renderStep);
+      } else {
+        rafId = requestAnimationFrame(renderStep);
+      }
     };
 
     try {
       recorder.start(250);
       await el.video.play();
-      rafId = requestAnimationFrame(drawFrame);
+      if (useVfc) {
+        vfcId = el.video.requestVideoFrameCallback(renderStep);
+      } else {
+        rafId = requestAnimationFrame(renderStep);
+      }
       await finished;
       if (rafId) cancelAnimationFrame(rafId);
+      if (vfcId && typeof el.video.cancelVideoFrameCallback === 'function') {
+        el.video.cancelVideoFrameCallback(vfcId);
+      }
 
       const ext = isMp4 ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: mimeType || (isMp4 ? 'video/mp4' : 'video/webm') });
@@ -2324,20 +2397,20 @@
       const hpf = offline.createBiquadFilter();
       hpf.type = 'highpass'; hpf.frequency.value = v.hpfFreq;
       const mud = offline.createBiquadFilter();
-      mud.type = 'peaking'; mud.frequency.value = 270; mud.Q.value = 1.2; mud.gain.value = v.mudGain;
+      mud.type = 'peaking'; mud.frequency.value = 250; mud.Q.value = 1.0; mud.gain.value = v.mudGain;
       const warmth = offline.createBiquadFilter();
-      warmth.type = 'lowshelf'; warmth.frequency.value = 165; warmth.gain.value = v.warmthGain;
+      warmth.type = 'lowshelf'; warmth.frequency.value = 155; warmth.gain.value = v.warmthGain;
       const clarity = offline.createBiquadFilter();
-      clarity.type = 'peaking'; clarity.frequency.value = 3200; clarity.Q.value = 1.05; clarity.gain.value = v.clarityGain;
+      clarity.type = 'peaking'; clarity.frequency.value = 3400; clarity.Q.value = 0.85; clarity.gain.value = v.clarityGain;
       const air = offline.createBiquadFilter();
-      air.type = 'highshelf'; air.frequency.value = 9500; air.gain.value = v.airGain;
+      air.type = 'highshelf'; air.frequency.value = 10000; air.gain.value = v.airGain;
 
       const comp = offline.createDynamicsCompressor();
-      comp.threshold.value = v.compThreshold; comp.knee.value = 18;
-      comp.ratio.value = v.compRatio; comp.attack.value = 0.012; comp.release.value = 0.18;
+      comp.threshold.value = v.compThreshold; comp.knee.value = 22;
+      comp.ratio.value = v.compRatio; comp.attack.value = 0.022; comp.release.value = 0.22;
 
       const sat = offline.createWaveShaper();
-      sat.curve = createSoftClipCurve(1.35);
+      sat.curve = createSoftClipCurve(1.08);
       sat.oversample = '2x';
 
       const makeup = offline.createGain();
@@ -2346,19 +2419,22 @@
       const revSend = offline.createGain();
       revSend.gain.value = v.reverbSend;
       const revHPF = offline.createBiquadFilter();
-      revHPF.type = 'highpass'; revHPF.frequency.value = 240;
+      revHPF.type = 'highpass'; revHPF.frequency.value = 320;
+      const revLPF = offline.createBiquadFilter();
+      revLPF.type = 'lowpass'; revLPF.frequency.value = 4600;
       const conv = offline.createConvolver();
       conv.buffer = buildImpulseResponse(offline, state.reverbType);
 
       const limiter = offline.createDynamicsCompressor();
-      limiter.threshold.value = -1.5; limiter.knee.value = 0;
-      limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.06;
+      limiter.threshold.value = -1.2; limiter.knee.value = 3;
+      limiter.ratio.value = 18; limiter.attack.value = 0.003; limiter.release.value = 0.08;
 
       src.connect(hpf); hpf.connect(mud); mud.connect(warmth);
       warmth.connect(clarity); clarity.connect(air); air.connect(comp); comp.connect(sat);
       sat.connect(makeup);
-      sat.connect(revSend); revSend.connect(revHPF); revHPF.connect(conv); conv.connect(makeup);
-      makeup.connect(limiter); limiter.connect(offline.destination);
+      makeup.connect(limiter);
+      makeup.connect(revSend); revSend.connect(revHPF); revHPF.connect(revLPF); revLPF.connect(conv); conv.connect(limiter);
+      limiter.connect(offline.destination);
     }
 
     src.start(0, startSec, dur);
