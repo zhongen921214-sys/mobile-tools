@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ZN STUDIO v3｜北歐聖誕四格拍貼機</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23173228'/><circle cx='50' cy='50' r='30' fill='%23D6B272'/><circle cx='50' cy='50' r='20' fill='%23F6F1E7'/><circle cx='50' cy='50' r='10' fill='%236B1F27'/></svg>">
 <style>
@@ -1031,6 +1031,36 @@ button[data-nav].active #navCountBadge {
   box-shadow: var(--shadow-print);
   touch-action: none;
   user-select: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.preview-zoom-reset-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(23, 50, 40, 0.88);
+  border: 1px solid rgba(214, 178, 114, 0.65);
+  color: var(--noel-gold-lt);
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+#studioPreviewPane {
+  touch-action: none;
+}
+
+#topNav,
+#resultDock,
+#studioEditorPane {
+  touch-action: pan-y;
 }
 
 #doodleHint {
@@ -1344,8 +1374,18 @@ button[data-nav].active #navCountBadge {
   opacity: 0.35;
   pointer-events: none;
 }
+@keyframes saveBtnBorderGlow {
+  0%, 100% {
+    border-color: rgba(214, 178, 114, 0.62);
+    box-shadow: 0 4px 12px rgba(23, 50, 40, 0.24), 0 0 0 1px rgba(214, 178, 114, 0.25), 0 0 10px rgba(214, 178, 114, 0.34);
+  }
+  50% {
+    border-color: rgba(242, 214, 152, 0.96);
+    box-shadow: 0 4px 14px rgba(23, 50, 40, 0.28), 0 0 0 2px rgba(242, 214, 152, 0.42), 0 0 16px rgba(214, 178, 114, 0.58);
+  }
+}
 .result-dock .btn-save-main {
-  border: none;
+  border: 1.5px solid rgba(214, 178, 114, 0.72);
   background: var(--noel-pine);
   color: var(--noel-cream);
   border-radius: 10px;
@@ -1357,8 +1397,9 @@ button[data-nav].active #navCountBadge {
   cursor: pointer;
   letter-spacing: 0.4px;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(23, 50, 40, 0.22);
-  transition: transform 0.14s, background 0.14s;
+  box-shadow: 0 4px 12px rgba(23, 50, 40, 0.24), 0 0 10px rgba(214, 178, 114, 0.36);
+  animation: saveBtnBorderGlow 2.8s ease-in-out infinite;
+  transition: transform 0.14s, background 0.14s, box-shadow 0.2s, border-color 0.2s;
 }
 .result-dock .btn-save-main:hover {
   background: var(--noel-pine-deep);
@@ -1369,6 +1410,9 @@ button[data-nav].active #navCountBadge {
 .result-dock .btn-save-main:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  animation: none;
+  border-color: rgba(214, 178, 114, 0.28);
+  box-shadow: none;
 }
 .result-dock .btn-dock-sec {
   border: 1px solid var(--noel-line);
@@ -2097,51 +2141,11 @@ button[data-nav].active #navCountBadge {
     height: 24px;
   }
 
-  /* 當切換為 2x2 寬版四格時，自動切回「上圖＋中工具區＋底匯出列」 */
-  #stageStudio[data-layout="2x2"].active {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 44%) minmax(0, 1fr) auto;
-  }
-
-  #stageStudio[data-layout="2x2"] #studioPreviewPane {
-    grid-area: 1 / 1 / 2 / 2;
-    width: 100%;
-    height: 100%;
-    padding: 6px 10px;
-  }
-
-  #stageStudio[data-layout="2x2"] .printer-slot-bar {
-    max-width: 260px;
-  }
-
-  #stageStudio[data-layout="2x2"] #studioEditorPane {
-    grid-area: 2 / 1 / 3 / 2;
-    width: 100%;
-    height: 100%;
-    border-left: none;
-    border-top: 1px solid var(--noel-line);
-  }
-
-  #stageStudio[data-layout="2x2"] #resultDock {
-    grid-area: 3 / 1 / 4 / 2;
-  }
-
-  #stageStudio[data-layout="2x2"] #studioTabs {
-    display: flex;
-    padding: 5px 8px;
-  }
-
-  #stageStudio[data-layout="2x2"] .frame-picker-grid,
-  #stageStudio[data-layout="2x2"] .studio-recipe-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  #stageStudio[data-layout="2x2"] #stickerGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  #stageStudio[data-layout="2x2"] #contactSheetRow {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* 2x2 寬版四格維持與 1x4 相同的「左拍貼預覽＋右工具列＋底匯出列」排版 */
+  #stageStudio[data-layout="2x2"] #previewStage,
+  #stageStudio[data-layout="2x2"] .paper-chute {
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -2183,18 +2187,17 @@ button[data-nav].active #navCountBadge {
 }
 
 #vaultGrid {
-  display: block;
-  column-count: 4;
-  column-gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
 }
 
 .vault-empty {
-  column-span: all;
+  grid-column: 1 / -1;
 }
 
 .vault-card {
-  break-inside: avoid;
-  margin-bottom: 14px;
   background: var(--noel-surface);
   border: 1px solid var(--noel-line);
   border-radius: var(--radius-md);
@@ -2202,7 +2205,7 @@ button[data-nav].active #navCountBadge {
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
   transition: transform 0.14s var(--ease-atelier), border-color 0.18s;
 }
@@ -2217,11 +2220,11 @@ button[data-nav].active #navCountBadge {
 .vault-card-img {
   width: 100%;
   height: auto;
-  aspect-ratio: auto;
+  max-height: 240px;
   object-fit: contain;
-  background: transparent;
+  background: rgba(23, 50, 40, 0.04);
   border-radius: 7px;
-  padding: 0;
+  padding: 2px;
 }
 
 .v3-modal {
@@ -2311,52 +2314,53 @@ button[data-nav].active #navCountBadge {
   }
 
   #stageVault #vaultGrid {
-    display: block;
-    column-count: 2;
-    column-gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    align-items: start;
   }
 
   #stageVault .vault-card {
-    break-inside: avoid;
-    margin-bottom: 10px;
-    padding: 4px;
-    gap: 4px;
-    border-radius: 10px;
+    margin-bottom: 0;
+    padding: 3px;
+    gap: 3px;
+    border-radius: 9px;
   }
 
   #stageVault .vault-card-img {
     width: 100%;
     height: auto;
-    aspect-ratio: auto;
-    padding: 0;
-    background: transparent;
-    border-radius: 7px;
+    max-height: 168px;
+    padding: 2px;
+    background: rgba(23, 50, 40, 0.04);
+    border-radius: 6px;
   }
 
   #stageVault .vault-ver-badge {
-    top: 4px;
-    left: 4px;
-    padding: 1px 5px;
-    font-size: 9px;
+    top: 3px;
+    left: 3px;
+    padding: 1px 4px;
+    font-size: 8.5px;
   }
 
   #stageVault .vault-star-btn {
-    top: 4px;
-    right: 4px;
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
+    top: 3px;
+    right: 3px;
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
   }
 
   #stageVault .vault-card h4 {
-    font-size: 11px;
+    font-size: 10.5px;
+    line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   #stageVault .vault-meta {
-    font-size: 9.5px;
+    font-size: 9px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2930,6 +2934,123 @@ button[data-nav].active #navCountBadge {
 .vault-detail-meta { display: flex; flex-direction: column; gap: 10px; }
 .vault-detail-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .field-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--noel-muted); }
+
+/* 開啟畫面新手引導按鈕（? icon）與導覽彈窗 */
+.guide-help-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(214, 178, 114, 0.78);
+  background: var(--noel-surface);
+  color: var(--noel-pine);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(23, 50, 40, 0.14);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s, background 0.16s, color 0.16s;
+}
+.guide-help-btn:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  .guide-help-btn:hover {
+    background: var(--noel-pine);
+    color: var(--noel-gold-lt);
+  }
+}
+
+.guide-modal-dialog {
+  width: min(440px, 100%);
+  gap: 14px;
+}
+.guide-step-card {
+  background: var(--noel-surface);
+  border: 1px solid var(--noel-line);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.guide-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(23, 50, 40, 0.08);
+  color: var(--noel-pine);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.guide-step-icon {
+  font-size: 36px;
+  line-height: 1;
+}
+.guide-step-title {
+  margin: 0;
+  font-family: var(--font-ming);
+  font-size: 18px;
+  color: var(--noel-pine);
+}
+.guide-step-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--noel-ink);
+  line-height: 1.65;
+}
+.guide-step-tip {
+  margin: 0;
+  padding: 8px 10px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: rgba(214, 178, 114, 0.14);
+  border: 1px solid rgba(214, 178, 114, 0.35);
+  font-size: 12px;
+  color: var(--noel-pine-deep);
+  line-height: 1.5;
+}
+.guide-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+.guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(23, 50, 40, 0.22);
+  cursor: pointer;
+  transition: width 0.18s, background 0.18s;
+}
+.guide-dot.active {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--noel-pine);
+}
+.guide-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.guide-nav-row .v3-btn {
+  flex: 1 1 0;
+}
 </style>
 </head>
 <body>
@@ -2967,6 +3088,7 @@ button[data-nav].active #navCountBadge {
                 <div id="camPickerMenu" class="cam-picker-menu" hidden></div>
               </div>
               <button type="button" id="btnMirror" class="v3-pill active" aria-pressed="true">🪞 鏡像</button>
+              <button type="button" id="btnOnboardingGuide" class="guide-help-btn" title="新手使用引導" aria-label="新手使用引導">?</button>
             </div>
           </div>
 
@@ -3043,7 +3165,7 @@ button[data-nav].active #navCountBadge {
         <div class="inspiration-head">
           <div>
             <h2>✨ 冬日／節慶靈感風格預覽</h2>
-            <p>完成四連拍後，即可在編輯頁套用以下風格濾鏡、12 款隨機聖誕相框與自訂底色</p>
+            <p>完成四連拍後，即可在編輯頁套用以下風格濾鏡、14 款隨機聖誕相框與自訂底色</p>
           </div>
           <div class="inspiration-head-right">
             <span class="inspiration-hint-badge">拍完 4 張自動解鎖編輯</span>
@@ -3076,6 +3198,7 @@ button[data-nav].active #navCountBadge {
         <div class="paper-sheet" id="paperSheet">
           <canvas id="previewCanvas"></canvas>
         </div>
+        <button type="button" id="btnResetPreviewZoom" class="preview-zoom-reset-btn" hidden>🔍 1.0x · 還原</button>
         <div id="doodleHint" hidden>
           <span>✏️ 手繪筆刷開啟中</span>
           <button type="button" id="btnExitDoodleQuick">完成</button>
@@ -3096,15 +3219,15 @@ button[data-nav].active #navCountBadge {
           <!-- 12 款聖誕相框（可直接選＋隨機＋前景穿插雪花開關） -->
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>🎄 聖誕相框（12 款）</span>
-              <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/12</span>
+              <span>🎄 聖誕相框（14 款）</span>
+              <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/14</span>
             </div>
             <div class="random-frame-bar">
               <button type="button" id="btnRandomFrame" class="v3-btn v3-btn-gold random-frame-btn">
                 🎲 隨機相框
               </button>
-              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="讓雪花與松枝穿插在照片邊角之上">
-                ❄️ 雪花穿插
+              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關橫跨照片邊角的聖誕燈條、松針吊飾與雪花">
+                🎄 燈飾雪花
               </button>
               <button type="button" id="btnPlainPaper" class="v3-pill" title="切換為無聖誕裝飾的純色相紙">
                 純色
@@ -3331,6 +3454,28 @@ button[data-nav].active #navCountBadge {
   </div>
 </div>
 
+<!-- 新手操作引導彈窗 -->
+<div id="onboardingModal" class="v3-modal">
+  <div class="v3-modal-dialog guide-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle">
+    <div class="modal-head">
+      <h3 id="onboardingModalTitle">🎄 新手快速上手指南</h3>
+      <button type="button" class="modal-close" id="btnCloseOnboarding" aria-label="關閉">×</button>
+    </div>
+    <div class="guide-step-card">
+      <span id="guideStepBadge" class="guide-step-badge">STEP 1 / 4</span>
+      <div id="guideStepIcon" class="guide-step-icon">📸</div>
+      <h4 id="guideStepTitle" class="guide-step-title">四連拍或從相簿挑 4 張</h4>
+      <p id="guideStepDesc" class="guide-step-desc">按下畫面下方的圓形快門就會自動倒數連拍 4 張；也可以先調整倒數秒數與補光，或點「🖼️ 相簿」直接選 4 張照片開始編輯。</p>
+      <p id="guideStepTip" class="guide-step-tip">💡 拍完任一格覺得不滿意，進編輯室還能單獨補拍或調整順序喔！</p>
+    </div>
+    <div id="guideDots" class="guide-dots" role="tablist" aria-label="引導步驟"></div>
+    <div class="guide-nav-row">
+      <button type="button" id="btnGuidePrev" class="v3-btn v3-btn-ghost">← 上一步</button>
+      <button type="button" id="btnGuideNext" class="v3-btn v3-btn-primary">下一步 →</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ==========================================================================
    ZN STUDIO v3｜聖誕生活版 — art-frames.js (window.V3Frames)
@@ -3357,7 +3502,9 @@ button[data-nav].active #navCountBadge {
     { id: 'eve-lights',       name: '平安夜燈',   code: 'SILENT NIGHT',  bg: '#13241D', ink: '#FAF0DA', sub: '#D6B272', accent: '#F7C972', chip: '#D6B272', dark: true,  isTheme: true },
     { id: 'winter-edition',   name: '日雜特刊',   code: 'WINTER ISSUE',  bg: '#F8F6F1', ink: '#1D1B18', sub: '#787168', accent: '#173228', chip: '#ECE7DC', dark: false, isTheme: true },
     { id: 'frost-ribbon',     name: '冬霜緞帶',   code: 'FROST SILK',    bg: '#DCE4EC', ink: '#222D3A', sub: '#647589', accent: '#7D93AC', chip: '#A8B9CC', dark: false, isTheme: true },
-    { id: 'gold-darkroom',    name: '金箔暗房',   code: 'GOLD ARCHIVE',  bg: '#161514', ink: '#EFE5D2', sub: '#A39276', accent: '#D6B272', chip: '#2B2620', dark: true,  isTheme: true }
+    { id: 'gold-darkroom',    name: '金箔暗房',   code: 'GOLD ARCHIVE',  bg: '#161514', ink: '#EFE5D2', sub: '#A39276', accent: '#D6B272', chip: '#2B2620', dark: true,  isTheme: true },
+    { id: 'fairy-garland',    name: '星夜燈海',   code: 'FAIRY LIGHTS',  bg: '#111926', ink: '#FFF5DF', sub: '#F3C876', accent: '#FFE08A', chip: '#F5C45E', dark: true,  isTheme: true },
+    { id: 'tree-ornament',    name: '聖誕松環',   code: 'NOËL GARLAND',  bg: '#142A20', ink: '#FAF2E4', sub: '#E5BC74', accent: '#D93B3B', chip: '#1F5B3D', dark: true,  isTheme: true }
   ];
 
   const PAPERS = [
@@ -3569,9 +3716,10 @@ button[data-nav].active #navCountBadge {
     ctx.restore();
   }
 
-  function drawSnowflakeVector(ctx, x, y, radius, color, lineWidth, alpha) {
+  function drawSnowflakeVector(ctx, x, y, radius, color, lineWidth, alpha, rotation) {
     ctx.save();
     ctx.translate(x, y);
+    if (rotation) ctx.rotate(rotation);
     ctx.strokeStyle = color;
     ctx.lineWidth = lineWidth || 1.6;
     ctx.lineCap = 'round';
@@ -3935,6 +4083,35 @@ button[data-nav].active #navCountBadge {
           drawTopHeaderText(ctx, 'ATELIER ARCHIVE  ·  GOLD LEAF', w, lay.padTop, '#EBD2A0');
           break;
         }
+        case 'fairy-garland': {
+          // 柔和夜空微漸層與散景光斑
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, 'rgba(34, 54, 88, 0.35)');
+          grad.addColorStop(0.5, 'rgba(17, 25, 38, 0)');
+          grad.addColorStop(1, 'rgba(62, 42, 22, 0.25)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(255, 224, 138, 0.42)';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(24, 24, w - 48, h - 48);
+          drawTopHeaderText(ctx, 'FAIRY LIGHTS  ·  WINTER NIGHT', w, lay.padTop, '#FFE4A3');
+          break;
+        }
+        case 'tree-ornament': {
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.25, 40, w * 0.5, h * 0.5, h * 0.72);
+          grad.addColorStop(0, 'rgba(42, 96, 66, 0.28)');
+          grad.addColorStop(1, 'rgba(12, 26, 20, 0.32)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(214, 178, 114, 0.58)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(22, 22, w - 44, h - 44);
+          ctx.strokeStyle = 'rgba(217, 59, 59, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(30, 30, w - 60, h - 60);
+          drawTopHeaderText(ctx, 'MERRY NOËL  ·  FESTIVE GARLAND', w, lay.padTop, '#F2D28E');
+          break;
+        }
       }
     } else {
       // 8 款純色質感相紙：微內框線與極簡暗房印記
@@ -4175,20 +4352,225 @@ button[data-nav].active #navCountBadge {
         drawFourPointStar(ctx, w - 78, h - 72, 9, gold, 0.85);
         break;
       }
+      case 'fairy-garland': {
+        drawFourPointStar(ctx, 64, 54, 11, '#FFE08A', 0.9);
+        drawFourPointStar(ctx, w - 64, 54, 11, '#FFE08A', 0.9);
+        drawFourPointStar(ctx, 70, h - 72, 10, '#FF9E7D', 0.82);
+        drawFourPointStar(ctx, w - 70, h - 72, 10, '#8AD8FF', 0.82);
+        break;
+      }
+      case 'tree-ornament': {
+        drawFourPointStar(ctx, 62, 54, 10, '#F5D284', 0.9);
+        drawFourPointStar(ctx, w - 62, 54, 10, '#F5D284', 0.9);
+        break;
+      }
     }
     ctx.restore();
 
-    // ---------- 穿插照片前景層（圖層在照片之上，優雅點綴邊角與接縫，絕不遮擋人臉中央） ----------
+    // ---------- 穿插照片前景層（圖層在照片之上：橫跨右上/左下與邊角的聖誕燈條、松針吊飾與隨機雪花，絕不遮擋人臉中央） ----------
     if (!opts || opts.foregroundDecor !== false) {
-      drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects);
+      drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects, opts);
     }
   }
 
-  function drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects) {
+  // 立體聖誕球吊飾（帶金屬扣與高光反射）
+  function drawChristmasBauble(ctx, x, y, r, baseColor, highlightColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    // 金屬吊環與頂扣
+    ctx.strokeStyle = '#EBD094';
+    ctx.lineWidth = Math.max(1.4, r * 0.14);
+    ctx.beginPath();
+    ctx.arc(0, -r * 1.12, r * 0.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#D6B272';
+    ctx.fillRect(-r * 0.26, -r * 1.02, r * 0.52, r * 0.28);
+
+    // 立體球體漸層
+    const g = ctx.createRadialGradient(-r * 0.34, -r * 0.34, r * 0.08, 0, 0, r * 1.05);
+    g.addColorStop(0, highlightColor || '#FFF2D6');
+    g.addColorStop(0.28, baseColor);
+    g.addColorStop(1, 'rgba(18, 12, 12, 0.82)');
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    ctx.shadowBlur = Math.max(4, r * 0.45);
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 鏡面高光點
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 垂墜仙女燈條（二次貝茲曲線 + 發光彩燈與柔和散景光暈）
+  function drawFairyLightString(ctx, x0, y0, cx, cy, x1, y1, bulbCount, palette, rng, opts) {
+    const wireColor = (opts && opts.wireColor) || 'rgba(42, 34, 28, 0.72)';
+    const bulbScale = (opts && opts.bulbScale) || 1;
+    ctx.save();
+    // 燈線本體
+    ctx.strokeStyle = wireColor;
+    ctx.lineWidth = Math.max(1.8, 2.2 * bulbScale);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cx, cy, x1, y1);
+    ctx.stroke();
+
+    // 沿曲線擺放發光小燈泡
+    for (let i = 1; i <= bulbCount; i++) {
+      const t = i / (bulbCount + 1);
+      const mt = 1 - t;
+      const bx = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+      const by = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
+      // 曲線切線垂直方向微垂墜
+      const tx = 2 * mt * (cx - x0) + 2 * t * (x1 - cx);
+      const ty = 2 * mt * (cy - y0) + 2 * t * (y1 - cy);
+      const tLen = Math.hypot(tx, ty) || 1;
+      const nx = -ty / tLen;
+      const ny = tx / tLen;
+      const drop = (4 + rng() * 3.5) * bulbScale;
+      const px = bx + nx * (ny >= 0 ? drop : -drop) * 0.35;
+      const py = by + Math.abs(drop);
+
+      const c = palette[(i + Math.floor(rng() * palette.length)) % palette.length];
+      const glowR = (15 + rng() * 11) * bulbScale;
+      const bulbR = (4.2 + rng() * 2.2) * bulbScale;
+
+      // 燈泡柔和光暈
+      const halo = ctx.createRadialGradient(px, py, 0, px, py, glowR);
+      halo.addColorStop(0, c.glow);
+      halo.addColorStop(0.42, c.mid);
+      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(px, py, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 小燈座
+      ctx.fillStyle = '#38302A';
+      ctx.fillRect(px - 1.8 * bulbScale, by - 1.2 * bulbScale, 3.6 * bulbScale, 3.6 * bulbScale);
+
+      // 亮色燈泡本體
+      ctx.fillStyle = c.core;
+      ctx.beginPath();
+      ctx.arc(px, py, bulbR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 中心純白高光
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(px - bulbR * 0.22, py - bulbR * 0.22, bulbR * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 立體聖誕樹松針花環（松針叢 + 紅金彩球 + 纏繞小燈珠）
+  function drawFestiveGarlandArc(ctx, x0, y0, cx, cy, x1, y1, rng, opts) {
+    const scale = (opts && opts.scale) || 1;
+    const steps = (opts && opts.steps) || 26;
+    const baubleColors = [
+      { base: '#D9343C', hi: '#FFB6B8' },
+      { base: '#E5B454', hi: '#FFF5D2' },
+      { base: '#C8222E', hi: '#FF9EA4' },
+      { base: '#3A946A', hi: '#B8F2D6' },
+      { base: '#5FA8D3', hi: '#DCF4FF' }
+    ];
+    const needleTones = ['#143527', '#1D4D36', '#2A6B4A', '#3B845B'];
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(8, 18, 14, 0.32)';
+    ctx.shadowBlur = 8 * scale;
+    ctx.shadowOffsetY = 3 * scale;
+
+    // 1. 主藤蔓骨架
+    ctx.strokeStyle = '#183829';
+    ctx.lineWidth = 10 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cx, cy, x1, y1);
+    ctx.stroke();
+
+    // 2. 毛絨立體松針層（兩側密佈放射狀松針）
+    ctx.shadowBlur = 0;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const mt = 1 - t;
+      const px = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+      const py = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
+      const tx = 2 * mt * (cx - x0) + 2 * t * (x1 - cx);
+      const ty = 2 * mt * (cy - y0) + 2 * t * (y1 - cy);
+      const baseAngle = Math.atan2(ty, tx);
+
+      for (let n = 0; n < 7; n++) {
+        const side = n % 2 === 0 ? 1 : -1;
+        const spread = baseAngle + side * (0.45 + rng() * 1.15);
+        const len = (14 + rng() * 14) * scale;
+        ctx.strokeStyle = needleTones[Math.floor(rng() * needleTones.length)];
+        ctx.lineWidth = (2.1 + rng() * 1.4) * scale;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(spread) * len, py + Math.sin(spread) * len);
+        ctx.stroke();
+      }
+    }
+
+    // 3. 纏繞在松針上的暖紅與暖金迷你發光燈珠
+    const miniLights = [
+      { core: '#FFF3C4', mid: 'rgba(255, 224, 128, 0.45)', glow: 'rgba(255, 232, 150, 0.92)' },
+      { core: '#FF7078', mid: 'rgba(255, 72, 84, 0.42)',   glow: 'rgba(255, 92, 102, 0.88)' },
+      { core: '#FFE285', mid: 'rgba(255, 206, 92, 0.42)',  glow: 'rgba(255, 218, 118, 0.9)' }
+    ];
+    const lightCount = Math.max(6, Math.round(steps * 0.45));
+    for (let l = 1; l <= lightCount; l++) {
+      const t = l / (lightCount + 1);
+      const mt = 1 - t;
+      const lx = mt * mt * x0 + 2 * mt * t * cx + t * t * x1 + (rng() - 0.5) * 14 * scale;
+      const ly = mt * mt * y0 + 2 * mt * t * cy + t * t * y1 + (rng() - 0.5) * 14 * scale;
+      const mc = miniLights[l % miniLights.length];
+      const haloR = (13 + rng() * 8) * scale;
+      const halo = ctx.createRadialGradient(lx, ly, 0, lx, ly, haloR);
+      halo.addColorStop(0, mc.glow);
+      halo.addColorStop(0.45, mc.mid);
+      halo.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(lx, ly, haloR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mc.core;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 3.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. 掛在松針花環上的繽紛立體聖誕圓球吊飾
+    const baubleCount = (opts && opts.baubleCount) || 5;
+    for (let b = 1; b <= baubleCount; b++) {
+      const t = b / (baubleCount + 1);
+      const mt = 1 - t;
+      const bx = mt * mt * x0 + 2 * mt * t * cx + t * t * x1 + (rng() - 0.5) * 10 * scale;
+      const by = mt * mt * y0 + 2 * mt * t * cy + t * t * y1 + (6 + rng() * 9) * scale;
+      const col = baubleColors[(b + Math.floor(rng() * 2)) % baubleColors.length];
+      const br = (9.5 + rng() * 4.5) * scale;
+      drawChristmasBauble(ctx, bx, by, br, col.base, col.hi);
+    }
+    ctx.restore();
+  }
+
+  function drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects, opts) {
     const w = lay.totalW;
     const h = lay.totalH;
-    // 以相框 id 產生穩定但不呆板的隨機種子，讓每款相框各有獨特清新的前景層次
-    let seed = 20261225;
+    // 結合每張作品獨立的 snowSeed 與相框 id，讓每張照片的雪花大小、數量與位置都自然隨機不重複
+    let seed = (opts && typeof opts.snowSeed === 'number' && opts.snowSeed > 0)
+      ? (opts.snowSeed >>> 0)
+      : 20261225;
     for (let i = 0; i < st.id.length; i++) {
       seed = (seed * 31 + st.id.charCodeAt(i)) >>> 0;
     }
@@ -4207,78 +4589,228 @@ button[data-nav].active #navCountBadge {
 
     ctx.save();
 
-    // 1. 優雅細緻的北歐松針細枝從相框邊緣「輕輕探入」照片邊角（圖層在照片上方，避開人像中央）
-    const sprigAnchors = [];
+    // 1. 橫跨照片右上、左下與格間邊角的聖誕燈條與松針花環吊飾（避開人臉中央，讓畫面更繽紛有聖誕樹氛圍）
+    const warmGoldPalette = [
+      { core: '#FFF7D6', mid: 'rgba(255, 224, 130, 0.45)', glow: 'rgba(255, 232, 160, 0.92)' },
+      { core: '#FFE18C', mid: 'rgba(255, 198, 86, 0.42)',  glow: 'rgba(255, 212, 112, 0.88)' },
+      { core: '#FFFFFF', mid: 'rgba(255, 244, 214, 0.40)', glow: 'rgba(255, 248, 225, 0.86)' }
+    ];
+    const festiveColorPalette = [
+      { core: '#FFE694', mid: 'rgba(255, 214, 102, 0.44)', glow: 'rgba(255, 226, 134, 0.92)' },
+      { core: '#FF6B74', mid: 'rgba(255, 76, 88, 0.42)',   glow: 'rgba(255, 102, 112, 0.88)' },
+      { core: '#68E6A4', mid: 'rgba(72, 214, 138, 0.40)',  glow: 'rgba(104, 230, 164, 0.85)' },
+      { core: '#8ED8FF', mid: 'rgba(108, 200, 255, 0.40)', glow: 'rgba(142, 216, 255, 0.85)' },
+      { core: '#FFF6DC', mid: 'rgba(255, 240, 200, 0.42)', glow: 'rgba(255, 246, 220, 0.9)' }
+    ];
+
     if (rects.length > 0) {
+      const topRightRect = lay.cols > 1 ? rects[1] : rects[0];
+      const bottomLeftRect = lay.cols > 1 ? rects[rects.length - 2] : rects[rects.length - 1];
       const first = rects[0];
       const last = rects[rects.length - 1];
-      // 第一張左上與右上角微探入
-      sprigAnchors.push({ x: first.x - 10, y: first.y + 10, angle: 0.56, scale: 0.86 });
-      sprigAnchors.push({ x: first.x + first.w + 10, y: first.y + first.h * 0.24, angle: Math.PI - 0.35, scale: 0.72 });
-      // 中間照片接縫兩側交替輕探入
-      for (let i = 1; i < rects.length; i++) {
-        const r = rects[i];
-        const onRight = i % 2 === 1;
-        sprigAnchors.push({
-          x: onRight ? r.x + r.w + 10 : r.x - 10,
-          y: r.y - 4,
-          angle: onRight ? Math.PI - 0.52 : 0.48,
-          scale: 0.74
+
+      if (st.id === 'fairy-garland') {
+        // 星夜燈海專屬：多條交錯垂墜仙女燈串橫跨右上、格間與左下照片邊角
+        drawFairyLightString(
+          ctx,
+          topRightRect.x + topRightRect.w * 0.46, Math.max(12, topRightRect.y - 26),
+          topRightRect.x + topRightRect.w * 0.78, topRightRect.y + topRightRect.h * 0.16,
+          w - 10, topRightRect.y + topRightRect.h * 0.30,
+          12, warmGoldPalette, rng, { bulbScale: 1.08, wireColor: 'rgba(220, 198, 152, 0.55)' }
+        );
+        drawFairyLightString(
+          ctx,
+          topRightRect.x + topRightRect.w * 0.62, Math.max(8, topRightRect.y - 34),
+          topRightRect.x + topRightRect.w * 0.86, topRightRect.y + topRightRect.h * 0.09,
+          w - 6, topRightRect.y + topRightRect.h * 0.19,
+          9, festiveColorPalette, rng, { bulbScale: 0.96, wireColor: 'rgba(200, 180, 140, 0.48)' }
+        );
+        // 中段格間斜跨一條暖金燈串
+        if (rects.length >= 2) {
+          const midR = rects[Math.min(1, rects.length - 1)];
+          const seamY = lay.cols > 1 ? (rects[0].y + rects[0].h + lay.gap * 0.5) : (midR.y - lay.gap * 0.4);
+          drawFairyLightString(
+            ctx,
+            10, seamY - 14,
+            w * 0.52, seamY + 26,
+            w - 10, seamY - 8,
+            16, warmGoldPalette, rng, { bulbScale: 0.92, wireColor: 'rgba(214, 188, 138, 0.46)' }
+          );
+        }
+        // 左下角交錯垂墜繽紛彩燈
+        drawFairyLightString(
+          ctx,
+          8, bottomLeftRect.y + bottomLeftRect.h * 0.68,
+          bottomLeftRect.x + bottomLeftRect.w * 0.24, bottomLeftRect.y + bottomLeftRect.h * 0.90,
+          bottomLeftRect.x + bottomLeftRect.w * 0.56, bottomLeftRect.y + bottomLeftRect.h + 24,
+          12, festiveColorPalette, rng, { bulbScale: 1.06, wireColor: 'rgba(220, 198, 152, 0.52)' }
+        );
+        drawFairyLightString(
+          ctx,
+          12, bottomLeftRect.y + bottomLeftRect.h * 0.80,
+          bottomLeftRect.x + bottomLeftRect.w * 0.18, bottomLeftRect.y + bottomLeftRect.h * 0.96,
+          bottomLeftRect.x + bottomLeftRect.w * 0.42, bottomLeftRect.y + bottomLeftRect.h + 30,
+          8, warmGoldPalette, rng, { bulbScale: 0.94, wireColor: 'rgba(210, 188, 142, 0.45)' }
+        );
+      } else if (st.id === 'tree-ornament') {
+        // 聖誕松環專屬：豐厚立體松針花環＋紅金彩球＋纏繞紅金燈串，橫跨右上與左下照片邊角
+        drawFestiveGarlandArc(
+          ctx,
+          topRightRect.x + topRightRect.w * 0.48, Math.max(12, topRightRect.y - 24),
+          topRightRect.x + topRightRect.w * 0.84, topRightRect.y + topRightRect.h * 0.11,
+          w - 8, topRightRect.y + topRightRect.h * 0.34,
+          rng, { scale: 1.05, steps: 26, baubleCount: 6 }
+        );
+        drawFestiveGarlandArc(
+          ctx,
+          8, bottomLeftRect.y + bottomLeftRect.h * 0.66,
+          bottomLeftRect.x + bottomLeftRect.w * 0.18, bottomLeftRect.y + bottomLeftRect.h * 0.92,
+          bottomLeftRect.x + bottomLeftRect.w * 0.54, bottomLeftRect.y + bottomLeftRect.h + 24,
+          rng, { scale: 1.02, steps: 26, baubleCount: 6 }
+        );
+        // 格間接縫補一條細緻繽紛小燈條
+        const seamY = lay.cols > 1 ? (rects[0].y + rects[0].h + lay.gap * 0.5) : (rects[1].y - lay.gap * 0.45);
+        drawFairyLightString(
+          ctx,
+          14, seamY - 10,
+          w * 0.5, seamY + 20,
+          w - 14, seamY - 10,
+          13, festiveColorPalette, rng, { bulbScale: 0.88, wireColor: 'rgba(28, 66, 44, 0.65)' }
+        );
+      } else {
+        // 其他 12 款聖誕相框：保留優雅松針細枝，並加上斜跨右上與左下的輕巧繽紛聖誕燈串＋小聖誕球
+        const sprigAnchors = [];
+        sprigAnchors.push({ x: first.x - 10, y: first.y + 10, angle: 0.56, scale: 0.86 });
+        sprigAnchors.push({ x: first.x + first.w + 10, y: first.y + first.h * 0.24, angle: Math.PI - 0.35, scale: 0.72 });
+        for (let i = 1; i < rects.length; i++) {
+          const r = rects[i];
+          const onRight = i % 2 === 1;
+          sprigAnchors.push({
+            x: onRight ? r.x + r.w + 10 : r.x - 10,
+            y: r.y - 4,
+            angle: onRight ? Math.PI - 0.52 : 0.48,
+            scale: 0.74
+          });
+        }
+        sprigAnchors.push({ x: last.x + last.w + 10, y: last.y + last.h - 14, angle: Math.PI + 0.48, scale: 0.84 });
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 24, 20, 0.18)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        sprigAnchors.forEach(function (sp) {
+          drawPineSprig(ctx, sp.x, sp.y, sp.angle, sp.scale, pineTone, berryTone);
         });
+        ctx.restore();
+
+        // 斜跨右上角照片邊緣的繽紛燈串
+        drawFairyLightString(
+          ctx,
+          topRightRect.x + topRightRect.w * 0.56, Math.max(12, topRightRect.y - 20),
+          topRightRect.x + topRightRect.w * 0.84, topRightRect.y + topRightRect.h * 0.11,
+          w - 10, topRightRect.y + topRightRect.h * 0.24,
+          8, festiveColorPalette, rng, {
+            bulbScale: 0.86,
+            wireColor: col.dark ? 'rgba(224, 200, 152, 0.45)' : 'rgba(56, 46, 38, 0.42)'
+          }
+        );
+        // 斜跨左下角照片邊緣的暖金＋彩燈串
+        drawFairyLightString(
+          ctx,
+          10, bottomLeftRect.y + bottomLeftRect.h * 0.75,
+          bottomLeftRect.x + bottomLeftRect.w * 0.20, bottomLeftRect.y + bottomLeftRect.h * 0.92,
+          bottomLeftRect.x + bottomLeftRect.w * 0.46, bottomLeftRect.y + bottomLeftRect.h + 20,
+          8, festiveColorPalette, rng, {
+            bulbScale: 0.86,
+            wireColor: col.dark ? 'rgba(224, 200, 152, 0.45)' : 'rgba(56, 46, 38, 0.42)'
+          }
+        );
+        // 右上與左下各點綴 1 顆立體聖誕小圓球
+        drawChristmasBauble(ctx, topRightRect.x + topRightRect.w - 14, topRightRect.y + 18, 10, '#D9343C', '#FFB8BA');
+        drawChristmasBauble(ctx, bottomLeftRect.x + 16, bottomLeftRect.y + bottomLeftRect.h - 16, 10, '#E5B454', '#FFF5D2');
       }
-      // 最後一張右下角收尾
-      sprigAnchors.push({ x: last.x + last.w + 10, y: last.y + last.h - 14, angle: Math.PI + 0.48, scale: 0.84 });
     }
 
-    ctx.save();
-    ctx.shadowColor = 'rgba(15, 24, 20, 0.18)';
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 2;
-    sprigAnchors.forEach(function (sp) {
-      drawPineSprig(ctx, sp.x, sp.y, sp.angle, sp.scale, pineTone, berryTone);
-    });
-    ctx.restore();
+    // 2A. 隨機數量與大小的主角雪花（2 ~ 6 顆），半徑 18 ~ 54px 錯落跨越相框與照片邊緣
+    const heroCount = 2 + Math.floor(rng() * 5);
+    for (let k = 0; k < heroCount; k++) {
+      const r = rects[Math.floor(rng() * rects.length)];
+      if (!r) continue;
+      const edgePick = Math.floor(rng() * 4);
+      let hx, hy;
+      if (edgePick === 0) {
+        hx = r.x + r.w * (0.04 + rng() * 0.16);
+        hy = r.y + r.h * (0.04 + rng() * 0.22);
+      } else if (edgePick === 1) {
+        hx = r.x + r.w * (0.80 + rng() * 0.17);
+        hy = r.y + r.h * (0.04 + rng() * 0.22);
+      } else if (edgePick === 2) {
+        hx = r.x + r.w * (0.04 + rng() * 0.16);
+        hy = r.y + r.h * (0.76 + rng() * 0.20);
+      } else {
+        hx = r.x + r.w * (0.80 + rng() * 0.17);
+        hy = r.y + r.h * (0.76 + rng() * 0.20);
+      }
+      const heroRad = 18 + Math.pow(rng(), 1.25) * 36;
+      const heroAlpha = 0.42 + rng() * 0.36;
+      const heroRot = rng() * Math.PI * 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+      ctx.shadowBlur = Math.max(5, heroRad * 0.22);
+      drawSnowflakeVector(ctx, hx, hy, heroRad, snowTint, Math.max(1.3, heroRad * 0.055), heroAlpha, heroRot);
+      ctx.restore();
+    }
 
-    // 2. 精緻六角細線雪花結晶穿插於照片角落與格間接縫（不遮臉、不卡通）
+    // 2B. 每格隨機 1 ~ 4 顆大小錯落的六角細線雪花（位置、大小、旋轉皆隨機，避開人臉中央）
     rects.forEach(function (r, idx) {
-      const cornerSpots = [
-        [r.x + r.w * (0.08 + rng() * 0.06), r.y + r.h * (0.09 + rng() * 0.08)],
-        [r.x + r.w * (0.86 + rng() * 0.07), r.y + r.h * (0.10 + rng() * 0.09)],
-        [r.x + r.w * (0.07 + rng() * 0.06), r.y + r.h * (0.84 + rng() * 0.08)],
-        [r.x + r.w * (0.85 + rng() * 0.08), r.y + r.h * (0.83 + rng() * 0.09)]
+      const candidateSpots = [
+        [r.x + r.w * (0.05 + rng() * 0.13), r.y + r.h * (0.06 + rng() * 0.14)],
+        [r.x + r.w * (0.82 + rng() * 0.13), r.y + r.h * (0.06 + rng() * 0.14)],
+        [r.x + r.w * (0.05 + rng() * 0.13), r.y + r.h * (0.80 + rng() * 0.14)],
+        [r.x + r.w * (0.82 + rng() * 0.13), r.y + r.h * (0.80 + rng() * 0.14)],
+        [r.x + r.w * (0.28 + rng() * 0.44), r.y + r.h * (0.04 + rng() * 0.09)],
+        [r.x + r.w * (0.28 + rng() * 0.44), r.y + r.h * (0.87 + rng() * 0.09)]
       ];
-      // 每格挑選 2 個對角點綴細線雪花，保持清新留白感
-      const pickA = idx % 2 === 0 ? 0 : 1;
-      const pickB = idx % 2 === 0 ? 3 : 2;
-      [cornerSpots[pickA], cornerSpots[pickB]].forEach(function (pt, pIdx) {
-        const radius = (pIdx === 0 ? 15 : 11) + rng() * 6;
-        // 淡淡白色光暈讓雪花在淺/深色照片上都清晰透亮
+      // Fisher-Yates 洗牌後隨機抽 1 ~ 4 顆
+      for (let i = candidateSpots.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = candidateSpots[i];
+        candidateSpots[i] = candidateSpots[j];
+        candidateSpots[j] = tmp;
+      }
+      const flakeCount = 1 + Math.floor(rng() * 4);
+      for (let f = 0; f < flakeCount; f++) {
+        const pt = candidateSpots[f];
+        const radius = 7 + Math.pow(rng(), 1.15) * 21;
+        const alpha = 0.48 + rng() * 0.38;
+        const rot = rng() * Math.PI * 2;
         ctx.save();
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
-        ctx.shadowBlur = 5;
-        drawSnowflakeVector(ctx, pt[0], pt[1], radius, snowTint, 1.45, 0.78);
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.62)';
+        ctx.shadowBlur = 4 + radius * 0.14;
+        drawSnowflakeVector(ctx, pt[0], pt[1], radius, snowTint, Math.max(1.1, radius * 0.075), alpha, rot);
         ctx.restore();
-      });
+      }
 
-      // 3. 細緻飄落微雪光點（bokeh snow）沿著照片四週外環灑落（嚴格避開中央 58% 臉部區）
-      for (let d = 0; d < 11; d++) {
+      // 3. 細緻飄落微雪光點（bokeh snow）每格數量隨機 5 ~ 17 顆，大小 1.6 ~ 8.8px 隨機
+      const bokehCount = 5 + Math.floor(rng() * 13);
+      for (let d = 0; d < bokehCount; d++) {
         let px, py;
-        const side = d % 4;
+        const side = Math.floor(rng() * 4);
         if (side === 0) {
           px = r.x + rng() * r.w;
-          py = r.y + rng() * (r.h * 0.18);
+          py = r.y + rng() * (r.h * 0.19);
         } else if (side === 1) {
           px = r.x + rng() * r.w;
-          py = r.y + r.h * (0.82 + rng() * 0.18);
+          py = r.y + r.h * (0.81 + rng() * 0.19);
         } else if (side === 2) {
-          px = r.x + rng() * (r.w * 0.18);
+          px = r.x + rng() * (r.w * 0.19);
           py = r.y + rng() * r.h;
         } else {
-          px = r.x + r.w * (0.82 + rng() * 0.18);
+          px = r.x + r.w * (0.81 + rng() * 0.19);
           py = r.y + rng() * r.h;
         }
-        const rad = 2.2 + rng() * 5.2;
-        const alpha = 0.24 + rng() * 0.42;
+        const rad = 1.6 + Math.pow(rng(), 1.3) * 7.2;
+        const alpha = 0.22 + rng() * 0.46;
         const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
         grad.addColorStop(0, 'rgba(255, 255, 255, ' + alpha.toFixed(2) + ')');
         grad.addColorStop(0.55, 'rgba(255, 252, 245, ' + (alpha * 0.55).toFixed(2) + ')');
@@ -4290,24 +4822,31 @@ button[data-nav].active #navCountBadge {
       }
 
       // 4. 香檳金極細四芒星點綴在相框與照片交界處，增添節慶微光
-      const starX = idx % 2 === 0 ? r.x + r.w - 14 : r.x + 14;
-      const starY = r.y + r.h * (0.22 + rng() * 0.14);
-      drawFourPointStar(ctx, starX, starY, 7 + rng() * 4, goldTint, 0.78);
-      drawFourPointStar(ctx, starX + (idx % 2 === 0 ? -18 : 18), starY + 14, 4 + rng() * 2.5, snowTint, 0.72);
+      if (rng() > 0.22) {
+        const starX = (idx + (rng() > 0.5 ? 1 : 0)) % 2 === 0 ? r.x + r.w - (10 + rng() * 12) : r.x + (10 + rng() * 12);
+        const starY = r.y + r.h * (0.16 + rng() * 0.24);
+        drawFourPointStar(ctx, starX, starY, 5.5 + rng() * 5.5, goldTint, 0.72);
+        if (rng() > 0.45) {
+          drawFourPointStar(ctx, starX + (rng() > 0.5 ? -16 : 16), starY + 12, 3.5 + rng() * 3, snowTint, 0.68);
+        }
+      }
     });
 
-    // 5. 紙面邊緣幾顆極小細雪串連整體氛圍（避開底部文字中心）
-    for (let s = 0; s < 14; s++) {
-      const sx = 16 + rng() * (w - 32);
-      const sy = 18 + rng() * (h - 36);
-      if (sy > h - lay.padBottom + 16 && sx > w * 0.2 && sx < w * 0.8) continue;
-      const isStar = s % 3 === 0;
-      if (isStar) {
-        drawFourPointStar(ctx, sx, sy, 4 + rng() * 4, goldTint, 0.55);
+    // 5. 紙面邊緣隨機 10 ~ 28 顆細雪、小雪晶與星芒串連整體氛圍（避開底部文字中心）
+    const scatterCount = 10 + Math.floor(rng() * 19);
+    for (let s = 0; s < scatterCount; s++) {
+      const sx = 14 + rng() * (w - 28);
+      const sy = 16 + rng() * (h - 34);
+      if (sy > h - lay.padBottom + 16 && sx > w * 0.18 && sx < w * 0.82) continue;
+      const roll = rng();
+      if (roll < 0.24) {
+        drawFourPointStar(ctx, sx, sy, 3.5 + rng() * 4.5, goldTint, 0.5 + rng() * 0.22);
+      } else if (roll < 0.52) {
+        drawSnowflakeVector(ctx, sx, sy, 6 + rng() * 7.5, snowTint, 1.05, 0.42 + rng() * 0.34, rng() * Math.PI * 2);
       } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.35 + rng() * 0.35).toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.28 + rng() * 0.44).toFixed(2) + ')';
         ctx.beginPath();
-        ctx.arc(sx, sy, 1.8 + rng() * 2.4, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 1.5 + rng() * 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -7803,7 +8342,10 @@ button[data-nav].active #navCountBadge {
         }
 
         combined.sort(function (a, b) {
-          return (b.createdAt || 0) - (a.createdAt || 0);
+          var ta = Number(a.createdAt || a.updatedAt || 0);
+          var tb = Number(b.createdAt || b.updatedAt || 0);
+          if (tb !== ta) return tb - ta;
+          return String(b.id || '').localeCompare(String(a.id || ''));
         });
         return combined;
       });
@@ -8247,6 +8789,7 @@ button[data-nav].active #navCountBadge {
 
     // 貼圖與手繪筆刷
     foregroundDecor: true,
+    snowSeed: ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1,
     stickers: [],
     lastAutoStickerPositions: [],
     selectedStickerId: null,
@@ -8264,8 +8807,15 @@ button[data-nav].active #navCountBadge {
     vaultFilter: 'all',         // 'all' | 'starred' | 'v3' | 'v2' | 'v1'
     activeVaultWorkId: null,
     toastTimer: null,
-    printAnimTimer: null
+    printAnimTimer: null,
+    previewZoom: 1,
+    previewPanX: 0,
+    previewPanY: 0
   };
+
+  function rerollSnowSeed() {
+    state.snowSeed = ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1;
+  }
 
   /* =========================================================================
      2. DOM 參照
@@ -8324,6 +8874,8 @@ button[data-nav].active #navCountBadge {
     paperCode: document.getElementById('paperCode'),
     btnReplayPrint: document.getElementById('btnReplayPrint'),
     paperSheet: document.getElementById('paperSheet'),
+    previewStage: document.getElementById('previewStage'),
+    btnResetPreviewZoom: document.getElementById('btnResetPreviewZoom'),
     resultDock: document.getElementById('resultDock'),
     btnFloatOpenStickers: document.getElementById('btnFloatOpenStickers'),
     btnFloatOpenBrush: document.getElementById('btnFloatOpenBrush'),
@@ -8860,6 +9412,7 @@ button[data-nav].active #navCountBadge {
       if (state.pool.length >= FIXED_SHOT_COUNT) {
         state.pool = [];
         state.activeIndices = [];
+        rerollSnowSeed();
         renderShootPoolStrip();
       }
 
@@ -8971,11 +9524,11 @@ button[data-nav].active #navCountBadge {
     const fr = V3Frames.getStyle(nextId);
     state.styleId = fr.id;
     state.customBg = null;
+    rerollSnowSeed();
     if (el.inputCustomBg) el.inputCustomBg.value = fr.bg;
     V3Optics.sfx.click();
     renderFrameAndBgControls();
     renderPreviewCanvas();
-    showToast(`🎲 已切換聖誕相框：${fr.name}`);
   }
 
   function playPaperCutPop() {
@@ -9121,6 +9674,7 @@ button[data-nav].active #navCountBadge {
           V3Optics.sfx.click();
           state.styleId = f.id;
           state.customBg = null;
+          rerollSnowSeed();
           if (el.inputCustomBg) el.inputCustomBg.value = f.bg;
           renderFrameAndBgControls();
           renderPreviewCanvas();
@@ -9203,6 +9757,7 @@ button[data-nav].active #navCountBadge {
       btn.addEventListener('click', () => {
         V3Optics.sfx.click();
         state.layoutId = lay.id;
+        resetPreviewZoom();
         state.activeIndices = V3Vault.ContactSheet.reconcileSelection(
           state.pool.length,
           state.activeIndices,
@@ -9684,7 +10239,8 @@ button[data-nav].active #navCountBadge {
 
     V3Frames.drawFrameOverlay(targetCtx, lay, style, cellRects, {
       customBg: state.customBg,
-      foregroundDecor: state.foregroundDecor
+      foregroundDecor: state.foregroundDecor,
+      snowSeed: state.snowSeed
     });
 
     const captionRect = V3Frames.drawCaption(targetCtx, lay, style, {
@@ -9816,12 +10372,76 @@ button[data-nav].active #navCountBadge {
     renderComposite(ctx, 1, state.pool, { isExport: false });
   }
 
+  function applyPreviewZoomTransform() {
+    const canvas = el.previewCanvas;
+    if (!canvas) return;
+    const z = Math.max(1, Math.min(2.8, state.previewZoom || 1));
+    state.previewZoom = z;
+    if (z <= 1.01) {
+      state.previewZoom = 1;
+      state.previewPanX = 0;
+      state.previewPanY = 0;
+      canvas.style.transform = '';
+      if (el.btnResetPreviewZoom) el.btnResetPreviewZoom.hidden = true;
+      return;
+    }
+    const stageRect = el.previewStage?.getBoundingClientRect();
+    const maxPanX = stageRect ? stageRect.width * 0.45 * (z - 1) : 140;
+    const maxPanY = stageRect ? stageRect.height * 0.45 * (z - 1) : 220;
+    state.previewPanX = Math.max(-maxPanX, Math.min(maxPanX, state.previewPanX || 0));
+    state.previewPanY = Math.max(-maxPanY, Math.min(maxPanY, state.previewPanY || 0));
+    canvas.style.transform = `translate(${state.previewPanX.toFixed(1)}px, ${state.previewPanY.toFixed(1)}px) scale(${z.toFixed(3)})`;
+    if (el.btnResetPreviewZoom) {
+      el.btnResetPreviewZoom.textContent = `🔍 ${z.toFixed(1)}x · 還原`;
+      el.btnResetPreviewZoom.hidden = false;
+    }
+  }
+
+  function resetPreviewZoom() {
+    state.previewZoom = 1;
+    state.previewPanX = 0;
+    state.previewPanY = 0;
+    applyPreviewZoomTransform();
+  }
+
   /* =========================================================================
-     8. 畫布互動：單指拖曳、雙指縮放旋轉、把手編輯、手繪筆刷、點標題聚焦
+     8. 畫布互動：單指拖曳、雙指縮放旋轉（貼圖＋左側拍貼專屬縮放）、鎖定右側工具列不縮放
      ========================================================================= */
   function setupPreviewCanvasInteraction() {
     const canvas = el.previewCanvas;
     if (!canvas) return;
+
+    // 徹底鎖定右側工具列、導覽列與底部匯出列，禁止 iOS / 行動端雙指縮放整個頁面或工具列
+    const preventNativePinch = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    document.addEventListener('gesturestart', preventNativePinch, { passive: false });
+    document.addEventListener('gesturechange', preventNativePinch, { passive: false });
+    document.addEventListener('gestureend', preventNativePinch, { passive: false });
+
+    const lockTargets = [el.studioEditorPane, el.resultDock, document.getElementById('topNav')].filter(Boolean);
+    lockTargets.forEach((node) => {
+      node.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1 && e.cancelable) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    });
+
+    el.btnResetPreviewZoom?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      V3Optics.sfx.click();
+      resetPreviewZoom();
+    });
+
+    // 桌機端：在左側預覽區支援 Ctrl + 滾輪縮放左側拍貼畫面
+    el.studioPreviewPane?.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.14 : -0.14;
+      state.previewZoom = Math.max(1, Math.min(2.8, state.previewZoom + delta));
+      applyPreviewZoomTransform();
+    }, { passive: false });
 
     const activePointers = new Map();
     let gesture = null;
@@ -9830,7 +10450,9 @@ button[data-nav].active #navCountBadge {
       const rect = canvas.getBoundingClientRect();
       return {
         x: ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width,
-        y: ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height
+        y: ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height,
+        clientX,
+        clientY
       };
     }
 
@@ -9866,6 +10488,22 @@ button[data-nav].active #navCountBadge {
       };
     }
 
+    function startStagePinchFromTwoPointers() {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return;
+      const dx = pts[1].clientX - pts[0].clientX;
+      const dy = pts[1].clientY - pts[0].clientY;
+      gesture = {
+        type: 'stagePinch',
+        startDist: Math.max(16, Math.hypot(dx, dy)),
+        startMidX: (pts[0].clientX + pts[1].clientX) / 2,
+        startMidY: (pts[0].clientY + pts[1].clientY) / 2,
+        origZoom: state.previewZoom || 1,
+        origPanX: state.previewPanX || 0,
+        origPanY: state.previewPanY || 0
+      };
+    }
+
     canvas.addEventListener('pointerdown', (e) => {
       const pt = toCanvasXY(e.clientX, e.clientY);
       activePointers.set(e.pointerId, pt);
@@ -9886,6 +10524,9 @@ button[data-nav].active #navCountBadge {
           startPinchFromTwoPointers();
           return;
         }
+        // 未選中貼圖時，雙指手勢專門用來縮放左邊拍貼畫面（右側工具列完全不受影響）
+        startStagePinchFromTwoPointers();
+        return;
       }
 
       if (activePointers.size > 1) return;
@@ -9957,6 +10598,18 @@ button[data-nav].active #navCountBadge {
       gesture = null;
       if (hadSel) renderPreviewCanvas();
 
+      // 若拍貼已放大，單指拖曳空白處可平移拍貼畫面
+      if (state.previewZoom > 1.02) {
+        gesture = {
+          type: 'stagePan',
+          startClientX: pt.clientX,
+          startClientY: pt.clientY,
+          origPanX: state.previewPanX || 0,
+          origPanY: state.previewPanY || 0
+        };
+        return;
+      }
+
       const lay = V3Frames.getLayout(state.layoutId);
       const capRect = state.lastCaptionRect || {
         x: 0,
@@ -10011,6 +10664,21 @@ button[data-nav].active #navCountBadge {
         gesture.sticker.x = gesture.origX + (midX - gesture.startMidX);
         gesture.sticker.y = gesture.origY + (midY - gesture.startMidY);
         renderPreviewCanvas();
+      } else if (gesture.type === 'stagePinch' && activePointers.size >= 2) {
+        const pts = Array.from(activePointers.values());
+        const dx = pts[1].clientX - pts[0].clientX;
+        const dy = pts[1].clientY - pts[0].clientY;
+        const dist = Math.max(16, Math.hypot(dx, dy));
+        const midX = (pts[0].clientX + pts[1].clientX) / 2;
+        const midY = (pts[0].clientY + pts[1].clientY) / 2;
+        state.previewZoom = Math.max(1, Math.min(2.8, gesture.origZoom * (dist / gesture.startDist)));
+        state.previewPanX = gesture.origPanX + (midX - gesture.startMidX);
+        state.previewPanY = gesture.origPanY + (midY - gesture.startMidY);
+        applyPreviewZoomTransform();
+      } else if (gesture.type === 'stagePan' && activePointers.size === 1) {
+        state.previewPanX = gesture.origPanX + (pt.clientX - gesture.startClientX);
+        state.previewPanY = gesture.origPanY + (pt.clientY - gesture.startClientY);
+        applyPreviewZoomTransform();
       }
     });
 
@@ -10025,6 +10693,15 @@ button[data-nav].active #navCountBadge {
           startY: remPt.y,
           origX: gesture.sticker.x,
           origY: gesture.sticker.y
+        };
+      } else if (gesture && gesture.type === 'stagePinch' && activePointers.size === 1 && state.previewZoom > 1.02) {
+        const [remPt] = Array.from(activePointers.values());
+        gesture = {
+          type: 'stagePan',
+          startClientX: remPt.clientX,
+          startClientY: remPt.clientY,
+          origPanX: state.previewPanX || 0,
+          origPanY: state.previewPanY || 0
         };
       } else if (activePointers.size === 0) {
         gesture = null;
@@ -10736,9 +11413,9 @@ button[data-nav].active #navCountBadge {
     el.btnToggleFgDecor?.addEventListener('click', () => {
       V3Optics.sfx.click();
       state.foregroundDecor = !state.foregroundDecor;
+      if (state.foregroundDecor) rerollSnowSeed();
       renderFrameAndBgControls();
       renderPreviewCanvas();
-      showToast(state.foregroundDecor ? '已開啟前景雪花與松枝穿插' : '已關閉前景雪花穿插');
     });
     el.btnAutoStickers?.addEventListener('click', () => {
       V3Optics.sfx.click();
@@ -10759,7 +11436,6 @@ button[data-nav].active #navCountBadge {
       if (el.inputCustomBg) el.inputCustomBg.value = st.bg;
       renderFrameAndBgControls();
       renderPreviewCanvas();
-      showToast('已切換為純色相紙，可在下方自由換底色');
     });
 
     el.inputCustomBg?.addEventListener('input', () => {
@@ -10939,6 +11615,111 @@ button[data-nav].active #navCountBadge {
     });
 
     setupPreviewCanvasInteraction();
+    setupOnboardingGuide();
+  }
+
+  function setupOnboardingGuide() {
+    const modal = document.getElementById('onboardingModal');
+    const btnOpen = document.getElementById('btnOnboardingGuide');
+    const btnClose = document.getElementById('btnCloseOnboarding');
+    const btnPrev = document.getElementById('btnGuidePrev');
+    const btnNext = document.getElementById('btnGuideNext');
+    const badgeEl = document.getElementById('guideStepBadge');
+    const iconEl = document.getElementById('guideStepIcon');
+    const titleEl = document.getElementById('guideStepTitle');
+    const descEl = document.getElementById('guideStepDesc');
+    const tipEl = document.getElementById('guideStepTip');
+    const dotsEl = document.getElementById('guideDots');
+    if (!modal || !btnOpen) return;
+
+    const steps = [
+      {
+        icon: '📸',
+        title: '四連拍或從相簿挑 4 張',
+        desc: '按下下方圓形快門即可自動倒數連拍 4 張；可先調整 3 秒／5 秒倒數與螢幕補光，沒開鏡頭也能點「🖼️ 相簿」直接選 4 張照片製作。',
+        tip: '💡 小技巧：點上方的「🪞 鏡像」可切換左右翻轉，自拍更自然！'
+      },
+      {
+        icon: '🎄',
+        title: '右側自由換相框、濾鏡與版型',
+        desc: '拍完自動印出拍貼！右側工具列可以一鍵「🎲 隨機相框」、開關「🎄 燈飾雪花」、套用日系／冬日濾鏡，也能切換 1×4 直條或 2×2 方格。',
+        tip: '💡 每次拍新的一組或重新點選相框，雪花大小與數量都會隨機變化！'
+      },
+      {
+        icon: '🎀',
+        title: '貼圖塗鴉與左側雙指縮放',
+        desc: '切換到「貼圖塗鴉」分頁可一鍵隨機排版或手繪塗鴉；想細看或微調貼圖時，直接用雙指在「左側拍貼畫面」縮放即可，右側工具列會穩穩鎖住不誤觸。',
+        tip: '💡 選中貼圖後可單指拖曳、雙指旋轉縮放，放大畫面後點右上角「還原」即可恢復原大小。'
+      },
+      {
+        icon: '✨',
+        title: '存入收藏庫、下載 PNG 與 MP4',
+        desc: '完成後點下方發光的「★ 存入收藏」就能存進「我的收藏庫」（最新拍的會在最上方），也能直接下載高畫質 PNG 或錄製 1080p 動態影片！',
+        tip: '💡 隨時點右上角「我的收藏庫」，點選任一張作品還能重新載入編輯室修改喔！'
+      }
+    ];
+
+    let stepIdx = 0;
+
+    function renderStep() {
+      const s = steps[stepIdx];
+      if (badgeEl) badgeEl.textContent = `STEP ${stepIdx + 1} / ${steps.length}`;
+      if (iconEl) iconEl.textContent = s.icon;
+      if (titleEl) titleEl.textContent = s.title;
+      if (descEl) descEl.textContent = s.desc;
+      if (tipEl) tipEl.textContent = s.tip;
+      if (btnPrev) btnPrev.disabled = stepIdx === 0;
+      if (btnNext) btnNext.textContent = stepIdx === steps.length - 1 ? '開始拍照 ✓' : '下一步 →';
+      if (dotsEl) {
+        dotsEl.innerHTML = '';
+        steps.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'guide-dot' + (idx === stepIdx ? ' active' : '');
+          dot.setAttribute('aria-label', `第 ${idx + 1} 步`);
+          dot.addEventListener('click', () => {
+            stepIdx = idx;
+            renderStep();
+          });
+          dotsEl.appendChild(dot);
+        });
+      }
+    }
+
+    function openGuide() {
+      stepIdx = 0;
+      renderStep();
+      modal.classList.add('open');
+    }
+
+    function closeGuide() {
+      modal.classList.remove('open');
+    }
+
+    btnOpen.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      openGuide();
+    });
+    btnClose?.addEventListener('click', closeGuide);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeGuide();
+    });
+    btnPrev?.addEventListener('click', () => {
+      if (stepIdx > 0) {
+        V3Optics.sfx.click();
+        stepIdx--;
+        renderStep();
+      }
+    });
+    btnNext?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        renderStep();
+      } else {
+        closeGuide();
+      }
+    });
   }
 
   async function boot() {
