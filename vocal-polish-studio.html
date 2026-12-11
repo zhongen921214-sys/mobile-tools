@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c1017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="彈唱美聲站">
+<title>Acoustic Polish｜手機彈唱美聲＋字幕工作站</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23161b26'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='56'>🎙️</text></svg>">
+<style>
+  :root {
+    --bg: #0c1017;
+    --bg-soft: #121824;
+    --card: #161d2b;
+    --card-2: #1c2536;
+    --line: #273247;
+    --line-hi: #3b4b68;
+    --text: #eef2fa;
+    --muted: #95a3ba;
+    --accent: #ff865c;
+    --accent-2: #ffb36b;
+    --mint: #5cd69a;
+    --sky: #6ec3ff;
+    --danger: #ff6b7a;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at top center, #182136 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background: rgba(12, 16, 23, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .back-btn:hover {
+    color: #fff;
+    border-color: var(--line-hi);
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--line-hi);
+    background: #232e44;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    border: none;
+    color: #14171f;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 6px 18px rgba(255, 134, 92, 0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ff946e, #ffc080);
+  }
+
+  .btn-mint {
+    border: 1px solid rgba(92, 214, 154, 0.4);
+    background: rgba(92, 214, 154, 0.14);
+    color: #9bf0c4;
+  }
+
+  .btn-sky {
+    border: 1px solid rgba(110, 195, 255, 0.38);
+    background: rgba(110, 195, 255, 0.13);
+    color: #b7e2ff;
+  }
+
+  .btn-danger {
+    border: 1px solid rgba(255, 107, 122, 0.35);
+    background: rgba(255, 107, 122, 0.12);
+    color: #ff9da7;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  /* Main Layout */
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media (min-width: 900px) {
+    .app-shell {
+      grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+      align-items: start;
+      padding: 18px 20px 36px;
+      gap: 20px;
+    }
+    .stage-col {
+      position: sticky;
+      top: 74px;
+    }
+  }
+
+  /* Stage Column (Video Preview + Transport + Meters) */
+  .stage-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+  }
+
+  .video-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 12;
+    max-height: 52vh;
+    background: #070a10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  @media (min-width: 900px) {
+    .video-stage {
+      aspect-ratio: 9 / 14;
+      max-height: 64vh;
+    }
+  }
+
+  .video-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+    background: #000;
+  }
+
+  .video-stage.has-video video {
+    display: block;
+  }
+
+  .empty-upload {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 12px;
+    cursor: pointer;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255, 134, 92, 0.14), transparent 62%),
+      linear-gradient(180deg, #101624, #090d14);
+  }
+
+  .video-stage.has-video .empty-upload {
+    display: none;
+  }
+
+  .empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    background: linear-gradient(135deg, rgba(255, 134, 92, 0.2), rgba(110, 195, 255, 0.18));
+    border: 1px solid rgba(255, 134, 92, 0.35);
+  }
+
+  .empty-upload h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .empty-upload p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 280px;
+  }
+
+  /* Live Subtitle Overlay */
+  .sub-overlay {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 16%;
+    text-align: center;
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+  }
+
+  .sub-overlay-text {
+    display: inline-block;
+    max-width: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: opacity 0.12s ease;
+    line-height: 1.35;
+  }
+
+  .sub-overlay-text:empty {
+    display: none;
+  }
+
+  .sub-style-clean {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.95);
+    padding: 2px 6px;
+  }
+
+  .sub-style-pill {
+    color: #ffffff;
+    font-weight: 600;
+    background: rgba(10, 13, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 6px 14px;
+    backdrop-filter: blur(6px);
+  }
+
+  .sub-style-cinema {
+    color: #f6f2e9;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.42), transparent);
+    padding: 4px 16px;
+  }
+
+  .sub-style-warm {
+    color: #ffe2a8;
+    font-weight: 700;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+    padding: 3px 8px;
+  }
+
+  /* Stage Floating Badges */
+  .stage-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .stage-badges > * {
+    pointer-events: auto;
+  }
+
+  .ab-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(92, 214, 154, 0.5);
+    background: rgba(14, 24, 22, 0.82);
+    color: #96f2c2;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    user-select: none;
+  }
+
+  .ab-toggle.is-bypass {
+    border-color: rgba(255, 179, 107, 0.55);
+    background: rgba(34, 24, 16, 0.85);
+    color: #ffd09b;
+  }
+
+  .preset-badge {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(12, 16, 23, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #dce6f7;
+    backdrop-filter: blur(8px);
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Transport & Meter Bar */
+  .transport {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .seek-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .time-label {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    min-width: 40px;
+    text-align: center;
+  }
+
+  .seek-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .seek-range {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .transport-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .meter-box {
+    flex: 1;
+    min-width: 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .meter-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #0d121c;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #5cd69a 0%, #ffd166 75%, #ff5c6c 100%);
+    transition: width 0.05s linear;
+  }
+
+  /* Export Panel inside Stage */
+  .export-bar {
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--line);
+    background: rgba(12, 16, 23, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .export-btns {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .export-progress {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: #cfe3ff;
+  }
+
+  .export-progress.active {
+    display: flex;
+  }
+
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #101622;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--mint));
+    transition: width 0.12s linear;
+  }
+
+  /* Workspace Column (Tabs + Controls) */
+  .work-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  }
+
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--line);
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 10px 8px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--card-2);
+    color: #fff;
+    border-color: var(--line-hi);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+
+  .tab-panel {
+    display: none;
+    padding: 16px;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #edf2fc;
+  }
+
+  .section-hint {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Preset Grid */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 560px) {
+    .preset-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .preset-card {
+    text-align: left;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+  }
+
+  .preset-card:hover {
+    border-color: var(--line-hi);
+    background: #182133;
+  }
+
+  .preset-card.active {
+    border-color: var(--accent);
+    background: rgba(255, 134, 92, 0.12);
+    box-shadow: 0 0 0 1px rgba(255, 134, 92, 0.35);
+  }
+
+  .preset-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .preset-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .preset-del {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 107, 122, 0.35);
+    background: rgba(255, 107, 122, 0.15);
+    color: #ff9ca6;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  /* 4 Big Intuitive Sliders */
+  .sliders-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .slider-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .slider-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .slider-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .slider-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .slider-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"].big-slider {
+    width: 100%;
+    height: 26px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  /* Custom Preset Save Row */
+  .save-preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-soft);
+    border: 1px dashed var(--line-hi);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .text-input {
+    flex: 1;
+    min-width: 150px;
+    background: #0d121c;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .text-input:focus {
+    border-color: var(--accent);
+  }
+
+  /* Trim Tab */
+  .trim-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .trim-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+
+  .trim-stat {
+    background: #0e1420;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 6px;
+  }
+
+  .trim-stat span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .trim-stat strong {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+
+  .trim-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .trim-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* Subtitle Tab */
+  .sub-section {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+
+  .lyrics-box {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    background: #0c111b;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    outline: none;
+  }
+
+  .lyrics-box:focus {
+    border-color: var(--sky);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .tap-sync-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(110, 195, 255, 0.12), rgba(92, 214, 154, 0.1));
+    border: 1px solid rgba(110, 195, 255, 0.35);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+
+  .tap-btn {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 14px;
+    border: none;
+    color: #0e141f;
+    background: linear-gradient(135deg, #6ec3ff, #5cd69a);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(110, 195, 255, 0.24);
+  }
+
+  .tap-btn:active {
+    transform: scale(0.98);
+  }
+
+  .tap-preview {
+    font-size: 12.5px;
+    color: #d7e7ff;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  @media (min-width: 520px) {
+    .style-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .style-chip {
+    border: 1px solid var(--line);
+    background: #0e1420;
+    border-radius: 11px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .style-chip.active {
+    border-color: var(--sky);
+    background: rgba(110, 195, 255, 0.16);
+    color: #fff;
+  }
+
+  .cue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .cue-item {
+    display: grid;
+    grid-template-columns: 64px 64px minmax(0, 1fr) 30px;
+    gap: 6px;
+    align-items: center;
+    background: #0d121d;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 7px 8px;
+  }
+
+  .cue-item.active-cue {
+    border-color: var(--mint);
+    background: rgba(92, 214, 154, 0.08);
+  }
+
+  .cue-time {
+    width: 100%;
+    background: #151d2d;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 4px;
+    font-size: 11.5px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cue-text {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 5px 6px;
+    font-size: 13px;
+  }
+
+  .cue-text:focus {
+    background: #151d2d;
+    border-color: var(--sky);
+    outline: none;
+  }
+
+  .cue-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 107, 122, 0.3);
+    background: rgba(255, 107, 122, 0.1);
+    color: #ff9da7;
+    cursor: pointer;
+  }
+
+  /* Gemini Optional Accordion */
+  details.ai-drawer {
+    background: #101725;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+
+  details.ai-drawer summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: #cfe4ff;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  details.ai-drawer summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ai-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(18, 25, 38, 0.96);
+    border: 1px solid var(--line-hi);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 90;
+    max-width: 90vw;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden-input {
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="./index.html">← 手機站</a>
+      <div class="brand">
+        <h1>🎙️ Acoustic Polish</h1>
+        <span>手機彈唱美聲＋字幕工作站</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" id="btnPickVideo">📂 選影片</button>
+    </div>
+  </header>
+
+  <input type="file" id="videoFileInput" class="hidden-input" accept="video/*,.mov,.mp4,.m4v,.webm">
+
+  <main class="app-shell">
+    <!-- Left / Top: Video Preview & Export -->
+    <section class="stage-col">
+      <div class="stage-card">
+        <div class="video-stage" id="videoStage">
+          <div class="stage-badges" id="stageBadges" style="display:none;">
+            <span class="preset-badge" id="activePresetBadge">📱 手機清音救星</span>
+            <button class="ab-toggle" id="btnAB" type="button" title="點擊切換原音與潤飾後效果">✨ 潤飾後 (點切原音)</button>
+          </div>
+
+          <video id="previewVideo" playsinline webkit-playsinline preload="auto" crossorigin="anonymous"></video>
+
+          <div class="sub-overlay" id="subOverlay">
+            <div class="sub-overlay-text sub-style-clean" id="subOverlayText"></div>
+          </div>
+
+          <div class="empty-upload" id="emptyUpload">
+            <div class="empty-icon">🎸</div>
+            <h2>從相簿丟進一支影片</h2>
+            <p>把 iPhone 清音彈唱、IG 錄影或限動丟進來，馬上套用美聲 Preset、裁切頭尾並加上質感字幕。</p>
+            <button class="btn btn-primary" type="button">📂 選擇手機影片 (.mov / .mp4)</button>
+          </div>
+        </div>
+
+        <div class="transport">
+          <div class="seek-row">
+            <span class="time-label" id="curTimeLabel">0:00</span>
+            <div class="seek-wrap">
+              <input type="range" id="seekBar" class="seek-range" min="0" max="100" step="0.05" value="0" disabled>
+            </div>
+            <span class="time-label" id="durTimeLabel">0:00</span>
+          </div>
+
+          <div class="transport-controls">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-primary" id="btnPlay" disabled>▶ 播放</button>
+              <button class="btn btn-sm" id="btnJumpStart" disabled title="回到裁切起點">⏮ 起點</button>
+            </div>
+            <div class="meter-box">
+              <div class="meter-head">
+                <span>輸出響度</span>
+                <span id="meterStatus">待命</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" id="meterFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <div class="export-btns">
+            <button class="btn btn-primary" id="btnExportVideo" disabled>🎬 匯出美聲影片 (含字幕)</button>
+            <button class="btn btn-mint" id="btnExportWav" disabled title="僅匯出潤飾後的純 WAV 音檔">🎵 純音檔</button>
+          </div>
+          <div class="export-progress" id="exportProgress">
+            <div style="display:flex;justify-content:space-between;">
+              <span id="exportStatusText">準備渲染中...</span>
+              <span id="exportPctText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="exportProgressBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Bottom: Tabs Workspace -->
+    <section class="work-col">
+      <div class="work-card">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="sound" role="tab">🎛️ 音色 Preset</button>
+          <button class="tab-btn" data-tab="trim" role="tab">✂️ 頭尾裁切</button>
+          <button class="tab-btn" data-tab="subs" role="tab">💬 上字幕</button>
+        </div>
+
+        <!-- TAB 1: SOUND & PRESETS -->
+        <div class="tab-panel active" id="panel-sound">
+          <div class="section-title">
+            <span>一鍵美聲 Preset</span>
+            <button class="btn btn-sm" id="btnResetParams">↺ 還原目前 Preset</button>
+          </div>
+          <p class="section-hint">針對清音自彈自唱調校：自動托起輕柔主歌、壓穩副歌刷弦不爆音，同時補上自然空間感。</p>
+
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="section-title">
+            <span>直覺微調拉桿</span>
+          </div>
+
+          <div class="sliders-stack">
+            <div class="slider-card">
+              <div class="slider-top">
+                <div class="slider-label">🔊 補音量 <span class="slider-sub">拉大聲且防爆音</span></div>
+                <span class="slider-val" id="valLoudness">65%</span>
+              </div>
+              <input type="range" class="big-slider" id="slLoudness" min="0" max="100" value="65">
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <div class="slider-label">🌌 空間殘響 <span class="slider-sub">解決太乾扁平</span></div>
+                <span class="slider-val" id="valSpace">38%</span>
+              </div>
+              <input type="range" class="big-slider" id="slSpace" min="0" max="100" value="38">
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <div class="slider-label">✨ 人聲清晰 <span class="slider-sub">咬字與吉他顆粒</span></div>
+                <span class="slider-val" id="valClarity">55%</span>
+              </div>
+              <input type="range" class="big-slider" id="slClarity" min="0" max="100" value="55">
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <div class="slider-label">🔥 去悶暖度 <span class="slider-sub">修掉盒子感＋補厚度</span></div>
+                <span class="slider-val" id="valTone">50%</span>
+              </div>
+              <input type="range" class="big-slider" id="slTone" min="0" max="100" value="50">
+            </div>
+          </div>
+
+          <div class="section-title">
+            <span>儲存為我的自訂 Preset</span>
+          </div>
+          <div class="save-preset-row">
+            <input type="text" class="text-input" id="customPresetName" placeholder="例如：房間木吉他深夜版" maxlength="20">
+            <button class="btn btn-mint" id="btnSavePreset">💾 儲存 Preset</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: TRIM -->
+        <div class="tab-panel" id="panel-trim">
+          <div class="section-title">
+            <span>快速裁切影片開頭與結尾</span>
+            <button class="btn btn-sm" id="btnResetTrim" disabled>↺ 重設整段</button>
+          </div>
+          <p class="section-hint">把按開始錄影前、或唱完伸手按停止的空白直接剪掉；播放與匯出都會只保留設定區間。</p>
+
+          <div class="trim-card">
+            <div class="trim-summary">
+              <div class="trim-stat">
+                <span>開始時間</span>
+                <strong id="trimStartDisp">0:00.0</strong>
+              </div>
+              <div class="trim-stat">
+                <span>結束時間</span>
+                <strong id="trimEndDisp">0:00.0</strong>
+              </div>
+              <div class="trim-stat">
+                <span>成品長度</span>
+                <strong id="trimLenDisp">0:00.0</strong>
+              </div>
+            </div>
+
+            <div class="trim-row">
+              <div class="trim-row-head">
+                <span>起點（Start）</span>
+                <button class="btn btn-sm btn-sky" id="btnSetStartNow" disabled>📍 設為目前播放時間</button>
+              </div>
+              <input type="range" class="big-slider" id="slTrimStart" min="0" max="100" step="0.1" value="0" disabled>
+            </div>
+
+            <div class="trim-row">
+              <div class="trim-row-head">
+                <span>終點（End）</span>
+                <button class="btn btn-sm btn-sky" id="btnSetEndNow" disabled>📍 設為目前播放時間</button>
+              </div>
+              <input type="range" class="big-slider" id="slTrimEnd" min="0" max="100" step="0.1" value="100" disabled>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SUBTITLES -->
+        <div class="tab-panel" id="panel-subs">
+          <div class="section-title">
+            <span>歌詞貼上 ＆ 時間軸對時</span>
+            <button class="btn btn-sm btn-danger" id="btnClearSubs">🗑 清空</button>
+          </div>
+
+          <div class="sub-section">
+            <textarea class="lyrics-box" id="lyricsInput" placeholder="把網路複製的歌詞貼在這裡（一行一句）&#10;也支援直接貼 [00:12.50] 這種 LRC 動態歌詞！"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" id="btnLoadLyrics">📥 載入歌詞清單</button>
+              <button class="btn btn-sky btn-sm" id="btnAutoSpread">⏱ 平均分配時間</button>
+              <button class="btn btn-sm" id="btnAddSingleCue">＋ 新增一句</button>
+            </div>
+          </div>
+
+          <!-- Tap-to-Sync -->
+          <div class="tap-sync-box">
+            <div class="section-title" style="margin-bottom:0;">
+              <span>🎯 邊播邊點：拍點對時</span>
+              <button class="btn btn-sm" id="btnResetTap">↺ 從第 1 句重對</button>
+            </div>
+            <div class="tap-preview">
+              <span id="tapNowText">目前還沒載入歌詞，先在上方貼上並按「載入歌詞清單」。</span>
+              <span id="tapNextText" style="color:var(--muted);"></span>
+            </div>
+            <button class="tap-btn" id="btnTapSync" type="button" disabled>👆 點一下：這一句進場</button>
+          </div>
+
+          <!-- Optional Gemini Auto Transcribe (Pre-wired, non-intrusive) -->
+          <details class="ai-drawer" id="aiDrawer">
+            <summary>
+              <span>✨ 選配：AI 自動聽寫限動字幕（Gemini API）</span>
+              <span style="font-size:11.5px;color:var(--muted);">展開設定 ▾</span>
+            </summary>
+            <div class="ai-body">
+              <div>如果未來拿到免費的 Google Gemini API Key，貼在這裡（只存在你手機瀏覽器裡，不傳給任何第三方）就能一鍵自動把隨手錄的限動語音轉成繁體中文時間軸字幕：</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="password" class="text-input" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key (AIza...)">
+                <button class="btn btn-sm btn-mint" id="btnSaveKey">儲存 Key</button>
+              </div>
+              <button class="btn btn-sky" id="btnAiTranscribe" disabled>✨ 用 Gemini 自動聽寫這支影片字幕</button>
+            </div>
+          </details>
+
+          <!-- Subtitle Style Controls -->
+          <div class="sub-section">
+            <div class="section-title"><span>字幕外觀與 IG 安全區高度</span></div>
+            <div class="style-grid" id="subStyleGrid">
+              <button class="style-chip active" data-style="clean">極簡白字</button>
+              <button class="style-chip" data-style="pill">黑底膠囊</button>
+              <button class="style-chip" data-style="cinema">電影細字</button>
+              <button class="style-chip" data-style="warm">暖金底片</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+                  <span>字體大小</span><span id="valSubSize">20px</span>
+                </div>
+                <input type="range" class="big-slider" id="slSubSize" min="14" max="34" value="20">
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+                  <span>底部高度（避開 IG 按鈕）</span><span id="valSubPos">18%</span>
+                </div>
+                <input type="range" class="big-slider" id="slSubPos" min="6" max="42" value="18">
+              </div>
+            </div>
+          </div>
+
+          <!-- Cue Editor List -->
+          <div class="section-title">
+            <span>字幕時間軸微調（共 <span id="cueCount">0</span> 句）</span>
+          </div>
+          <div class="cue-list" id="cueList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================
+  // 1. Built-in Presets (Tuned from real acoustic guitar + vocal sample)
+  // =========================================================
+  const BUILTIN_PRESETS = [
+    {
+      id: 'phone-rescue',
+      name: '📱 手機清音救星',
+      desc: '專救沒接設備直錄：自動補音量、去悶、補自然空間',
+      reverbType: 'room',
+      loudness: 76,
+      space: 36,
+      clarity: 62,
+      tone: 56
+    },
+    {
+      id: 'studio-warm',
+      name: '🎙️ 工作室溫潤',
+      desc: '適合接外接麥克風：柔和壓縮＋細緻 Plate 殘響',
+      reverbType: 'plate',
+      loudness: 58,
+      space: 34,
+      clarity: 54,
+      tone: 52
+    },
+    {
+      id: 'warm-cafe',
+      name: '☕ 深夜咖啡廳',
+      desc: '溫暖包覆感＋柔美空間殘響，抒情彈唱首選',
+      reverbType: 'room',
+      loudness: 62,
+      space: 52,
+      clarity: 42,
+      tone: 72
+    },
+    {
+      id: 'ig-crisp',
+      name: '✨ IG 質感清亮',
+      desc: '人聲靠前＋高頻空氣感，手機小喇叭播放超清晰',
+      reverbType: 'plate',
+      loudness: 72,
+      space: 28,
+      clarity: 78,
+      tone: 44
+    },
+    {
+      id: 'live-hall',
+      name: '🎸 Live 現場空間',
+      desc: '開闊廳堂殘響，像在小場地 Live House 現場演出',
+      reverbType: 'hall',
+      loudness: 65,
+      space: 66,
+      clarity: 52,
+      tone: 50
+    },
+    {
+      id: 'clean-level',
+      name: '🔊 純淨自動音量',
+      desc: '不加殘響不改色，只拉起主歌、壓穩副歌不爆音',
+      reverbType: 'room',
+      loudness: 68,
+      space: 0,
+      clarity: 28,
+      tone: 30
+    }
+  ];
+
+  const STORAGE_CUSTOM_PRESETS = 'acoustic_polish_custom_presets_v1';
+  const STORAGE_GEMINI_KEY = 'acoustic_polish_gemini_key_v1';
+
+  // =========================================================
+  // 2. App State
+  // =========================================================
+  const state = {
+    file: null,
+    fileUrl: null,
+    duration: 0,
+    trimStart: 0,
+    trimEnd: 0,
+    activePresetId: 'phone-rescue',
+    reverbType: 'room',
+    bypass: false,
+    params: {
+      loudness: 76,
+      space: 36,
+      clarity: 62,
+      tone: 56
+    },
+    customPresets: loadCustomPresets(),
+    cues: [], // { start: number, end: number, text: string }
+    tapIndex: 0,
+    subStyle: 'clean',
+    subSize: 20,
+    subPos: 18,
+    isExporting: false
+  };
+
+  // =========================================================
+  // 3. DOM References
+  // =========================================================
+  const el = {
+    fileInput: document.getElementById('videoFileInput'),
+    btnPickVideo: document.getElementById('btnPickVideo'),
+    emptyUpload: document.getElementById('emptyUpload'),
+    videoStage: document.getElementById('videoStage'),
+    video: document.getElementById('previewVideo'),
+    stageBadges: document.getElementById('stageBadges'),
+    activePresetBadge: document.getElementById('activePresetBadge'),
+    btnAB: document.getElementById('btnAB'),
+    subOverlay: document.getElementById('subOverlay'),
+    subOverlayText: document.getElementById('subOverlayText'),
+    curTimeLabel: document.getElementById('curTimeLabel'),
+    durTimeLabel: document.getElementById('durTimeLabel'),
+    seekBar: document.getElementById('seekBar'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnJumpStart: document.getElementById('btnJumpStart'),
+    meterFill: document.getElementById('meterFill'),
+    meterStatus: document.getElementById('meterStatus'),
+    btnExportVideo: document.getElementById('btnExportVideo'),
+    btnExportWav: document.getElementById('btnExportWav'),
+    exportProgress: document.getElementById('exportProgress'),
+    exportStatusText: document.getElementById('exportStatusText'),
+    exportPctText: document.getElementById('exportPctText'),
+    exportProgressBar: document.getElementById('exportProgressBar'),
+    presetGrid: document.getElementById('presetGrid'),
+    btnResetParams: document.getElementById('btnResetParams'),
+    slLoudness: document.getElementById('slLoudness'),
+    slSpace: document.getElementById('slSpace'),
+    slClarity: document.getElementById('slClarity'),
+    slTone: document.getElementById('slTone'),
+    valLoudness: document.getElementById('valLoudness'),
+    valSpace: document.getElementById('valSpace'),
+    valClarity: document.getElementById('valClarity'),
+    valTone: document.getElementById('valTone'),
+    customPresetName: document.getElementById('customPresetName'),
+    btnSavePreset: document.getElementById('btnSavePreset'),
+    slTrimStart: document.getElementById('slTrimStart'),
+    slTrimEnd: document.getElementById('slTrimEnd'),
+    trimStartDisp: document.getElementById('trimStartDisp'),
+    trimEndDisp: document.getElementById('trimEndDisp'),
+    trimLenDisp: document.getElementById('trimLenDisp'),
+    btnSetStartNow: document.getElementById('btnSetStartNow'),
+    btnSetEndNow: document.getElementById('btnSetEndNow'),
+    btnResetTrim: document.getElementById('btnResetTrim'),
+    lyricsInput: document.getElementById('lyricsInput'),
+    btnLoadLyrics: document.getElementById('btnLoadLyrics'),
+    btnAutoSpread: document.getElementById('btnAutoSpread'),
+    btnAddSingleCue: document.getElementById('btnAddSingleCue'),
+    btnClearSubs: document.getElementById('btnClearSubs'),
+    btnTapSync: document.getElementById('btnTapSync'),
+    btnResetTap: document.getElementById('btnResetTap'),
+    tapNowText: document.getElementById('tapNowText'),
+    tapNextText: document.getElementById('tapNextText'),
+    subStyleGrid: document.getElementById('subStyleGrid'),
+    slSubSize: document.getElementById('slSubSize'),
+    slSubPos: document.getElementById('slSubPos'),
+    valSubSize: document.getElementById('valSubSize'),
+    valSubPos: document.getElementById('valSubPos'),
+    cueList: document.getElementById('cueList'),
+    cueCount: document.getElementById('cueCount'),
+    geminiKeyInput: document.getElementById('geminiKeyInput'),
+    btnSaveKey: document.getElementById('btnSaveKey'),
+    btnAiTranscribe: document.getElementById('btnAiTranscribe'),
+    toast: document.getElementById('toast')
+  };
+
+  // =========================================================
+  // 4. Audio Engine (Web Audio API DSP Chain + Synthetic Stereo IR)
+  // =========================================================
+  const audio = {
+    ctx: null,
+    source: null,
+    dryGain: null,
+    wetGain: null,
+    hpf: null,
+    mudCut: null,
+    warmth: null,
+    clarity: null,
+    air: null,
+    comp: null,
+    sat: null,
+    reverbSend: null,
+    reverbHPF: null,
+    convolver: null,
+    reverbReturn: null,
+    makeup: null,
+    limiter: null,
+    masterOut: null,
+    analyser: null,
+    exportDest: null,
+    irCache: {},
+    meterRaf: null
+  };
+
+  function createSoftClipCurve(amount = 1.6) {
+    const samples = 2048;
+    const curve = new Float32Array(samples);
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = Math.tanh(x * amount) / Math.tanh(amount);
+    }
+    return curve;
+  }
+
+  function buildImpulseResponse(ctx, type = 'room') {
+    const sr = ctx.sampleRate;
+    const cfg = {
+      room:  { dur: 1.15, decay: 2.8, damp: 0.35, preDelay: 0.014 },
+      plate: { dur: 1.65, decay: 2.3, damp: 0.18, preDelay: 0.022 },
+      hall:  { dur: 2.45, decay: 1.9, damp: 0.28, preDelay: 0.032 }
+    }[type] || { dur: 1.2, decay: 2.6, damp: 0.3, preDelay: 0.016 };
+
+    const length = Math.floor(sr * cfg.dur);
+    const preSamples = Math.floor(sr * cfg.preDelay);
+    const buffer = ctx.createBuffer(2, length, sr);
+
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      let lp = 0;
+      const alpha = 1 - cfg.damp;
+      // Deterministic pseudo-random for consistent sound
+      let seed = ch === 0 ? 1234567 : 7654321;
+      for (let i = preSamples; i < length; i++) {
+        seed = (seed * 16807) % 2147483647;
+        const white = (seed / 1073741823.5) - 1;
+        lp = lp + alpha * (white - lp);
+        const t = (i - preSamples) / (length - preSamples);
+        const env = Math.pow(1 - t, cfg.decay);
+        data[i] = lp * env * 0.55;
+      }
+    }
+    return buffer;
+  }
+
+  function ensureAudioGraph() {
+    if (audio.ctx) {
+      if (audio.ctx.state === 'suspended') audio.ctx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    audio.ctx = ctx;
+
+    audio.source = ctx.createMediaElementSource(el.video);
+
+    // Parallel Dry (Bypass) vs Wet (Processed)
+    audio.dryGain = ctx.createGain();
+    audio.wetGain = ctx.createGain();
+
+    // EQ Chain
+    audio.hpf = ctx.createBiquadFilter();
+    audio.hpf.type = 'highpass';
+    audio.hpf.frequency.value = 82;
+    audio.hpf.Q.value = 0.7;
+
+    audio.mudCut = ctx.createBiquadFilter();
+    audio.mudCut.type = 'peaking';
+    audio.mudCut.frequency.value = 270;
+    audio.mudCut.Q.value = 1.2;
+
+    audio.warmth = ctx.createBiquadFilter();
+    audio.warmth.type = 'lowshelf';
+    audio.warmth.frequency.value = 165;
+
+    audio.clarity = ctx.createBiquadFilter();
+    audio.clarity.type = 'peaking';
+    audio.clarity.frequency.value = 3200;
+    audio.clarity.Q.value = 1.05;
+
+    audio.air = ctx.createBiquadFilter();
+    audio.air.type = 'highshelf';
+    audio.air.frequency.value = 9500;
+
+    // Dynamics Compressor (lifts quiet fingerpicking, tames loud strumming)
+    audio.comp = ctx.createDynamicsCompressor();
+    audio.comp.knee.value = 18;
+    audio.comp.attack.value = 0.012;
+    audio.comp.release.value = 0.18;
+
+    // Gentle Analog Warmth Saturation
+    audio.sat = ctx.createWaveShaper();
+    audio.sat.curve = createSoftClipCurve(1.35);
+    audio.sat.oversample = '2x';
+
+    // Reverb Send / Return
+    audio.reverbSend = ctx.createGain();
+    audio.reverbHPF = ctx.createBiquadFilter();
+    audio.reverbHPF.type = 'highpass';
+    audio.reverbHPF.frequency.value = 240;
+    audio.convolver = ctx.createConvolver();
+    audio.reverbReturn = ctx.createGain();
+
+    // Makeup + Brickwall Limiter
+    audio.makeup = ctx.createGain();
+    audio.limiter = ctx.createDynamicsCompressor();
+    audio.limiter.threshold.value = -1.5;
+    audio.limiter.knee.value = 0;
+    audio.limiter.ratio.value = 20;
+    audio.limiter.attack.value = 0.002;
+    audio.limiter.release.value = 0.06;
+
+    audio.masterOut = ctx.createGain();
+    audio.analyser = ctx.createAnalyser();
+    audio.analyser.fftSize = 512;
+    audio.exportDest = ctx.createMediaStreamDestination();
+
+    // Routing
+    audio.source.connect(audio.dryGain);
+    audio.dryGain.connect(audio.masterOut);
+
+    audio.source.connect(audio.hpf);
+    audio.hpf.connect(audio.mudCut);
+    audio.mudCut.connect(audio.warmth);
+    audio.warmth.connect(audio.clarity);
+    audio.clarity.connect(audio.air);
+    audio.air.connect(audio.comp);
+    audio.comp.connect(audio.sat);
+
+    // Dry-in-wet path + Reverb parallel send
+    audio.sat.connect(audio.makeup);
+    audio.sat.connect(audio.reverbSend);
+    audio.reverbSend.connect(audio.reverbHPF);
+    audio.reverbHPF.connect(audio.convolver);
+    audio.convolver.connect(audio.reverbReturn);
+    audio.reverbReturn.connect(audio.makeup);
+
+    audio.makeup.connect(audio.limiter);
+    audio.limiter.connect(audio.wetGain);
+    audio.wetGain.connect(audio.masterOut);
+
+    audio.masterOut.connect(audio.analyser);
+    audio.masterOut.connect(ctx.destination);
+    audio.masterOut.connect(audio.exportDest);
+
+    applyReverbType(state.reverbType);
+    applyAudioParams();
+    startMeterLoop();
+  }
+
+  function applyReverbType(type) {
+    state.reverbType = type || 'room';
+    if (!audio.ctx || !audio.convolver) return;
+    if (!audio.irCache[state.reverbType]) {
+      audio.irCache[state.reverbType] = buildImpulseResponse(audio.ctx, state.reverbType);
+    }
+    audio.convolver.buffer = audio.irCache[state.reverbType];
+  }
+
+  function computeDspValues(params) {
+    const L = params.loudness / 100; // 0..1
+    const S = params.space / 100;    // 0..1
+    const C = params.clarity / 100;  // 0..1
+    const T = params.tone / 100;     // 0..1
+
+    return {
+      hpfFreq: 68 + T * 36,                      // 68..104 Hz
+      mudGain: -(0.5 + T * 4.2),                 // -0.5..-4.7 dB @ 270 Hz
+      warmthGain: -0.5 + T * 3.8,                // -0.5..+3.3 dB @ 165 Hz
+      clarityGain: -0.5 + C * 5.2,               // -0.5..+4.7 dB @ 3.2 kHz
+      airGain: C * 4.2,                          // 0..+4.2 dB @ 9.5 kHz
+      compThreshold: -10 - L * 22,               // -10..-32 dB
+      compRatio: 2.0 + L * 3.6,                  // 2.0..5.6 : 1
+      makeupGain: Math.pow(10, (L * 11.5) / 20), // 0..+11.5 dB
+      reverbSend: S * 0.52                       // 0..0.52 wet send
+    };
+  }
+
+  function applyAudioParams() {
+    if (!audio.ctx) return;
+    const now = audio.ctx.currentTime;
+    const v = computeDspValues(state.params);
+
+    audio.hpf.frequency.setTargetAtTime(v.hpfFreq, now, 0.02);
+    audio.mudCut.gain.setTargetAtTime(v.mudGain, now, 0.02);
+    audio.warmth.gain.setTargetAtTime(v.warmthGain, now, 0.02);
+    audio.clarity.gain.setTargetAtTime(v.clarityGain, now, 0.02);
+    audio.air.gain.setTargetAtTime(v.airGain, now, 0.02);
+    audio.comp.threshold.setTargetAtTime(v.compThreshold, now, 0.02);
+    audio.comp.ratio.setTargetAtTime(v.compRatio, now, 0.02);
+    audio.makeup.gain.setTargetAtTime(v.makeupGain, now, 0.02);
+    audio.reverbSend.gain.setTargetAtTime(v.reverbSend, now, 0.02);
+    audio.reverbReturn.gain.setTargetAtTime(1.0, now, 0.02);
+
+    audio.dryGain.gain.setTargetAtTime(state.bypass ? 1 : 0, now, 0.02);
+    audio.wetGain.gain.setTargetAtTime(state.bypass ? 0 : 1, now, 0.02);
+  }
+
+  function startMeterLoop() {
+    if (audio.meterRaf) cancelAnimationFrame(audio.meterRaf);
+    const data = new Uint8Array(audio.analyser.fftSize);
+    const tick = () => {
+      if (audio.analyser && !el.video.paused) {
+        audio.analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        let sumSq = 0;
+        for (let i = 0; i < data.length; i++) {
+          const s = (data[i] - 128) / 128;
+          const a = Math.abs(s);
+          if (a > peak) peak = a;
+          sumSq += s * s;
+        }
+        const rms = Math.sqrt(sumSq / data.length);
+        const pct = Math.min(100, Math.round(Math.pow(rms * 2.4, 0.65) * 100));
+        el.meterFill.style.width = pct + '%';
+        if (peak > 0.94) {
+          el.meterStatus.textContent = '限幅保護中';
+          el.meterStatus.style.color = '#ffd166';
+        } else if (pct > 12) {
+          el.meterStatus.textContent = state.bypass ? '原音輸出' : '飽滿正常';
+          el.meterStatus.style.color = state.bypass ? '#ffd09b' : '#5cd69a';
+        } else {
+          el.meterStatus.textContent = '輕聲段';
+          el.meterStatus.style.color = '#95a3ba';
+        }
+      } else {
+        el.meterFill.style.width = '0%';
+      }
+      audio.meterRaf = requestAnimationFrame(tick);
+    };
+    audio.meterRaf = requestAnimationFrame(tick);
+  }
+
+  // =========================================================
+  // 5. Preset Management
+  // =========================================================
+  function loadCustomPresets() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CUSTOM_PRESETS);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCustomPresets() {
+    try {
+      localStorage.setItem(STORAGE_CUSTOM_PRESETS, JSON.stringify(state.customPresets));
+    } catch {}
+  }
+
+  function getAllPresets() {
+    return [...BUILTIN_PRESETS, ...state.customPresets];
+  }
+
+  function renderPresets() {
+    const all = getAllPresets();
+    el.presetGrid.innerHTML = '';
+    all.forEach((p) => {
+      const isCustom = !BUILTIN_PRESETS.some(b => b.id === p.id);
+      const btn = document.createElement('div');
+      btn.className = 'preset-card' + (state.activePresetId === p.id ? ' active' : '');
+      btn.setAttribute('role', 'button');
+      btn.setAttribute('tabindex', '0');
+      btn.innerHTML = `
+        <div class="preset-name">${escapeHtml(p.name)}</div>
+        <div class="preset-desc">${escapeHtml(p.desc || '我的自訂參數')}</div>
+      `;
+      btn.addEventListener('click', () => selectPreset(p.id));
+      if (isCustom) {
+        const del = document.createElement('button');
+        del.className = 'preset-del';
+        del.type = 'button';
+        del.textContent = '×';
+        del.title = '刪除自訂 Preset';
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.customPresets = state.customPresets.filter(item => item.id !== p.id);
+          saveCustomPresets();
+          if (state.activePresetId === p.id) selectPreset(BUILTIN_PRESETS[0].id);
+          else renderPresets();
+          showToast('已刪除自訂 Preset');
+        });
+        btn.appendChild(del);
+      }
+      el.presetGrid.appendChild(btn);
+    });
+  }
+
+  function selectPreset(id) {
+    const preset = getAllPresets().find(p => p.id === id);
+    if (!preset) return;
+    state.activePresetId = preset.id;
+    state.params = {
+      loudness: preset.loudness,
+      space: preset.space,
+      clarity: preset.clarity,
+      tone: preset.tone
+    };
+    applyReverbType(preset.reverbType || 'room');
+    syncSlidersToUI();
+    applyAudioParams();
+    el.activePresetBadge.textContent = preset.name;
+    renderPresets();
+    showToast(`已套用「${preset.name}」`);
+  }
+
+  function syncSlidersToUI() {
+    el.slLoudness.value = state.params.loudness;
+    el.slSpace.value = state.params.space;
+    el.slClarity.value = state.params.clarity;
+    el.slTone.value = state.params.tone;
+    el.valLoudness.textContent = `${state.params.loudness}%`;
+    el.valSpace.textContent = `${state.params.space}%`;
+    el.valClarity.textContent = `${state.params.clarity}%`;
+    el.valTone.textContent = `${state.params.tone}%`;
+  }
+
+  // =========================================================
+  // 6. Video Loading, Playback & Trim
+  // =========================================================
+  function handleVideoFile(file) {
+    if (!file) return;
+    if (state.fileUrl) URL.revokeObjectURL(state.fileUrl);
+    state.file = file;
+    state.fileUrl = URL.createObjectURL(file);
+    el.video.src = state.fileUrl;
+    el.video.load();
+    el.videoStage.classList.add('has-video');
+    el.stageBadges.style.display = 'flex';
+    showToast(`已載入：${file.name}`);
+  }
+
+  el.video.addEventListener('loadedmetadata', () => {
+    const dur = el.video.duration || 0;
+    state.duration = dur;
+    state.trimStart = 0;
+    state.trimEnd = dur;
+
+    el.seekBar.max = dur;
+    el.seekBar.value = 0;
+    el.seekBar.disabled = false;
+    el.btnPlay.disabled = false;
+    el.btnJumpStart.disabled = false;
+    el.btnExportVideo.disabled = false;
+    el.btnExportWav.disabled = false;
+
+    el.slTrimStart.max = dur;
+    el.slTrimStart.value = 0;
+    el.slTrimStart.disabled = false;
+    el.slTrimEnd.max = dur;
+    el.slTrimEnd.value = dur;
+    el.slTrimEnd.disabled = false;
+    el.btnSetStartNow.disabled = false;
+    el.btnSetEndNow.disabled = false;
+    el.btnResetTrim.disabled = false;
+
+    el.durTimeLabel.textContent = formatTime(dur);
+    el.curTimeLabel.textContent = '0:00';
+    updateTrimDisplay();
+    updateAiButtonState();
+  });
+
+  el.video.addEventListener('timeupdate', () => {
+    const t = el.video.currentTime;
+    el.curTimeLabel.textContent = formatTime(t);
+    el.seekBar.value = t;
+
+    // Enforce trim end during preview playback
+    if (!state.isExporting && !el.video.paused && state.trimEnd > 0 && t >= state.trimEnd) {
+      el.video.pause();
+      el.video.currentTime = state.trimStart;
+      el.btnPlay.textContent = '▶ 播放';
+    }
+    updateLiveSubtitle(t);
+  });
+
+  el.video.addEventListener('ended', () => {
+    el.btnPlay.textContent = '▶ 播放';
+  });
+
+  async function togglePlay() {
+    if (!state.file) return;
+    ensureAudioGraph();
+    if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+
+    if (el.video.paused) {
+      if (el.video.currentTime < state.trimStart || el.video.currentTime >= state.trimEnd - 0.05) {
+        el.video.currentTime = state.trimStart;
+      }
+      await el.video.play();
+      el.btnPlay.textContent = '⏸ 暫停';
+    } else {
+      el.video.pause();
+      el.btnPlay.textContent = '▶ 播放';
+    }
+  }
+
+  function updateTrimDisplay() {
+    el.trimStartDisp.textContent = formatTimePrecise(state.trimStart);
+    el.trimEndDisp.textContent = formatTimePrecise(state.trimEnd);
+    el.trimLenDisp.textContent = formatTimePrecise(Math.max(0, state.trimEnd - state.trimStart));
+  }
+
+  // =========================================================
+  // 7. Subtitles: Paste Lyrics / LRC / Tap-to-Sync / Live Render
+  // =========================================================
+  function parseLyricsText(raw) {
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const lrcRegex = /^\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]\s*(.*)$/;
+    const hasLrc = lines.some(l => lrcRegex.test(l));
+
+    if (hasLrc) {
+      const parsed = [];
+      lines.forEach(line => {
+        const m = line.match(lrcRegex);
+        if (m) {
+          const start = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+          const text = m[3].trim();
+          if (text) parsed.push({ start, end: start + 3.5, text });
+        }
+      });
+      parsed.sort((a, b) => a.start - b.start);
+      for (let i = 0; i < parsed.length - 1; i++) {
+        parsed[i].end = Math.max(parsed[i].start + 0.4, parsed[i + 1].start - 0.05);
+      }
+      if (parsed.length && state.duration > 0) {
+        parsed[parsed.length - 1].end = Math.min(state.duration, parsed[parsed.length - 1].start + 4.5);
+      }
+      return parsed;
+    }
+
+    // Plain lyrics: distribute initially across trimmed range so preview works right away
+    const startBase = state.trimStart || 0;
+    const total = Math.max(lines.length * 2.5, (state.trimEnd || state.duration || lines.length * 3) - startBase);
+    const step = total / Math.max(1, lines.length);
+    return lines.map((text, idx) => ({
+      start: round2(startBase + idx * step),
+      end: round2(startBase + (idx + 1) * step - 0.08),
+      text
+    }));
+  }
+
+  function renderCueList() {
+    el.cueCount.textContent = state.cues.length;
+    el.cueList.innerHTML = '';
+    state.cues.forEach((cue, idx) => {
+      const row = document.createElement('div');
+      row.className = 'cue-item';
+      row.dataset.index = idx;
+      row.innerHTML = `
+        <input class="cue-time" type="number" step="0.1" min="0" value="${cue.start.toFixed(1)}" aria-label="開始秒數">
+        <input class="cue-time" type="number" step="0.1" min="0" value="${cue.end.toFixed(1)}" aria-label="結束秒數">
+        <input class="cue-text" type="text" value="${escapeAttr(cue.text)}" aria-label="字幕內容">
+        <button class="cue-del" type="button" title="刪除此句">×</button>
+      `;
+      const inputs = row.querySelectorAll('input');
+      inputs[0].addEventListener('change', (e) => {
+        cue.start = Math.max(0, parseFloat(e.target.value) || 0);
+        if (cue.end <= cue.start) cue.end = round2(cue.start + 1.5);
+        updateLiveSubtitle(el.video.currentTime);
+      });
+      inputs[1].addEventListener('change', (e) => {
+        cue.end = Math.max(cue.start + 0.2, parseFloat(e.target.value) || cue.start + 1.5);
+        updateLiveSubtitle(el.video.currentTime);
+      });
+      inputs[2].addEventListener('input', (e) => {
+        cue.text = e.target.value;
+        updateLiveSubtitle(el.video.currentTime);
+      });
+      row.querySelector('.cue-del').addEventListener('click', () => {
+        state.cues.splice(idx, 1);
+        if (state.tapIndex >= state.cues.length) state.tapIndex = Math.max(0, state.cues.length - 1);
+        renderCueList();
+        updateTapSyncUI();
+        updateLiveSubtitle(el.video.currentTime);
+      });
+      el.cueList.appendChild(row);
+    });
+    updateTapSyncUI();
+  }
+
+  function updateTapSyncUI() {
+    if (!state.cues.length) {
+      el.btnTapSync.disabled = true;
+      el.tapNowText.textContent = '目前還沒載入歌詞，先在上方貼上並按「載入歌詞清單」。';
+      el.tapNextText.textContent = '';
+      return;
+    }
+    el.btnTapSync.disabled = false;
+    if (state.tapIndex >= state.cues.length) {
+      el.tapNowText.textContent = '🎉 全部歌詞都對時完成了！可直接播放預覽或按上方「重對」。';
+      el.tapNextText.textContent = '';
+      el.btnTapSync.textContent = '✅ 已對完（點此重新從第 1 句開始）';
+    } else {
+      const cur = state.cues[state.tapIndex];
+      const next = state.cues[state.tapIndex + 1];
+      el.tapNowText.textContent = `準備進場（第 ${state.tapIndex + 1}/${state.cues.length} 句）：「${cur.text}」`;
+      el.tapNextText.textContent = next ? `下一句：${next.text}` : '這是最後一句';
+      el.btnTapSync.textContent = `👆 點一下：「${cur.text.slice(0, 16)}${cur.text.length > 16 ? '…' : ''}」進場`;
+    }
+  }
+
+  function getActiveSubtitle(t) {
+    for (let i = 0; i < state.cues.length; i++) {
+      const c = state.cues[i];
+      if (t >= c.start && t <= c.end) return { cue: c, index: i };
+    }
+    return null;
+  }
+
+  function updateLiveSubtitle(t) {
+    const found = getActiveSubtitle(t);
+    el.subOverlayText.textContent = found ? found.cue.text : '';
+    el.subOverlay.style.bottom = `${state.subPos}%`;
+    el.subOverlayText.style.fontSize = `${state.subSize}px`;
+    el.subOverlayText.className = `sub-overlay-text sub-style-${state.subStyle}`;
+
+    const rows = el.cueList.children;
+    for (let i = 0; i < rows.length; i++) {
+      rows[i].classList.toggle('active-cue', !!found && found.index === i);
+    }
+  }
+
+  // =========================================================
+  // 8. Optional Gemini API Auto-Transcription (User-supplied Key)
+  // =========================================================
+  function loadGeminiKey() {
+    try {
+      const k = localStorage.getItem(STORAGE_GEMINI_KEY) || '';
+      el.geminiKeyInput.value = k;
+      updateAiButtonState();
+    } catch {}
+  }
+
+  function updateAiButtonState() {
+    const hasKey = !!(el.geminiKeyInput.value || '').trim();
+    el.btnAiTranscribe.disabled = !(hasKey && state.file);
+  }
+
+  async function transcribeWithGemini() {
+    const apiKey = (el.geminiKeyInput.value || '').trim();
+    if (!apiKey || !state.file) return;
+    el.btnAiTranscribe.disabled = true;
+    el.btnAiTranscribe.textContent = '⏳ 正在抽取音訊並請 Gemini 聽寫...';
+
+    try {
+      // Decode & downsample audio to compact mono 16kHz WAV for fast upload
+      const wavBlob = await renderProcessedWavBlob({ sampleRate: 16000, mono: true, applyEffects: false });
+      const base64Audio = await blobToBase64(wavBlob);
+
+      const prompt = [
+        '請將這段影片的語音或歌聲轉成繁體中文（台灣慣用語）字幕，輸出純 JSON 陣列，不要任何說明或 markdown 標記。',
+        '格式：[{"start": 0.5, "end": 3.2, "text": "這一句字幕"}]',
+        '時間單位為秒（小數點一位），每句長度適合手機直式 IG 限動閱讀（約 8–16 字）。'
+      ].join('\n');
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: 'audio/wav', data: base64Audio } }
+              ]
+            }]
+          })
+        }
+      );
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(`API 回應失敗 (${resp.status}): ${errText.slice(0, 120)}`);
+      }
+      const json = await resp.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/```json|```/gi, '').trim();
+      const arr = JSON.parse(cleaned);
+      if (!Array.isArray(arr) || !arr.length) throw new Error('未辨識到有效字幕');
+
+      const offset = state.trimStart || 0;
+      state.cues = arr.map(item => ({
+        start: round2((parseFloat(item.start) || 0) + offset),
+        end: round2((parseFloat(item.end) || 0) + offset),
+        text: String(item.text || '').trim()
+      })).filter(c => c.text);
+
+      state.tapIndex = state.cues.length;
+      renderCueList();
+      updateLiveSubtitle(el.video.currentTime);
+      showToast(`✨ 完成！已自動產生 ${state.cues.length} 句繁體中文字幕`);
+    } catch (err) {
+      console.error(err);
+      showToast(`AI 聽寫失敗：${err.message || '請檢查 API Key 或網路'}`);
+    } finally {
+      el.btnAiTranscribe.textContent = '✨ 用 Gemini 自動聽寫這支影片字幕';
+      updateAiButtonState();
+    }
+  }
+
+  // =========================================================
+  // 9. Export Engine: Processed Video (MP4/WebM) & Offline WAV
+  // =========================================================
+  function drawSubtitleOnCanvas(ctx, width, height, text) {
+    if (!text) return;
+    const scale = width / 390; // normalize to iPhone logical width
+    const fontSize = Math.round(state.subSize * scale);
+    ctx.save();
+    ctx.font = `700 ${fontSize}px "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const maxW = width * 0.86;
+    const lines = wrapCanvasText(ctx, text, maxW);
+    const lineH = fontSize * 1.35;
+    const totalH = lines.length * lineH;
+    const centerY = height * (1 - state.subPos / 100) - totalH / 2;
+
+    if (state.subStyle === 'pill') {
+      let maxLineW = 0;
+      lines.forEach(l => { maxLineW = Math.max(maxLineW, ctx.measureText(l).width); });
+      const padX = Math.round(16 * scale);
+      const padY = Math.round(9 * scale);
+      const boxW = maxLineW + padX * 2;
+      const boxH = totalH + padY * 2;
+      const rx = (width - boxW) / 2;
+      const ry = centerY - padY;
+      ctx.fillStyle = 'rgba(10, 13, 20, 0.75)';
+      roundRect(ctx, rx, ry, boxW, boxH, Math.round(12 * scale));
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+    } else if (state.subStyle === 'cinema') {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.fillRect(width * 0.08, centerY - 6 * scale, width * 0.84, totalH + 12 * scale);
+      ctx.fillStyle = '#f6f2e9';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 10 * scale;
+    } else if (state.subStyle === 'warm') {
+      ctx.fillStyle = '#ffe2a8';
+      ctx.shadowColor = 'rgba(0,0,0,0.92)';
+      ctx.shadowBlur = 10 * scale;
+      ctx.shadowOffsetY = 2 * scale;
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 8 * scale;
+      ctx.shadowOffsetY = 2 * scale;
+    }
+
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, width / 2, centerY + lineH * (idx + 0.5));
+    });
+    ctx.restore();
+  }
+
+  function wrapCanvasText(ctx, text, maxW) {
+    const rawLines = text.split('\n');
+    const out = [];
+    rawLines.forEach(raw => {
+      let cur = '';
+      for (const ch of raw) {
+        const next = cur + ch;
+        if (ctx.measureText(next).width > maxW && cur) {
+          out.push(cur);
+          cur = ch;
+        } else {
+          cur = next;
+        }
+      }
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function pickRecorderMime() {
+    const candidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    for (const mime of candidates) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(mime)) return mime;
+    }
+    return '';
+  }
+
+  async function exportProcessedVideo() {
+    if (!state.file || state.isExporting) return;
+    if (!window.MediaRecorder) {
+      showToast('此瀏覽器不支援影片錄製匯出，請改用「🎵 純音檔」或更新 Safari');
+      return;
+    }
+
+    ensureAudioGraph();
+    if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+
+    state.isExporting = true;
+    el.btnExportVideo.disabled = true;
+    el.btnExportWav.disabled = true;
+    el.btnPlay.disabled = true;
+    el.exportProgress.classList.add('active');
+    el.exportStatusText.textContent = '正在渲染美聲與字幕...（請保持螢幕開啟）';
+    el.exportPctText.textContent = '0%';
+    el.exportProgressBar.style.width = '0%';
+
+    // Prepare canvas preserving original aspect ratio (cap max edge at 1080px for iPhone stability)
+    const vw = el.video.videoWidth || 720;
+    const vh = el.video.videoHeight || 1280;
+    const maxEdge = 1080;
+    const ratio = Math.min(1, maxEdge / Math.max(vw, vh));
+    const cw = Math.max(2, Math.round((vw * ratio) / 2) * 2);
+    const ch = Math.max(2, Math.round((vh * ratio) / 2) * 2);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+
+    const canvasStream = canvas.captureStream(30);
+    const mixedStream = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...audio.exportDest.stream.getAudioTracks()
+    ]);
+
+    const mimeType = pickRecorderMime();
+    const isMp4 = mimeType.includes('mp4');
+    const chunks = [];
+    const recorder = new MediaRecorder(mixedStream, {
+      ...(mimeType ? { mimeType } : {}),
+      videoBitsPerSecond: 6000000,
+      audioBitsPerSecond: 192000
+    });
+
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const startSec = state.trimStart || 0;
+    const endSec = state.trimEnd || state.duration;
+    const totalLen = Math.max(0.2, endSec - startSec);
+
+    const finished = new Promise((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+
+    // Seek to start and wait
+    el.video.pause();
+    el.video.currentTime = startSec;
+    await new Promise(res => {
+      const onSeeked = () => { el.video.removeEventListener('seeked', onSeeked); res(); };
+      el.video.addEventListener('seeked', onSeeked);
+    });
+
+    let rafId = null;
+    const drawFrame = () => {
+      const t = el.video.currentTime;
+      ctx.drawImage(el.video, 0, 0, cw, ch);
+      const found = getActiveSubtitle(t);
+      if (found) drawSubtitleOnCanvas(ctx, cw, ch, found.cue.text);
+
+      const pct = Math.min(100, Math.max(0, Math.round(((t - startSec) / totalLen) * 100)));
+      el.exportPctText.textContent = `${pct}%`;
+      el.exportProgressBar.style.width = `${pct}%`;
+
+      if (t >= endSec - 0.03 || el.video.ended) {
+        el.video.pause();
+        if (recorder.state === 'recording') recorder.stop();
+        return;
+      }
+      rafId = requestAnimationFrame(drawFrame);
+    };
+
+    try {
+      recorder.start(250);
+      await el.video.play();
+      rafId = requestAnimationFrame(drawFrame);
+      await finished;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      const ext = isMp4 ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: mimeType || (isMp4 ? 'video/mp4' : 'video/webm') });
+      const filename = `AcousticPolish_${timestampTag()}.${ext}`;
+      el.exportStatusText.textContent = '完成！準備存檔 / 分享';
+      el.exportPctText.textContent = '100%';
+      el.exportProgressBar.style.width = '100%';
+
+      await deliverFileToUser(blob, filename);
+    } catch (err) {
+      console.error(err);
+      showToast('匯出過程發生錯誤，請再試一次');
+    } finally {
+      state.isExporting = false;
+      el.btnExportVideo.disabled = false;
+      el.btnExportWav.disabled = false;
+      el.btnPlay.disabled = false;
+      el.btnPlay.textContent = '▶ 播放';
+      setTimeout(() => el.exportProgress.classList.remove('active'), 2500);
+    }
+  }
+
+  async function renderProcessedWavBlob({ sampleRate = 48000, mono = false, applyEffects = true } = {}) {
+    const arrayBuf = await state.file.arrayBuffer();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const tempCtx = new AC();
+    const decoded = await tempCtx.decodeAudioData(arrayBuf.slice(0));
+    tempCtx.close();
+
+    const startSec = state.trimStart || 0;
+    const endSec = Math.min(decoded.duration, state.trimEnd || decoded.duration);
+    const dur = Math.max(0.1, endSec - startSec);
+    const channels = mono ? 1 : Math.min(2, decoded.numberOfChannels || 2);
+    const frameCount = Math.ceil(dur * sampleRate);
+
+    const offline = new OfflineAudioContext(channels, frameCount, sampleRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+
+    if (!applyEffects || state.bypass) {
+      src.connect(offline.destination);
+    } else {
+      const v = computeDspValues(state.params);
+      const hpf = offline.createBiquadFilter();
+      hpf.type = 'highpass'; hpf.frequency.value = v.hpfFreq;
+      const mud = offline.createBiquadFilter();
+      mud.type = 'peaking'; mud.frequency.value = 270; mud.Q.value = 1.2; mud.gain.value = v.mudGain;
+      const warmth = offline.createBiquadFilter();
+      warmth.type = 'lowshelf'; warmth.frequency.value = 165; warmth.gain.value = v.warmthGain;
+      const clarity = offline.createBiquadFilter();
+      clarity.type = 'peaking'; clarity.frequency.value = 3200; clarity.Q.value = 1.05; clarity.gain.value = v.clarityGain;
+      const air = offline.createBiquadFilter();
+      air.type = 'highshelf'; air.frequency.value = 9500; air.gain.value = v.airGain;
+
+      const comp = offline.createDynamicsCompressor();
+      comp.threshold.value = v.compThreshold; comp.knee.value = 18;
+      comp.ratio.value = v.compRatio; comp.attack.value = 0.012; comp.release.value = 0.18;
+
+      const sat = offline.createWaveShaper();
+      sat.curve = createSoftClipCurve(1.35);
+      sat.oversample = '2x';
+
+      const makeup = offline.createGain();
+      makeup.gain.value = v.makeupGain;
+
+      const revSend = offline.createGain();
+      revSend.gain.value = v.reverbSend;
+      const revHPF = offline.createBiquadFilter();
+      revHPF.type = 'highpass'; revHPF.frequency.value = 240;
+      const conv = offline.createConvolver();
+      conv.buffer = buildImpulseResponse(offline, state.reverbType);
+
+      const limiter = offline.createDynamicsCompressor();
+      limiter.threshold.value = -1.5; limiter.knee.value = 0;
+      limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.06;
+
+      src.connect(hpf); hpf.connect(mud); mud.connect(warmth);
+      warmth.connect(clarity); clarity.connect(air); air.connect(comp); comp.connect(sat);
+      sat.connect(makeup);
+      sat.connect(revSend); revSend.connect(revHPF); revHPF.connect(conv); conv.connect(makeup);
+      makeup.connect(limiter); limiter.connect(offline.destination);
+    }
+
+    src.start(0, startSec, dur);
+    const rendered = await offline.startRendering();
+    return audioBufferToWavBlob(rendered);
+  }
+
+  async function exportWavOnly() {
+    if (!state.file || state.isExporting) return;
+    state.isExporting = true;
+    el.btnExportWav.disabled = true;
+    el.btnExportVideo.disabled = true;
+    el.exportProgress.classList.add('active');
+    el.exportStatusText.textContent = '正在高速離線渲染高品質 WAV 音檔...';
+    el.exportPctText.textContent = '50%';
+    el.exportProgressBar.style.width = '50%';
+
+    try {
+      const wavBlob = await renderProcessedWavBlob({ sampleRate: 48000, mono: false, applyEffects: true });
+      const filename = `AcousticPolish_${timestampTag()}.wav`;
+      el.exportPctText.textContent = '100%';
+      el.exportProgressBar.style.width = '100%';
+      el.exportStatusText.textContent = '音檔渲染完成！';
+      await deliverFileToUser(wavBlob, filename);
+    } catch (err) {
+      console.error(err);
+      showToast('音檔匯出失敗，請確認影片含有效音軌');
+    } finally {
+      state.isExporting = false;
+      el.btnExportWav.disabled = false;
+      el.btnExportVideo.disabled = false;
+      setTimeout(() => el.exportProgress.classList.remove('active'), 2200);
+    }
+  }
+
+  async function deliverFileToUser(blob, filename) {
+    // Prefer native mobile share sheet (allows iPhone "Save Video" directly to Photos / IG)
+    try {
+      const fileObj = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+        await navigator.share({
+          files: [fileObj],
+          title: 'Acoustic Polish 成品'
+        });
+        showToast('✅ 已開啟系統分享／存檔選單');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+
+    // Fallback direct download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    showToast(`✅ 已下載：${filename}`);
+  }
+
+  function audioBufferToWavBlob(buffer) {
+    const numCh = buffer.numberOfChannels;
+    const sr = buffer.sampleRate;
+    const length = buffer.length * numCh * 2;
+    const out = new ArrayBuffer(44 + length);
+    const view = new DataView(out);
+    const writeStr = (offset, s) => { for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i)); };
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + length, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numCh, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * numCh * 2, true);
+    view.setUint16(32, numCh * 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, length, true);
+
+    const channels = [];
+    for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
+    let offset = 44;
+    for (let i = 0; i < buffer.length; i++) {
+      for (let c = 0; c < numCh; c++) {
+        const s = Math.max(-1, Math.min(1, channels[c][i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+    return new Blob([out], { type: 'audio/wav' });
+  }
+
+  // =========================================================
+  // 10. Helpers & Event Bindings
+  // =========================================================
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatTimePrecise(sec) {
+    const v = Math.max(0, sec || 0);
+    const m = Math.floor(v / 60);
+    const r = (v % 60).toFixed(1).padStart(4, '0');
+    return `${m}:${r}`;
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function timestampTag() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function escapeAttr(s) {
+    return escapeHtml(s);
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1] || '');
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // Video picking
+  el.btnPickVideo.addEventListener('click', () => el.fileInput.click());
+  el.emptyUpload.addEventListener('click', () => el.fileInput.click());
+  el.fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handleVideoFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  // Playback & Seek
+  el.btnPlay.addEventListener('click', togglePlay);
+  el.btnJumpStart.addEventListener('click', () => {
+    if (!state.file) return;
+    el.video.currentTime = state.trimStart;
+    updateLiveSubtitle(state.trimStart);
+  });
+  el.seekBar.addEventListener('input', () => {
+    const t = parseFloat(el.seekBar.value) || 0;
+    el.video.currentTime = t;
+    el.curTimeLabel.textContent = formatTime(t);
+    updateLiveSubtitle(t);
+  });
+
+  // A/B Bypass Toggle
+  el.btnAB.addEventListener('click', () => {
+    state.bypass = !state.bypass;
+    el.btnAB.classList.toggle('is-bypass', state.bypass);
+    el.btnAB.textContent = state.bypass ? '🔇 原音 (點回潤飾後)' : '✨ 潤飾後 (點切原音)';
+    applyAudioParams();
+  });
+
+  // 4 Big Sliders
+  function bindSlider(input, key, valEl) {
+    input.addEventListener('input', () => {
+      state.params[key] = parseInt(input.value, 10);
+      valEl.textContent = `${state.params[key]}%`;
+      applyAudioParams();
+    });
+  }
+  bindSlider(el.slLoudness, 'loudness', el.valLoudness);
+  bindSlider(el.slSpace, 'space', el.valSpace);
+  bindSlider(el.slClarity, 'clarity', el.valClarity);
+  bindSlider(el.slTone, 'tone', el.valTone);
+
+  el.btnResetParams.addEventListener('click', () => selectPreset(state.activePresetId));
+
+  // Save Custom Preset
+  el.btnSavePreset.addEventListener('click', () => {
+    const name = (el.customPresetName.value || '').trim();
+    if (!name) {
+      showToast('請先幫這個自訂 Preset 取個名字');
+      el.customPresetName.focus();
+      return;
+    }
+    const newPreset = {
+      id: 'custom-' + Date.now(),
+      name: '⭐ ' + name,
+      desc: `音量 ${state.params.loudness}% · 空間 ${state.params.space}% · 清晰 ${state.params.clarity}%`,
+      reverbType: state.reverbType,
+      ...state.params
+    };
+    state.customPresets.push(newPreset);
+    saveCustomPresets();
+    el.customPresetName.value = '';
+    selectPreset(newPreset.id);
+    showToast(`已儲存自訂 Preset「${name}」`);
+  });
+
+  // Trim Controls
+  el.slTrimStart.addEventListener('input', () => {
+    let v = parseFloat(el.slTrimStart.value) || 0;
+    if (v >= state.trimEnd - 0.3) v = Math.max(0, state.trimEnd - 0.3);
+    state.trimStart = v;
+    el.slTrimStart.value = v;
+    el.video.currentTime = v;
+    updateTrimDisplay();
+  });
+
+  el.slTrimEnd.addEventListener('input', () => {
+    let v = parseFloat(el.slTrimEnd.value) || state.duration;
+    if (v <= state.trimStart + 0.3) v = Math.min(state.duration, state.trimStart + 0.3);
+    state.trimEnd = v;
+    el.slTrimEnd.value = v;
+    updateTrimDisplay();
+  });
+
+  el.btnSetStartNow.addEventListener('click', () => {
+    const v = Math.min(el.video.currentTime, state.trimEnd - 0.3);
+    state.trimStart = Math.max(0, v);
+    el.slTrimStart.value = state.trimStart;
+    updateTrimDisplay();
+    showToast(`已設起點為 ${formatTimePrecise(state.trimStart)}`);
+  });
+
+  el.btnSetEndNow.addEventListener('click', () => {
+    const v = Math.max(el.video.currentTime, state.trimStart + 0.3);
+    state.trimEnd = Math.min(state.duration, v);
+    el.slTrimEnd.value = state.trimEnd;
+    updateTrimDisplay();
+    showToast(`已設終點為 ${formatTimePrecise(state.trimEnd)}`);
+  });
+
+  el.btnResetTrim.addEventListener('click', () => {
+    state.trimStart = 0;
+    state.trimEnd = state.duration;
+    el.slTrimStart.value = 0;
+    el.slTrimEnd.value = state.duration;
+    updateTrimDisplay();
+    showToast('已重設為整段影片');
+  });
+
+  // Subtitle Events
+  el.btnLoadLyrics.addEventListener('click', () => {
+    const raw = (el.lyricsInput.value || '').trim();
+    if (!raw) {
+      showToast('請先貼上歌詞內容');
+      return;
+    }
+    state.cues = parseLyricsText(raw);
+    state.tapIndex = 0;
+    renderCueList();
+    updateLiveSubtitle(el.video.currentTime);
+    showToast(`已載入 ${state.cues.length} 句歌詞，可按播放並用「拍點對時」`);
+  });
+
+  el.btnAutoSpread.addEventListener('click', () => {
+    if (!state.cues.length) {
+      showToast('請先載入歌詞');
+      return;
+    }
+    const startBase = state.trimStart || 0;
+    const endBase = state.trimEnd || state.duration || (state.cues.length * 3);
+    const step = Math.max(0.8, (endBase - startBase) / state.cues.length);
+    state.cues.forEach((c, idx) => {
+      c.start = round2(startBase + idx * step);
+      c.end = round2(startBase + (idx + 1) * step - 0.08);
+    });
+    renderCueList();
+    updateLiveSubtitle(el.video.currentTime);
+    showToast('已自動平均分配字幕時間軸');
+  });
+
+  el.btnAddSingleCue.addEventListener('click', () => {
+    const t = round2(el.video.currentTime || state.trimStart || 0);
+    state.cues.push({ start: t, end: round2(t + 2.8), text: '輸入字幕內容' });
+    state.cues.sort((a, b) => a.start - b.start);
+    renderCueList();
+    updateLiveSubtitle(t);
+  });
+
+  el.btnClearSubs.addEventListener('click', () => {
+    state.cues = [];
+    state.tapIndex = 0;
+    el.lyricsInput.value = '';
+    renderCueList();
+    updateLiveSubtitle(0);
+    showToast('已清空全部字幕');
+  });
+
+  el.btnResetTap.addEventListener('click', () => {
+    state.tapIndex = 0;
+    updateTapSyncUI();
+    showToast('已重設拍點對時，請從第 1 句開始');
+  });
+
+  el.btnTapSync.addEventListener('click', () => {
+    if (!state.cues.length) return;
+    if (state.tapIndex >= state.cues.length) {
+      state.tapIndex = 0;
+      updateTapSyncUI();
+      return;
+    }
+    const now = round2(el.video.currentTime || 0);
+    const idx = state.tapIndex;
+    state.cues[idx].start = now;
+    if (idx > 0) {
+      state.cues[idx - 1].end = Math.max(state.cues[idx - 1].start + 0.3, round2(now - 0.05));
+    }
+    state.cues[idx].end = round2(Math.min(state.duration || now + 4, now + 4.0));
+    state.tapIndex++;
+    renderCueList();
+    updateLiveSubtitle(now);
+  });
+
+  // Subtitle Styles
+  el.subStyleGrid.querySelectorAll('.style-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      el.subStyleGrid.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.subStyle = chip.dataset.style;
+      updateLiveSubtitle(el.video.currentTime);
+    });
+  });
+
+  el.slSubSize.addEventListener('input', () => {
+    state.subSize = parseInt(el.slSubSize.value, 10);
+    el.valSubSize.textContent = `${state.subSize}px`;
+    updateLiveSubtitle(el.video.currentTime);
+  });
+
+  el.slSubPos.addEventListener('input', () => {
+    state.subPos = parseInt(el.slSubPos.value, 10);
+    el.valSubPos.textContent = `${state.subPos}%`;
+    updateLiveSubtitle(el.video.currentTime);
+  });
+
+  // Gemini Key
+  el.btnSaveKey.addEventListener('click', () => {
+    try {
+      localStorage.setItem(STORAGE_GEMINI_KEY, (el.geminiKeyInput.value || '').trim());
+      updateAiButtonState();
+      showToast('已將 Gemini API Key 儲存在這支手機上');
+    } catch {
+      showToast('無法儲存，請確認瀏覽器未開啟無痕模式');
+    }
+  });
+  el.geminiKeyInput.addEventListener('input', updateAiButtonState);
+  el.btnAiTranscribe.addEventListener('click', transcribeWithGemini);
+
+  // Export Buttons
+  el.btnExportVideo.addEventListener('click', exportProcessedVideo);
+  el.btnExportWav.addEventListener('click', exportWavOnly);
+
+  // Init
+  renderPresets();
+  syncSlidersToUI();
+  loadGeminiKey();
+  updateTapSyncUI();
+})();
+</script>
+<script src="../_gdrive_sync.js" data-gdrive-tool="mobile-tools" async></script>
+</body>
+</html>
