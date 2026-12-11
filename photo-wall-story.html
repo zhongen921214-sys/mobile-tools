@@ -23,10 +23,11 @@
   .drop{border:1.5px dashed #444456;border-radius:12px;padding:16px;text-align:center;color:var(--dim);cursor:pointer;transition:.15s}
   .drop:hover,.drop.hot{border-color:var(--accent);color:#fff;background:#ff7a5910}
   .drop b{color:#fff}
-  .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;max-height:220px;overflow-y:auto;padding-right:2px}
-  .thumb{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;cursor:grab;border:2px solid transparent;background:#111}
-  .thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-  .thumb .num{position:absolute;left:3px;top:2px;font-size:10px;background:#000a;padding:0 4px;border-radius:4px}
+  .thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;max-height:220px;overflow-y:auto;padding-right:2px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;cursor:grab;border:2px solid transparent;background:#121218}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+  .thumb .num{position:absolute;left:3px;top:2px;font-size:10px;background:#000b;padding:0 4px;border-radius:4px}
+  .thumb .vtag{position:absolute;right:2px;bottom:2px;font-size:9px;background:#ff7a59dd;color:#111;font-weight:700;padding:1px 4px;border-radius:4px;line-height:1.2}
   .thumb .x{position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer;display:none}
   .thumb:hover .x{display:block}
   .thumb.over{border-color:var(--accent)} .thumb.dragging{opacity:.35}
@@ -79,13 +80,19 @@
   .empty button{pointer-events:auto;background:#000a;border-color:#fff5;font-size:13px;padding:9px 14px}
   .hidden{display:none!important}
   #busy{position:absolute;right:10px;top:10px;font-size:11px;background:#000a;padding:4px 8px;border-radius:8px;color:#fff;display:none}
-  .hub-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:6px 11px;border-radius:999px;background:#23232c;border:1px solid #353544;color:#d6d5e0;font-size:12px;text-decoration:none}
-  .hub-back:hover{background:#2d2d38;color:#fff}
+  .pill-ok{font-size:10.5px;background:#5fd39a22;color:#7ee8b4;border:1px solid #5fd39a55;padding:1px 7px;border-radius:999px;font-weight:600;margin-left:auto}
+  .phone.interactive{cursor:grab}
+  .phone.interactive:active{cursor:grabbing}
+  @media (max-width: 1120px) and (min-width: 861px){
+    .app{grid-template-columns:330px 1fr}
+    aside{padding:14px 14px 36px}
+    .row label.k{width:64px}
+  }
   @media (max-width: 860px){
     html,body{height:auto;min-height:100%}
     .app{display:flex;flex-direction:column;height:auto;min-height:100vh}
     main{order:-1;padding:14px 12px 12px;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
-    .phone{width:min(54vw,calc(44vh * 9 / 16),220px);height:auto;max-height:none;aspect-ratio:9/16;border-radius:18px;box-shadow:0 16px 40px #000a,0 0 0 5px #222229,0 0 0 6px #333}
+    .phone{width:min(54vw,calc(44vh * 9 / 16),230px);height:auto;max-height:none;aspect-ratio:9/16;border-radius:18px;box-shadow:0 16px 40px #000a,0 0 0 5px #222229,0 0 0 6px #333}
     .transport{gap:8px}
     .play{width:38px;height:38px;font-size:14px}
     .time{width:70px;font-size:11px}
@@ -95,6 +102,8 @@
     button,.btn{padding:9px 12px;font-size:13px}
     .big{padding:15px;font-size:16px}
   }
+  .hub-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:6px 11px;border-radius:999px;background:#23232c;border:1px solid #353544;color:#d6d5e0;font-size:12px;text-decoration:none}
+  .hub-back:hover{background:#2d2d38;color:#fff}
 </style>
 </head>
 <body>
@@ -102,23 +111,23 @@
 <aside>
   <a class="hub-back" href="./index.html">← 返回手機工具站</a>
   <h1>📸 <span>Photo Wall Story</span></h1>
-  <div class="sub">丟進照片 → 一張張貼滿擬真照片牆或掛上麻繩串燈 → 配上音樂 → 匯出 IG 限動 (1080×1920)。全程在瀏覽器本機處理。</div>
+  <div class="sub">丟進 v1/v2/v3 拍貼照片或 8 秒 MP4 動態影片 → 維持原比例依序貼牆或掛上物理晃動麻繩 → 實拍材質牆面 → 匯出 IG 限動 (1080×1920)。全程本機處理。</div>
 
   <section>
-    <h2><span class="n">1</span>照片 <span class="badge" id="count">0 / 100</span></h2>
-    <div class="drop" id="drop"><b>點擊或拖入照片</b><br><span style="font-size:12px">最多 100 張（建議 12–45 張）· JPG / PNG / WebP</span></div>
-    <input type="file" id="file" accept="image/*" multiple class="hidden">
+    <h2><span class="n">1</span>照片 / 拍貼影片 <span class="badge" id="count">0 / 100</span></h2>
+    <div class="drop" id="drop"><b>點擊或拖入照片 / MP4 影片</b><br><span style="font-size:12px">支援 v1/v2/v3 拍貼條與 8 秒 MP4（最多 100 個）· JPG / PNG / WebP / MP4 / WebM</span></div>
+    <input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple class="hidden">
     <div class="thumbs" id="thumbs"></div>
     <div class="row">
       <button id="shuffleOrder">🔀 打亂出場順序</button>
-      <button id="demo">✨ 示範照片</button>
+      <button id="demo">✨ 示範拍貼</button>
       <button id="clear">清空</button>
     </div>
-    <div class="hint">拖曳縮圖可調整出場順序；點擊縮圖可跳到該張貼上的瞬間。</div>
+    <div class="hint">支援拖曳縮圖調整順序；點擊縮圖可跳到該張貼上的瞬間。MP4 影片上牆後會自動循環播放！</div>
   </section>
 
   <section>
-    <h2><span class="n">2</span>擬真背景與光影</h2>
+    <h2><span class="n">2</span>真實實拍牆面與光影 <span class="pill-ok" id="wallTexBadge">📷 實拍材質</span></h2>
     <div class="seg" id="wallSeg">
       <button data-v="brick" class="on">紅磚牆</button>
       <button data-v="whitebrick">白磚牆</button>
@@ -154,26 +163,33 @@
     <h2><span class="n">3</span>照片樣式與排列方式</h2>
     <div class="row" style="margin-top:0"><label class="k">排列方式</label>
       <div class="seg" id="layoutSeg" style="flex:1">
-        <button data-v="wall" class="on">隨性照片牆</button>
+        <button data-v="ordered" class="on">📋 依序貼牆</button>
         <button data-v="string">🪢 麻繩掛牆</button>
+        <button data-v="wall">隨性拼貼</button>
         <button data-v="gallery">整齊藝廊格</button>
         <button data-v="scatter">隨手散落</button>
         <button data-v="heart">❤️ 愛心拼貼</button>
       </div>
     </div>
     <div class="row hidden" id="stringOpts">
-      <label class="chk"><input type="checkbox" id="fairyLights" checked> ✨ 加上暖黃小串燈</label>
-      <label class="chk"><input type="checkbox" id="swayChk" checked> 🍃 掛繩微風搖晃</label>
+      <label class="chk"><input type="checkbox" id="fairyLights" checked> ✨ 暖黃小串燈</label>
+      <label class="chk"><input type="checkbox" id="swayChk" checked> 🍃 麻繩物理晃動</label>
+    </div>
+    <div class="row hidden" id="stringSwayRow">
+      <label class="k">晃動幅度</label><input type="range" id="swayAmp" min="0" max="200" value="100"><span class="v" id="swayAmpV">100%</span>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="keepAspect" checked> 🔒 維持原始長寬比（不裁切 v1/v2/v3 拍貼條）</label>
     </div>
     <div class="row"><label class="k">相紙樣式</label>
       <div class="seg" id="frameSeg" style="flex:1">
-        <button data-v="polaroid" class="on">經典拍立得</button>
+        <button data-v="original" class="on">✨ 原比例直出</button>
+        <button data-v="border">厚磅白邊</button>
+        <button data-v="polaroid">經典拍立得</button>
         <button data-v="instax">Instax Mini</button>
-        <button data-v="blackframe">暗夜黑拍立得</button>
+        <button data-v="blackframe">暗夜黑框</button>
         <button data-v="film">35mm 底片</button>
         <button data-v="vintage">復古鋸齒</button>
-        <button data-v="border">厚磅白邊</button>
-        <button data-v="borderless">無邊框相片</button>
         <button data-v="mixed">🎲 混搭相紙</button>
       </div>
     </div>
@@ -189,9 +205,9 @@
     </div>
     <div class="row"><label class="k">出場順序</label>
       <select id="order">
+        <option value="rows" selected>照順序（左→右、上→下 / 沿繩依序）</option>
         <option value="random">隨機到處貼</option>
         <option value="center">由中心向外</option>
-        <option value="rows">由上往下 / 沿繩依序</option>
       </select>
     </div>
     <div class="row"><label class="k">相片色調</label>
@@ -210,10 +226,10 @@
         <option value="date">🟠 復古底片橘色日期碼</option>
       </select>
     </div>
-    <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="40" value="18"><span class="v" id="tiltV">18°</span></div>
-    <div class="row"><label class="k">大小不一</label><input type="range" id="sizeVar" min="0" max="80" value="50"><span class="v" id="sizeVarV">50%</span></div>
-    <div class="row"><label class="k">隨性重疊</label><input type="range" id="overlap" min="0" max="100" value="65"><span class="v" id="overlapV">65%</span></div>
-    <div class="row"><label class="k">鋪滿程度</label><input type="range" id="density" min="85" max="145" value="112"><span class="v" id="densityV">112%</span></div>
+    <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="40" value="6"><span class="v" id="tiltV">6°</span></div>
+    <div class="row"><label class="k">大小不一</label><input type="range" id="sizeVar" min="0" max="80" value="15"><span class="v" id="sizeVarV">15%</span></div>
+    <div class="row"><label class="k">隨性重疊</label><input type="range" id="overlap" min="0" max="100" value="20"><span class="v" id="overlapV">20%</span></div>
+    <div class="row"><label class="k">鋪滿程度</label><input type="range" id="density" min="85" max="145" value="106"><span class="v" id="densityV">106%</span></div>
     <div class="row">
       <button id="relayout">🎲 重新排版</button>
       <button id="canvasPreset" title="一鍵套用亞麻布板＋無邊框相片＋圖釘＋隨性重疊大小不一風格">📌 隨性畫布拼貼風</button>
@@ -289,7 +305,7 @@
   <div class="phone" id="phone">
     <canvas id="cv" width="1080" height="1920"></canvas>
     <div class="safe" id="safe"><div class="top">IG 頂部資訊區</div><div class="bot">IG 底部回覆區</div></div>
-    <div class="empty" id="empty"><div class="t">把照片拖進來</div><div>或</div><button id="demo2">✨ 先用 20 張示範照片試試</button></div>
+    <div class="empty" id="empty"><div class="t">把拍貼照片或 MP4 拖進來</div><div>或</div><button id="demo2">✨ 先用示範拍貼試試</button></div>
     <div id="busy">處理中…</div>
   </div>
   <div class="transport">
@@ -328,14 +344,116 @@ function shuffle(arr, r){ for (let i = arr.length - 1; i > 0; i--){ const j = Ma
 /* ================= state ================= */
 const S = {
   photos: [], wall: 'brick', wallColor: '#e8dfd3', customWallBmp: null, ambient: 'auto',
-  layout: 'wall', fairyLights: true, sway: true,
-  frame: 'polaroid', fastener: 'mixed', order: 'random', filter: 'none', stamp: 'none',
-  tilt: 18, sizeVar: .50, overlap: .65, density: 1.12, seed: 20261124,
+  layout: 'ordered', fairyLights: true, sway: true, swayAmp: 1.0, keepAspect: true,
+  frame: 'original', fastener: 'mixed', order: 'rows', filter: 'none', stamp: 'none',
+  tilt: 6, sizeVar: .15, overlap: .20, density: 1.06, seed: 20261124,
   music: 'house', upload: null, uploadName: '', offset: 0, volume: .8, sync: true, sfxType: 'slap',
   duration: 15, title: '', quality: '1080',
   places: [], ropes: [], times: [], flight: .5, camKeys: [], outroMove: 1.5, noteT: 0, synced: false,
   detect: null, mix: null, note: null, trackCache: {},
 };
+const REAL_WALL_KEYS = new Set(['brick','whitebrick','plaster','sunlight','cork','concrete','wood','linen','molding','pegboard','chalkboard','wallpaper']);
+const realWallCache = {};
+let inlineWallBundlePromise = null;
+function loadInlineWallBundle(){
+  if (window.REAL_WALL_TEXTURES) return Promise.resolve(window.REAL_WALL_TEXTURES);
+  if (inlineWallBundlePromise) return inlineWallBundlePromise;
+  inlineWallBundlePromise = new Promise(resolve => {
+    const sc = document.createElement('script');
+    sc.src = 'assets/wall-textures/wall-textures.js';
+    sc.async = true;
+    sc.onload = () => resolve(window.REAL_WALL_TEXTURES || null);
+    sc.onerror = () => resolve(null);
+    document.head.appendChild(sc);
+  });
+  return inlineWallBundlePromise;
+}
+function loadImageFromSrc(src){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+async function loadRealWallImage(key){
+  if (realWallCache[key]) return realWallCache[key];
+  if (location.protocol === 'file:'){
+    const bundle = await loadInlineWallBundle();
+    if (bundle && bundle[key]){
+      try {
+        const img = await loadImageFromSrc(bundle[key]);
+        realWallCache[key] = img;
+        return img;
+      } catch (e){ return null; }
+    }
+    return null;
+  }
+  try {
+    const resp = await fetch(`assets/wall-textures/${key}.jpg`);
+    if (!resp.ok) return null;
+    const blob = await resp.blob();
+    const bmp = await createImageBitmap(blob);
+    realWallCache[key] = bmp;
+    return bmp;
+  } catch (e){
+    return null;
+  }
+}
+function drawWireGridOverlay(g, cw, ch){
+  const step = 112 * WK, ox = (cw % step) / 2, oy = (ch % step) / 2;
+  g.save();
+  g.strokeStyle = 'rgba(38,34,30,0.18)'; g.lineWidth = 8.5 * WK; g.filter = `blur(${5.5 * WK}px)`;
+  for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + 15 * WK, 0); g.lineTo(x + 15 * WK, ch); g.stroke(); }
+  for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + 21 * WK); g.lineTo(cw, y + 21 * WK); g.stroke(); }
+  g.strokeStyle = 'rgba(32,28,24,0.22)'; g.lineWidth = 5 * WK; g.filter = `blur(${2.2 * WK}px)`;
+  for (let x = ox; x <= cw; x += step){ g.beginPath(); g.moveTo(x + 11 * WK, 0); g.lineTo(x + 11 * WK, ch); g.stroke(); }
+  for (let y = oy; y <= ch; y += step){ g.beginPath(); g.moveTo(0, y + 16 * WK); g.lineTo(cw, y + 16 * WK); g.stroke(); }
+  g.restore();
+  for (let x = ox; x <= cw; x += step){
+    g.strokeStyle = '#1e2024'; g.lineWidth = 5.4 * WK; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ch); g.stroke();
+    g.strokeStyle = '#3c4048'; g.lineWidth = 2.6 * WK; g.beginPath(); g.moveTo(x - .9 * WK, 0); g.lineTo(x - .9 * WK, ch); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.34)'; g.lineWidth = 1.1 * WK; g.beginPath(); g.moveTo(x - 1.5 * WK, 0); g.lineTo(x - 1.5 * WK, ch); g.stroke();
+  }
+  g.fillStyle = 'rgba(0,0,0,0.45)';
+  for (let x = ox; x <= cw; x += step) for (let y = oy; y <= ch; y += step){
+    g.fillRect(x - 3 * WK, y + 2 * WK, 6 * WK, 3.5 * WK);
+  }
+  for (let y = oy; y <= ch; y += step){
+    g.strokeStyle = '#1b1d21'; g.lineWidth = 5.4 * WK; g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke();
+    g.strokeStyle = '#3f434c'; g.lineWidth = 2.6 * WK; g.beginPath(); g.moveTo(0, y - .9 * WK); g.lineTo(cw, y - .9 * WK); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.38)'; g.lineWidth = 1.1 * WK; g.beginPath(); g.moveTo(0, y - 1.5 * WK); g.lineTo(cw, y - 1.5 * WK); g.stroke();
+  }
+  for (let x = ox; x <= cw; x += step) for (let y = oy; y <= ch; y += step){
+    g.fillStyle = '#181a1e'; g.beginPath(); g.arc(x, y, 3.6 * WK, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.arc(x - 1.1 * WK, y - 1.1 * WK, 1.3 * WK, 0, 6.283); g.fill();
+  }
+}
+function composeRealWall(type, bmp){
+  const cw = Math.round((W + 2 * M) * WK), ch = Math.round((H + 2 * M) * WK);
+  const c = mkCanvas(cw, ch), g = c.getContext('2d');
+  const bw = bmp.naturalWidth || bmp.width, bh = bmp.naturalHeight || bmp.height;
+  const ia = bw / bh, wa = cw / ch;
+  let sx = 0, sy = 0, sw = bw, sh = bh;
+  if (ia > wa){ sw = sh * wa; sx = (bw - sw) / 2; }
+  else { sh = sw / wa; sy = (bh - sh) / 2; }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(bmp, sx, sy, sw, sh, 0, 0, cw, ch);
+  if (type === 'wiregrid') drawWireGridOverlay(g, cw, ch);
+  // 輕微統一環境收邊，讓貼上的拍貼照片與實拍牆面光感自然融合
+  if (type !== 'sunlight'){
+    g.save();
+    g.globalCompositeOperation = 'multiply';
+    const gr = g.createRadialGradient(cw * .44, ch * .42, ch * .24, cw * .5, ch * .5, ch * .85);
+    gr.addColorStop(0, 'rgb(255,255,255)');
+    gr.addColorStop(.78, type === 'chalkboard' ? 'rgb(232,232,236)' : 'rgb(244,241,236)');
+    gr.addColorStop(1, type === 'chalkboard' ? 'rgb(185,185,192)' : 'rgb(212,206,198)');
+    g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
+    g.restore();
+  }
+  return c;
+}
 const TRACKS = {
   house: { name: '夏日 Deep House', bpm: 122 },
   citypop: { name: '復古 City Pop', bpm: 112 },
@@ -1450,22 +1568,28 @@ function drawPaperBevel(g, cw, ch, radius = 0, dark = false){
   }
   g.restore();
 }
-function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt = null){
+function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt = null, isVideo = false){
   const rSeed = mulberry32(S.seed + index * 137 + 19);
-  const frame = frameMode === 'mixed' ? MIXED_FRAMES[Math.floor(rSeed() * MIXED_FRAMES.length)] : frameMode;
+  const resolvedMode = frameMode === 'borderless' ? 'original' : frameMode;
+  const frame = resolvedMode === 'mixed' ? MIXED_FRAMES[Math.floor(rSeed() * MIXED_FRAMES.length)] : resolvedMode;
   const qCfg = QUALITIES[S.quality] || QUALITIES['1080'];
   const base = Math.max(680, Math.min(qCfg.spriteBase, Math.max(bmp.width, bmp.height)));
   const ia = bmp.width / bmp.height;
 
-  // 依據不同實體相紙決定感光區比例
-  let a = clamp(ia, .75, 4 / 3);
-  if (frame === 'polaroid' || frame === 'blackframe') a = clamp(ia, .92, 1.06); // 真實 Polaroid 近正方形
-  else if (frame === 'instax') a = .74;                                         // 真實 Instax Mini 46×62mm
-  else if (frame === 'film') a = clamp(ia, 1.18, 1.5);                          // 35mm 橫幅底片感
-  else if (frame === 'borderless') a = clamp(ia, .65, 1.5);                     // 無邊框直出相片：保留自然橫直比例
+  // 依據設定決定感光區比例：預設鎖定原始長寬比（不裁切 v1/v2/v3 拍貼條與 2x2 拍貼卡）
+  let a;
+  if (frame === 'original' || S.keepAspect){
+    a = clamp(ia, 0.18, 4.0);
+  } else {
+    a = clamp(ia, .75, 4 / 3);
+    if (frame === 'polaroid' || frame === 'blackframe') a = clamp(ia, .92, 1.06);
+    else if (frame === 'instax') a = .74;
+    else if (frame === 'film') a = clamp(ia, 1.18, 1.5);
+  }
 
   let PW, PH;
-  if (a >= 1){ PW = base; PH = Math.round(base / a); } else { PH = base; PW = Math.round(base * a); }
+  if (a >= 1){ PW = base; PH = Math.max(120, Math.round(base / a)); }
+  else { PH = base; PW = Math.max(120, Math.round(base * a)); }
   const drawCropped = (g, dx, dy, dw, dh) => {
     let sx, sy, sw, sh;
     if (ia > a){ sh = bmp.height; sw = sh * a; sx = (bmp.width - sw) / 2; sy = 0; }
@@ -1473,15 +1597,26 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(bmp, sx, sy, sw, sh, dx, dy, dw, dh);
   };
+  const attachVideoMeta = (c, x, y, w, h, radius, innerShadow, stampMode, bottomY, bottomH, darkFrame) => {
+    c.photoRect = { x, y, w, h, radius, a };
+    c.filterMode = filter;
+    if (isVideo){
+      const oc = mkCanvas(c.width, c.height), og = oc.getContext('2d');
+      drawPhotoEmulsion(og, x, y, w, h, innerShadow, radius);
+      drawPhotoStamp(og, stampMode, index, x, y, w, h, bottomY, bottomH, darkFrame, takenAt);
+      c.overlayCanvas = oc;
+    }
+    return c;
+  };
 
-  const u = Math.round((PW + PH) / 2 * .068);
+  // 以較短邊比例計算邊框粗細，確保 1x4 長條拍貼加框時不會過厚變形
+  const u = Math.round(Math.min(PW, PH) * .068);
 
   if (frame === 'polaroid' || frame === 'blackframe'){
     const dark = frame === 'blackframe';
     const side = Math.round(u * 1.05), top = Math.round(u * 1.12), bottom = Math.round(u * 3.85);
     const cw = PW + side * 2, ch = PH + top + bottom;
     const c = mkCanvas(cw, ch), g = c.getContext('2d');
-    // 每一張相紙帶有極微小的自然色溫差（真實相紙批次差異）
     const warmDrift = Math.round((rSeed() - .5) * 6);
     const gr = g.createLinearGradient(0, 0, cw * .9, ch);
     if (dark){
@@ -1493,7 +1628,6 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     }
     g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
     addPaperTexture(g, cw, ch, cw * 7 + ch + index * 31, dark);
-    // 實體拍立得下緣藥水包微壓痕（極細微的橫向弧影）
     const podY = ch - bottom * .26;
     const pg = g.createLinearGradient(0, podY - 12, 0, podY + 12);
     pg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1504,7 +1638,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     drawPhotoEmulsion(g, side, top, PW, PH, true, 0);
     drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, dark, takenAt);
     drawPaperBevel(g, cw, ch, 0, dark);
-    return c;
+    return attachVideoMeta(c, side, top, PW, PH, 0, true, stamp, top + PH, bottom, dark);
   }
 
   if (frame === 'instax'){
@@ -1516,27 +1650,26 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#f6f6f4'); gr.addColorStop(1, '#eaeae6');
     g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
     addPaperTexture(g, cw, ch, cw * 11 + ch + index * 17, false);
+    const ir = Math.round(rad * .25);
     applyPhotoFilter(g, filter, side, top, PW, PH, () => {
-      g.save(); rr(g, side, top, PW, PH, Math.round(rad * .25)); g.clip();
+      g.save(); rr(g, side, top, PW, PH, ir); g.clip();
       drawCropped(g, side, top, PW, PH); g.restore();
     });
-    drawPhotoEmulsion(g, side, top, PW, PH, true, Math.round(rad * .25));
+    drawPhotoEmulsion(g, side, top, PW, PH, true, ir);
     drawPhotoStamp(g, stamp, index, side, top, PW, PH, top + PH, bottom, false, takenAt);
     g.restore();
     drawPaperBevel(g, cw, ch, rad, false);
-    return c;
+    return attachVideoMeta(c, side, top, PW, PH, ir, true, stamp, top + PH, bottom, false);
   }
 
   if (frame === 'film'){
-    // 實體 35mm 柯達底片格（上下真正透明挖空齒孔 + 琥珀橘片碼）
-    const rail = Math.round(PH * .165), side = Math.round(PW * .065);
+    const rail = Math.round(Math.min(PW, PH) * .165), side = Math.round(Math.min(PW, PH) * .065);
     const cw = PW + side * 2, ch = PH + rail * 2;
     const c = mkCanvas(cw, ch), g = c.getContext('2d');
     const gr = g.createLinearGradient(0, 0, cw, ch);
     gr.addColorStop(0, '#1f1b18'); gr.addColorStop(.5, '#151210'); gr.addColorStop(1, '#0e0c0b');
     g.fillStyle = gr; rr(g, 0, 0, cw, ch, 8); g.fill();
     addPaperTexture(g, cw, ch, cw * 5 + index * 41, true);
-    // 畫出照片本體（微圓角）
     const ir = Math.round(Math.min(PW, PH) * .022);
     applyPhotoFilter(g, filter, side, rail, PW, PH, () => {
       g.save(); rr(g, side, rail, PW, PH, ir); g.clip();
@@ -1544,8 +1677,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     });
     drawPhotoEmulsion(g, side, rail, PW, PH, false, ir);
     drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, rail, PW, PH, rail + PH, rail, true, takenAt);
-    // 上下復古琥珀橘底片編號文字
-    const fs = Math.round(rail * .22);
+    const fs = Math.max(12, Math.round(rail * .22));
     g.fillStyle = 'rgba(242,162,72,0.88)';
     g.font = `700 ${fs}px "Courier New",monospace`;
     g.textBaseline = 'middle'; g.textAlign = 'left';
@@ -1555,10 +1687,9 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     g.fillText(`▸ ${index + 1}A`, cw - side - 8, ch - rail * .21);
     g.textAlign = 'left';
     g.fillText(`${index + 1}`, side + 8, ch - rail * .21);
-    // 真正挖空上下圓角齒孔（讓底下真實牆面透出來！）
     g.save();
     g.globalCompositeOperation = 'destination-out';
-    const holeCount = 8, step = (cw - side * 1.4) / holeCount;
+    const holeCount = Math.max(4, Math.min(10, Math.round(cw / 95))), step = (cw - side * 1.4) / holeCount;
     const hw = step * .52, hh = rail * .44, hr = Math.round(hw * .18);
     for (let i = 0; i < holeCount; i++){
       const hx = side * .7 + i * step + (step - hw) / 2;
@@ -1566,7 +1697,6 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
       rr(g, hx, ch - rail * .38 - hh, hw, hh, hr); g.fill();
     }
     g.restore();
-    // 齒孔內緣細微反光
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1.2;
     for (let i = 0; i < holeCount; i++){
       const hx = side * .7 + i * step + (step - hw) / 2;
@@ -1574,11 +1704,10 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
       rr(g, hx, ch - rail * .38 - hh, hw, hh, hr); g.stroke();
     }
     drawPaperBevel(g, cw, ch, 8, true);
-    return c;
+    return attachVideoMeta(c, side, rail, PW, PH, ir, false, stamp === 'handwriting' ? 'date' : stamp, rail + PH, rail, true);
   }
 
   if (frame === 'vintage'){
-    // 1960s 實體復古波浪鋸齒花邊老相紙（Scalloped Deckled Edge）
     const pad = Math.round(u * 1.35);
     const cw = PW + pad * 2, ch = PH + pad * 2;
     const c = mkCanvas(cw, ch), g = c.getContext('2d');
@@ -1597,12 +1726,10 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
       g.closePath();
     };
     g.save(); traceScallop(); g.clip();
-    // 泛黃陳舊相紙底色
     const gr = g.createLinearGradient(0, 0, cw, ch);
     gr.addColorStop(0, '#f8f0dc'); gr.addColorStop(.55, '#efe3c6'); gr.addColorStop(1, '#e1d1ae');
     g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
     addPaperTexture(g, cw, ch, cw * 13 + index * 29, false);
-    // 紙緣微茶色氧化暈染
     const eg = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .36, cw / 2, ch / 2, Math.max(cw, ch) * .72);
     eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(138,102,52,0.18)');
     g.fillStyle = eg; g.fillRect(0, 0, cw, ch);
@@ -1612,17 +1739,17 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
     drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, pad, pad, PW, PH, pad + PH, pad, false, takenAt);
     g.restore();
     traceScallop(); g.strokeStyle = 'rgba(110,88,58,0.28)'; g.lineWidth = 2; g.stroke();
-    return c;
+    return attachVideoMeta(c, pad, pad, PW, PH, 0, true, stamp === 'handwriting' ? 'date' : stamp, pad + PH, pad, false);
   }
 
-  if (frame === 'borderless'){
-    // 實體無邊框滿版沖印相片（保留原圖橫直比例＋細微霧面相紙光澤與切邊）
+  if (frame === 'original'){
+    // 原比例拍貼直出（100% 保留 v1/v2/v3 拍貼長寬比與原相框＋細微實體相紙微光澤與切邊）
     const c = mkCanvas(PW, PH), g = c.getContext('2d');
     applyPhotoFilter(g, filter, 0, 0, PW, PH, () => drawCropped(g, 0, 0, PW, PH));
     drawPhotoEmulsion(g, 0, 0, PW, PH, false, 0);
     drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, 0, 0, PW, PH, PH, 0, false, takenAt);
     drawPaperBevel(g, PW, PH, 0, false);
-    return c;
+    return attachVideoMeta(c, 0, 0, PW, PH, 0, false, stamp === 'handwriting' ? 'date' : stamp, PH, 0, false);
   }
 
   // border: 美術館厚磅沖印白邊相紙
@@ -1637,7 +1764,7 @@ function makeSprite(bmp, frameMode, filter, stamp = 'none', index = 0, takenAt =
   drawPhotoEmulsion(g, side, top, PW, PH, false, 0);
   drawPhotoStamp(g, stamp === 'handwriting' ? 'date' : stamp, index, side, top, PW, PH, top + PH, bottom, false, takenAt);
   drawPaperBevel(g, cw, ch, 0, false);
-  return c;
+  return attachVideoMeta(c, side, top, PW, PH, 0, false, stamp === 'handwriting' ? 'date' : stamp, top + PH, bottom, false);
 }
 function makeShadow(sprite){
   // 依真實相紙外型（含圓角、鋸齒、底片齒孔）產生雙層立體陰影 + 微翹紙角效果
@@ -2178,15 +2305,115 @@ function makeNote(text){
   return { canvas: c, shadow: makeShadow(c) };
 }
 
-/* ================= layout & ropes ================= */
-function ropeY(rope, x){
+/* ================= layout & coupled rope physics ================= */
+let idleAnimClock = 0, lastFrameMs = performance.now();
+function ropeBaseY(rope, x){
   const u = (x - W / 2) / (W / 2 + M);
-  return rope.y0 + rope.sag * (1 - u * u) + rope.slope * u * 38;
+  return rope.y0 + rope.sag * (1 - u * u) + rope.slope * u * 36;
 }
+function ropeY(rope, x){ return ropeBaseY(rope, x); }
 function ropeSlopeAng(rope, x){
   const dx = 12;
-  return Math.atan2(ropeY(rope, x + dx) - ropeY(rope, x - dx), dx * 2);
+  return Math.atan2(ropeBaseY(rope, x + dx) - ropeBaseY(rope, x - dx), dx * 2);
 }
+// 計算時間 t 時麻繩在 x 處的真實物理位移 (dx, dy) 與局部切線傾角
+function ropePhysicsAt(rope, x, t, realNowSec){
+  const baseY = ropeBaseY(rope, x);
+  if (!S.sway || S.swayAmp <= 0.001) return { x, y: baseY, dx: 0, dy: 0, ang: ropeSlopeAng(rope, x) };
+  const span = W + 2 * M;
+  const u = clamp((x + M) / span, 0, 1);
+  const env = Math.sin(Math.PI * u); // 兩端釘點固定為 0，中央振幅最大
+  const amp = S.swayAmp;
+  let dx = 0, dy = 0;
+
+  // 1. 自然微風行進波 + 呼吸微擺
+  dy += amp * (6.2 * Math.sin(t * 1.45 + rope.phase) + 3.4 * Math.sin(t * 2.55 - u * 4.4 + rope.phase * 1.3)) * env;
+  dx += amp * (3.6 * Math.cos(t * 1.18 + rope.phase * .8)) * env;
+
+  // 2. 掛載照片真實重量下墜 + 夾上瞬間的彈性震盪波（沿繩傳遞）
+  if (rope.items && rope.items.length){
+    for (const idx of rope.items){
+      const T = S.times[idx];
+      const P = S.places[idx];
+      if (T === undefined || !P || t < T) continue;
+      const dt = t - T;
+      const dist = Math.abs(x - P.x);
+      const spatial = Math.exp(-dist / 360) * env;
+      // 穩定負重下垂（越重/越大張略微多垂一點）
+      const loadSag = clamp((P.w * (P.h || P.w)) / 95000, .6, 2.2) * 5.2 * (1 - Math.exp(-dt * 7));
+      dy += loadSag * spatial;
+      // 夾上瞬間阻尼彈性反彈波
+      if (dt < 4.5){
+        const wave = 17.5 * amp * Math.exp(-dt * 2.1) * Math.sin(dt * 11.2 - dist * .006);
+        dy += wave * spatial;
+        dx += Math.sign(x - P.x) * 2.4 * amp * Math.exp(-dt * 2.6) * Math.sin(dt * 10.5) * spatial;
+      }
+    }
+  }
+
+  // 3. 使用者滑鼠／觸控撥動產生的互動彈性波
+  if (rope.impulses && rope.impulses.length){
+    for (const imp of rope.impulses){
+      const dt = realNowSec - imp.t0;
+      if (dt < 0 || dt > 4.2) continue;
+      const dist = Math.abs(x - imp.x);
+      const spatial = Math.exp(-dist / 340) * env;
+      const decay = Math.exp(-dt * 1.75);
+      dy += imp.vy * decay * Math.sin(dt * 9.6 - dist * .005) * spatial * amp;
+      dx += imp.vx * decay * Math.cos(dt * 7.8) * spatial * amp;
+    }
+  }
+  return { x: x + dx, y: baseY + dy, dx, dy, ang: ropeSlopeAng(rope, x) };
+}
+// 計算掛在繩子上第 i 張照片的物理單擺角速度與角度（依實際高度決定擺動週期＋同繩連動）
+function itemPendulumAt(P, idx, t, realNowSec){
+  if (!P.onRope || !S.sway || S.swayAmp <= 0.001) return 0;
+  const amp = S.swayAmp;
+  const fh = P.h || P.w * 1.3;
+  // 物理單擺角頻率 ω = sqrt(g/L)：1x4 長條拍貼比方形卡擺動更慢更有份量感！
+  const omega = clamp(12.2 / Math.sqrt(Math.max(120, fh) / 220), 4.2, 11.2);
+  let ang = 0;
+
+  // 1. 自己夾上繩子時的初始單擺震盪
+  const T = S.times[idx];
+  if (T !== undefined && t >= T){
+    const dt = t - T;
+    if (dt < 6.0){
+      ang += 0.21 * amp * Math.exp(-dt * 1.45) * Math.sin(dt * omega);
+    }
+  }
+
+  // 2. 同條麻繩上「其他照片」夾上時的連鎖牽動（鄰近連動擺盪）
+  const rope = S.ropes[P.ropeIdx];
+  if (rope && rope.items){
+    for (const j of rope.items){
+      if (j === idx) continue;
+      const Tj = S.times[j], Pj = S.places[j];
+      if (Tj === undefined || !Pj || t < Tj || (T !== undefined && Tj < T)) continue;
+      const dt = t - Tj;
+      if (dt < 4.5){
+        const prox = Math.exp(-Math.abs(P.x - Pj.x) / 420);
+        const dir = P.x >= Pj.x ? 1 : -1;
+        ang += dir * 0.11 * amp * prox * Math.exp(-dt * 1.75) * Math.sin(dt * (omega * .92));
+      }
+    }
+    // 3. 滑鼠／觸控撥動互動單擺
+    if (rope.impulses && rope.impulses.length){
+      for (const imp of rope.impulses){
+        const dt = realNowSec - imp.t0;
+        if (dt < 0 || dt > 5.0) continue;
+        const prox = Math.exp(-Math.abs(P.x - imp.x) / 300);
+        ang += imp.ang * prox * amp * Math.exp(-dt * 1.35) * Math.sin(dt * omega);
+      }
+    }
+  }
+
+  // 4. 持續多頻微風自然搖曳
+  const ph = P.swayPhase || 0;
+  ang += amp * (0.044 * Math.sin(t * (omega * .25) + ph) + 0.020 * Math.sin(t * (omega * .43) + ph * 1.73));
+  return clamp(ang, -0.45, 0.45);
+}
+
 function rebuildLayout(){
   const n = S.photos.length; S.places = []; S.ropes = [];
   if (!n) return;
@@ -2196,41 +2423,131 @@ function rebuildLayout(){
   const pickSizeScale = (sv) => {
     if (sv <= .001) return 1;
     const u = r();
-    if (u < .24) return clamp(1 - sv * (.38 + r() * .26), .52, 1);
-    if (u > .78) return clamp(1 + sv * (.42 + r() * .36), 1, 1.58);
-    return 1 + sv * ((r() - .5) * .36);
+    if (u < .24) return clamp(1 - sv * (.38 + r() * .26), .58, 1);
+    if (u > .78) return clamp(1 + sv * (.38 + r() * .32), 1, 1.48);
+    return 1 + sv * ((r() - .5) * .32);
+  };
+  // 面積平衡縮放：確保 1x4 細長拍貼條與 2x2 拍貼卡並排時都能清楚耐看、不會細成一條線
+  const fitBalanced = (sp, box, maxH = 1e9) => {
+    const ar = sp.width / sp.height;
+    const targetArea = box * box * .92;
+    let fw = Math.sqrt(targetArea * ar);
+    let fh = fw / ar;
+    const limW = box * 1.28, limH = Math.min(maxH, box * 1.85);
+    if (fw > limW){ const k = limW / fw; fw *= k; fh *= k; }
+    if (fh > limH){ const k = limH / fh; fw *= k; fh *= k; }
+    return { fw, fh };
   };
 
-  if (S.layout === 'string'){
-    // 麻繩掛牆：依照片數量計算最自然的繩子排數（2–6 條）
-    const rows = clamp(Math.round(Math.sqrt(n * 0.72)), 2, 6);
+  if (S.layout === 'ordered'){
+    // 依序貼牆（Shelf Packing）：嚴格照照片順序由左到右、由上到下貼牆，完整維持各張原始長寬比
+    const padX = 54, padY = 92, usableW = W - padX * 2, usableH = H - padY * 2;
+    const gapX = lerp(26, 8, clamp(S.overlap, 0, 1));
+    const gapY = lerp(34, 12, clamp(S.overlap, 0, 1));
+    const ars = S.photos.map(p => p.sprite.width / p.sprite.height);
+    const jitters = S.photos.map(() => 1 + (r() - .5) * S.sizeVar * .22);
+
+    const packRows = (rowH) => {
+      const rows = [];
+      let cur = [], curW = 0;
+      for (let i = 0; i < n; i++){
+        const h = rowH * jitters[i];
+        const w = Math.min(usableW, h * ars[i]);
+        const need = cur.length ? curW + gapX + w : w;
+        if (cur.length && need > usableW){
+          rows.push({ items: cur, width: curW, maxH: Math.max(...cur.map(it => it.h)) });
+          cur = []; curW = 0;
+        }
+        cur.push({ idx: i, w, h });
+        curW = cur.length === 1 ? w : curW + gapX + w;
+      }
+      if (cur.length) rows.push({ items: cur, width: curW, maxH: Math.max(...cur.map(it => it.h)) });
+      const totalH = rows.reduce((s, rw) => s + rw.maxH, 0) + Math.max(0, rows.length - 1) * gapY;
+      return { rows, totalH };
+    };
+
+    // 二分搜尋最佳列高，讓所有拍貼條與照片剛好鋪滿畫面且完全不裁切
+    let lo = 90, hi = Math.min(usableH, 760);
+    for (let iter = 0; iter < 18; iter++){
+      const mid = (lo + hi) * .5;
+      const res = packRows(mid);
+      if (res.totalH <= usableH) lo = mid; else hi = mid;
+    }
+    const packed = packRows(lo * clamp(S.density, .86, 1.14));
+    // 若放大 density 超過 usableH，等比縮回安全區內
+    const fitScale = packed.totalH > usableH ? usableH / packed.totalH : 1;
+    const finalTotalH = packed.totalH * fitScale;
+    let curY = padY + (usableH - finalTotalH) / 2;
+
+    const orderedMap = new Array(n);
+    packed.rows.forEach((rw, ri) => {
+      const rowMaxH = rw.maxH * fitScale;
+      const rowW = rw.width * fitScale;
+      let curX = padX + (usableW - rowW) / 2;
+      rw.items.forEach((it, j) => {
+        const fw = it.w * fitScale, fh = it.h * fitScale;
+        const jx = (r() - .5) * Math.min(12, gapX * .45);
+        const jy = (r() - .5) * Math.min(16, gapY * .45);
+        orderedMap[it.idx] = {
+          x: curX + fw / 2 + jx,
+          y: curY + rowMaxH / 2 + jy,
+          fw, fh, box: Math.max(fw, fh), ordered: true, row: ri, col: j
+        };
+        curX += fw + gapX * fitScale;
+      });
+      curY += rowMaxH + gapY * fitScale;
+    });
+    for (let i = 0; i < n; i++) slots.push(orderedMap[i]);
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
+  } else if (S.layout === 'string'){
+    // 麻繩掛牆：依照片數量與比例自動分排，並記錄每條繩子掛載的照片索引以驅動真實物理晃動
+    const avgAr = S.photos.reduce((s, p) => s + p.sprite.width / p.sprite.height, 0) / n;
+    const rowsTarget = avgAr < 0.55 ? Math.round(Math.sqrt(n * 0.45)) : Math.round(Math.sqrt(n * 0.72));
+    const rows = clamp(rowsTarget, 2, 5);
     const base = Math.floor(n / rows), extra = n % rows;
     const counts = new Array(rows).fill(base);
     for (let i = 0; i < extra; i++) counts[Math.floor((i + .5) * rows / extra)]++;
-    const topM = 150, botM = 170, usableH = H - topM - botM;
+    const topM = 138, botM = 165, usableH = H - topM - botM;
     const rowStep = usableH / rows;
-    const marginX = 76;
+    const marginX = 68;
+    let cursor = 0;
     counts.forEach((k, ri) => {
-      const y0 = topM + ri * rowStep + (r() - .5) * 16;
-      const sag = clamp(rowStep * .18, 28, 68) * (.85 + r() * .3);
-      const slope = (r() - .5) * .65;
-      const rope = { y0, sag, slope, lights: [] };
+      const y0 = topM + ri * rowStep + (r() - .5) * 14;
+      const sag = clamp(rowStep * .15, 24, 58) * (.88 + r() * .24);
+      const slope = (r() - .5) * .45;
+      const rope = { y0, sag, slope, phase: r() * 6.283, lights: [], items: [], impulses: [] };
       const lightCount = 11 + (ri % 2);
       for (let li = 0; li < lightCount; li++){
-        const lx = lerp(-M + 40, W + M - 40, (li + .5) / lightCount) + (r() - .5) * 28;
-        rope.lights.push({ x: lx, y: ropeY(rope, lx) + 6 + r() * 14, phase: r() * 6.283, size: .85 + r() * .35 });
+        const lx = lerp(-M + 40, W + M - 40, (li + .5) / lightCount) + (r() - .5) * 24;
+        rope.lights.push({ x: lx, drop: 8 + r() * 14, phase: r() * 6.283, size: .85 + r() * .35 });
       }
       S.ropes.push(rope);
       const spanW = W - marginX * 2;
+      // 依據本排各張實際寬高比分配水平間距，避免寬照片互撞、長條拍貼過擠
+      const rowItems = [];
+      for (let j = 0; j < k; j++) rowItems.push(S.photos[Math.min(n - 1, cursor + j)]);
+      const maxH = rowStep * .86 * clamp(S.density, .88, 1.18);
+      const rawWs = rowItems.map(p => {
+        const ar = p.sprite.width / p.sprite.height;
+        const h = maxH * lerp(1, pickSizeScale(S.sizeVar), .28);
+        return { w: h * ar, h, ar };
+      });
+      const sumW = rawWs.reduce((s, it) => s + it.w, 0);
+      const gap = Math.max(16, (spanW - sumW) / Math.max(1, k));
+      const scaleRow = sumW + gap * Math.max(0, k - 1) > spanW ? (spanW - 14 * Math.max(0, k - 1)) / sumW : 1;
+      const effGap = scaleRow < 1 ? 14 : Math.min(gap, 42);
+      const totalRowW = sumW * scaleRow + effGap * Math.max(0, k - 1);
+      let cx = marginX + (spanW - totalRowW) / 2;
       for (let j = 0; j < k; j++){
-        const frac = k === 1 ? .5 : (j + .5) / k;
-        const x = marginX + frac * spanW + (r() - .5) * Math.min(34, (spanW / k) * .18);
-        const ry = ropeY(rope, x);
+        const fw = rawWs[j].w * scaleRow, fh = rawWs[j].h * scaleRow;
+        const x = cx + fw / 2 + (r() - .5) * Math.min(16, effGap * .35);
+        const ry = ropeBaseY(rope, x);
         const ang = ropeSlopeAng(rope, x);
-        const cellW = spanW / Math.max(k, 2.2);
-        const box = Math.min(cellW * 1.05, rowStep * .82) * S.density * lerp(1, pickSizeScale(S.sizeVar), .45);
-        slots.push({ x, y: ry, ropeY: ry, ropeAng: ang, onRope: true, box, row: ri, col: j });
+        slots.push({ x, y: ry, ropeY: ry, ropeAng: ang, onRope: true, ropeIdx: ri, fw, fh, box: Math.max(fw, fh), row: ri, col: j });
+        cx += fw + effGap;
       }
+      cursor += k;
     });
     if (S.order === 'random') shuffle(slots, r);
     else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
@@ -2248,17 +2565,16 @@ function rebuildLayout(){
       const inRow = Math.min(cols, n - ri * cols);
       const rowOff = (cols - inRow) * cw / 2;
       for (let j = 0; j < inRow; j++){
-        const box = Math.min(cw * .86, ch * .84 / 1.15) * clamp(S.density, .88, 1.14);
-        slots.push({ x: padX + rowOff + (j + .5) * cw, y: padY + (ri + .5) * ch, box, gallery: true });
+        const box = Math.min(cw * .88, ch * .86 / 1.15) * clamp(S.density, .88, 1.14);
+        slots.push({ x: padX + rowOff + (j + .5) * cw, y: padY + (ri + .5) * ch, box, maxH: ch * .92, gallery: true });
       }
     }
     if (S.order === 'random') shuffle(slots, r);
     else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
   } else if (S.layout === 'scatter'){
-    // 桌面隨手散落堆疊：自然重疊交錯在中央視覺區
     const baseBox = clamp(520 - n * 4.5, 250, 440) * S.density;
     for (let i = 0; i < n; i++){
-      const ang = i * 2.39996 + (r() - .5) * .6; // 黃金角螺旋自然散開
+      const ang = i * 2.39996 + (r() - .5) * .6;
       const rad = Math.sqrt((i + .5) / n);
       const rx = W * .39 * rad, ry = H * .38 * rad;
       const x = W / 2 + Math.cos(ang) * rx + (r() - .5) * 70;
@@ -2268,7 +2584,6 @@ function rebuildLayout(){
     if (S.order === 'random') shuffle(slots, r);
     else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
   } else if (S.layout === 'heart'){
-    // 愛心形狀拼貼
     const outerN = Math.max(8, Math.round(n * .64)), innerN = n - outerN;
     const heartPt = (th, sc) => {
       const hx = 16 * Math.pow(Math.sin(th), 3);
@@ -2291,7 +2606,7 @@ function rebuildLayout(){
     else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, a.y - H * .48) - Math.hypot(b.x - W / 2, b.y - H * .48));
     else if (S.order === 'rows') slots.sort((a, b) => a.y - b.y);
   } else {
-    // 隨性照片牆（預設）：大小不一＋自然邊角重疊＋有機呼吸留白
+    // 隨性照片牆：大小不一＋自然邊角重疊＋有機呼吸留白
     const padX = 64, padY = 105, usableW = W - padX * 2, usableH = H - padY * 2;
     let rows = 1, bestErr = 1e9;
     for (let k = 1; k <= n; k++){
@@ -2304,7 +2619,6 @@ function rebuildLayout(){
     const ch = usableH / rows, ov = S.overlap;
     counts.forEach((k, ri) => {
       const cw = usableW / k;
-      // 每列左右略有錯落感，不死板對齊
       const rowShift = (r() - .5) * cw * (.14 + ov * .28);
       for (let j = 0; j < k; j++){
         const baseBox = Math.min(cw, ch / 1.15) * S.density * lerp(.96, 1.12, ov);
@@ -2314,7 +2628,6 @@ function rebuildLayout(){
         slots.push({ x, y, box, casualWall: true });
       }
     });
-    // 有機群聚拉近：隨機挑約 42% 照片向鄰近照片微靠，自然產生邊角重疊與呼吸縫隙
     if (ov > .12 && slots.length > 2){
       for (let i = 0; i < slots.length; i++){
         if (r() > .42) continue;
@@ -2331,7 +2644,6 @@ function rebuildLayout(){
         }
       }
     }
-    // 柔化防完全遮蓋：允許邊角自然交疊，但避免兩張照片中心幾乎重疊而被蓋死
     for (let iter = 0; iter < 4; iter++){
       for (let i = 0; i < slots.length; i++){
         for (let j = i + 1; j < slots.length; j++){
@@ -2363,16 +2675,25 @@ function rebuildLayout(){
   let prevSign = 1;
   S.photos.forEach((p, i) => {
     const sl = slots[i], sp = p.sprite;
-    const scale = Math.min(sl.box * 1.12 / sp.width, sl.box * 1.25 / sp.height);
-    const fw = sp.width * scale, fh = sp.height * scale;
+    let fw, fh;
+    if (sl.fw && sl.fh){
+      // ordered / string 模式已依原始長寬比精準算好尺寸，若重排後比例微調則鎖定高度或面積
+      const ar = sp.width / sp.height;
+      fh = sl.fh;
+      fw = fh * ar;
+      if (fw > sl.fw * 1.25){ fw = sl.fw * 1.25; fh = fw / ar; }
+    } else {
+      const fitted = fitBalanced(sp, sl.box, sl.maxH || 1e9);
+      fw = fitted.fw; fh = fitted.fh;
+    }
     let fast = S.fastener;
     if (fast === 'mixed') fast = sl.onRope ? 'clip' : (r() < .58 ? 'tape' : 'pin');
     let rot;
-    if (sl.onRope) rot = sl.ropeAng + (r() * 2 - 1) * Math.min(S.tilt, 14) * .45 * Math.PI / 180;
+    if (sl.onRope) rot = sl.ropeAng + (r() * 2 - 1) * Math.min(S.tilt, 12) * .35 * Math.PI / 180;
+    else if (sl.ordered) rot = (r() * 2 - 1) * Math.min(S.tilt, 12) * .55 * Math.PI / 180;
     else if (sl.gallery) rot = (r() * 2 - 1) * Math.min(S.tilt, 2.5) * Math.PI / 180;
     else if (sl.scatter) rot = (r() * 2 - 1) * Math.max(S.tilt, 20) * 1.35 * Math.PI / 180;
     else {
-      // 隨性照片牆：混合微歪、自然斜角與大膽斜貼，左右方向自然交錯
       let sign = r() < .5 ? -1 : 1;
       if (sign === prevSign && r() < .62) sign = -sign;
       prevSign = sign;
@@ -2383,7 +2704,6 @@ function rebuildLayout(){
       else mag = (.78 + r() * .42) * S.tilt;
       rot = sign * clamp(mag, 0, 48) * Math.PI / 180;
     }
-    // 隨性照片牆 / 散落模式時，圖釘可自然釘在上方中間或左右角（像手釘畫布板）
     let pinOffX = 0;
     if (sl.casualWall || sl.scatter){
       const pm = r();
@@ -2391,20 +2711,20 @@ function rebuildLayout(){
       else if (pm < .68) pinOffX = -.34 + (r() - .5) * .08;
       else pinOffX = .34 + (r() - .5) * .08;
     }
-    // 麻繩模式時，座標 y 要讓照片頂端剛好夾在繩子上
     const py = sl.onRope ? sl.ropeY + fh * .47 : sl.y;
     const place = {
-      x: sl.x, y: py, w: fw, rot, onRope: !!sl.onRope,
-      fast, tapeMode: r() < .55 ? 'top' : 'corners', tape: Math.floor(r() * tapes.length), tape2: Math.floor(r() * tapes.length),
+      x: sl.x, y: py, w: fw, h: fh, rot, onRope: !!sl.onRope, ropeIdx: sl.ropeIdx ?? -1,
+      fast, tapeMode: r() < .65 ? 'top' : 'corners', tape: Math.floor(r() * tapes.length), tape2: Math.floor(r() * tapes.length),
       tapeAng: (r() * 2 - 1) * .14, pin: Math.floor(r() * PINS.length), pinOffX,
       clipTone: r(), clipIdx: Math.floor(r() * 4), binderIdx: Math.floor(r() * 3), swayPhase: r() * 6.283,
       flyAng: sl.onRope ? (Math.PI / 2 + (r() - .5) * .9) : r() * Math.PI * 2,
       flyRot: (r() < .5 ? -1 : 1) * (.32 + r() * .42), flyDist: 900,
     };
+    if (sl.onRope && S.ropes[sl.ropeIdx]) S.ropes[sl.ropeIdx].items.push(i);
     S.places.push(place);
   });
   const nr = mulberry32(S.seed + 5);
-  S.notePlace = { x: W / 2, y: H * .56, w: 640, rot: (nr() * 2 - 1) * .06, fast: 'tape', tapeMode: 'top', tape: 0, tape2: 0,
+  S.notePlace = { x: W / 2, y: H * .56, w: 640, h: 320, rot: (nr() * 2 - 1) * .06, fast: 'tape', tapeMode: 'top', tape: 0, tape2: 0,
     tapeAng: .05, pin: 0, flyAng: Math.PI / 2 + (nr() - .5) * .8, flyRot: .4, flyDist: 1500 };
 }
 
@@ -2542,17 +2862,21 @@ function drawFastener(g, P, fw, fh, dt){
     drawTape(g, tapes[P.tape2], fw / 2 - o, -fh / 2 + o, L, Math.PI / 4 + P.tapeAng, q, s, false);
   }
 }
-function drawRopes(g){
+function drawRopes(g, t, realNowSec){
   if (S.layout !== 'string' || !S.ropes.length) return;
   for (const rope of S.ropes){
+    const pts = [];
+    for (let x = -M; x <= W + M; x += 20){
+      pts.push(ropePhysicsAt(rope, x, t, realNowSec));
+    }
     const trace = (dx, dy) => {
       g.beginPath();
-      for (let x = -M; x <= W + M; x += 24){
-        const y = ropeY(rope, x);
-        if (x === -M) g.moveTo(x + dx, y + dy); else g.lineTo(x + dx, y + dy);
+      for (let i = 0; i < pts.length; i++){
+        const p = pts[i];
+        if (i === 0) g.moveTo(p.x + dx, p.y + dy); else g.lineTo(p.x + dx, p.y + dy);
       }
     };
-    // 1. 麻繩投射在牆面上的真實柔和斜影
+    // 1. 麻繩投射在牆面上的真實柔和斜影（會隨繩子彈跳微動）
     g.save();
     g.strokeStyle = 'rgba(18,12,6,0.28)'; g.lineWidth = 8; g.lineCap = 'round';
     g.filter = 'blur(4px)';
@@ -2566,52 +2890,74 @@ function drawRopes(g){
     g.strokeStyle = '#c9a97c'; g.lineWidth = 2.6; g.setLineDash([7, 7]); trace(0, -1); g.stroke();
     g.strokeStyle = 'rgba(255,240,210,0.35)'; g.lineWidth = 1.2; g.setLineDash([4, 10]); trace(0, -2); g.stroke();
     g.setLineDash([]);
-    // 若開啟串燈，沿麻繩畫出極細纏繞銅線
+    // 若開啟串燈，沿動態麻繩畫出極細纏繞銅線
     if (S.fairyLights){
       g.strokeStyle = 'rgba(198,158,92,0.58)'; g.lineWidth = 1.4;
       g.beginPath();
-      for (let x = -M; x <= W + M; x += 14){
-        const y = ropeY(rope, x) + Math.sin(x * .085) * 4.5;
-        if (x === -M) g.moveTo(x, y); else g.lineTo(x, y);
+      for (let i = 0; i < pts.length; i++){
+        const p = pts[i], wy = p.y + Math.sin(p.x * .085) * 4.5;
+        if (i === 0) g.moveTo(p.x, wy); else g.lineTo(p.x, wy);
       }
       g.stroke();
     }
     g.restore();
   }
 }
-function drawFairyLights(g, t, glowOnly = false){
+function drawFairyLights(g, t, glowOnly = false, realNowSec = 0){
   if (S.layout !== 'string' || !S.fairyLights || !S.ropes.length) return;
   g.save();
   for (const rope of S.ropes){
     for (const L of rope.lights){
+      const rp = ropePhysicsAt(rope, L.x, t, realNowSec);
+      const swayX = (S.sway && S.swayAmp > 0) ? Math.sin(t * 2.1 + L.phase) * 3.5 * S.swayAmp : 0;
+      const lx = rp.x + swayX, ly = rp.y + (L.drop || 10);
       const pulse = .84 + .16 * Math.sin(t * 2.4 + L.phase);
       const R = 36 * L.size * pulse;
       if (glowOnly){
-        // 柔和暖光暈疊在照片上，讓燈光照亮旁邊拍立得白框
         g.globalCompositeOperation = 'screen';
-        const gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, R * 2.1);
+        const gr = g.createRadialGradient(lx, ly, 0, lx, ly, R * 2.1);
         gr.addColorStop(0, `rgba(255,222,145,${.34 * pulse})`);
         gr.addColorStop(.38, `rgba(255,186,88,${.14 * pulse})`);
         gr.addColorStop(1, 'rgba(255,150,40,0)');
-        g.fillStyle = gr; g.beginPath(); g.arc(L.x, L.y, R * 2.1, 0, 6.283); g.fill();
+        g.fillStyle = gr; g.beginPath(); g.arc(lx, ly, R * 2.1, 0, 6.283); g.fill();
       } else {
-        // 實體微型 LED 燈泡與短銅絲
         g.globalCompositeOperation = 'source-over';
         g.strokeStyle = 'rgba(180,145,88,0.65)'; g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(L.x, ropeY(rope, L.x)); g.lineTo(L.x, L.y - 3); g.stroke();
-        const gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+        g.beginPath(); g.moveTo(rp.x, rp.y); g.lineTo(lx, ly - 3); g.stroke();
+        const gr = g.createRadialGradient(lx, ly, 0, lx, ly, R);
         gr.addColorStop(0, 'rgba(255,252,232,0.98)');
         gr.addColorStop(.2, 'rgba(255,220,130,0.82)');
         gr.addColorStop(.55, 'rgba(255,175,68,0.22)');
         gr.addColorStop(1, 'rgba(255,150,40,0)');
-        g.fillStyle = gr; g.beginPath(); g.arc(L.x, L.y, R, 0, 6.283); g.fill();
-        g.fillStyle = '#fffef2'; g.beginPath(); g.arc(L.x, L.y, 3.6 * L.size, 0, 6.283); g.fill();
+        g.fillStyle = gr; g.beginPath(); g.arc(lx, ly, R, 0, 6.283); g.fill();
+        g.fillStyle = '#fffef2'; g.beginPath(); g.arc(lx, ly, 3.6 * L.size, 0, 6.283); g.fill();
       }
     }
   }
   g.restore();
 }
-function drawItem(g, sprite, shadow, P, t, T, fl){
+function drawLiveVideoInsideSprite(g, item, sprite, fw, fh){
+  const v = item.video;
+  if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
+  const pr = sprite.photoRect || { x: 0, y: 0, w: sprite.width, h: sprite.height, radius: 0, a: sprite.width / sprite.height };
+  const sxScale = fw / sprite.width, syScale = fh / sprite.height;
+  const dx = -fw / 2 + pr.x * sxScale, dy = -fh / 2 + pr.y * syScale;
+  const dw = pr.w * sxScale, dh = pr.h * syScale, rad = (pr.radius || 0) * sxScale;
+  const ia = v.videoWidth / v.videoHeight, a = pr.a || (dw / dh);
+  let sx = 0, sy = 0, sw = v.videoWidth, sh = v.videoHeight;
+  if (ia > a){ sw = sh * a; sx = (v.videoWidth - sw) / 2; }
+  else { sh = sw / a; sy = (v.videoHeight - sh) / 2; }
+  g.save();
+  if (rad > 0){ rr(g, dx, dy, dw, dh, rad); g.clip(); }
+  else { g.beginPath(); g.rect(dx, dy, dw, dh); g.clip(); }
+  applyPhotoFilter(g, sprite.filterMode || 'none', dx, dy, dw, dh, () => {
+    g.drawImage(v, sx, sy, sw, sh, dx, dy, dw, dh);
+  });
+  g.restore();
+  if (sprite.overlayCanvas) g.drawImage(sprite.overlayCanvas, -fw / 2, -fh / 2, fw, fh);
+}
+function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
+  const sprite = item.sprite, shadow = item.shadow;
   const fw = P.w, fh = P.w * sprite.height / sprite.width;
   let x = P.x, y = P.y, rot = P.rot, sc = 1, h = 0, swayAng = 0;
   const landed = t >= T;
@@ -2623,39 +2969,44 @@ function drawItem(g, sprite, shadow, P, t, T, fl){
   } else {
     const dt = t - T;
     sc = 1 - .042 * Math.exp(-dt * 16) * Math.cos(dt * 38);
-    // 麻繩模式：以頂端夾子為支點，真實單擺阻尼搖晃 + 柔和微風擺盪
-    if (P.onRope && S.sway){
-      const hitSwing = .14 * Math.exp(-dt * 2.8) * Math.sin(dt * 10.5);
-      const breeze = .018 * Math.sin(t * 1.45 + (P.swayPhase || 0));
-      swayAng = hitSwing + breeze;
+    if (P.onRope && S.sway && S.ropes[P.ropeIdx]){
+      // 照片夾點與動態物理麻繩鎖定同步移動 + 長度相關單擺物理擺盪
+      const rp = ropePhysicsAt(S.ropes[P.ropeIdx], P.x, physT, realNowSec);
+      x = rp.x;
+      y = rp.y + fh * .47;
+      swayAng = itemPendulumAt(P, idx, physT, realNowSec);
     }
   }
-  const baseOff = P.onRope ? 12 : 7;
+  const baseOff = P.onRope ? 12 + Math.abs(swayAng) * 18 : 7;
   const so = baseOff + h * 72, sa = (P.onRope ? .46 : .48) * (1 - h * .52), ss = 1 + h * .24, k = fw / sprite.width;
   const shw = shadow.width / shadow.k * k, shh = shadow.height / shadow.k * k;
   const pivotY = P.onRope ? -fh * .47 : 0;
 
-  // 繪製陰影（與相紙同步繞支點旋轉）
+  // 繪製陰影（與相紙同步繞支點旋轉，並隨擺動微幅偏移）
   g.save();
   g.globalAlpha = sa;
-  g.translate(x + so * .62, y + so);
+  g.translate(x + so * .62 + swayAng * 14, y + so);
   g.rotate(rot);
   if (swayAng){ g.translate(0, pivotY); g.rotate(swayAng); g.translate(0, -pivotY); }
   g.scale(sc * ss, sc * ss);
   g.drawImage(shadow, -shw / 2, -shh / 2, shw, shh);
   g.restore();
 
-  // 繪製相紙本體與固定配件
+  // 繪製相紙本體（若是 MP4 影片則即時繪製動態畫面）與固定配件
   g.save();
   g.translate(x, y);
   g.rotate(rot);
   if (swayAng){ g.translate(0, pivotY); g.rotate(swayAng); g.translate(0, -pivotY); }
   g.scale(sc, sc);
   g.drawImage(sprite, -fw / 2, -fh / 2, fw, fh);
+  if (item.isVideo) drawLiveVideoInsideSprite(g, item, sprite, fw, fh);
   if (landed) drawFastener(g, P, fw, fh, t - T);
   g.restore();
 }
 function render(t){
+  const realNowSec = performance.now() * .001;
+  // 閒置預覽時，讓物理時間軸平滑流動以展現麻繩微風與互動撥動；播放/匯出時嚴格鎖定影片時間 t
+  const physT = mode === 'idle' ? t + idleAnimClock : t;
   const g = ctx, q = cv.width / W;
   g.setTransform(q, 0, 0, q, 0, 0);
   g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
@@ -2663,17 +3014,17 @@ function render(t){
   g.setTransform(cam.z * q, 0, 0, cam.z * q, (W / 2 - cam.x * cam.z) * q, (H / 2 - cam.y * cam.z) * q);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (wallCanvas) g.drawImage(wallCanvas, -M, -M, W + 2 * M, H + 2 * M);
-  drawRopes(g);
-  drawFairyLights(g, t, false);
+  drawRopes(g, physT, realNowSec);
+  drawFairyLights(g, physT, false, realNowSec);
   const fl = S.flight;
   for (let i = 0; i < S.photos.length; i++){
     const T = S.times[i]; if (T === undefined || t < T - fl) continue;
-    drawItem(g, S.photos[i].sprite, S.photos[i].shadow, S.places[i], t, T, fl);
+    drawItem(g, S.photos[i], S.places[i], i, t, T, fl, realNowSec, physT);
   }
-  if (S.note && S.photos.length && t >= S.noteT - .45) drawItem(g, S.note.canvas, S.note.shadow, S.notePlace, t, S.noteT, .45);
-  // 串燈暖光柔暈覆蓋於照片邊緣
-  drawFairyLights(g, t, true);
-  // 全局真實環境光影（讓午後窗格樹影 / 房間暖光自然落在照片上，融為一體）
+  if (S.note && S.photos.length && t >= S.noteT - .45){
+    drawItem(g, { sprite: S.note.canvas, shadow: S.note.shadow, isVideo: false }, S.notePlace, -1, t, S.noteT, .45, realNowSec, physT);
+  }
+  drawFairyLights(g, physT, true, realNowSec);
   if (ambientCanvas){
     g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = S.wall === 'sunlight' ? .36 : .42;
     g.drawImage(ambientCanvas, -M, -M, W + 2 * M, H + 2 * M); g.restore();
@@ -3051,8 +3402,61 @@ function startAudio(t0){
   if (!S.mix) return;
   srcNode = a.createBufferSource(); srcNode.buffer = S.mix; srcNode.connect(a.destination); srcNode.start(0, Math.max(0, t0));
 }
-function play(){ if (!S.photos.length) return; if (curT >= S.duration - .05) curT = 0; mode = 'play'; startAudio(curT); $('#play').textContent = '❚❚'; }
-function pause(){ if (mode === 'play'){ mode = 'idle'; stopAudio(); $('#play').textContent = '▶'; needsDraw = true; } }
+function syncVideos(t, isPlaying){
+  const fl = S.flight;
+  for (let i = 0; i < S.photos.length; i++){
+    const item = S.photos[i];
+    if (!item.isVideo || !item.video) continue;
+    const v = item.video;
+    const T = S.times[i];
+    const appearT = T !== undefined ? T - fl : 0;
+    const visible = T !== undefined && t >= appearT;
+    const dur = item.duration && isFinite(item.duration) && item.duration > 0.1 ? item.duration : 8;
+    if (isPlaying){
+      if (visible){
+        const target = Math.max(0, t - appearT) % dur;
+        if (v.paused){
+          try { if (Math.abs(v.currentTime - target) > 0.35) v.currentTime = target; } catch (e){}
+          v.play().catch(() => {});
+        }
+      } else {
+        if (!v.paused) v.pause();
+        if (v.currentTime > 0.05){ try { v.currentTime = 0; } catch (e){} }
+      }
+    } else {
+      if (visible){
+        // 閒置預覽時，讓已上牆的 MP4 影片也能現場循環播放！
+        if (v.paused && !item._scrubPaused) v.play().catch(() => {});
+      } else {
+        if (!v.paused) v.pause();
+      }
+    }
+  }
+}
+function seekVideosForScrub(t){
+  const fl = S.flight;
+  for (let i = 0; i < S.photos.length; i++){
+    const item = S.photos[i];
+    if (!item.isVideo || !item.video) continue;
+    const v = item.video, T = S.times[i];
+    const appearT = T !== undefined ? T - fl : 0;
+    const dur = item.duration && isFinite(item.duration) && item.duration > 0.1 ? item.duration : 8;
+    if (T !== undefined && t >= appearT){
+      try { v.currentTime = Math.max(0, t - appearT) % dur; } catch (e){}
+    }
+  }
+}
+function play(){
+  if (!S.photos.length) return;
+  if (curT >= S.duration - .05) curT = 0;
+  S.photos.forEach(p => { if (p.isVideo){ p._scrubPaused = false; if (p.video && curT < 0.05){ p.video.pause(); try { p.video.currentTime = 0; } catch (e){} } } });
+  mode = 'play'; startAudio(curT); syncVideos(curT, true); $('#play').textContent = '❚❚';
+}
+function pause(){
+  if (mode === 'play'){
+    mode = 'idle'; stopAudio(); $('#play').textContent = '▶'; needsDraw = true;
+  }
+}
 
 /* ================= export ================= */
 let exp = null;
@@ -3098,6 +3502,8 @@ async function exportVideo(){
     btn.disabled = false; btn.textContent = '⬇️ 匯出高畫質影片'; $('#prog').style.display = 'none';
     mode = 'idle'; curT = S.duration; needsDraw = true; exp = null;
   };
+  // 匯出前將所有 MP4 影片歸零並暫停，等待錄製開始時同步精準起播
+  S.photos.forEach(p => { if (p.isVideo && p.video){ p._scrubPaused = false; p.video.pause(); try { p.video.currentTime = 0; } catch (e){} } });
   render(0);
   rec.start(500);
   const src = a.createBufferSource(); src.buffer = S.mix; src.connect(dest); src.connect(a.destination);
@@ -3107,17 +3513,33 @@ async function exportVideo(){
 }
 
 /* ================= main loop ================= */
+function hasActiveVideo(){
+  return S.photos.some(p => p.isVideo && p.video && !p.video.paused && p.video.readyState >= 2);
+}
 function tick(){
+  const nowMs = performance.now();
+  const dtFrame = clamp((nowMs - lastFrameMs) * .001, 0, .05);
+  lastFrameMs = nowMs;
   if (mode === 'play'){
     curT = getActx().currentTime - clockBase;
     if (curT >= S.duration){ curT = S.duration; pause(); }
+    syncVideos(curT, true);
     render(curT); syncTransport();
   } else if (mode === 'export' && exp){
     const t = actx.currentTime - exp.startAt;
-    curT = clamp(t, 0, S.duration); render(curT); syncTransport();
+    curT = clamp(t, 0, S.duration);
+    syncVideos(curT, true);
+    render(curT); syncTransport();
     $('#prog i').style.width = (clamp(t / S.duration, 0, 1) * 100) + '%';
     if (t >= S.duration + .12 && !exp.stopping){ exp.stopping = true; setTimeout(() => exp && exp.rec.stop(), 150); }
-  } else if (needsDraw){ render(curT); syncTransport(); needsDraw = false; }
+  } else {
+    const liveSway = S.layout === 'string' && S.sway && S.swayAmp > 0.001 && S.photos.length > 0;
+    const liveVid = hasActiveVideo();
+    if (liveSway) idleAnimClock += dtFrame;
+    if (needsDraw || liveSway || liveVid){
+      render(curT); syncTransport(); needsDraw = false;
+    }
+  }
   requestAnimationFrame(tick);
 }
 function syncTransport(){
@@ -3145,18 +3567,29 @@ function updateBeatInfo(){
 function onPhotosChanged(){
   $('#empty').classList.toggle('hidden', S.photos.length > 0);
   $('#count').textContent = `${S.photos.length} / ${MAX_PHOTOS}`;
-  renderThumbs(); rebuildLayout(); rebuildTimeline(); scheduleMix(); needsDraw = true;
+  renderThumbs(); rebuildLayout(); rebuildTimeline(); scheduleMix();
+  // 首次加入照片或示範時，預設直接跳到整面牆完成態讓使用者立刻看到排版與麻繩晃動（按播放時會自動從頭重播）
+  if (mode === 'idle' && S.photos.length > 0 && curT < 0.05) curT = S.duration;
+  syncVideos(curT, false);
+  needsDraw = true;
 }
 let dragFrom = null;
+function releaseItemResources(item){
+  if (!item) return;
+  if (item.video){ try { item.video.pause(); item.video.src = ''; } catch (e){} }
+  if (item.videoUrl){ try { URL.revokeObjectURL(item.videoUrl); } catch (e){} }
+}
 function renderThumbs(){
   const box = $('#thumbs'); box.innerHTML = '';
   S.photos.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'thumb'; d.draggable = true;
     const dateTip = p.takenAt ? ` · 拍攝日期 ${fmtDateYMD(p.takenAt)}${p.dateSource ? `（${p.dateSource}）` : ''}` : '';
-    d.title = `${p.name}${dateTip}`;
-    d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span><button class="x" title="移除">×</button>`;
-    d.querySelector('.x').onclick = e => { e.stopPropagation(); S.photos.splice(i, 1); onPhotosChanged(); };
-    d.onclick = () => { pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); needsDraw = true; };
+    const vTip = p.isVideo ? ` · MP4 動態影片 (${(p.duration || 8).toFixed(1)}s)` : '';
+    d.title = `${p.name}${vTip}${dateTip}`;
+    const vBadge = p.isVideo ? `<span class="vtag">🎬 ${Math.round(p.duration || 8)}s</span>` : '';
+    d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span>${vBadge}<button class="x" title="移除">×</button>`;
+    d.querySelector('.x').onclick = e => { e.stopPropagation(); releaseItemResources(S.photos[i]); S.photos.splice(i, 1); onPhotosChanged(); };
+    d.onclick = () => { pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); seekVideosForScrub(curT); needsDraw = true; };
     d.addEventListener('dragstart', e => { dragFrom = i; d.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'reorder'); });
     d.addEventListener('dragend', () => { d.classList.remove('dragging'); dragFrom = null; });
     d.addEventListener('dragover', e => { if (dragFrom !== null){ e.preventDefault(); d.classList.add('over'); } });
@@ -3169,83 +3602,201 @@ function renderThumbs(){
   });
 }
 function makeThumb(bmp){
-  const c = mkCanvas(120, 120), g = c.getContext('2d'), s = Math.min(bmp.width, bmp.height);
-  g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 120, 120); return c.toDataURL('image/jpeg', .75);
+  const maxS = 140, sc = Math.min(maxS / bmp.width, maxS / bmp.height);
+  const w = Math.max(24, Math.round(bmp.width * sc)), h = Math.max(24, Math.round(bmp.height * sc));
+  const c = mkCanvas(w, h), g = c.getContext('2d');
+  g.drawImage(bmp, 0, 0, w, h); return c.toDataURL('image/jpeg', .78);
 }
-function addPhoto(bmp, name, takenAt = null, dateSource = ''){
+function addPhoto(bmp, name, takenAt = null, dateSource = '', videoMeta = null){
   const idx = S.photos.length;
-  const sprite = makeSprite(bmp, S.frame, S.filter, S.stamp, idx, takenAt);
-  S.photos.push({ id: Math.random().toString(36).slice(2), name, bmp, takenAt, dateSource, thumb: makeThumb(bmp), sprite, shadow: makeShadow(sprite) });
+  const isVideo = !!videoMeta;
+  const sprite = makeSprite(bmp, S.frame, S.filter, S.stamp, idx, takenAt, isVideo);
+  S.photos.push({
+    id: Math.random().toString(36).slice(2), name, bmp, takenAt, dateSource,
+    thumb: makeThumb(bmp), sprite, shadow: makeShadow(sprite),
+    isVideo, video: videoMeta ? videoMeta.video : null,
+    videoUrl: videoMeta ? videoMeta.url : null,
+    duration: videoMeta ? videoMeta.duration : 0,
+  });
+}
+function loadVideoItem(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.src = url;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.setAttribute('playsinline', '');
+    v.setAttribute('muted', '');
+    let settled = false;
+    const fail = (err) => { if (!settled){ settled = true; URL.revokeObjectURL(url); reject(err); } };
+    const timer = setTimeout(() => fail(new Error('影片載入逾時')), 12000);
+    v.onerror = () => { clearTimeout(timer); fail(new Error('無法解碼此影片格式')); };
+    v.onloadeddata = () => {
+      const targetT = v.duration && isFinite(v.duration) ? Math.min(0.15, v.duration * 0.1) : 0;
+      const capture = async () => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        try {
+          const vw = v.videoWidth || 720, vh = v.videoHeight || 1280;
+          const sc = Math.min(1, 1400 / Math.max(vw, vh));
+          const cw = Math.max(1, Math.round(vw * sc)), ch = Math.max(1, Math.round(vh * sc));
+          const c = mkCanvas(cw, ch), g = c.getContext('2d');
+          g.drawImage(v, 0, 0, cw, ch);
+          const bmp = await createImageBitmap(c);
+          v.currentTime = 0;
+          resolve({ bmp, video: v, url, duration: isFinite(v.duration) && v.duration > 0 ? v.duration : 8 });
+        } catch (err){ URL.revokeObjectURL(url); reject(err); }
+      };
+      if (targetT > 0.01){
+        v.onseeked = () => { v.onseeked = null; capture(); };
+        try { v.currentTime = targetT; } catch (e){ capture(); }
+      } else {
+        capture();
+      }
+    };
+    v.load();
+  });
 }
 async function addFiles(files){
-  const list = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|heic|bmp)$/i.test(f.name));
+  const list = [...files].filter(f =>
+    f.type.startsWith('image/') || f.type.startsWith('video/') ||
+    /\.(jpe?g|png|webp|gif|avif|heic|bmp|mp4|webm|mov|m4v)$/i.test(f.name)
+  );
   if (!list.length) return;
   showBusy(true); const failed = [];
   for (const f of list){
     if (S.photos.length >= MAX_PHOTOS) break;
+    const isVid = f.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(f.name);
     try {
-      const [bmpRaw, meta] = await Promise.all([createImageBitmap(f), extractPhotoDate(f)]);
-      let bmp = bmpRaw;
-      const mx = Math.max(bmp.width, bmp.height);
-      if (mx > 2400){ const s = 2400 / mx;
-        const b2 = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * s), resizeHeight: Math.round(bmp.height * s), resizeQuality: 'high' });
-        bmp.close && bmp.close(); bmp = b2; }
-      addPhoto(bmp, f.name, meta.date, meta.source);
+      if (isVid){
+        const vMeta = await loadVideoItem(f);
+        const fnDate = parseFilenameDate(f.name) || (f.lastModified ? new Date(f.lastModified) : null);
+        addPhoto(vMeta.bmp, f.name, fnDate, fnDate ? '檔案日期' : '', vMeta);
+      } else {
+        const [bmpRaw, meta] = await Promise.all([createImageBitmap(f), extractPhotoDate(f)]);
+        let bmp = bmpRaw;
+        const mx = Math.max(bmp.width, bmp.height);
+        if (mx > 2400){ const s = 2400 / mx;
+          const b2 = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * s), resizeHeight: Math.round(bmp.height * s), resizeQuality: 'high' });
+          bmp.close && bmp.close(); bmp = b2; }
+        addPhoto(bmp, f.name, meta.date, meta.source);
+      }
     } catch (e){ failed.push(f.name); }
   }
   showBusy(false);
-  if (failed.length) alert('以下檔案無法讀取（HEIC 請先轉成 JPG）：\n' + failed.join('\n'));
+  if (failed.length) alert('以下檔案無法讀取（HEIC 請先轉成 JPG，或確認影片為 H.264 MP4）：\n' + failed.join('\n'));
   onPhotosChanged();
 }
-async function makeDemoPhotos(n = 20){
+async function makeDemoPhotos(n = 12){
+  // 示範模式模擬真實 v1/v2/v3 拍貼成果：混合 1×4 長條拍貼、2×2 四格卡與 3:4 拍貼照
   const r = mulberry32(Date.now() & 0xffff);
+  const frameColors = ['#f6efe4', '#23262e', '#d9e3d8', '#f4d9d0', '#dfd6e8', '#8f2e2e', '#2e4738', '#ece4d0'];
   const palettes = [
-    ['#5479a3', '#c8b6a6', '#4c5f58', '#2f3d39'],
-    ['#e09f7d', '#f5d0a9', '#6d597a', '#355070'],
-    ['#7a9eb1', '#e8dfd5', '#8f9e8b', '#526154'],
-    ['#c97b63', '#f2cfa8', '#7d5a50', '#4a3531'],
-    ['#4f6d7a', '#c0d6df', '#6b8f71', '#384e3d'],
-    ['#d4a373', '#faedcd', '#a98467', '#6c584c'],
+    ['#5479a3', '#c8b6a6', '#4c5f58'],
+    ['#e09f7d', '#f5d0a9', '#6d597a'],
+    ['#7a9eb1', '#e8dfd5', '#8f9e8b'],
+    ['#c97b63', '#f2cfa8', '#7d5a50'],
+    ['#4f6d7a', '#c0d6df', '#6b8f71'],
+    ['#d4a373', '#faedcd', '#a98467'],
   ];
-  const emojis = ['☀️', '🌊', '☕', '🌸', '🏔️', '🐶', '🚲', '📷', '🎸', '🌅', '🍰', '🌴', '🐱', '🍓', '🏖️', '🌻', '🦋', '🎧', '🌷', '🐳'];
+  const emojis = ['❄️', '🎄', '☕', '✨', '🧣', '🎁', '📷', '🎸', '🌅', '🍰', '🐾', '🍓'];
   showBusy(true);
   for (let i = 0; i < n && S.photos.length < MAX_PHOTOS; i++){
-    const kind = r(), w = kind < .5 ? 900 : (kind < .8 ? 1000 : 900), h = kind < .5 ? 1120 : (kind < .8 ? 750 : 900);
+    const modeKind = i % 3; // 0: 1x4 拍貼長條 (400x1180), 1: 2x2 拍貼卡 (760x1060), 2: 3:4 直式拍貼 (780x1020)
+    const w = modeKind === 0 ? 400 : (modeKind === 1 ? 760 : 780);
+    const h = modeKind === 0 ? 1180 : (modeKind === 1 ? 1060 : 1020);
     const c = mkCanvas(w, h), g = c.getContext('2d');
-    const pal = palettes[i % palettes.length];
-    const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, pal[0]); sky.addColorStop(.58, pal[1]); sky.addColorStop(1, pal[2]);
-    g.fillStyle = sky; g.fillRect(0, 0, w, h);
-    // 柔和太陽與雲暈
-    const sx = w * (.22 + r() * .56), sy = h * (.2 + r() * .18), sr = 55 + r() * 55;
-    const sg = g.createRadialGradient(sx, sy, sr * .1, sx, sy, sr * 2.6);
-    sg.addColorStop(0, 'rgba(255,250,235,0.92)'); sg.addColorStop(.35, 'rgba(255,235,205,0.4)'); sg.addColorStop(1, 'rgba(255,235,205,0)');
-    g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr * 2.6, 0, 6.283); g.fill();
-    // 層次遠山與地景
-    for (let l = 0; l < 3; l++){
-      g.fillStyle = l === 0 ? pal[2] : (l === 1 ? pal[3] : 'rgba(28,28,34,0.68)');
-      g.globalAlpha = l === 0 ? .65 : (l === 1 ? .82 : .92);
-      g.beginPath(); g.moveTo(0, h);
-      const by = h * (.56 + l * .12);
-      for (let x = 0; x <= w; x += w / 10) g.lineTo(x, by + Math.sin(x / w * 5.2 + i + l * 2) * (36 - l * 8) - r() * 26);
-      g.lineTo(w, h); g.closePath(); g.fill();
+    const bg = frameColors[i % frameColors.length];
+    const isDark = bg === '#23262e' || bg === '#8f2e2e' || bg === '#2e4738';
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+
+    const drawCell = (cx, cy, cw, ch, ci) => {
+      const pal = palettes[(i + ci) % palettes.length];
+      const sky = g.createLinearGradient(cx, cy, cx, cy + ch);
+      sky.addColorStop(0, pal[0]); sky.addColorStop(.62, pal[1]); sky.addColorStop(1, pal[2]);
+      g.fillStyle = sky; g.fillRect(cx, cy, cw, ch);
+      g.fillStyle = 'rgba(255,250,235,0.55)';
+      g.beginPath(); g.arc(cx + cw * (.3 + r() * .4), cy + ch * .28, Math.min(cw, ch) * .16, 0, 6.283); g.fill();
+      g.font = `${Math.min(cw, ch) * .36}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(emojis[(i + ci) % emojis.length], cx + cw / 2, cy + ch * .54);
+    };
+
+    if (modeKind === 0){
+      // 1x4 經典四格拍貼條
+      const pad = 24, gap = 16, cw = w - pad * 2, ch = 228;
+      for (let k = 0; k < 4; k++) drawCell(pad, pad + k * (ch + gap), cw, ch, k);
+      g.fillStyle = isDark ? '#f4ede2' : '#3a342e';
+      g.font = '700 22px "Inter",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('ZN STUDIO v3', w / 2, h - 102);
+      g.font = '500 15px monospace'; g.globalAlpha = .72;
+      g.fillText(`2026.12.${String(10 + (i % 15)).padStart(2, '0')} · #${i + 1}`, w / 2, h - 62);
+      g.globalAlpha = 1;
+    } else if (modeKind === 1){
+      // 2x2 四格拍貼卡
+      const pad = 34, gap = 22, cw = (w - pad * 2 - gap) / 2, ch = 395;
+      for (let k = 0; k < 4; k++){
+        const col = k % 2, row = (k / 2) | 0;
+        drawCell(pad + col * (cw + gap), pad + row * (ch + gap), cw, ch, k);
+      }
+      g.fillStyle = isDark ? '#f4ede2' : '#3a342e';
+      g.font = '700 28px "Inter",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('想到就來拍一下 ✦', w / 2, h - 115);
+      g.font = '500 18px monospace'; g.globalAlpha = .72;
+      g.fillText(`ZN STUDIO v2 · #${i + 1}`, w / 2, h - 68);
+      g.globalAlpha = 1;
+    } else {
+      // 單張 3:4 拍貼相片
+      const pad = 32;
+      drawCell(pad, pad, w - pad * 2, h - 180, 0);
+      g.fillStyle = isDark ? '#f4ede2' : '#3a342e';
+      g.font = '700 26px "Inter",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(`PHOTO BOOTH #${i + 1}`, w / 2, h - 78);
     }
-    g.globalAlpha = 1;
-    g.font = `${Math.min(w, h) * .22}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(emojis[i % emojis.length], w / 2, h * .46);
-    const demoDate = new Date(2025, 6, 10 + (i % 18));
-    addPhoto(await createImageBitmap(c), `demo-${i + 1}`, demoDate, '示範日期');
+    const demoDate = new Date(2026, 11, 1 + (i % 12));
+    addPhoto(await createImageBitmap(c), `zn-booth-${modeKind === 0 ? '1x4' : (modeKind === 1 ? '2x2' : '3x4')}-${i + 1}.png`, demoDate, '示範拍貼');
   }
   showBusy(false); onPhotosChanged();
 }
 function rebuildSprites(){
-  S.photos.forEach((p, i) => { p.sprite = makeSprite(p.bmp, S.frame, S.filter, S.stamp, i, p.takenAt); p.shadow = makeShadow(p.sprite); });
+  S.photos.forEach((p, i) => { p.sprite = makeSprite(p.bmp, S.frame, S.filter, S.stamp, i, p.takenAt, p.isVideo); p.shadow = makeShadow(p.sprite); });
   rebuildLayout(); rebuildTimeline(); needsDraw = true;
 }
+let wallLoadSeq = 0;
 function setWall(){
-  wallCanvas = makeWall(S.wall, S.wallColor, 4242);
-  buildAmbientOverlays();
-  needsDraw = true;
+  const seq = ++wallLoadSeq;
+  const type = S.wall;
+  const srcKey = type === 'wiregrid' ? 'plaster' : type;
+  const badge = $('#wallTexBadge');
+  if (REAL_WALL_KEYS.has(srcKey)){
+    if (realWallCache[srcKey]){
+      wallCanvas = composeRealWall(type, realWallCache[srcKey]);
+      if (badge) badge.textContent = '📷 實拍材質';
+      buildAmbientOverlays(); needsDraw = true;
+      return;
+    }
+    // 先立即顯示程序材質避免黑屏，同時背景載入高畫質實拍材質圖
+    wallCanvas = makeWall(type, S.wallColor, 4242);
+    if (badge) badge.textContent = '⏳ 載入實拍材質…';
+    buildAmbientOverlays(); needsDraw = true;
+    loadRealWallImage(srcKey).then(bmp => {
+      if (seq !== wallLoadSeq) return;
+      if (bmp){
+        wallCanvas = composeRealWall(type, bmp);
+        if (badge) badge.textContent = '📷 實拍材質';
+        needsDraw = true;
+      } else if (badge){
+        badge.textContent = '🎨 擬真材質';
+      }
+    });
+  } else {
+    wallCanvas = makeWall(type, S.wallColor, 4242);
+    if (badge) badge.textContent = type === 'custom' ? '🖼️ 自訂實拍' : '🎨 霧面乳膠漆';
+    buildAmbientOverlays(); needsDraw = true;
+  }
 }
 function segInit(id, key, cb){
   document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
@@ -3263,8 +3814,8 @@ $('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { if (dragFrom === null && e.dataTransfer && [...e.dataTransfer.types].includes('Files')){ e.preventDefault(); $('#drop').classList.add('hot'); } }));
 ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, () => $('#drop').classList.remove('hot')));
 document.addEventListener('drop', e => { if (dragFrom === null && e.dataTransfer && e.dataTransfer.files.length){ e.preventDefault(); addFiles(e.dataTransfer.files); } });
-$('#demo').onclick = $('#demo2').onclick = () => makeDemoPhotos(20);
-$('#clear').onclick = () => { pause(); S.photos = []; curT = 0; onPhotosChanged(); };
+$('#demo').onclick = $('#demo2').onclick = () => makeDemoPhotos(12);
+$('#clear').onclick = () => { pause(); S.photos.forEach(releaseItemResources); S.photos = []; curT = 0; onPhotosChanged(); };
 $('#shuffleOrder').onclick = () => { shuffle(S.photos, mulberry32(Date.now() & 0xffffff)); onPhotosChanged(); };
 // wall & ambient
 segInit('wallSeg', 'wall', () => {
@@ -3285,9 +3836,14 @@ $('#wallFile').onchange = async e => {
 };
 $('#ambient').onchange = e => { S.ambient = e.target.value; buildAmbientOverlays(); needsDraw = true; };
 // layout & style
+function syncStringUI(){
+  const isStr = S.layout === 'string';
+  $('#stringOpts').classList.toggle('hidden', !isStr);
+  $('#stringSwayRow').classList.toggle('hidden', !isStr);
+  $('#phone').classList.toggle('interactive', isStr && S.sway);
+}
 segInit('layoutSeg', 'layout', () => {
-  $('#stringOpts').classList.toggle('hidden', S.layout !== 'string');
-  // 智慧預設搭配最真實的固定配件
+  syncStringUI();
   if (S.layout === 'string' && (S.fastener === 'mixed' || S.fastener === 'tape' || S.fastener === 'pin')){
     S.fastener = 'clip'; $('#fastener').value = 'clip';
   } else if (S.layout === 'scatter' && S.fastener === 'clip'){
@@ -3298,7 +3854,9 @@ segInit('layoutSeg', 'layout', () => {
   rebuildLayout(); rebuildTimeline(); needsDraw = true;
 });
 $('#fairyLights').onchange = e => { S.fairyLights = e.target.checked; needsDraw = true; };
-$('#swayChk').onchange = e => { S.sway = e.target.checked; needsDraw = true; };
+$('#swayChk').onchange = e => { S.sway = e.target.checked; syncStringUI(); needsDraw = true; };
+bindRange('swayAmp', v => v + '%', v => { S.swayAmp = v / 100; needsDraw = true; });
+$('#keepAspect').onchange = e => { S.keepAspect = e.target.checked; if (S.photos.length) rebuildSprites(); };
 segInit('frameSeg', 'frame', rebuildSprites);
 $('#fastener').onchange = e => { S.fastener = e.target.value; rebuildLayout(); rebuildTimeline(); needsDraw = true; };
 $('#order').onchange = e => { S.order = e.target.value; rebuildLayout(); rebuildTimeline(); needsDraw = true; };
@@ -3312,8 +3870,8 @@ $('#relayout').onclick = () => { S.seed = (Math.random() * 1e9) | 0; rebuildSpri
 $('#canvasPreset').onclick = () => {
   S.wall = 'linen'; setSegUI('wallSeg', 'linen');
   $('#solidRow').classList.add('hidden'); $('#customWallRow').classList.add('hidden');
-  S.layout = 'wall'; setSegUI('layoutSeg', 'wall'); $('#stringOpts').classList.add('hidden');
-  S.frame = 'borderless'; setSegUI('frameSeg', 'borderless');
+  S.layout = 'wall'; setSegUI('layoutSeg', 'wall'); syncStringUI();
+  S.frame = 'original'; setSegUI('frameSeg', 'original');
   S.fastener = 'pin'; $('#fastener').value = 'pin';
   S.tilt = 22; $('#tilt').value = 22; $('#tiltV').textContent = '22°';
   S.sizeVar = .58; $('#sizeVar').value = 58; $('#sizeVarV').textContent = '58%';
@@ -3363,7 +3921,42 @@ $('#title').oninput = e => { S.title = e.target.value; S.note = makeNote(S.title
 $('#safeChk').onchange = e => $('#safe').classList.toggle('on', e.target.checked);
 // transport
 $('#play').onclick = () => { getActx(); mode === 'play' ? pause() : play(); };
-$('#scrub').oninput = e => { const wasPlaying = mode === 'play'; curT = +e.target.value; if (wasPlaying) startAudio(curT); else needsDraw = true; };
+$('#scrub').oninput = e => { const wasPlaying = mode === 'play'; curT = +e.target.value; if (wasPlaying){ startAudio(curT); syncVideos(curT, true); } else { seekVideosForScrub(curT); needsDraw = true; } };
+// 麻繩模式互動撥動：在預覽畫面上滑動滑鼠或手指即可輕拂繩子與掛著的拍貼！
+let lastPtr = null;
+function pokeRopeAtClient(clientX, clientY){
+  if (S.layout !== 'string' || !S.sway || !S.ropes.length || mode === 'export') return;
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const nx = (clientX - rect.left) / rect.width * W;
+  const ny = (clientY - rect.top) / rect.height * H;
+  const nowSec = performance.now() * .001;
+  let vx = 0, vy = 0;
+  if (lastPtr && nowSec - lastPtr.t < .12){
+    const dt = Math.max(.008, nowSec - lastPtr.t);
+    vx = clamp((nx - lastPtr.x) / dt * .018, -28, 28);
+    vy = clamp((ny - lastPtr.y) / dt * .018, -28, 28);
+  }
+  lastPtr = { x: nx, y: ny, t: nowSec };
+  if (Math.hypot(vx, vy) < 1.5) return;
+  // 找到最近的麻繩施加彈性脈衝
+  let best = null, bestD = 380;
+  for (const rope of S.ropes){
+    const d = Math.abs(ny - (ropeBaseY(rope, nx) + 120));
+    if (d < bestD){ bestD = d; best = rope; }
+  }
+  if (best){
+    best.impulses = (best.impulses || []).filter(imp => nowSec - imp.t0 < 4.2).slice(-8);
+    best.impulses.push({
+      x: nx, vx: vx * .7, vy: clamp(vy * 1.15, -24, 24),
+      ang: clamp(vx * .012, -0.32, 0.32), t0: nowSec
+    });
+    needsDraw = true;
+  }
+}
+cv.addEventListener('pointermove', e => { if (e.buttons > 0 || e.pointerType === 'mouse') pokeRopeAtClient(e.clientX, e.clientY); });
+cv.addEventListener('pointerdown', e => { lastPtr = null; pokeRopeAtClient(e.clientX, e.clientY); });
+cv.addEventListener('pointerleave', () => { lastPtr = null; });
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#play').click(); } });
 $('#quality').onchange = e => { S.quality = e.target.value; if (S.photos.length) rebuildSprites(); };
 $('#export').onclick = exportVideo;
@@ -3378,7 +3971,7 @@ requestAnimationFrame(tick);
   if (q.get('ambient')){ S.ambient = q.get('ambient'); $('#ambient').value = S.ambient; buildAmbientOverlays(); }
   if (q.get('layout')){
     S.layout = q.get('layout'); setSegUI('layoutSeg', S.layout);
-    $('#stringOpts').classList.toggle('hidden', S.layout !== 'string');
+    syncStringUI();
     if (S.layout === 'string'){ S.fastener = 'clip'; $('#fastener').value = 'clip'; }
   }
   if (q.get('frame')){ S.frame = q.get('frame'); setSegUI('frameSeg', S.frame); }
