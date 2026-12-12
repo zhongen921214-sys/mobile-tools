@@ -2,314 +2,848 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Photo Wall Story · 擬真照片牆限動生成器</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo Wall Story · 導演級照片回顧與限動剪輯台</title>
 <style>
   :root{
-    --bg:#0f0f12; --panel:#17171c; --card:#1e1e25; --line:#2b2b35; --text:#ecebf0; --dim:#9a99a8;
-    --accent:#ff7a59; --accent2:#ffb36b; --ok:#5fd39a;
+    /* Warm Charcoal Studio Palette (taste-design calibrated: no pure black, single restrained accent <80% sat) */
+    --bg:#111114;
+    --panel:#16161B;
+    --card:#1D1D23;
+    --card-hi:#25252D;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.15);
+    --text:#F2F0EC;
+    --dim:#918F9E;
+    --accent:#E87A5D;
+    --accent-hi:#F09579;
+    --accent-soft:rgba(232,122,93,.15);
+    --ok:#5EC995;
+    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans:"Plus Jakarta Sans","Outfit","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    --safe-b:env(safe-area-inset-bottom, 0px);
+    --safe-t:env(safe-area-inset-top, 0px);
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
-    font-family:"Inter","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:14px}
-  .app{display:grid;grid-template-columns:400px 1fr;height:100vh}
-  aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:18px 18px 40px}
-  h1{font-size:20px;margin:0 0 2px;letter-spacing:.3px}
-  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{color:var(--dim);font-size:12px;margin-bottom:14px}
-  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-  section h2{font-size:13px;margin:0 0 10px;color:#fff;display:flex;align-items:center;gap:8px}
-  section h2 .n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#1a1a1a;font-size:11px;display:grid;place-items:center;font-weight:700}
-  .drop{border:1.5px dashed #444456;border-radius:12px;padding:16px;text-align:center;color:var(--dim);cursor:pointer;transition:.15s}
-  .drop:hover,.drop.hot{border-color:var(--accent);color:#fff;background:#ff7a5910}
-  .drop b{color:#fff}
-  .thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;max-height:220px;overflow-y:auto;padding-right:2px}
-  .thumb{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;cursor:grab;border:2px solid transparent;background:#121218}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:var(--sans);font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ================= Desktop / Tablet Studio Shell ================= */
+  .app{
+    display:grid;
+    grid-template-columns:minmax(360px, 430px) 1fr;
+    height:100dvh;
+    width:100%;
+    overflow:hidden;
+  }
+
+  aside{
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    height:100dvh;
+    overflow:hidden;
+  }
+
+  /* Studio Header */
+  .studio-head{
+    order:-2;
+    flex:none;
+    padding:14px 16px 10px;
+    border-bottom:1px solid var(--line);
+    background:var(--panel);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .brand-wrap{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .brand-row{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  h1{font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{color:var(--dim);font-size:11.5px;line-height:1.4;margin:0}
+  .head-actions{display:flex;align-items:center;gap:6px;flex:none}
+  .pill-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    height:34px;padding:0 12px;border-radius:999px;
+    background:var(--card-hi);border:1px solid var(--line-strong);
+    color:var(--text);font-size:12px;font-weight:600;cursor:pointer;
+    transition:transform .12s ease, background .15s ease, border-color .15s ease;
+    white-space:nowrap;
+  }
+  .pill-btn:active{transform:scale(.97)}
+  .pill-btn.primary{background:var(--accent);border-color:var(--accent);color:#161312}
+  .pill-btn.primary:hover{background:var(--accent-hi)}
+  .stage-toggle-btn{display:none}
+
+  /* Navigation Tabs (Desktop top strip, Mobile bottom dock) */
+  .nav-tabs{
+    order:-1;
+    flex:none;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:4px;
+    padding:8px 12px;
+    border-bottom:1px solid var(--line);
+    background:var(--panel);
+  }
+  .tab-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:46px;padding:6px 4px;border-radius:10px;
+    background:transparent;border:1px solid transparent;
+    color:var(--dim);font-size:11px;font-weight:600;cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .tab-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .tab-btn:active{transform:scale(.96)}
+  .tab-btn.on{
+    color:var(--accent);
+    background:var(--accent-soft);
+    border-color:rgba(232,122,93,.32);
+  }
+
+  /* Scrollable Panel Container */
+  .panels-scroll{
+    flex:1;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    padding:14px 14px 28px;
+  }
+  .tab-panel{display:none;animation:panelIn .2s ease}
+  .tab-panel.on{display:block}
+  @keyframes panelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* Sections & Cards */
+  section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:12px;
+  }
+  section:last-child{margin-bottom:0}
+  .sec-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 0 11px;
+  }
+  section h2{
+    font-size:13px;font-weight:700;margin:0;color:var(--text);
+    letter-spacing:.01em;display:flex;align-items:center;gap:7px;
+  }
+  .sec-kicker{
+    font-family:var(--mono);font-size:10.5px;color:var(--dim);
+    background:rgba(255,255,255,.05);padding:2px 7px;border-radius:999px;
+  }
+
+  /* Director Preset Cards */
+  .preset-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .preset-card{
+    text-align:left;
+    padding:10px 11px;
+    border-radius:11px;
+    background:var(--card-hi);
+    border:1px solid var(--line);
+    color:var(--text);
+    cursor:pointer;
+    display:flex;flex-direction:column;gap:3px;
+    min-height:68px;
+    transition:border-color .15s ease, background .15s ease, transform .12s ease;
+  }
+  .preset-card:hover{border-color:var(--line-strong);background:#2B2B34}
+  .preset-card:active{transform:scale(.98)}
+  .preset-card.on{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .preset-title{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.25}
+  .preset-desc{font-size:11px;color:var(--dim);line-height:1.35}
+  .preset-card.on .preset-title{color:var(--accent-hi)}
+
+  /* Upload Dropzone */
+  .drop{
+    border:1.5px dashed rgba(255,255,255,.18);
+    border-radius:12px;
+    padding:18px 14px;
+    text-align:center;
+    color:var(--dim);
+    cursor:pointer;
+    background:rgba(255,255,255,.018);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .drop:hover,.drop.hot{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+  .drop b{color:var(--text);font-size:13.5px;display:block;margin-bottom:3px}
+  .drop span{font-size:11.5px;line-height:1.45;display:block}
+
+  /* Thumbs */
+  .thumbs{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+    margin-top:10px;max-height:210px;overflow-y:auto;padding-right:2px;
+  }
+  .thumb{
+    position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;
+    cursor:grab;border:2px solid transparent;background:#121217;
+  }
   .thumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-  .thumb .num{position:absolute;left:3px;top:2px;font-size:10px;background:#000b;padding:0 4px;border-radius:4px}
-  .thumb .vtag{position:absolute;right:2px;bottom:2px;font-size:9px;background:#ff7a59dd;color:#111;font-weight:700;padding:1px 4px;border-radius:4px;line-height:1.2}
-  .thumb .x{position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer;display:none}
-  .thumb:hover .x{display:block}
-  .thumb.over{border-color:var(--accent)} .thumb.dragging{opacity:.35}
+  .thumb .num{
+    position:absolute;left:3px;top:3px;font-family:var(--mono);font-size:10px;
+    background:rgba(17,17,20,.82);color:#fff;padding:1px 5px;border-radius:4px;
+  }
+  .thumb .vtag{
+    position:absolute;right:3px;bottom:3px;font-family:var(--mono);font-size:9px;
+    background:var(--accent);color:#161312;font-weight:700;padding:1px 4px;border-radius:4px;line-height:1.2;
+  }
+  .thumb .x{
+    position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;border:0;
+    background:rgba(17,17,20,.86);color:#fff;font-size:12px;line-height:20px;padding:0;
+    cursor:pointer;display:none;align-items:center;justify-content:center;
+  }
+  .thumb:hover .x{display:flex}
+  .thumb.over{border-color:var(--accent)}
+  .thumb.dragging{opacity:.35}
+
+  /* Form Rows & Controls */
   .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-  .row label.k{width:74px;color:var(--dim);font-size:12px;flex:none}
-  .row input[type=range]{flex:1;accent-color:var(--accent)}
-  .row .v{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:#fff;font-size:12px}
-  button,.btn{background:#2a2a34;color:#fff;border:1px solid #3a3a46;border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer;transition:.12s}
-  button:hover{background:#34343f} button:disabled{opacity:.45;cursor:not-allowed}
-  .seg{display:flex;flex-wrap:wrap;gap:6px}
-  .seg button{flex:1 1 auto}
-  .seg button.on{background:var(--accent);border-color:var(--accent);color:#1a1a1a;font-weight:600}
-  select,input[type=text],textarea{background:#121217;color:#fff;border:1px solid #3a3a46;border-radius:9px;padding:7px 9px;font:inherit;font-size:13px;flex:1;min-width:0}
-  textarea{resize:vertical;min-height:54px;width:100%}
-  input[type=color]{width:38px;height:30px;border:1px solid #3a3a46;border-radius:8px;background:none;padding:2px}
-  .chk{display:flex;gap:6px;align-items:center;color:#ddd;font-size:12px;cursor:pointer}
-  .chk input{accent-color:var(--accent)}
-  .hint{color:var(--dim);font-size:11.5px;line-height:1.55;margin-top:8px}
-  .big{width:100%;padding:13px;font-size:15px;font-weight:700;border:0;border-radius:12px;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));color:#1b1b1b}
-  .big:hover{filter:brightness(1.07);background:linear-gradient(90deg,var(--accent),var(--accent2))}
-  .prog{height:6px;background:#2a2a34;border-radius:6px;overflow:hidden;margin-top:10px;display:none}
-  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-  .result{margin-top:10px;font-size:12.5px}
+  .row:first-child{margin-top:0}
+  .row.stack{flex-direction:column;align-items:stretch;gap:6px}
+  .row label.k{width:76px;color:var(--dim);font-size:12px;font-weight:500;flex:none}
+  .row.stack label.k{width:auto}
+  .row input[type=range]{flex:1;accent-color:var(--accent);min-width:100px;height:28px;cursor:pointer}
+  .row .v{
+    width:46px;text-align:right;font-family:var(--mono);
+    font-variant-numeric:tabular-nums;color:var(--text);font-size:12px;flex:none;
+  }
+
+  button,.btn{
+    background:var(--card-hi);color:var(--text);
+    border:1px solid var(--line-strong);border-radius:10px;
+    padding:8px 12px;min-height:38px;
+    font:inherit;font-size:12.5px;font-weight:500;
+    cursor:pointer;transition:background .12s ease, border-color .12s ease, transform .1s ease;
+  }
+  button:hover{background:#2D2D37;border-color:rgba(255,255,255,.22)}
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+
+  .seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+  .seg button{
+    flex:1 1 auto;min-height:38px;padding:7px 10px;
+    font-size:12px;text-align:center;
+  }
+  .seg button.on{
+    background:var(--accent);border-color:var(--accent);
+    color:#161312;font-weight:700;
+  }
+  /* Horizontal pill strip for long option lists on mobile */
+  .seg.strip{
+    flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;
+    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;
+    -webkit-overflow-scrolling:touch;
+  }
+  .seg.strip button{flex:0 0 auto;white-space:nowrap}
+
+  select,input[type=text],textarea{
+    background:#131318;color:var(--text);
+    border:1px solid var(--line-strong);border-radius:10px;
+    padding:9px 11px;min-height:40px;
+    font:inherit;font-size:13px;flex:1;min-width:0;
+    outline:none;transition:border-color .15s ease;
+  }
+  select:focus,input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:66px;width:100%}
+  input[type=color]{width:42px;height:36px;border:1px solid var(--line-strong);border-radius:9px;background:none;padding:2px;cursor:pointer}
+
+  /* Toggle Switch Style Checkbox */
+  .chk-card{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 12px;border-radius:10px;
+    background:rgba(255,255,255,.025);border:1px solid var(--line);
+    cursor:pointer;width:100%;min-height:44px;
+  }
+  .chk-card-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .chk-card-title{font-size:12.5px;font-weight:600;color:var(--text)}
+  .chk-card-sub{font-size:11px;color:var(--dim)}
+  .chk-card input[type=checkbox]{
+    width:20px;height:20px;accent-color:var(--accent);flex:none;cursor:pointer;
+  }
+  .chk{display:flex;gap:8px;align-items:center;color:var(--text);font-size:12.5px;cursor:pointer;min-height:34px}
+  .chk input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+
+  .dur-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;margin-top:6px}
+  .dur-pills button{min-height:34px;padding:4px 6px;font-family:var(--mono);font-size:12px}
+  .dur-pills button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hi);font-weight:700}
+
+  .hint{color:var(--dim);font-size:11.5px;line-height:1.5;margin-top:8px}
+  .big{
+    width:100%;padding:14px;min-height:48px;font-size:14.5px;font-weight:700;
+    border:0;border-radius:12px;background:var(--accent);color:#161312;
+  }
+  .big:hover{background:var(--accent-hi)}
+  .prog{height:6px;background:var(--card-hi);border-radius:6px;overflow:hidden;margin-top:10px;display:none}
+  .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .12s linear}
+  .result{margin-top:10px;font-size:12.5px;line-height:1.5}
   .result a{color:var(--ok);font-weight:600}
-  main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;min-width:0;
-    background:radial-gradient(circle at 50% 40%,#1c1c24,#0b0b0e 70%)}
-  .phone{position:relative;height:calc(100vh - 130px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;
-    box-shadow:0 30px 80px #000a,0 0 0 8px #222229,0 0 0 9px #333}
-  .phone canvas{width:100%;height:100%;display:block}
-  .safe{position:absolute;inset:0;pointer-events:none;display:none}
-  .safe.on{display:block}
-  .safe .top,.safe .bot{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#00e5ff22 0 8px,#00e5ff10 8px 16px);
-    border:1px dashed #00e5ff88;color:#bff;font-size:10px;display:flex;align-items:center;justify-content:center}
-  .safe .top{top:0;height:14%} .safe .bot{bottom:0;height:20%}
-  .transport{display:flex;align-items:center;gap:12px;width:min(560px,100%)}
-  .play{width:44px;height:44px;border-radius:50%;font-size:16px;background:var(--accent);border:0;color:#1a1a1a;flex:none}
-  .play:hover{background:var(--accent2)}
-  .scrub{position:relative;flex:1;height:30px}
-  .scrub input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--accent)}
-  .marks{position:absolute;left:8px;right:8px;top:0;height:6px;pointer-events:none}
-  .marks i{position:absolute;top:0;width:2px;height:6px;background:var(--accent2);border-radius:1px;opacity:.85}
-  .marks i.note{background:var(--ok)}
-  .time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;width:84px;text-align:right}
-  .badge{font-size:11px;color:var(--dim)}
+  .badge{font-size:11px;color:var(--dim);font-family:var(--mono)}
   .badge b{color:var(--ok);font-weight:600}
-  .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-    color:#fff;text-shadow:0 2px 10px #000;pointer-events:none;text-align:center;padding:30px}
-  .empty .t{font-size:20px;font-weight:700}
-  .empty button{pointer-events:auto;background:#000a;border-color:#fff5;font-size:13px;padding:9px 14px}
+  .pill-ok{
+    font-size:10.5px;background:rgba(94,201,149,.14);color:#86E2B4;
+    border:1px solid rgba(94,201,149,.32);padding:2px 8px;border-radius:999px;font-weight:600;
+  }
   .hidden{display:none!important}
-  #busy{position:absolute;right:10px;top:10px;font-size:11px;background:#000a;padding:4px 8px;border-radius:8px;color:#fff;display:none}
-  .pill-ok{font-size:10.5px;background:#5fd39a22;color:#7ee8b4;border:1px solid #5fd39a55;padding:1px 7px;border-radius:999px;font-weight:600;margin-left:auto}
+
+  /* ================= Preview Stage (Right on Desktop, Top on Mobile) ================= */
+  main{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:18px 20px;min-width:0;height:100dvh;overflow:hidden;
+    background:radial-gradient(circle at 50% 38%, #1C1C23 0%, #111114 72%);
+  }
+  .phone{
+    position:relative;
+    height:min(calc(100dvh - 118px), 860px);
+    max-width:100%;
+    aspect-ratio:9/16;
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 28px 72px rgba(0,0,0,.62), 0 0 0 6px #1E1E25, 0 0 0 7px rgba(255,255,255,.09);
+    transition:height .25s cubic-bezier(.22,1,.36,1), width .25s cubic-bezier(.22,1,.36,1);
+  }
+  .phone canvas{width:100%;height:100%;display:block}
   .phone.interactive{cursor:grab}
   .phone.interactive:active{cursor:grabbing}
+
+  .safe{position:absolute;inset:0;pointer-events:none;display:none}
+  .safe.on{display:block}
+  .safe .top,.safe .bot{
+    position:absolute;left:0;right:0;
+    background:repeating-linear-gradient(45deg,rgba(94,201,149,.16) 0 8px,rgba(94,201,149,.06) 8px 16px);
+    border:1px dashed rgba(94,201,149,.65);color:#C5F5DC;font-size:10.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .safe .top{top:0;height:14%}
+  .safe .bot{bottom:0;height:20%}
+
+  .empty{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.75);
+    pointer-events:none;text-align:center;padding:24px;
+  }
+  .empty .t{font-size:18px;font-weight:700;letter-spacing:-.01em}
+  .empty .s{font-size:12px;color:rgba(255,255,255,.78)}
+  .empty button{
+    pointer-events:auto;background:rgba(22,22,27,.84);backdrop-filter:blur(8px);
+    border-color:rgba(255,255,255,.26);font-size:13px;padding:10px 16px;min-height:42px;
+  }
+  #busy{
+    position:absolute;right:10px;top:10px;font-size:11px;font-family:var(--mono);
+    background:rgba(17,17,20,.82);backdrop-filter:blur(6px);
+    padding:4px 9px;border-radius:999px;color:var(--text);display:none;
+    border:1px solid var(--line-strong);
+  }
+
+  .transport{
+    display:flex;align-items:center;gap:12px;
+    width:min(500px, 100%);
+    padding:8px 12px;border-radius:999px;
+    background:rgba(28,28,35,.86);border:1px solid var(--line);
+    backdrop-filter:blur(10px);
+  }
+  .play{
+    width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;
+    font-size:14px;background:var(--accent);border:0;color:#161312;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .play:hover{background:var(--accent-hi)}
+  .scrub{position:relative;flex:1;height:28px;min-width:0}
+  .scrub input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--accent);cursor:pointer}
+  .marks{position:absolute;left:8px;right:8px;top:0;height:6px;pointer-events:none}
+  .marks i{position:absolute;top:0;width:2px;height:6px;background:var(--accent-hi);border-radius:1px;opacity:.85}
+  .marks i.note{background:var(--ok)}
+  .time{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+    color:var(--dim);font-size:11.5px;width:82px;text-align:right;flex:none;
+  }
+
+  /* Half-Screen / Medium Desktop */
   @media (max-width: 1120px) and (min-width: 861px){
-    .app{grid-template-columns:330px 1fr}
-    aside{padding:14px 14px 36px}
-    .row label.k{width:64px}
+    .app{grid-template-columns:340px 1fr}
+    .studio-head{padding:12px 12px 8px}
+    .panels-scroll{padding:12px 12px 24px}
+    .row label.k{width:66px}
+    .preset-grid{grid-template-columns:1fr}
   }
+
+  /* ================= Mobile-First Native Editor Layout (<= 860px) ================= */
   @media (max-width: 860px){
-    html,body{height:auto;min-height:100%}
-    .app{display:flex;flex-direction:column;height:auto;min-height:100vh}
-    main{order:-1;padding:14px 12px 12px;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
-    .phone{width:min(54vw,calc(44vh * 9 / 16),230px);height:auto;max-height:none;aspect-ratio:9/16;border-radius:18px;box-shadow:0 16px 40px #000a,0 0 0 5px #222229,0 0 0 6px #333}
-    .transport{gap:8px}
-    .play{width:38px;height:38px;font-size:14px}
-    .time{width:70px;font-size:11px}
-    aside{width:100%;border-right:0;overflow:visible;padding:14px 12px 48px}
-    .thumbs{grid-template-columns:repeat(4,1fr);max-height:200px}
-    .thumb .x{display:block;width:22px;height:22px;line-height:22px}
-    button,.btn{padding:9px 12px;font-size:13px}
-    .big{padding:15px;font-size:16px}
+    .app{
+      display:flex;
+      flex-direction:column;
+      height:100dvh;
+      overflow:hidden;
+    }
+    /* Move preview stage to top, tool panel below, bottom tab dock pinned */
+    main{
+      order:1;
+      flex:none;
+      height:auto;
+      padding:calc(8px + var(--safe-t)) 12px 8px;
+      gap:8px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, #16161C 0%, #111114 100%);
+    }
+    .phone{
+      height:min(36dvh, 290px);
+      width:auto;
+      border-radius:16px;
+      box-shadow:0 12px 32px rgba(0,0,0,.55), 0 0 0 4px #22222A, 0 0 0 5px rgba(255,255,255,.1);
+    }
+    body.stage-large .phone{
+      height:min(54dvh, 450px);
+    }
+    .transport{
+      padding:6px 10px;
+      gap:8px;
+      border-radius:14px;
+    }
+    .play{width:36px;height:36px;min-height:36px;font-size:13px}
+    .time{width:72px;font-size:11px}
+
+    aside{
+      order:2;
+      flex:1;
+      height:auto;
+      min-height:0;
+      border-right:0;
+      background:var(--panel);
+    }
+    .studio-head{
+      padding:8px 12px;
+      min-height:46px;
+    }
+    .sub{display:none}
+    .stage-toggle-btn{display:inline-flex}
+    .panels-scroll{
+      padding:10px 12px 18px;
+    }
+    section{padding:12px;border-radius:12px;margin-bottom:10px}
+    .thumbs{grid-template-columns:repeat(4,1fr);max-height:190px}
+    .thumb .x{display:flex;width:22px;height:22px;line-height:22px}
+
+    /* Pin Tab Bar to bottom like native iOS Reels/CapCut editor */
+    .nav-tabs{
+      order:3;
+      border-bottom:0;
+      border-top:1px solid var(--line);
+      padding:6px 8px calc(6px + var(--safe-b));
+      background:rgba(20,20,25,.96);
+      backdrop-filter:blur(12px);
+    }
+    .tab-btn{min-height:48px;font-size:11px}
+    button,.btn{min-height:42px;font-size:13px}
+    .seg button{min-height:40px;font-size:12.5px}
+    .big{min-height:50px;font-size:15px}
   }
-  .hub-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:6px 11px;border-radius:999px;background:#23232c;border:1px solid #353544;color:#d6d5e0;font-size:12px;text-decoration:none}
-  .hub-back:hover{background:#2d2d38;color:#fff}
+  .hub-back{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 10px;border-radius:999px;background:var(--card-hi);border:1px solid var(--line-strong);color:var(--text);font-size:11.5px;font-weight:600;text-decoration:none;flex:none;white-space:nowrap}
+  .hub-back:hover{background:#2D2D37}
 </style>
 </head>
 <body>
 <div class="app">
 <aside>
-  <a class="hub-back" href="./index.html">← 返回手機工具站</a>
-  <h1>📸 <span>Photo Wall Story</span></h1>
-  <div class="sub">丟進 v1/v2/v3 拍貼照片或 8 秒 MP4 動態影片 → 維持原比例依序貼牆或掛上物理晃動麻繩 → 實拍材質牆面 → 匯出 IG 限動 (1080×1920)。全程本機處理。</div>
-
-  <section>
-    <h2><span class="n">1</span>照片 / 拍貼影片 <span class="badge" id="count">0 / 100</span></h2>
-    <div class="drop" id="drop"><b>點擊或拖入照片 / MP4 影片</b><br><span style="font-size:12px">支援 v1/v2/v3 拍貼條與 8 秒 MP4（最多 100 個）· JPG / PNG / WebP / MP4 / WebM</span></div>
-    <input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple class="hidden">
-    <div class="thumbs" id="thumbs"></div>
-    <div class="row">
-      <button id="shuffleOrder">🔀 打亂出場順序</button>
-      <button id="demo">✨ 示範拍貼</button>
-      <button id="clear">清空</button>
-    </div>
-    <div class="hint">支援拖曳縮圖調整順序；點擊縮圖可跳到該張貼上的瞬間。MP4 影片上牆後會自動循環播放！</div>
-  </section>
-
-  <section>
-    <h2><span class="n">2</span>真實實拍牆面與光影 <span class="pill-ok" id="wallTexBadge">📷 實拍材質</span></h2>
-    <div class="seg" id="wallSeg">
-      <button data-v="brick" class="on">紅磚牆</button>
-      <button data-v="whitebrick">白磚牆</button>
-      <button data-v="plaster">侘寂微水泥</button>
-      <button data-v="sunlight">午後窗影</button>
-      <button data-v="molding">法式石膏線</button>
-      <button data-v="wiregrid">鐵絲網格架</button>
-      <button data-v="pegboard">洞洞板</button>
-      <button data-v="cork">軟木板</button>
-      <button data-v="concrete">清水模</button>
-      <button data-v="wood">暖木牆板</button>
-      <button data-v="linen">亞麻布板</button>
-      <button data-v="wallpaper">復古壁紙</button>
-      <button data-v="chalkboard">復古黑板</button>
-      <button data-v="solid">純色</button>
-      <button data-v="custom">📷 自訂背景</button>
-    </div>
-    <input type="file" id="wallFile" accept="image/*" class="hidden">
-    <div class="row hidden" id="solidRow"><label class="k">牆面顏色</label><input type="color" id="wallColor" value="#e8dfd3"></div>
-    <div class="row hidden" id="customWallRow"><button id="pickWall">選擇背景圖片</button><span class="badge" id="wallName">尚未選擇</span></div>
-    <div class="row"><label class="k">環境光影</label>
-      <select id="ambient">
-        <option value="auto">自動搭配真實環境光</option>
-        <option value="window">☀️ 午後窗格樹影灑落</option>
-        <option value="warm">🕯️ 暖黃房間氛圍光</option>
-        <option value="soft">☁️ 柔和自然窗邊散光</option>
-        <option value="none">關閉額外光影</option>
-      </select>
-    </div>
-  </section>
-
-  <section>
-    <h2><span class="n">3</span>照片樣式與排列方式</h2>
-    <div class="row" style="margin-top:0"><label class="k">排列方式</label>
-      <div class="seg" id="layoutSeg" style="flex:1">
-        <button data-v="ordered" class="on">📋 依序貼牆</button>
-        <button data-v="string">🪢 麻繩掛牆</button>
-        <button data-v="wall">隨性拼貼</button>
-        <button data-v="gallery">整齊藝廊格</button>
-        <button data-v="scatter">隨手散落</button>
-        <button data-v="heart">❤️ 愛心拼貼</button>
+  <div class="studio-head">
+    <div class="brand-wrap">
+      <div class="brand-row">
+        <a class="hub-back" href="./index.html">← 返回</a>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Photo Wall Story</h1>
       </div>
+      <div class="sub">導演級照片回顧與 IG 限動剪輯台 · 最長 90 秒 · 全程本機處理</div>
     </div>
-    <div class="row hidden" id="stringOpts">
-      <label class="chk"><input type="checkbox" id="fairyLights" checked> ✨ 暖黃小串燈</label>
-      <label class="chk"><input type="checkbox" id="swayChk" checked> 🍃 麻繩物理晃動</label>
+    <div class="head-actions">
+      <button class="pill-btn stage-toggle-btn" id="stageSizeBtn" title="切換預覽大小">放大預覽</button>
+      <button class="pill-btn primary" id="quickExportBtn">匯出</button>
     </div>
-    <div class="row hidden" id="stringSwayRow">
-      <label class="k">晃動幅度</label><input type="range" id="swayAmp" min="0" max="200" value="100"><span class="v" id="swayAmpV">100%</span>
-    </div>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="keepAspect" checked> 🔒 維持原始長寬比（不裁切 v1/v2/v3 拍貼條）</label>
-    </div>
-    <div class="row"><label class="k">相紙樣式</label>
-      <div class="seg" id="frameSeg" style="flex:1">
-        <button data-v="original" class="on">✨ 原比例直出</button>
-        <button data-v="border">厚磅白邊</button>
-        <button data-v="polaroid">經典拍立得</button>
-        <button data-v="instax">Instax Mini</button>
-        <button data-v="blackframe">暗夜黑框</button>
-        <button data-v="film">35mm 底片</button>
-        <button data-v="vintage">復古鋸齒</button>
-        <button data-v="mixed">🎲 混搭相紙</button>
-      </div>
-    </div>
-    <div class="row"><label class="k">固定配件</label>
-      <select id="fastener">
-        <option value="mixed">紙膠帶 + 圖釘混搭</option>
-        <option value="clip">🪵 原木小木夾</option>
-        <option value="binder">📎 復古金屬長尾夾</option>
-        <option value="tape">🩹 和紙膠帶</option>
-        <option value="pin">📌 立體圖釘</option>
-        <option value="none">無配件</option>
-      </select>
-    </div>
-    <div class="row"><label class="k">出場順序</label>
-      <select id="order">
-        <option value="rows" selected>照順序（左→右、上→下 / 沿繩依序）</option>
-        <option value="random">隨機到處貼</option>
-        <option value="center">由中心向外</option>
-      </select>
-    </div>
-    <div class="row"><label class="k">相片色調</label>
-      <select id="filter">
-        <option value="none">原色沖印（含真實紙光澤）</option>
-        <option value="warm">🎞️ 柯達暖調底片</option>
-        <option value="fuji">🌿 富士日系清透</option>
-        <option value="vintage">🕰️ 復古褪色老相片</option>
-        <option value="bw">🖤 經典黑白銀鹽</option>
-      </select>
-    </div>
-    <div class="row"><label class="k">相紙印記</label>
-      <select id="stamp">
-        <option value="none">無（乾淨留白）</option>
-        <option value="handwriting">✍️ 手寫編號（拍立得下緣）</option>
-        <option value="date">🟠 復古底片橘色日期碼</option>
-      </select>
-    </div>
-    <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="40" value="6"><span class="v" id="tiltV">6°</span></div>
-    <div class="row"><label class="k">大小不一</label><input type="range" id="sizeVar" min="0" max="80" value="15"><span class="v" id="sizeVarV">15%</span></div>
-    <div class="row"><label class="k">隨性重疊</label><input type="range" id="overlap" min="0" max="100" value="20"><span class="v" id="overlapV">20%</span></div>
-    <div class="row"><label class="k">鋪滿程度</label><input type="range" id="density" min="85" max="145" value="106"><span class="v" id="densityV">106%</span></div>
-    <div class="row">
-      <button id="relayout">🎲 重新排版</button>
-      <button id="canvasPreset" title="一鍵套用亞麻布板＋無邊框相片＋圖釘＋隨性重疊大小不一風格">📌 隨性畫布拼貼風</button>
-    </div>
-  </section>
+  </div>
 
-  <section>
-    <h2><span class="n">4</span>音樂與音效</h2>
-    <div class="row" style="margin-top:0">
-      <select id="music">
-        <option value="house">🏖️ Reels 熱門：夏日 Deep House (122 BPM)</option>
-        <option value="citypop">🌆 Reels 熱門：復古 City Pop (112 BPM)</option>
-        <option value="indie">🎞️ Reels 熱門：膠片 Dream Pop (104 BPM)</option>
-        <option value="phonk">⚡ Reels 卡點：節奏 Trap-Pop (128 BPM)</option>
-        <option value="piano">🎹 Reels 療癒：暖調鋼琴 Vlog (90 BPM)</option>
-        <option value="lofi">🎧 經典：Lo-fi 午後 (82 BPM)</option>
-        <option value="pop">☀️ 經典：Sunny Pop (118 BPM)</option>
-        <option value="acoustic">🎸 經典：木吉他小清新 (96 BPM)</option>
-        <option value="upload">📁 上傳我的音樂 (MP3…)</option>
-        <option value="none">🔇 不要音樂</option>
-      </select>
+  <div class="panels-scroll" id="panelsScroll">
+    <!-- TAB 1: 素材 -->
+    <div class="tab-panel on" data-panel="media">
+      <section>
+        <div class="sec-head">
+          <h2>照片與拍貼影片</h2>
+          <span class="sec-kicker" id="count">0 / 100</span>
+        </div>
+        <div class="drop" id="drop">
+          <b>點擊選擇或拖入照片 / MP4 影片</b>
+          <span>支援 v1/v2/v3 拍貼條、一般照片與 8 秒 MP4（最多 100 個）</span>
+        </div>
+        <input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple class="hidden">
+        <div class="thumbs" id="thumbs"></div>
+        <div class="row">
+          <button id="shuffleOrder" style="flex:1">打亂順序</button>
+          <button id="demo" style="flex:1">示範拍貼</button>
+          <button id="clear">清空</button>
+        </div>
+        <div class="hint">拖曳縮圖可調整出場順序；點擊縮圖直接跳轉到該張登場瞬間。</div>
+      </section>
     </div>
-    <input type="file" id="audioFile" accept="audio/*" class="hidden">
-    <div id="uploadBox" class="hidden">
-      <div class="row"><button id="pickAudio">選擇音樂檔</button><span class="badge" id="audioName">尚未選擇</span></div>
-      <div class="row"><label class="k">從第幾秒</label><input type="range" id="offset" min="0" max="0" step="0.1" value="0"><span class="v" id="offsetV">0s</span></div>
-    </div>
-    <div class="row"><label class="k">音樂音量</label><input type="range" id="volume" min="0" max="100" value="80"><span class="v" id="volumeV">80%</span></div>
-    <div class="row"><label class="k">貼上音效</label>
-      <select id="sfxType">
-        <option value="slap">🖐️ 拍貼上牆（啪）</option>
-        <option value="shutter">📷 相機快門（喀擦）</option>
-        <option value="polaroid">🎞️ 拍立得吐紙聲</option>
-        <option value="tape">🩹 撕膠帶壓平</option>
-        <option value="pin">📌 圖釘按入聲</option>
-        <option value="pop">🫧 清脆卡點 Pop</option>
-        <option value="typewriter">⌨️ 復古打字機</option>
-        <option value="none">🔇 無音效</option>
-      </select>
-      <button id="testSfx" title="試聽音效">🔊 試聽</button>
-    </div>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="sync" checked> 貼上節奏對齊節拍</label>
-    </div>
-    <div class="hint" id="beatInfo"></div>
-  </section>
 
-  <section>
-    <h2><span class="n">5</span>影片設定</h2>
-    <div class="row" style="margin-top:0"><label class="k">長度</label><input type="range" id="duration" min="10" max="60" value="15"><span class="v" id="durationV">15s</span></div>
-    <div class="row"><label class="k" style="align-self:flex-start;padding-top:6px">結尾文字</label>
-      <textarea id="title" placeholder="選填，例如：2026 夏天 ☀️&#10;（最多 3 行，會寫在便條紙貼到牆上）"></textarea></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="safeChk"> 預覽顯示 IG 介面遮擋區</label></div>
-  </section>
+    <!-- TAB 2: 導演（一鍵剪輯風格 + 排版 + 進場動畫 + 鏡頭穩定） -->
+    <div class="tab-panel" data-panel="director">
+      <section>
+        <div class="sec-head">
+          <h2>導演剪輯腳本</h2>
+          <span class="sec-kicker">一鍵套用</span>
+        </div>
+        <div class="preset-grid" id="directorPresets">
+          <button class="preset-card" data-preset="editorial">
+            <span class="preset-title">日系極簡寫真</span>
+            <span class="preset-desc">雜誌拼版 · 輕放顯影 · 零晃動</span>
+          </button>
+          <button class="preset-card" data-preset="filmrecap">
+            <span class="preset-title">膠片年度回顧</span>
+            <span class="preset-desc">35mm 捲軸 · 底片定格 · 暖調日期</span>
+          </button>
+          <button class="preset-card" data-preset="tabletop">
+            <span class="preset-title">桌邊回憶翻閱</span>
+            <span class="preset-desc">相簿疊放 · 拍立得顯影 · 每張特寫</span>
+          </button>
+          <button class="preset-card" data-preset="cinema">
+            <span class="preset-title">電影三格分鏡</span>
+            <span class="preset-desc">分鏡條帶 · 柔和滑入 · 緩慢推拉</span>
+          </button>
+          <button class="preset-card" data-preset="diary">
+            <span class="preset-title">時間軸回憶日記</span>
+            <span class="preset-desc">時間軸線 · 輕放顯影 · 紀實節奏</span>
+          </button>
+          <button class="preset-card" data-preset="cozywall">
+            <span class="preset-title">溫馨串燈照片牆</span>
+            <span class="preset-desc">麻繩掛牆 · 暖黃串燈 · 柔順微推</span>
+          </button>
+        </div>
+      </section>
 
-  <section>
-    <h2><span class="n">6</span>匯出影片</h2>
-    <div class="row" style="margin-top:0"><label class="k">輸出畫質</label>
-      <select id="quality">
-        <option value="1080">1080×1920（IG 限動標準 · 18 Mbps）</option>
-        <option value="1440">1440×2560（2K 超清 · 30 Mbps）</option>
-        <option value="2160">2160×3840（4K 原畫級 · 50 Mbps）</option>
-      </select>
+      <section>
+        <div class="sec-head">
+          <h2>鏡頭穩定與運鏡</h2>
+          <span class="pill-ok" id="stableBadge">穩定無晃動</span>
+        </div>
+        <div class="row stack">
+          <label class="k">運鏡方式</label>
+          <div class="seg" id="camSeg">
+            <button data-v="still">固定全景</button>
+            <button data-v="kenburns" class="on">緩慢推拉</button>
+            <button data-v="follow">柔和跟拍</button>
+            <button data-v="dynamic">動感特寫</button>
+          </div>
+        </div>
+        <div class="row">
+          <label class="chk-card">
+            <span class="chk-card-text">
+              <span class="chk-card-title">貼上衝擊震動</span>
+              <span class="chk-card-sub">勾選才會在照片落地時震動畫面（預設關閉）</span>
+            </span>
+            <input type="checkbox" id="camShake">
+          </label>
+        </div>
+        <div class="row">
+          <label class="chk-card">
+            <span class="chk-card-text">
+              <span class="chk-card-title">手持呼吸微晃</span>
+              <span class="chk-card-sub">勾選才會加入輕微手持鏡頭漂移（預設關閉）</span>
+            </span>
+            <input type="checkbox" id="camDrift">
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h2>照片進場動畫</h2>
+          <span class="sec-kicker">6 種節奏</span>
+        </div>
+        <div class="seg" id="animSeg">
+          <button data-v="settle" class="on">輕放顯影</button>
+          <button data-v="filmpop">底片定格</button>
+          <button data-v="slide">柔和滑入</button>
+          <button data-v="develop">拍立得顯影</button>
+          <button data-v="flip">翻頁揭開</button>
+          <button data-v="slap">經典飛入</button>
+        </div>
+        <div class="hint">推薦「輕放顯影」或「底片定格」：照片優雅浮現定位，發 IG Reels / 限動最耐看不頭暈。</div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h2>排版形式</h2>
+          <span class="sec-kicker">11 種版型</span>
+        </div>
+        <div class="seg" id="layoutSeg">
+          <button data-v="editorial">雜誌拼版</button>
+          <button data-v="filmstrip">35mm 膠片捲軸</button>
+          <button data-v="stack">回憶相簿疊放</button>
+          <button data-v="triptych">電影分鏡</button>
+          <button data-v="timeline">時間軸日記</button>
+          <button data-v="ordered" class="on">依序貼牆</button>
+          <button data-v="string">麻繩掛牆</button>
+          <button data-v="wall">隨性拼貼</button>
+          <button data-v="gallery">整齊藝廊格</button>
+          <button data-v="scatter">隨手散落</button>
+          <button data-v="heart">愛心拼貼</button>
+        </div>
+        <div class="row hidden" id="stringOpts">
+          <label class="chk"><input type="checkbox" id="fairyLights" checked> 暖黃小串燈</label>
+          <label class="chk"><input type="checkbox" id="swayChk" checked> 麻繩物理晃動</label>
+        </div>
+        <div class="row hidden" id="stringSwayRow">
+          <label class="k">晃動幅度</label><input type="range" id="swayAmp" min="0" max="200" value="100"><span class="v" id="swayAmpV">100%</span>
+        </div>
+        <div class="row">
+          <label class="k">出場順序</label>
+          <select id="order">
+            <option value="rows" selected>照順序（左→右、上→下 / 依序）</option>
+            <option value="random">隨機出現</option>
+            <option value="center">由中心向外</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="relayout" style="flex:1">重新微調排版</button>
+          <button id="canvasPreset" style="flex:1" title="亞麻布板＋無邊框相片＋圖釘＋隨性重疊">畫布拼貼風</button>
+        </div>
+      </section>
     </div>
-    <button class="big" id="export" style="margin-top:10px">⬇️ 匯出高畫質影片</button>
-    <div class="prog" id="prog"><i></i></div>
-    <div class="result" id="result"></div>
-    <div class="hint">即時錄製（15 秒影片約需 15 秒），<b>錄製時請保持此分頁在前景</b>。IG 上傳後通常會再壓到 1080p，但用 2K/4K 匯出能保留更多照片細節，也適合本機收藏或發其他平台。</div>
-  </section>
+
+    <!-- TAB 3: 風格（牆面 + 相紙 + 配件 + 色調 + 微調） -->
+    <div class="tab-panel" data-panel="style">
+      <section>
+        <div class="sec-head">
+          <h2>實拍牆面與光影</h2>
+          <span class="pill-ok" id="wallTexBadge">實拍材質</span>
+        </div>
+        <div class="seg strip" id="wallSeg">
+          <button data-v="brick" class="on">紅磚牆</button>
+          <button data-v="whitebrick">白磚牆</button>
+          <button data-v="plaster">侘寂微水泥</button>
+          <button data-v="sunlight">午後窗影</button>
+          <button data-v="molding">法式石膏線</button>
+          <button data-v="wiregrid">鐵絲網格架</button>
+          <button data-v="pegboard">洞洞板</button>
+          <button data-v="cork">軟木板</button>
+          <button data-v="concrete">清水模</button>
+          <button data-v="wood">暖木牆板</button>
+          <button data-v="linen">亞麻布板</button>
+          <button data-v="wallpaper">復古壁紙</button>
+          <button data-v="chalkboard">復古黑板</button>
+          <button data-v="solid">純色</button>
+          <button data-v="custom">自訂背景</button>
+        </div>
+        <input type="file" id="wallFile" accept="image/*" class="hidden">
+        <div class="row hidden" id="solidRow"><label class="k">牆面顏色</label><input type="color" id="wallColor" value="#e8dfd3"></div>
+        <div class="row hidden" id="customWallRow"><button id="pickWall">選擇背景圖片</button><span class="badge" id="wallName">尚未選擇</span></div>
+        <div class="row"><label class="k">環境光影</label>
+          <select id="ambient">
+            <option value="auto">自動搭配真實環境光</option>
+            <option value="window">午後窗格樹影灑落</option>
+            <option value="warm">暖黃房間氛圍光</option>
+            <option value="soft">柔和自然窗邊散光</option>
+            <option value="none">關閉額外光影</option>
+          </select>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h2>相紙、配件與色調</h2>
+        </div>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="keepAspect" checked> 維持原始長寬比（不裁切拍貼條）</label>
+        </div>
+        <div class="row stack">
+          <label class="k">相紙樣式</label>
+          <div class="seg strip" id="frameSeg">
+            <button data-v="original" class="on">原比例直出</button>
+            <button data-v="border">厚磅白邊</button>
+            <button data-v="polaroid">經典拍立得</button>
+            <button data-v="instax">Instax Mini</button>
+            <button data-v="blackframe">暗夜黑框</button>
+            <button data-v="film">35mm 底片</button>
+            <button data-v="vintage">復古鋸齒</button>
+            <button data-v="mixed">混搭相紙</button>
+          </div>
+        </div>
+        <div class="row"><label class="k">固定配件</label>
+          <select id="fastener">
+            <option value="mixed">紙膠帶 + 圖釘混搭</option>
+            <option value="clip">原木小木夾</option>
+            <option value="binder">復古金屬長尾夾</option>
+            <option value="tape">和紙膠帶</option>
+            <option value="pin">立體圖釘</option>
+            <option value="none">無配件（乾淨無遮擋）</option>
+          </select>
+        </div>
+        <div class="row"><label class="k">相片色調</label>
+          <select id="filter">
+            <option value="none">原色沖印（含真實紙光澤）</option>
+            <option value="warm">柯達暖調底片</option>
+            <option value="fuji">富士日系清透</option>
+            <option value="vintage">復古褪色老相片</option>
+            <option value="bw">經典黑白銀鹽</option>
+          </select>
+        </div>
+        <div class="row"><label class="k">相紙印記</label>
+          <select id="stamp">
+            <option value="none">無（乾淨留白）</option>
+            <option value="handwriting">手寫編號（拍立得下緣）</option>
+            <option value="date">復古底片橘色日期碼</option>
+          </select>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h2>版面微調</h2>
+        </div>
+        <div class="row"><label class="k">歪斜角度</label><input type="range" id="tilt" min="0" max="40" value="6"><span class="v" id="tiltV">6°</span></div>
+        <div class="row"><label class="k">大小不一</label><input type="range" id="sizeVar" min="0" max="80" value="15"><span class="v" id="sizeVarV">15%</span></div>
+        <div class="row"><label class="k">隨性重疊</label><input type="range" id="overlap" min="0" max="100" value="20"><span class="v" id="overlapV">20%</span></div>
+        <div class="row"><label class="k">鋪滿程度</label><input type="range" id="density" min="85" max="145" value="106"><span class="v" id="densityV">106%</span></div>
+      </section>
+    </div>
+
+    <!-- TAB 4: 音樂 -->
+    <div class="tab-panel" data-panel="audio">
+      <section>
+        <div class="sec-head">
+          <h2>配樂與卡點音效</h2>
+        </div>
+        <div class="row">
+          <select id="music">
+            <option value="house">Reels 熱門：夏日 Deep House (122 BPM)</option>
+            <option value="citypop">Reels 熱門：復古 City Pop (112 BPM)</option>
+            <option value="indie">Reels 熱門：膠片 Dream Pop (104 BPM)</option>
+            <option value="phonk">Reels 卡點：節奏 Trap-Pop (128 BPM)</option>
+            <option value="piano">Reels 療癒：暖調鋼琴 Vlog (90 BPM)</option>
+            <option value="lofi">經典：Lo-fi 午後 (82 BPM)</option>
+            <option value="pop">經典：Sunny Pop (118 BPM)</option>
+            <option value="acoustic">經典：木吉他小清新 (96 BPM)</option>
+            <option value="upload">上傳我的音樂 (MP3 / M4A…)</option>
+            <option value="none">不要音樂</option>
+          </select>
+        </div>
+        <input type="file" id="audioFile" accept="audio/*" class="hidden">
+        <div id="uploadBox" class="hidden">
+          <div class="row"><button id="pickAudio">選擇音樂檔</button><span class="badge" id="audioName">尚未選擇</span></div>
+          <div class="row"><label class="k">從第幾秒</label><input type="range" id="offset" min="0" max="0" step="0.1" value="0"><span class="v" id="offsetV">0s</span></div>
+        </div>
+        <div class="row"><label class="k">音樂音量</label><input type="range" id="volume" min="0" max="100" value="80"><span class="v" id="volumeV">80%</span></div>
+        <div class="row"><label class="k">出場音效</label>
+          <select id="sfxType">
+            <option value="shutter">相機快門（喀擦）</option>
+            <option value="slap">拍貼上牆（啪）</option>
+            <option value="polaroid">拍立得吐紙聲</option>
+            <option value="tape">撕膠帶壓平</option>
+            <option value="pin">圖釘按入聲</option>
+            <option value="pop">清脆卡點 Pop</option>
+            <option value="typewriter">復古打字機</option>
+            <option value="none">無音效</option>
+          </select>
+          <button id="testSfx" title="試聽音效">試聽</button>
+        </div>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="sync" checked> 照片出場節奏對齊音樂節拍</label>
+        </div>
+        <div class="hint" id="beatInfo"></div>
+      </section>
+    </div>
+
+    <!-- TAB 5: 匯出 -->
+    <div class="tab-panel" data-panel="export">
+      <section>
+        <div class="sec-head">
+          <h2>片長與結尾</h2>
+          <span class="sec-kicker">最長 90 秒</span>
+        </div>
+        <div class="row"><label class="k">影片長度</label><input type="range" id="duration" min="10" max="90" value="15"><span class="v" id="durationV">15s</span></div>
+        <div class="dur-pills" id="durPresets">
+          <button data-dur="15" class="on">15s</button>
+          <button data-dur="30">30s</button>
+          <button data-dur="60">60s</button>
+          <button data-dur="90">90s</button>
+        </div>
+        <div class="row stack" style="margin-top:12px">
+          <label class="k">結尾便條文字（選填，最多 3 行）</label>
+          <textarea id="title" placeholder="例如：2026 年度回顧&#10;那些閃閃發光的日子"></textarea>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="safeChk"> 預覽顯示 IG 介面遮擋安全區</label></div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h2>輸出高畫質影片</h2>
+        </div>
+        <div class="row"><label class="k">輸出畫質</label>
+          <select id="quality">
+            <option value="1080">1080×1920（IG 限動 / Reels 標準 · 18 Mbps）</option>
+            <option value="1440">1440×2560（2K 超清 · 30 Mbps）</option>
+            <option value="2160">2160×3840（4K 原畫級 · 50 Mbps）</option>
+          </select>
+        </div>
+        <button class="big" id="export" style="margin-top:12px">匯出高畫質影片</button>
+        <div class="prog" id="prog"><i></i></div>
+        <div class="result" id="result"></div>
+        <div class="hint">即時錄製（例如 30 秒影片約需 30 秒），<b>錄製時請保持此分頁在前景且螢幕常亮</b>。IG 上傳時會重新壓縮至 1080p，使用 1080p 或 2K 皆可保留清晰細節。</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 5-Tab Studio Navigation (Bottom dock on Mobile, Top bar via order on Desktop) -->
+  <nav class="nav-tabs" id="navTabs" aria-label="編輯工具列">
+    <button class="tab-btn on" data-tab="media">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>素材</span>
+    </button>
+    <button class="tab-btn" data-tab="director">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2 9h20M7 4v5M12 4v5M17 4v5"/></svg>
+      <span>導演</span>
+    </button>
+    <button class="tab-btn" data-tab="style">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3 3h-1.5a1.5 1.5 0 0 0 0 3A3 3 0 0 1 13.5 21"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg>
+      <span>風格</span>
+    </button>
+    <button class="tab-btn" data-tab="audio">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>音樂</span>
+    </button>
+    <button class="tab-btn" data-tab="export">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>匯出</span>
+    </button>
+  </nav>
 </aside>
 
 <main>
   <div class="phone" id="phone">
     <canvas id="cv" width="1080" height="1920"></canvas>
     <div class="safe" id="safe"><div class="top">IG 頂部資訊區</div><div class="bot">IG 底部回覆區</div></div>
-    <div class="empty" id="empty"><div class="t">把拍貼照片或 MP4 拖進來</div><div>或</div><button id="demo2">✨ 先用示範拍貼試試</button></div>
+    <div class="empty" id="empty">
+      <div class="t">加入照片或拍貼影片</div>
+      <div class="s">支援 JPG / PNG / MP4 · 最長 90 秒</div>
+      <button id="demo2">先載入示範照片體驗</button>
+    </div>
     <div id="busy">處理中…</div>
   </div>
   <div class="transport">
-    <button class="play" id="play">▶</button>
+    <button class="play" id="play" aria-label="播放或暫停">▶</button>
     <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="scrub" min="0" max="15" step="0.01" value="0"></div>
     <div class="time" id="time">0.0 / 15.0s</div>
   </div>
@@ -347,9 +881,11 @@ const S = {
   layout: 'ordered', fairyLights: true, sway: true, swayAmp: 1.0, keepAspect: true,
   frame: 'original', fastener: 'mixed', order: 'rows', filter: 'none', stamp: 'none',
   tilt: 6, sizeVar: .15, overlap: .20, density: 1.06, seed: 20261124,
-  music: 'house', upload: null, uploadName: '', offset: 0, volume: .8, sync: true, sfxType: 'slap',
+  animMode: 'settle', camMode: 'kenburns', camShake: false, camDrift: false,
+  music: 'house', upload: null, uploadName: '', offset: 0, volume: .8, sync: true, sfxType: 'shutter',
   duration: 15, title: '', quality: '1080',
-  places: [], ropes: [], times: [], flight: .5, camKeys: [], outroMove: 1.5, noteT: 0, synced: false,
+  places: [], ropes: [], filmStrips: [], timelineGuide: null,
+  times: [], flight: .5, camKeys: [], outroMove: 1.5, noteT: 0, synced: false,
   detect: null, mix: null, note: null, trackCache: {},
 };
 const REAL_WALL_KEYS = new Set(['brick','whitebrick','plaster','sunlight','cork','concrete','wood','linen','molding','pegboard','chalkboard','wallpaper']);
@@ -2415,7 +2951,7 @@ function itemPendulumAt(P, idx, t, realNowSec){
 }
 
 function rebuildLayout(){
-  const n = S.photos.length; S.places = []; S.ropes = [];
+  const n = S.photos.length; S.places = []; S.ropes = []; S.filmStrips = []; S.timelineGuide = null;
   if (!n) return;
   const r = mulberry32(S.seed);
   const slots = [];
@@ -2439,7 +2975,150 @@ function rebuildLayout(){
     return { fw, fh };
   };
 
-  if (S.layout === 'ordered'){
+  if (S.layout === 'editorial'){
+    // 雜誌拼版（Editorial Lookbook）：不對稱大主圖 + 雙小圖節奏排列，乾淨留白、極致高級感
+    const padX = 56, padY = 104, usableW = W - padX * 2, usableH = H - padY * 2;
+    const gap = lerp(22, 10, clamp(S.overlap, 0, 1));
+    const bands = [];
+    let idx = 0, bandNo = 0;
+    while (idx < n){
+      const rem = n - idx;
+      let count;
+      if (n <= 3) count = 1;
+      else if (rem === 1) count = 1;
+      else if (rem === 2) count = 2;
+      else if (rem === 4) count = 2;
+      else count = (bandNo % 2 === 0) ? 1 : (rem >= 3 && n >= 9 && bandNo % 4 === 3 ? 3 : 2);
+      const items = [];
+      for (let j = 0; j < count && idx < n; j++) items.push(idx++);
+      bands.push({ items, isHero: count === 1 });
+      bandNo++;
+    }
+    const weightSum = bands.reduce((s, b) => s + (b.isHero ? 1.38 : 1.0), 0);
+    const totalGapY = Math.max(0, bands.length - 1) * gap;
+    const availH = usableH - totalGapY;
+    let curY = padY;
+    const map = new Array(n);
+    bands.forEach((b, bi) => {
+      const bh = availH * ((b.isHero ? 1.38 : 1.0) / weightSum);
+      const k = b.items.length;
+      const cellW = (usableW - gap * (k - 1)) / k;
+      // 微幅不對稱寬度比例（雙圖時 56% / 44% 交錯，更有雜誌視覺張力）
+      const widths = k === 2
+        ? (bi % 2 === 0 ? [usableW * .55 - gap * .5, usableW * .45 - gap * .5] : [usableW * .45 - gap * .5, usableW * .55 - gap * .5])
+        : new Array(k).fill(cellW);
+      let curX = padX;
+      b.items.forEach((pi, j) => {
+        const sp = S.photos[pi].sprite;
+        const ar = sp.width / sp.height;
+        const maxW = widths[j] * clamp(S.density, .9, 1.06);
+        const maxH = bh * clamp(S.density, .9, 1.06);
+        let fw = maxW, fh = fw / ar;
+        if (fh > maxH){ fh = maxH; fw = fh * ar; }
+        map[pi] = { x: curX + widths[j] / 2, y: curY + bh / 2, fw, fh, box: Math.max(fw, fh), editorial: true, slideDir: j % 2 === 0 ? -1 : 1 };
+        curX += widths[j] + gap;
+      });
+      curY += bh + gap;
+    });
+    for (let i = 0; i < n; i++) slots.push(map[i]);
+    if (S.order === 'random') shuffle(slots, r);
+    else if (S.order === 'center') slots.sort((a, b) => Math.hypot(a.x - W / 2, (a.y - H / 2) * .6) - Math.hypot(b.x - W / 2, (b.y - H / 2) * .6));
+  } else if (S.layout === 'filmstrip'){
+    // 35mm 膠片捲軸（Filmstrip Reel）：經典垂直電影底片軌道、兩側齒孔與片號
+    const cols = n <= 5 ? 1 : (n <= 14 ? 2 : 3);
+    const perCol = Math.ceil(n / cols);
+    const padX = cols === 1 ? 128 : (cols === 2 ? 56 : 34);
+    const padY = 92;
+    const colGap = cols === 1 ? 0 : (cols === 2 ? 34 : 20);
+    const stripW = (W - padX * 2 - colGap * (cols - 1)) / cols;
+    const sprocketW = clamp(stripW * .11, 24, 52);
+    const innerW = stripW - sprocketW * 2;
+    const frameGap = clamp(24 - perCol * 1.2, 10, 24);
+    const usableH = H - padY * 2;
+    const frameH = (usableH - frameGap * Math.max(0, perCol - 1)) / Math.max(1, perCol);
+    for (let c = 0; c < cols; c++){
+      const sx = padX + c * (stripW + colGap);
+      S.filmStrips.push({ x: sx, y: padY - 34, w: stripW, h: usableH + 68, sprocketW, col: c });
+    }
+    for (let i = 0; i < n; i++){
+      const c = Math.floor(i / perCol), ri = i % perCol;
+      const sx = padX + c * (stripW + colGap);
+      const sp = S.photos[i].sprite, ar = sp.width / sp.height;
+      let fw = innerW * .94, fh = fw / ar;
+      if (fh > frameH * .92){ fh = frameH * .92; fw = fh * ar; }
+      slots.push({
+        x: sx + stripW / 2,
+        y: padY + ri * (frameH + frameGap) + frameH / 2,
+        fw, fh, box: Math.max(fw, fh), filmstrip: true, frameNo: i + 1
+      });
+    }
+    if (S.order === 'random') shuffle(slots, r);
+  } else if (S.layout === 'stack'){
+    // 回憶相簿疊放（Memory Stack）：照片於畫面中央大尺寸一張張溫柔疊放，每一張都是主角
+    const maxW = W * .74 * clamp(S.density, .88, 1.12);
+    const maxH = H * .58 * clamp(S.density, .88, 1.12);
+    for (let i = 0; i < n; i++){
+      const sp = S.photos[i].sprite, ar = sp.width / sp.height;
+      let fw = maxW, fh = fw / ar;
+      if (fh > maxH){ fh = maxH; fw = fh * ar; }
+      const prog = n > 1 ? (i / (n - 1) - .5) : 0;
+      const ox = (r() - .5) * 72 + Math.sin(i * 1.7) * 26;
+      const oy = prog * 110 + (r() - .5) * 48;
+      slots.push({
+        x: W / 2 + ox,
+        y: H * .49 + oy,
+        fw, fh, box: Math.max(fw, fh), stack: true, stackIdx: i
+      });
+    }
+  } else if (S.layout === 'triptych'){
+    // 電影分鏡（Cinema Triptych / Storyboard）：如電影預告或日系 Vlog 的寬銀幕連格分鏡
+    const padX = 52, padY = 128, usableW = W - padX * 2, usableH = H - padY * 2;
+    const gapY = clamp(24 - n * .8, 10, 26);
+    const gapX = 16;
+    const cols = n <= 4 ? 1 : (n <= 10 ? 2 : 3);
+    const rows = Math.ceil(n / cols);
+    const cellW = (usableW - gapX * (cols - 1)) / cols;
+    const cellH = (usableH - gapY * (rows - 1)) / rows;
+    for (let i = 0; i < n; i++){
+      const ri = Math.floor(i / cols), ci = i % cols;
+      const inRow = Math.min(cols, n - ri * cols);
+      const rowW = inRow * cellW + (inRow - 1) * gapX;
+      const startX = padX + (usableW - rowW) / 2;
+      const sp = S.photos[i].sprite, ar = sp.width / sp.height;
+      let fw = cellW * .96, fh = fw / ar;
+      if (fh > cellH * .94){ fh = cellH * .94; fw = fh * ar; }
+      slots.push({
+        x: startX + ci * (cellW + gapX) + cellW / 2,
+        y: padY + ri * (cellH + gapY) + cellH / 2,
+        fw, fh, box: Math.max(fw, fh), triptych: true, slideDir: ri % 2 === 0 ? -1 : 1
+      });
+    }
+    if (S.order === 'random') shuffle(slots, r);
+  } else if (S.layout === 'timeline'){
+    // 時間軸日記（Timeline Diary）：沿中線時間軸左右交錯展開，搭配節點與編號印記
+    const padY = 116, usableH = H - padY * 2;
+    const axisX = W * .5;
+    const stepY = usableH / Math.max(1, n);
+    const maxW = W * .41 * clamp(S.density, .88, 1.12);
+    const maxH = clamp(stepY * 1.42, 130, 390) * clamp(S.density, .88, 1.12);
+    const nodes = [];
+    for (let i = 0; i < n; i++){
+      const side = i % 2 === 0 ? -1 : 1;
+      const sp = S.photos[i].sprite, ar = sp.width / sp.height;
+      let fw = maxW, fh = fw / ar;
+      if (fh > maxH){ fh = maxH; fw = fh * ar; }
+      const y = padY + (i + .5) * stepY;
+      const x = axisX + side * (36 + fw * .52);
+      const dt = S.photos[i].takenAt;
+      const label = dt ? `${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')}` : `#${String(i + 1).padStart(2, '0')}`;
+      nodes.push({ y, side, label, idx: i });
+      slots.push({
+        x: clamp(x, fw / 2 + 24, W - fw / 2 - 24),
+        y, fw, fh, box: Math.max(fw, fh), timeline: true, slideDir: side
+      });
+    }
+    S.timelineGuide = { x: axisX, y0: padY - 26, y1: H - padY + 26, nodes };
+  } else if (S.layout === 'ordered'){
     // 依序貼牆（Shelf Packing）：嚴格照照片順序由左到右、由上到下貼牆，完整維持各張原始長寬比
     const padX = 54, padY = 92, usableW = W - padX * 2, usableH = H - padY * 2;
     const gapX = lerp(26, 8, clamp(S.overlap, 0, 1));
@@ -2687,9 +3366,13 @@ function rebuildLayout(){
       fw = fitted.fw; fh = fitted.fh;
     }
     let fast = S.fastener;
-    if (fast === 'mixed') fast = sl.onRope ? 'clip' : (r() < .58 ? 'tape' : 'pin');
+    if (fast === 'mixed') fast = sl.onRope ? 'clip' : (sl.editorial || sl.filmstrip || sl.triptych || sl.timeline ? 'none' : (r() < .58 ? 'tape' : 'pin'));
     let rot;
     if (sl.onRope) rot = sl.ropeAng + (r() * 2 - 1) * Math.min(S.tilt, 12) * .35 * Math.PI / 180;
+    else if (sl.filmstrip || sl.triptych) rot = 0;
+    else if (sl.editorial) rot = (r() * 2 - 1) * Math.min(S.tilt, 1.5) * .35 * Math.PI / 180;
+    else if (sl.timeline) rot = (r() * 2 - 1) * Math.min(S.tilt, 3.5) * .45 * Math.PI / 180;
+    else if (sl.stack) rot = ((i % 2 === 0 ? 1 : -1) * (2.2 + r() * 3.8) * clamp(S.tilt / 10, .35, 1.5)) * Math.PI / 180;
     else if (sl.ordered) rot = (r() * 2 - 1) * Math.min(S.tilt, 12) * .55 * Math.PI / 180;
     else if (sl.gallery) rot = (r() * 2 - 1) * Math.min(S.tilt, 2.5) * Math.PI / 180;
     else if (sl.scatter) rot = (r() * 2 - 1) * Math.max(S.tilt, 20) * 1.35 * Math.PI / 180;
@@ -2714,6 +3397,7 @@ function rebuildLayout(){
     const py = sl.onRope ? sl.ropeY + fh * .47 : sl.y;
     const place = {
       x: sl.x, y: py, w: fw, h: fh, rot, onRope: !!sl.onRope, ropeIdx: sl.ropeIdx ?? -1,
+      slideDir: sl.slideDir || 0,
       fast, tapeMode: r() < .65 ? 'top' : 'corners', tape: Math.floor(r() * tapes.length), tape2: Math.floor(r() * tapes.length),
       tapeAng: (r() * 2 - 1) * .14, pin: Math.floor(r() * PINS.length), pinOffX,
       clipTone: r(), clipIdx: Math.floor(r() * 4), binderIdx: Math.floor(r() * 3), swayPhase: r() * 6.283,
@@ -2750,7 +3434,7 @@ function rebuildTimeline(){
   else if (n > 1){
     if (S.sync && beats && beats.length > 3){
       const p = (beats[beats.length - 1] - beats[0]) / (beats.length - 1), hp = p / 2;
-      const h = [16, 12, 8, 6, 4, 3, 2, 1].find(h => (n - 1) * h * hp <= span + hp * .5);
+      const h = [48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1].find(h => (n - 1) * h * hp <= span + hp * .5);
       if (h){
         let bi = beats.findIndex(b => b >= start - .05); if (bi < 0) bi = 0;
         for (let i = 0; i < n; i++){
@@ -2765,10 +3449,11 @@ function rebuildTimeline(){
   }
   S.times = T; S.synced = synced;
   const sp = n > 1 ? (T[n - 1] - T[0]) / (n - 1) : 1;
-  S.flight = clamp(sp * .85, .2, .6);
-  const zs = clamp(1.4 + n * .07, 1.5, 2.8), ze = 1.2;
+  S.flight = S.animMode === 'filmpop' ? clamp(sp * .45, .14, .26) : clamp(sp * .75, .24, .58);
+  const zs = S.camMode === 'dynamic' ? clamp(1.4 + n * .07, 1.5, 2.6) : clamp(1.22 + n * .025, 1.25, 1.58);
+  const ze = S.camMode === 'dynamic' ? 1.18 : 1.08;
   S.camKeys = T.map((t, i) => {
-    const z = n > 1 ? zs * Math.pow(ze / zs, i / (n - 1)) : 1.6;
+    const z = n > 1 ? zs * Math.pow(ze / zs, i / (n - 1)) : 1.28;
     const P = S.places[i], c = clampCam(P.x, P.y, z);
     P.flyDist = W / z * .75 + P.w * .9;
     return { t, x: c.x, y: c.y, z };
@@ -2781,28 +3466,47 @@ function rebuildTimeline(){
 function cameraAt(t){
   const K = S.camKeys, n = K.length;
   if (!n) return { x: W / 2, y: H / 2, z: 1 };
-  let x, y, lz;
-  if (t <= K[0].t){ x = K[0].x; y = K[0].y; lz = Math.log(K[0].z); }
-  else if (t >= K[n - 1].t){
-    const L = K[n - 1], o0 = L.t + .35, o1 = o0 + S.outroMove;
-    if (t < o0){ x = L.x; y = L.y; lz = Math.log(L.z); }
-    else if (t < o1){ const e = easeInOutCubic((t - o0) / (o1 - o0)); x = lerp(L.x, W / 2, e); y = lerp(L.y, H / 2, e); lz = lerp(Math.log(L.z), 0, e); }
-    else { const e = easeOutQuad(clamp((t - o1) / Math.max(.1, S.duration - o1), 0, 1)); x = W / 2; y = H / 2; lz = lerp(0, Math.log(.955), e); }
+  let x = W / 2, y = H / 2, z = 1;
+  if (S.camMode === 'still'){
+    // 固定全景（零晃動・穩如腳架）
+    x = W / 2; y = H / 2; z = 1;
+  } else if (S.camMode === 'kenburns'){
+    // 緩慢推拉（Ken Burns 電影感）：全程平緩呼吸推進／拉遠，零急甩、零頭暈
+    const u = clamp(t / Math.max(.1, S.duration), 0, 1);
+    const e = easeInOutCubic(u);
+    z = lerp(1.065, .985, e);
+    x = W / 2;
+    y = lerp(H * .485, H * .505, e);
   } else {
-    let i = 0; while (i < n - 2 && K[i + 1].t <= t) i++;
-    const a = K[i], b = K[i + 1], u = (t - a.t) / (b.t - a.t), e = easeInOutCubic(clamp((u - .2) / .8, 0, 1));
-    x = lerp(a.x, b.x, e); y = lerp(a.y, b.y, e); lz = lerp(Math.log(a.z), Math.log(b.z), e);
+    // follow（柔和跟拍）或 dynamic（動感特寫）
+    let lz;
+    if (t <= K[0].t){ x = K[0].x; y = K[0].y; lz = Math.log(K[0].z); }
+    else if (t >= K[n - 1].t){
+      const L = K[n - 1], o0 = L.t + .35, o1 = o0 + S.outroMove;
+      if (t < o0){ x = L.x; y = L.y; lz = Math.log(L.z); }
+      else if (t < o1){ const e = easeInOutCubic((t - o0) / (o1 - o0)); x = lerp(L.x, W / 2, e); y = lerp(L.y, H / 2, e); lz = lerp(Math.log(L.z), 0, e); }
+      else { const e = easeOutQuad(clamp((t - o1) / Math.max(.1, S.duration - o1), 0, 1)); x = W / 2; y = H / 2; lz = lerp(0, Math.log(.97), e); }
+    } else {
+      let i = 0; while (i < n - 2 && K[i + 1].t <= t) i++;
+      const a = K[i], b = K[i + 1], u = (t - a.t) / (b.t - a.t), e = easeInOutCubic(clamp((u - .18) / .82, 0, 1));
+      x = lerp(a.x, b.x, e); y = lerp(a.y, b.y, e); lz = lerp(Math.log(a.z), Math.log(b.z), e);
+    }
+    z = Math.exp(lz);
   }
-  let z = Math.exp(lz);
-  x += Math.sin(t * .83) * 5 / z; y += Math.cos(t * .61) * 5 / z;
-  // impact shake
-  let last = -1e9;
-  for (const T of S.times){ if (T <= t) last = T; else break; }
-  if (S.note && S.noteT <= t) last = Math.max(last, S.noteT);
-  const dt = t - last;
-  if (dt >= 0 && dt < .5){
-    const amp = 7 * Math.exp(-dt * 13);
-    x += amp * Math.sin(dt * 70) / z; y += amp * Math.cos(dt * 55) / z; z *= 1 + .016 * Math.exp(-dt * 10);
+  // 僅在使用者主動勾選「手持呼吸微晃」時啟用
+  if (S.camDrift){
+    x += Math.sin(t * .83) * 4.5 / z; y += Math.cos(t * .61) * 4.5 / z;
+  }
+  // 僅在使用者主動勾選「貼上衝擊震動」時啟用
+  if (S.camShake){
+    let last = -1e9;
+    for (const T of S.times){ if (T <= t) last = T; else break; }
+    if (S.note && S.noteT <= t) last = Math.max(last, S.noteT);
+    const dt = t - last;
+    if (dt >= 0 && dt < .45){
+      const amp = 6.5 * Math.exp(-dt * 13);
+      x += amp * Math.sin(dt * 70) / z; y += amp * Math.cos(dt * 55) / z; z *= 1 + .014 * Math.exp(-dt * 10);
+    }
   }
   const c = clampCam(x, y, z);
   return { x: c.x, y: c.y, z };
@@ -2956,19 +3660,139 @@ function drawLiveVideoInsideSprite(g, item, sprite, fw, fh){
   g.restore();
   if (sprite.overlayCanvas) g.drawImage(sprite.overlayCanvas, -fw / 2, -fh / 2, fw, fh);
 }
+function drawFilmStrips(g){
+  if (S.layout !== 'filmstrip' || !S.filmStrips.length) return;
+  g.save();
+  for (const st of S.filmStrips){
+    // 經典 35mm 電影黑底片帶 + 微妙光澤與雙側齒孔
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
+    g.fillStyle = '#141418';
+    rr(g, st.x, st.y, st.w, st.h, 8); g.fill();
+    g.restore();
+
+    g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1.5;
+    rr(g, st.x + 1, st.y + 1, st.w - 2, st.h - 2, 7); g.stroke();
+
+    // 齒孔（左右兩側）
+    const holeW = clamp(st.sprocketW * .48, 10, 20);
+    const holeH = holeW * 1.38;
+    const step = holeH * 1.95;
+    const lx = st.x + (st.sprocketW - holeW) * .5;
+    const rx = st.x + st.w - st.sprocketW + (st.sprocketW - holeW) * .5;
+    g.fillStyle = 'rgba(242,238,228,0.78)';
+    for (let y = st.y + 18; y < st.y + st.h - holeH - 12; y += step){
+      rr(g, lx, y, holeW, holeH, 3); g.fill();
+      rr(g, rx, y, holeW, holeH, 3); g.fill();
+    }
+    // 底片邊緣細橘字 KODAK / 35MM 標記
+    g.fillStyle = 'rgba(232,148,88,0.62)';
+    g.font = `700 ${clamp(st.sprocketW * .26, 9, 13)}px "JetBrains Mono", monospace`;
+    g.textAlign = 'center';
+    g.fillText(`35MM · REEL 0${st.col + 1}`, st.x + st.w / 2, st.y + 18);
+    g.fillText('KODAK 400TX', st.x + st.w / 2, st.y + st.h - 8);
+  }
+  g.restore();
+}
+function drawTimelineGuide(g, t){
+  if (S.layout !== 'timeline' || !S.timelineGuide) return;
+  const tg = S.timelineGuide;
+  g.save();
+  // 中軸時間線
+  g.strokeStyle = 'rgba(242,240,236,0.34)';
+  g.lineWidth = 2.5;
+  g.beginPath();
+  g.moveTo(tg.x, tg.y0);
+  g.lineTo(tg.x, tg.y1);
+  g.stroke();
+
+  // 每個登場節點
+  for (const nd of tg.nodes){
+    const T = S.times[nd.idx];
+    const active = T !== undefined && t >= T - S.flight * .5;
+    const alpha = active ? 1 : .24;
+    g.save();
+    g.globalAlpha = alpha;
+    // 水平短連接線
+    g.strokeStyle = 'rgba(242,240,236,0.45)';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(tg.x, nd.y);
+    g.lineTo(tg.x + nd.side * 24, nd.y);
+    g.stroke();
+    // 節點圓點
+    g.fillStyle = active ? '#E87A5D' : 'rgba(242,240,236,0.5)';
+    g.beginPath(); g.arc(tg.x, nd.y, active ? 6.5 : 4.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#141418'; g.lineWidth = 2; g.stroke();
+    // 對側日期/編號小標
+    g.fillStyle = 'rgba(242,240,236,0.88)';
+    g.font = '700 18px "JetBrains Mono", monospace';
+    g.textAlign = nd.side > 0 ? 'right' : 'left';
+    g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 8;
+    g.fillText(nd.label, tg.x - nd.side * 18, nd.y);
+    g.restore();
+  }
+  g.restore();
+}
 function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
   const sprite = item.sprite, shadow = item.shadow;
   const fw = P.w, fh = P.w * sprite.height / sprite.width;
-  let x = P.x, y = P.y, rot = P.rot, sc = 1, h = 0, swayAng = 0;
+  let x = P.x, y = P.y, rot = P.rot, sc = 1, sxScale = 1, alpha = 1, h = 0, swayAng = 0;
+  let flashOverlay = 0, developVeil = 0;
   const landed = t >= T;
+  const anim = S.animMode || 'settle';
+
   if (!landed){
-    const p = clamp((t - (T - fl)) / fl, 0, 1), e = easeOutCubic(p);
-    h = 1 - p * p;
-    x += Math.cos(P.flyAng) * P.flyDist * (1 - e); y += Math.sin(P.flyAng) * P.flyDist * (1 - e);
-    rot += P.flyRot * (1 - e); sc = 1 + h * .85;
+    const p = clamp((t - (T - fl)) / fl, 0, 1);
+    const e = easeOutCubic(p);
+    if (anim === 'settle'){
+      // 輕放顯影：原地極微浮起柔順淡入貼合，零飛甩、零震動
+      alpha = easeOutQuad(p);
+      sc = lerp(1.06, 1.0, e);
+      y += (1 - e) * 14;
+      h = (1 - e) * .26;
+    } else if (anim === 'filmpop'){
+      // 底片定格：俐落膠片卡點出現
+      alpha = clamp(p * 2.4, 0, 1);
+      sc = lerp(.93, 1.0, e);
+      h = (1 - e) * .12;
+      flashOverlay = (1 - p) * .22;
+    } else if (anim === 'slide'){
+      // 柔和滑入：小距離優雅阻尼滑入
+      alpha = easeOutQuad(p);
+      const dir = P.slideDir || 0;
+      if (dir) x += dir * 34 * (1 - e);
+      else y += 36 * (1 - e);
+      sc = lerp(.98, 1.0, e);
+      h = (1 - e) * .18;
+    } else if (anim === 'develop'){
+      // 拍立得顯影：輕柔浮現，隨後由淡白化學顯影漸明
+      alpha = easeOutQuad(clamp(p * 1.4, 0, 1));
+      sc = lerp(1.03, 1.0, e);
+      h = (1 - e) * .16;
+      developVeil = .86;
+    } else if (anim === 'flip'){
+      // 翻頁揭開：像翻閱實體相簿的平滑展開
+      alpha = clamp(p * 1.6, 0, 1);
+      sxScale = lerp(.12, 1.0, e);
+      sc = lerp(.96, 1.0, e);
+      h = (1 - e) * .24;
+    } else {
+      // slap（經典手貼飛入）
+      h = 1 - p * p;
+      x += Math.cos(P.flyAng) * P.flyDist * (1 - e); y += Math.sin(P.flyAng) * P.flyDist * (1 - e);
+      rot += P.flyRot * (1 - e); sc = 1 + h * .85;
+    }
   } else {
     const dt = t - T;
-    sc = 1 - .042 * Math.exp(-dt * 16) * Math.cos(dt * 38);
+    if (anim === 'slap' && S.camShake){
+      sc = 1 - .042 * Math.exp(-dt * 16) * Math.cos(dt * 38);
+    } else if (anim === 'filmpop' && dt < .22){
+      flashOverlay = (1 - dt / .22) * .24;
+    } else if (anim === 'develop' && dt < .9){
+      developVeil = .86 * (1 - easeOutCubic(dt / .9));
+    }
     if (P.onRope && S.sway && S.ropes[P.ropeIdx]){
       // 照片夾點與動態物理麻繩鎖定同步移動 + 長度相關單擺物理擺盪
       const rp = ropePhysicsAt(S.ropes[P.ropeIdx], P.x, physT, realNowSec);
@@ -2978,7 +3802,7 @@ function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
     }
   }
   const baseOff = P.onRope ? 12 + Math.abs(swayAng) * 18 : 7;
-  const so = baseOff + h * 72, sa = (P.onRope ? .46 : .48) * (1 - h * .52), ss = 1 + h * .24, k = fw / sprite.width;
+  const so = baseOff + h * 72, sa = (P.onRope ? .46 : .48) * (1 - h * .52) * alpha, ss = 1 + h * .24, k = fw / sprite.width;
   const shw = shadow.width / shadow.k * k, shh = shadow.height / shadow.k * k;
   const pivotY = P.onRope ? -fh * .47 : 0;
 
@@ -2988,18 +3812,27 @@ function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
   g.translate(x + so * .62 + swayAng * 14, y + so);
   g.rotate(rot);
   if (swayAng){ g.translate(0, pivotY); g.rotate(swayAng); g.translate(0, -pivotY); }
-  g.scale(sc * ss, sc * ss);
+  g.scale(sc * ss * sxScale, sc * ss);
   g.drawImage(shadow, -shw / 2, -shh / 2, shw, shh);
   g.restore();
 
   // 繪製相紙本體（若是 MP4 影片則即時繪製動態畫面）與固定配件
   g.save();
+  g.globalAlpha = alpha;
   g.translate(x, y);
   g.rotate(rot);
   if (swayAng){ g.translate(0, pivotY); g.rotate(swayAng); g.translate(0, -pivotY); }
-  g.scale(sc, sc);
+  g.scale(sc * sxScale, sc);
   g.drawImage(sprite, -fw / 2, -fh / 2, fw, fh);
   if (item.isVideo) drawLiveVideoInsideSprite(g, item, sprite, fw, fh);
+  if (developVeil > .01){
+    g.fillStyle = `rgba(244,238,226,${developVeil.toFixed(3)})`;
+    g.fillRect(-fw / 2, -fh / 2, fw, fh);
+  }
+  if (flashOverlay > .01){
+    g.fillStyle = `rgba(255,248,235,${flashOverlay.toFixed(3)})`;
+    g.fillRect(-fw / 2, -fh / 2, fw, fh);
+  }
   if (landed) drawFastener(g, P, fw, fh, t - T);
   g.restore();
 }
@@ -3009,11 +3842,13 @@ function render(t){
   const physT = mode === 'idle' ? t + idleAnimClock : t;
   const g = ctx, q = cv.width / W;
   g.setTransform(q, 0, 0, q, 0, 0);
-  g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#111114'; g.fillRect(0, 0, W, H);
   const cam = cameraAt(t);
   g.setTransform(cam.z * q, 0, 0, cam.z * q, (W / 2 - cam.x * cam.z) * q, (H / 2 - cam.y * cam.z) * q);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (wallCanvas) g.drawImage(wallCanvas, -M, -M, W + 2 * M, H + 2 * M);
+  drawFilmStrips(g);
+  drawTimelineGuide(g, t);
   drawRopes(g, physT, realNowSec);
   drawFairyLights(g, physT, false, realNowSec);
   const fl = S.flight;
@@ -3914,9 +4749,111 @@ $('#testSfx').onclick = () => {
   const a = getActx();
   triggerSfx(a, noiseBuffer(a, 1), a.currentTime + .02, S.sfxType, .7);
 };
+// tabs & mobile stage controls
+function switchTab(name){
+  document.querySelectorAll('#navTabs .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('on', p.dataset.panel === name));
+  const sc = $('#panelsScroll'); if (sc) sc.scrollTop = 0;
+}
+document.querySelectorAll('#navTabs .tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$('#quickExportBtn').onclick = () => switchTab('export');
+$('#stageSizeBtn').onclick = () => {
+  const big = document.body.classList.toggle('stage-large');
+  $('#stageSizeBtn').textContent = big ? '縮小預覽' : '放大預覽';
+};
+
+// director camera & animation controls
+function updateStableBadge(){
+  const badge = $('#stableBadge');
+  if (!badge) return;
+  if (!S.camShake && !S.camDrift && (S.camMode === 'still' || S.camMode === 'kenburns')){
+    badge.textContent = '穩定無晃動';
+    badge.style.opacity = '1';
+  } else if (S.camShake || S.camDrift){
+    badge.textContent = '已開啟微晃／震動';
+    badge.style.opacity = '.85';
+  } else {
+    badge.textContent = '柔和跟拍無震動';
+    badge.style.opacity = '1';
+  }
+}
+segInit('camSeg', 'camMode', () => { updateStableBadge(); rebuildTimeline(); needsDraw = true; });
+segInit('animSeg', 'animMode', () => { rebuildTimeline(); needsDraw = true; });
+$('#camShake').onchange = e => { S.camShake = e.target.checked; updateStableBadge(); needsDraw = true; };
+$('#camDrift').onchange = e => { S.camDrift = e.target.checked; updateStableBadge(); needsDraw = true; };
+updateStableBadge();
+
+// Director's Cut 1-click presets
+const DIRECTOR_PRESETS = {
+  editorial: {
+    wall: 'plaster', ambient: 'soft', layout: 'editorial', animMode: 'settle', camMode: 'still',
+    camShake: false, camDrift: false, frame: 'border', fastener: 'none', filter: 'fuji', stamp: 'none',
+    tilt: 0, sizeVar: 0, overlap: 12, density: 102, music: 'piano', sfxType: 'shutter'
+  },
+  filmrecap: {
+    wall: 'concrete', ambient: 'warm', layout: 'filmstrip', animMode: 'filmpop', camMode: 'kenburns',
+    camShake: false, camDrift: false, frame: 'original', fastener: 'none', filter: 'warm', stamp: 'date',
+    tilt: 0, sizeVar: 0, overlap: 10, density: 104, music: 'indie', sfxType: 'shutter'
+  },
+  tabletop: {
+    wall: 'linen', ambient: 'window', layout: 'stack', animMode: 'develop', camMode: 'still',
+    camShake: false, camDrift: false, frame: 'polaroid', fastener: 'none', filter: 'warm', stamp: 'handwriting',
+    tilt: 12, sizeVar: 8, overlap: 20, density: 104, music: 'lofi', sfxType: 'polaroid'
+  },
+  cinema: {
+    wall: 'chalkboard', ambient: 'warm', layout: 'triptych', animMode: 'slide', camMode: 'kenburns',
+    camShake: false, camDrift: false, frame: 'blackframe', fastener: 'none', filter: 'vintage', stamp: 'date',
+    tilt: 0, sizeVar: 0, overlap: 10, density: 102, music: 'citypop', sfxType: 'shutter'
+  },
+  diary: {
+    wall: 'sunlight', ambient: 'window', layout: 'timeline', animMode: 'settle', camMode: 'kenburns',
+    camShake: false, camDrift: false, frame: 'border', fastener: 'tape', filter: 'fuji', stamp: 'none',
+    tilt: 4, sizeVar: 5, overlap: 15, density: 104, music: 'acoustic', sfxType: 'tape'
+  },
+  cozywall: {
+    wall: 'molding', ambient: 'warm', layout: 'string', animMode: 'settle', camMode: 'kenburns',
+    camShake: false, camDrift: false, frame: 'polaroid', fastener: 'clip', filter: 'warm', stamp: 'handwriting',
+    tilt: 5, sizeVar: 12, overlap: 15, density: 106, music: 'acoustic', sfxType: 'shutter'
+  }
+};
+function applyDirectorPreset(key){
+  const p = DIRECTOR_PRESETS[key]; if (!p) return;
+  document.querySelectorAll('#directorPresets .preset-card').forEach(c => c.classList.toggle('on', c.dataset.preset === key));
+  S.wall = p.wall; setSegUI('wallSeg', p.wall);
+  $('#solidRow').classList.add('hidden'); $('#customWallRow').classList.add('hidden');
+  S.ambient = p.ambient; $('#ambient').value = p.ambient;
+  S.layout = p.layout; setSegUI('layoutSeg', p.layout); syncStringUI();
+  S.animMode = p.animMode; setSegUI('animSeg', p.animMode);
+  S.camMode = p.camMode; setSegUI('camSeg', p.camMode);
+  S.camShake = p.camShake; $('#camShake').checked = p.camShake;
+  S.camDrift = p.camDrift; $('#camDrift').checked = p.camDrift;
+  S.frame = p.frame; setSegUI('frameSeg', p.frame);
+  S.fastener = p.fastener; $('#fastener').value = p.fastener;
+  S.filter = p.filter; $('#filter').value = p.filter;
+  S.stamp = p.stamp; $('#stamp').value = p.stamp;
+  S.tilt = p.tilt; $('#tilt').value = p.tilt; $('#tiltV').textContent = p.tilt + '°';
+  S.sizeVar = p.sizeVar / 100; $('#sizeVar').value = p.sizeVar; $('#sizeVarV').textContent = p.sizeVar + '%';
+  S.overlap = p.overlap / 100; $('#overlap').value = p.overlap; $('#overlapV').textContent = p.overlap + '%';
+  S.density = p.density / 100; $('#density').value = p.density; $('#densityV').textContent = p.density + '%';
+  if (S.music !== 'upload'){ S.music = p.music; $('#music').value = p.music; }
+  S.sfxType = p.sfxType; $('#sfxType').value = p.sfxType;
+  updateStableBadge();
+  setWall(); rebuildSprites(); musicChanged();
+}
+document.querySelectorAll('#directorPresets .preset-card').forEach(btn => btn.onclick = () => applyDirectorPreset(btn.dataset.preset));
+
 // video
-bindRange('duration', v => v + 's', v => { S.duration = v; if (curT > v) curT = v; updateOffsetRange();
+function syncDurPills(v){
+  document.querySelectorAll('#durPresets button').forEach(b => b.classList.toggle('on', +b.dataset.dur === v));
+}
+bindRange('duration', v => v + 's', v => { S.duration = v; syncDurPills(v); if (curT > v) curT = v; updateOffsetRange();
   clearTimeout(window._dt); window._dt = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true; }, 120); });
+document.querySelectorAll('#durPresets button').forEach(b => b.onclick = () => {
+  const v = +b.dataset.dur;
+  $('#duration').value = v; $('#durationV').textContent = v + 's';
+  S.duration = v; syncDurPills(v); if (curT > v) curT = v; updateOffsetRange();
+  clearTimeout(window._dt); redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true;
+});
 $('#title').oninput = e => { S.title = e.target.value; S.note = makeNote(S.title); updateMarkers(); scheduleMix(); needsDraw = true; };
 $('#safeChk').onchange = e => $('#safe').classList.toggle('on', e.target.checked);
 // transport
@@ -3980,6 +4917,10 @@ requestAnimationFrame(tick);
   if (q.get('sizeVar')){ S.sizeVar = +q.get('sizeVar') / 100; $('#sizeVar').value = +q.get('sizeVar'); $('#sizeVarV').textContent = q.get('sizeVar') + '%'; }
   if (q.get('overlap')){ S.overlap = +q.get('overlap') / 100; $('#overlap').value = +q.get('overlap'); $('#overlapV').textContent = q.get('overlap') + '%'; }
   if (q.get('stamp')){ S.stamp = q.get('stamp'); $('#stamp').value = S.stamp; }
+  if (q.get('anim')){ S.animMode = q.get('anim'); setSegUI('animSeg', S.animMode); }
+  if (q.get('cam')){ S.camMode = q.get('cam'); setSegUI('camSeg', S.camMode); updateStableBadge(); }
+  if (q.get('dur')){ const d = clamp(+q.get('dur'), 10, 90); S.duration = d; $('#duration').value = d; $('#durationV').textContent = d + 's'; syncDurPills(d); }
+  if (q.get('preset')){ applyDirectorPreset(q.get('preset')); }
   if (q.get('title')){ S.title = q.get('title'); $('#title').value = S.title; S.note = makeNote(S.title); }
   if (q.get('demo')){ await makeDemoPhotos(+q.get('demo') > 1 ? +q.get('demo') : 16); }
   if (q.get('t')){ curT = +q.get('t'); needsDraw = true; render(curT); }
