@@ -1044,7 +1044,7 @@
             <button class="ab-toggle" id="btnAB" type="button" title="點擊切換原音與潤飾後效果">✨ 潤飾後 (點切原音)</button>
           </div>
 
-          <video id="previewVideo" playsinline webkit-playsinline preload="auto" crossorigin="anonymous"></video>
+          <video id="previewVideo" playsinline webkit-playsinline muted preload="auto" crossorigin="anonymous"></video>
 
           <div class="sub-overlay" id="subOverlay">
             <div class="sub-overlay-text sub-style-clean" id="subOverlayText"></div>
@@ -1106,9 +1106,9 @@
     <section class="work-col">
       <div class="work-card">
         <div class="tab-bar" role="tablist">
-          <button class="tab-btn active" data-tab="sound" role="tab">🎛️ 音色 Preset</button>
-          <button class="tab-btn" data-tab="trim" role="tab">✂️ 頭尾裁切</button>
-          <button class="tab-btn" data-tab="subs" role="tab">💬 上字幕</button>
+          <button class="tab-btn active" data-tab="sound" role="tab">🎛️ 音色</button>
+          <button class="tab-btn" data-tab="trim" role="tab">✂️ 裁切</button>
+          <button class="tab-btn" data-tab="subs" role="tab">💬 字幕</button>
         </div>
 
         <!-- TAB 1: SOUND & PRESETS -->
@@ -1462,11 +1462,17 @@
   };
 
   // =========================================================
-  // 4. Audio Engine (Web Audio API DSP Chain + Synthetic Stereo IR)
+  // 4. Audio Engine (Independent Decoded AudioBuffer + Web Audio DSP)
+  // Avoids iOS Safari's MediaElementAudioSourceNode stale-buffer replay bug!
   // =========================================================
   const audio = {
     ctx: null,
-    source: null,
+    inputNode: null,
+    buffer: null,
+    activeSource: null,
+    playStartedAtCtx: 0,
+    playOffsetSec: 0,
+    isPlayingAudio: false,
     dryGain: null,
     wetGain: null,
     hpf: null,
@@ -1570,7 +1576,8 @@
     const ctx = new AC();
     audio.ctx = ctx;
 
-    audio.source = ctx.createMediaElementSource(el.video);
+    // Clean entry node fed by fresh AudioBufferSourceNode on every play/seek
+    audio.inputNode = ctx.createGain();
 
     // Parallel Dry (Bypass) vs Wet (Processed)
     audio.dryGain = ctx.createGain();
@@ -1639,10 +1646,10 @@
     audio.exportDest = ctx.createMediaStreamDestination();
 
     // Routing
-    audio.source.connect(audio.dryGain);
+    audio.inputNode.connect(audio.dryGain);
     audio.dryGain.connect(audio.masterOut);
 
-    audio.source.connect(audio.hpf);
+    audio.inputNode.connect(audio.hpf);
     audio.hpf.connect(audio.mudCut);
     audio.mudCut.connect(audio.warmth);
     audio.warmth.connect(audio.clarity);
@@ -1670,6 +1677,49 @@
     applyReverbType(state.reverbType);
     applyAudioParams();
     startMeterLoop();
+  }
+
+  function stopAudioPlayback(flushTail = false) {
+    if (audio.activeSource) {
+      try { audio.activeSource.onended = null; } catch {}
+      try { audio.activeSource.stop(); } catch {}
+      try { audio.activeSource.disconnect(); } catch {}
+      audio.activeSource = null;
+    }
+    audio.isPlayingAudio = false;
+    if (flushTail) flushReverbTail();
+  }
+
+  function startAudioAt(offsetSec, maxDurSec) {
+    if (!audio.ctx || !audio.buffer) return;
+    stopAudioPlayback(false);
+    const safeOffset = Math.max(0, Math.min(offsetSec, Math.max(0, audio.buffer.duration - 0.02)));
+    const src = audio.ctx.createBufferSource();
+    src.buffer = audio.buffer;
+    src.connect(audio.inputNode);
+    audio.activeSource = src;
+    audio.playOffsetSec = safeOffset;
+    audio.playStartedAtCtx = audio.ctx.currentTime;
+    audio.isPlayingAudio = true;
+    if (typeof maxDurSec === 'number' && maxDurSec > 0) {
+      src.start(0, safeOffset, maxDurSec);
+    } else {
+      src.start(0, safeOffset);
+    }
+    src.onended = () => {
+      if (audio.activeSource === src) {
+        audio.activeSource = null;
+        audio.isPlayingAudio = false;
+      }
+    };
+  }
+
+  async function decodeVideoAudio(file) {
+    ensureAudioGraph();
+    const arrayBuf = await file.arrayBuffer();
+    const decoded = await audio.ctx.decodeAudioData(arrayBuf.slice(0));
+    audio.buffer = decoded;
+    return decoded;
   }
 
   // Recreate ConvolverNode to flush any lingering reverb tail before export starts
@@ -1856,16 +1906,60 @@
   // =========================================================
   // 6. Video Loading, Playback & Trim
   // =========================================================
+  let pendingAudioDecode = null;
+
   function handleVideoFile(file) {
     if (!file) return;
+    el.video.pause();
+    stopAudioPlayback(true);
+    audio.buffer = null;
+    el.btnPlay.textContent = '▶ 播放';
+
     if (state.fileUrl) URL.revokeObjectURL(state.fileUrl);
     state.file = file;
     state.fileUrl = URL.createObjectURL(file);
+    el.video.muted = true; // Video element only renders picture; Web Audio AudioBufferSourceNode plays glitch-free audio!
     el.video.src = state.fileUrl;
     el.video.load();
     el.videoStage.classList.add('has-video');
     el.stageBadges.style.display = 'flex';
-    showToast(`已載入：${file.name}`);
+    el.meterStatus.textContent = '解析音軌中...';
+
+    pendingAudioDecode = decodeVideoAudio(file)
+      .then(() => {
+        el.meterStatus.textContent = '待命';
+        showToast(`✅ 已載入並就緒：${file.name}`);
+      })
+      .catch((err) => {
+        console.error('Audio decode error:', err);
+        el.meterStatus.textContent = '音軌解析失敗';
+        showToast('無法解析此影片音軌，請換一支影片再試');
+      });
+  }
+
+  async function ensureDecodedAudio() {
+    if (audio.buffer) return audio.buffer;
+    if (pendingAudioDecode) await pendingAudioDecode;
+    if (!audio.buffer && state.file) {
+      await decodeVideoAudio(state.file);
+    }
+    return audio.buffer;
+  }
+
+  function seekVideoTo(sec) {
+    return new Promise((resolve) => {
+      const target = Math.max(0, Math.min(sec, state.duration || sec));
+      if (Math.abs(el.video.currentTime - target) < 0.01) {
+        resolve();
+        return;
+      }
+      const onSeeked = () => {
+        el.video.removeEventListener('seeked', onSeeked);
+        resolve();
+      };
+      el.video.addEventListener('seeked', onSeeked);
+      el.video.currentTime = target;
+    });
   }
 
   el.video.addEventListener('loadedmetadata', () => {
@@ -1906,6 +2000,7 @@
     // Enforce trim end during preview playback
     if (!state.isExporting && !el.video.paused && state.trimEnd > 0 && t >= state.trimEnd) {
       el.video.pause();
+      stopAudioPlayback(true);
       el.video.currentTime = state.trimStart;
       el.btnPlay.textContent = '▶ 播放';
     }
@@ -1913,6 +2008,7 @@
   });
 
   el.video.addEventListener('ended', () => {
+    stopAudioPlayback(false);
     el.btnPlay.textContent = '▶ 播放';
   });
 
@@ -1922,13 +2018,25 @@
     if (audio.ctx.state === 'suspended') await audio.ctx.resume();
 
     if (el.video.paused) {
-      if (el.video.currentTime < state.trimStart || el.video.currentTime >= state.trimEnd - 0.05) {
-        el.video.currentTime = state.trimStart;
+      el.btnPlay.disabled = true;
+      await ensureDecodedAudio();
+      el.btnPlay.disabled = false;
+      if (!audio.buffer) return;
+
+      let startPos = el.video.currentTime;
+      if (startPos < state.trimStart || startPos >= state.trimEnd - 0.05) {
+        startPos = state.trimStart;
+        await seekVideoTo(startPos);
       }
+      flushReverbTail();
+      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - startPos);
+      el.video.muted = true;
       await el.video.play();
+      startAudioAt(el.video.currentTime, maxDur);
       el.btnPlay.textContent = '⏸ 暫停';
     } else {
       el.video.pause();
+      stopAudioPlayback(true);
       el.btnPlay.textContent = '▶ 播放';
     }
   }
@@ -2275,16 +2383,22 @@
     const endSec = state.trimEnd || state.duration;
     const totalLen = Math.max(0.2, endSec - startSec);
 
-    // 1. Pause, seek to clean start frame, and flush any lingering reverb tail BEFORE recording!
+    // 1. Pause, stop old audio & flush any lingering reverb tail BEFORE recording!
     el.video.pause();
-    flushReverbTail();
-    el.video.currentTime = startSec;
-    await new Promise(res => {
-      const onSeeked = () => { el.video.removeEventListener('seeked', onSeeked); res(); };
-      el.video.addEventListener('seeked', onSeeked);
-    });
+    stopAudioPlayback(true);
+    await ensureDecodedAudio();
+    if (!audio.buffer) {
+      showToast('找不到有效音軌，無法匯出');
+      state.isExporting = false;
+      el.btnExportVideo.disabled = false;
+      el.btnExportWav.disabled = false;
+      el.btnPlay.disabled = false;
+      el.exportProgress.classList.remove('active');
+      return;
+    }
+    await seekVideoTo(startSec);
     // Wait one tick & paint clean first frame so 0:00 never flashes old frame or old audio tail
-    await new Promise(res => setTimeout(res, 80));
+    await new Promise(res => setTimeout(res, 60));
     ctx.drawImage(el.video, 0, 0, cw, ch);
     const initSub = getActiveSubtitle(startSec);
     if (initSub) drawSubtitleOnCanvas(ctx, cw, ch, initSub.cue.text);
@@ -2328,6 +2442,7 @@
 
       if (t >= endSec - 0.03 || el.video.ended) {
         el.video.pause();
+        stopAudioPlayback(false);
         if (recorder.state === 'recording') recorder.stop();
         return;
       }
@@ -2339,14 +2454,17 @@
     };
 
     try {
+      el.video.muted = true;
       recorder.start(250);
       await el.video.play();
+      startAudioAt(startSec, totalLen);
       if (useVfc) {
         vfcId = el.video.requestVideoFrameCallback(renderStep);
       } else {
         rafId = requestAnimationFrame(renderStep);
       }
       await finished;
+      stopAudioPlayback(true);
       if (rafId) cancelAnimationFrame(rafId);
       if (vfcId && typeof el.video.cancelVideoFrameCallback === 'function') {
         el.video.cancelVideoFrameCallback(vfcId);
@@ -2602,16 +2720,34 @@
 
   // Playback & Seek
   el.btnPlay.addEventListener('click', togglePlay);
-  el.btnJumpStart.addEventListener('click', () => {
+  el.btnJumpStart.addEventListener('click', async () => {
     if (!state.file) return;
-    el.video.currentTime = state.trimStart;
+    const wasPlaying = !el.video.paused;
+    el.video.pause();
+    stopAudioPlayback(true);
+    await seekVideoTo(state.trimStart);
+    el.curTimeLabel.textContent = formatTime(state.trimStart);
+    el.seekBar.value = state.trimStart;
     updateLiveSubtitle(state.trimStart);
+    if (wasPlaying && audio.buffer) {
+      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - state.trimStart);
+      await el.video.play();
+      startAudioAt(state.trimStart, maxDur);
+    } else {
+      el.btnPlay.textContent = '▶ 播放';
+    }
   });
   el.seekBar.addEventListener('input', () => {
     const t = parseFloat(el.seekBar.value) || 0;
+    const wasPlaying = !el.video.paused;
+    if (wasPlaying) stopAudioPlayback(true);
     el.video.currentTime = t;
     el.curTimeLabel.textContent = formatTime(t);
     updateLiveSubtitle(t);
+    if (wasPlaying && audio.buffer) {
+      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - t);
+      startAudioAt(t, maxDur);
+    }
   });
 
   // A/B Bypass Toggle
