@@ -1670,9 +1670,12 @@
     audio.limiter.connect(audio.wetGain);
     audio.wetGain.connect(audio.masterOut);
 
-    audio.masterOut.connect(audio.analyser);
-    audio.masterOut.connect(ctx.destination);
-    audio.masterOut.connect(audio.exportDest);
+    // Output gate (used to mute iOS stale-buffer replay in compatibility mode)
+    audio.gate = ctx.createGain();
+    audio.masterOut.connect(audio.gate);
+    audio.gate.connect(audio.analyser);
+    audio.gate.connect(ctx.destination);
+    audio.gate.connect(audio.exportDest);
 
     applyReverbType(state.reverbType);
     applyAudioParams();
@@ -1693,7 +1696,8 @@
   function startAudioAt(offsetSec, maxDurSec) {
     if (!audio.ctx || !audio.buffer) return;
     stopAudioPlayback(false);
-    const safeOffset = Math.max(0, Math.min(offsetSec, Math.max(0, audio.buffer.duration - 0.02)));
+    const shifted = offsetSec + (audio.bufferOffset || 0);
+    const safeOffset = Math.max(0, Math.min(shifted, Math.max(0, audio.buffer.duration - 0.02)));
     const src = audio.ctx.createBufferSource();
     src.buffer = audio.buffer;
     src.connect(audio.inputNode);
@@ -1714,12 +1718,235 @@
     };
   }
 
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+  function decodeAudio(ctx, ab) {
+    return new Promise((resolve, reject) => {
+      try {
+        const p = ctx.decodeAudioData(ab, resolve, reject);
+        if (p && typeof p.then === 'function') p.then(resolve, reject);
+      } catch (e) { reject(e); }
+    });
+  }
+
+  // Pure-JS MOV/MP4 demuxer: pulls the AAC track out of an iPhone video and wraps it as ADTS,
+  // which iOS Safari's decodeAudioData accepts (it refuses whole .mov video containers).
+  function extractAacAsAdts(ab) {
+    const dv = new DataView(ab);
+    const u8 = new Uint8Array(ab);
+    const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+    const fourcc = (o) => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+    const readBoxes = (start, end) => {
+      const boxes = [];
+      let p = start;
+      while (p + 8 <= end) {
+        let size = dv.getUint32(p);
+        const type = fourcc(p + 4);
+        let header = 8;
+        if (size === 1) { size = dv.getUint32(p + 8) * 4294967296 + dv.getUint32(p + 12); header = 16; }
+        else if (size === 0) size = end - p;
+        if (size < header || p + size > end) break;
+        boxes.push({ type, dataStart: p + header, end: p + size });
+        p += size;
+      }
+      return boxes;
+    };
+    const find = (boxes, t) => boxes.find(b => b.type === t);
+    const kids = (b) => readBoxes(b.dataStart, b.end);
+
+    const moov = find(readBoxes(0, u8.length), 'moov');
+    if (!moov) throw new Error('找不到 moov');
+
+    for (const trak of kids(moov).filter(b => b.type === 'trak')) {
+      const tc = kids(trak);
+      const mdia = find(tc, 'mdia');
+      if (!mdia) continue;
+      const mc = kids(mdia);
+      const hdlr = find(mc, 'hdlr');
+      if (!hdlr || fourcc(hdlr.dataStart + 8) !== 'soun') continue;
+
+      const mdhd = find(mc, 'mdhd');
+      let timescale = 0;
+      if (mdhd) timescale = dv.getUint32(mdhd.dataStart + (u8[mdhd.dataStart] === 1 ? 20 : 12));
+      const minf = find(mc, 'minf');
+      const stbl = minf && find(kids(minf), 'stbl');
+      if (!stbl) continue;
+      const sc = kids(stbl);
+      const stsd = find(sc, 'stsd'), stsz = find(sc, 'stsz'), stsc = find(sc, 'stsc');
+      const stco = find(sc, 'stco') || find(sc, 'co64');
+      if (!stsd || !stsz || !stsc || !stco) continue;
+
+      const entry = stsd.dataStart + 8;
+      if (fourcc(entry + 4) !== 'mp4a') throw new Error('非 AAC 音軌：' + fourcc(entry + 4));
+      const entryChannels = dv.getUint16(entry + 24);
+      let sampleRate = dv.getUint16(entry + 32);
+      let objType = 2, freqIdx = -1, chanCfg = entryChannels;
+
+      // Parse esds -> AudioSpecificConfig
+      let esds = -1;
+      for (let i = entry + 8; i < stsd.end - 4; i++) {
+        if (u8[i] === 0x65 && u8[i + 1] === 0x73 && u8[i + 2] === 0x64 && u8[i + 3] === 0x73) { esds = i; break; }
+      }
+      if (esds > 0) {
+        let p = esds + 8;
+        const limit = Math.min(stsd.end, esds + 256);
+        const readLen = () => { let len = 0; for (let k = 0; k < 4; k++) { const b = u8[p++]; len = (len << 7) | (b & 0x7f); if (!(b & 0x80)) break; } return len; };
+        while (p < limit) {
+          const tag = u8[p++];
+          const len = readLen();
+          if (tag === 0x03) { p += 2; const f = u8[p++]; if (f & 0x80) p += 2; if (f & 0x40) p += u8[p] + 1; if (f & 0x20) p += 2; continue; }
+          if (tag === 0x04) { p += 13; continue; }
+          if (tag === 0x05) {
+            const base = p;
+            let bp = 0;
+            const bits = (n) => { let v = 0; for (let k = 0; k < n; k++) { v = (v << 1) | ((u8[base + (bp >> 3)] >> (7 - (bp & 7))) & 1); bp++; } return v; };
+            objType = bits(5); if (objType === 31) objType = 32 + bits(6);
+            freqIdx = bits(4); if (freqIdx === 15) { sampleRate = bits(24); freqIdx = -1; }
+            const cc = bits(4); if (cc) chanCfg = cc;
+            if (objType === 5 || objType === 29) { const ext = bits(4); if (ext === 15) bits(24); objType = bits(5); }
+            break;
+          }
+          p += len;
+        }
+      }
+      if (freqIdx < 0 || freqIdx > 12) {
+        let best = 4, diff = Infinity;
+        RATES.forEach((r, i) => { const d = Math.abs(r - (sampleRate || 44100)); if (d < diff) { diff = d; best = i; } });
+        freqIdx = best;
+      }
+      if (!chanCfg || chanCfg > 7) chanCfg = Math.min(2, entryChannels || 2);
+      const profile = Math.max(0, Math.min(3, objType - 1));
+
+      // Sample table
+      const fixedSize = dv.getUint32(stsz.dataStart + 4);
+      const count = dv.getUint32(stsz.dataStart + 8);
+      const sizes = new Uint32Array(count);
+      for (let i = 0; i < count; i++) sizes[i] = fixedSize || dv.getUint32(stsz.dataStart + 12 + i * 4);
+      const is64 = stco.type === 'co64';
+      const chunkCount = dv.getUint32(stco.dataStart + 4);
+      const stscCount = dv.getUint32(stsc.dataStart + 4);
+      const stscEntries = [];
+      for (let i = 0; i < stscCount; i++) {
+        const b = stsc.dataStart + 8 + i * 12;
+        stscEntries.push([dv.getUint32(b), dv.getUint32(b + 4)]);
+      }
+      if (!count || !chunkCount || !stscEntries.length) throw new Error('音軌為空');
+
+      let total = 0;
+      for (let i = 0; i < count; i++) total += sizes[i] + 7;
+      const out = new Uint8Array(total);
+      let w = 0, si = 0, ei = 0;
+      for (let c = 0; c < chunkCount && si < count; c++) {
+        const chunkNo = c + 1;
+        while (ei + 1 < stscEntries.length && stscEntries[ei + 1][0] <= chunkNo) ei++;
+        const spc = stscEntries[ei][1];
+        let off = is64
+          ? dv.getUint32(stco.dataStart + 8 + c * 8) * 4294967296 + dv.getUint32(stco.dataStart + 12 + c * 8)
+          : dv.getUint32(stco.dataStart + 8 + c * 4);
+        for (let s = 0; s < spc && si < count; s++) {
+          const size = sizes[si++];
+          if (off + size > u8.length) break;
+          const fl = size + 7;
+          out[w] = 0xFF; out[w + 1] = 0xF1;
+          out[w + 2] = (profile << 6) | (freqIdx << 2) | ((chanCfg >> 2) & 1);
+          out[w + 3] = ((chanCfg & 3) << 6) | ((fl >> 11) & 3);
+          out[w + 4] = (fl >> 3) & 0xFF;
+          out[w + 5] = ((fl & 7) << 5) | 0x1F;
+          out[w + 6] = 0xFC;
+          out.set(u8.subarray(off, off + size), w + 7);
+          w += fl; off += size;
+        }
+      }
+
+      // AAC encoder priming (edit list), so picture & sound stay lip-synced
+      let primingSec = 0;
+      const edts = find(tc, 'edts');
+      if (edts && timescale) {
+        const elst = find(kids(edts), 'elst');
+        if (elst) {
+          const v = u8[elst.dataStart];
+          const n = dv.getUint32(elst.dataStart + 4);
+          for (let i = 0; i < n; i++) {
+            const b = elst.dataStart + 8 + i * (v === 1 ? 20 : 12);
+            const mt = v === 1 ? dv.getUint32(b + 8) * 4294967296 + dv.getUint32(b + 12) : dv.getInt32(b + 4);
+            if (mt >= 0 && mt !== 0xFFFFFFFF) { primingSec = mt / timescale; break; }
+          }
+        }
+      }
+      if (!primingSec) primingSec = 2112 / (RATES[freqIdx] || 44100);
+      if (primingSec > 0.5) primingSec = 0;
+
+      return { adts: out.slice(0, w), primingSec };
+    }
+    throw new Error('影片裡找不到音軌');
+  }
+
+  function setGate(v, instant) {
+    if (!audio.ctx || !audio.gate) return;
+    const now = audio.ctx.currentTime;
+    audio.gate.gain.cancelScheduledValues(now);
+    if (instant) audio.gate.gain.setValueAtTime(v, now);
+    else audio.gate.gain.setTargetAtTime(v, now, 0.015);
+  }
+
+  function gateBriefly() {
+    setGate(0, true);
+    clearTimeout(audio.gateTimer);
+    audio.gateTimer = setTimeout(() => setGate(1), 300);
+  }
+
+  // Last-resort compatibility mode: route the <video> element itself, gating the first ~0.28s
+  function enableElementFallback() {
+    ensureAudioGraph();
+    if (!audio.elementSource) {
+      audio.elementSource = audio.ctx.createMediaElementSource(el.video);
+      audio.elementSource.connect(audio.inputNode);
+    }
+    audio.mode = 'element';
+    el.video.muted = false;
+  }
+
+  async function playElementFrom(pos) {
+    setGate(0, true);
+    el.video.muted = false;
+    await seekVideoTo(Math.max(0, pos - 0.28));
+    await el.video.play();
+    await wait(280);
+    setGate(1);
+  }
+
   async function decodeVideoAudio(file) {
     ensureAudioGraph();
-    const arrayBuf = await file.arrayBuffer();
-    const decoded = await audio.ctx.decodeAudioData(arrayBuf.slice(0));
-    audio.buffer = decoded;
-    return decoded;
+    audio.bufferOffset = 0;
+    const ab = await file.arrayBuffer();
+
+    // 1) Direct decode (desktop Chrome / some mp4)
+    try {
+      audio.buffer = await decodeAudio(audio.ctx, ab.slice(0));
+      audio.mode = 'buffer';
+      audio.decodeMethod = 'direct';
+      return audio.buffer;
+    } catch (e) {
+      console.warn('Direct decode failed, trying MOV/MP4 demux:', e);
+    }
+
+    // 2) Demux AAC out of iPhone .mov/.mp4 -> ADTS -> decode
+    try {
+      const r = extractAacAsAdts(ab);
+      audio.buffer = await decodeAudio(audio.ctx, r.adts.buffer);
+      audio.bufferOffset = r.primingSec;
+      audio.mode = 'buffer';
+      audio.decodeMethod = 'demux';
+      return audio.buffer;
+    } catch (e) {
+      console.warn('Demux decode failed, using compatibility mode:', e);
+    }
+
+    // 3) Compatibility mode
+    audio.buffer = null;
+    enableElementFallback();
+    audio.decodeMethod = 'element';
+    return null;
   }
 
   // Recreate ConvolverNode to flush any lingering reverb tail before export starts
@@ -1913,6 +2140,8 @@
     el.video.pause();
     stopAudioPlayback(true);
     audio.buffer = null;
+    audio.mode = 'buffer';
+    audio.bufferOffset = 0;
     el.btnPlay.textContent = '▶ 播放';
 
     if (state.fileUrl) URL.revokeObjectURL(state.fileUrl);
@@ -1927,8 +2156,13 @@
 
     pendingAudioDecode = decodeVideoAudio(file)
       .then(() => {
-        el.meterStatus.textContent = '待命';
-        showToast(`✅ 已載入並就緒：${file.name}`);
+        if (audio.mode === 'element') {
+          el.meterStatus.textContent = '相容模式';
+          showToast('✅ 已載入（相容模式，純音檔匯出不支援）');
+        } else {
+          el.meterStatus.textContent = '待命';
+          showToast(`✅ 已載入並就緒：${file.name}`);
+        }
       })
       .catch((err) => {
         console.error('Audio decode error:', err);
@@ -1940,7 +2174,7 @@
   async function ensureDecodedAudio() {
     if (audio.buffer) return audio.buffer;
     if (pendingAudioDecode) await pendingAudioDecode;
-    if (!audio.buffer && state.file) {
+    if (!audio.buffer && audio.mode !== 'element' && state.file) {
       await decodeVideoAudio(state.file);
     }
     return audio.buffer;
@@ -2021,7 +2255,7 @@
       el.btnPlay.disabled = true;
       await ensureDecodedAudio();
       el.btnPlay.disabled = false;
-      if (!audio.buffer) return;
+      if (!audio.buffer && audio.mode !== 'element') return;
 
       let startPos = el.video.currentTime;
       if (startPos < state.trimStart || startPos >= state.trimEnd - 0.05) {
@@ -2029,14 +2263,20 @@
         await seekVideoTo(startPos);
       }
       flushReverbTail();
-      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - startPos);
-      el.video.muted = true;
-      await el.video.play();
-      startAudioAt(el.video.currentTime, maxDur);
       el.btnPlay.textContent = '⏸ 暫停';
+      if (audio.mode === 'element') {
+        await playElementFrom(startPos);
+      } else {
+        const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - startPos);
+        el.video.muted = true;
+        setGate(1, true);
+        await el.video.play();
+        startAudioAt(el.video.currentTime, maxDur);
+      }
     } else {
       el.video.pause();
       stopAudioPlayback(true);
+      if (audio.mode === 'element') setGate(0, true);
       el.btnPlay.textContent = '▶ 播放';
     }
   }
@@ -2387,7 +2627,7 @@
     el.video.pause();
     stopAudioPlayback(true);
     await ensureDecodedAudio();
-    if (!audio.buffer) {
+    if (!audio.buffer && audio.mode !== 'element') {
       showToast('找不到有效音軌，無法匯出');
       state.isExporting = false;
       el.btnExportVideo.disabled = false;
@@ -2454,10 +2694,23 @@
     };
 
     try {
-      el.video.muted = true;
-      recorder.start(250);
-      await el.video.play();
-      startAudioAt(startSec, totalLen);
+      if (audio.mode === 'element') {
+        // Pre-roll with output gated so iOS stale audio never reaches the file
+        setGate(0, true);
+        el.video.muted = false;
+        await seekVideoTo(Math.max(0, startSec - 0.3));
+        await el.video.play();
+        await wait(280);
+        while (el.video.currentTime < startSec - 0.01 && !el.video.paused) await wait(15);
+        setGate(1, true);
+        recorder.start(250);
+      } else {
+        el.video.muted = true;
+        setGate(1, true);
+        recorder.start(250);
+        await el.video.play();
+        startAudioAt(startSec, totalLen);
+      }
       if (useVfc) {
         vfcId = el.video.requestVideoFrameCallback(renderStep);
       } else {
@@ -2492,11 +2745,9 @@
   }
 
   async function renderProcessedWavBlob({ sampleRate = 48000, mono = false, applyEffects = true } = {}) {
-    const arrayBuf = await state.file.arrayBuffer();
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const tempCtx = new AC();
-    const decoded = await tempCtx.decodeAudioData(arrayBuf.slice(0));
-    tempCtx.close();
+    const decoded = await ensureDecodedAudio();
+    if (!decoded) throw new Error('此影片在相容模式下無法匯出純音檔，請改用「匯出美聲影片」');
+    const bufOffset = audio.bufferOffset || 0;
 
     const startSec = state.trimStart || 0;
     const endSec = Math.min(decoded.duration, state.trimEnd || decoded.duration);
@@ -2555,7 +2806,7 @@
       limiter.connect(offline.destination);
     }
 
-    src.start(0, startSec, dur);
+    src.start(0, startSec + bufOffset, dur);
     const rendered = await offline.startRendering();
     return audioBufferToWavBlob(rendered);
   }
@@ -2579,7 +2830,7 @@
       await deliverFileToUser(wavBlob, filename);
     } catch (err) {
       console.error(err);
-      showToast('音檔匯出失敗，請確認影片含有效音軌');
+      showToast(err && err.message && err.message.includes('相容模式') ? err.message : '音檔匯出失敗，請確認影片含有效音軌');
     } finally {
       state.isExporting = false;
       el.btnExportWav.disabled = false;
@@ -2729,7 +2980,9 @@
     el.curTimeLabel.textContent = formatTime(state.trimStart);
     el.seekBar.value = state.trimStart;
     updateLiveSubtitle(state.trimStart);
-    if (wasPlaying && audio.buffer) {
+    if (wasPlaying && audio.mode === 'element') {
+      await playElementFrom(state.trimStart);
+    } else if (wasPlaying && audio.buffer) {
       const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - state.trimStart);
       await el.video.play();
       startAudioAt(state.trimStart, maxDur);
@@ -2741,6 +2994,7 @@
     const t = parseFloat(el.seekBar.value) || 0;
     const wasPlaying = !el.video.paused;
     if (wasPlaying) stopAudioPlayback(true);
+    if (wasPlaying && audio.mode === 'element') gateBriefly();
     el.video.currentTime = t;
     el.curTimeLabel.textContent = formatTime(t);
     updateLiveSubtitle(t);
