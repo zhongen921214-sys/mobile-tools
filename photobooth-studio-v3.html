@@ -556,6 +556,37 @@ button[data-nav].active #navCountBadge {
   color: var(--noel-muted);
 }
 
+.shoot-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--noel-paper);
+  border: 1px solid var(--noel-line);
+}
+
+.shoot-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--noel-muted);
+  transition: background 0.18s var(--ease-atelier), color 0.18s, box-shadow 0.18s;
+  white-space: nowrap;
+}
+
+.shoot-mode-btn.active {
+  background: var(--noel-pine);
+  color: var(--noel-gold-lt);
+  box-shadow: 0 3px 10px rgba(23, 50, 40, 0.22);
+}
+
 .shoot-panel-section {
   display: flex;
   flex-direction: column;
@@ -640,6 +671,11 @@ button[data-nav].active #navCountBadge {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+}
+
+#shootPoolStrip.single-mode {
+  grid-template-columns: minmax(0, 148px);
+  justify-content: start;
 }
 
 .pool-thumb {
@@ -1618,9 +1654,20 @@ button[data-nav].active #navCountBadge {
 
   .shoot-control-panel {
     flex: 0 0 auto;
-    padding: 10px;
-    gap: 8px;
+    padding: 9px 10px;
+    gap: 7px;
     border-radius: 14px;
+  }
+
+  .shoot-mode-switch {
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .shoot-mode-btn {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11.5px;
   }
 
   .shoot-hero-head,
@@ -1634,6 +1681,11 @@ button[data-nav].active #navCountBadge {
 
   #shootPoolStrip {
     gap: 6px;
+  }
+
+  #shootPoolStrip.single-mode {
+    grid-template-columns: minmax(0, 96px);
+    justify-content: center;
   }
 
   .pool-thumb {
@@ -2141,11 +2193,37 @@ button[data-nav].active #navCountBadge {
     height: 24px;
   }
 
-  /* 2x2 寬版四格維持與 1x4 相同的「左拍貼預覽＋右工具列＋底匯出列」排版 */
+  /* 2x2 寬版四格與單張拍立得（1x1 / 1x1-port）維持相同的「左拍貼預覽＋右工具列＋底匯出列」排版 */
   #stageStudio[data-layout="2x2"] #previewStage,
-  #stageStudio[data-layout="2x2"] .paper-chute {
+  #stageStudio[data-layout="2x2"] .paper-chute,
+  #stageStudio[data-layout="1x1"] #previewStage,
+  #stageStudio[data-layout="1x1"] .paper-chute,
+  #stageStudio[data-layout="1x1-port"] #previewStage,
+  #stageStudio[data-layout="1x1-port"] .paper-chute {
     align-items: center;
     justify-content: center;
+  }
+
+  #contactSheetRow.single-mode {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .contact-card.single-card {
+    flex: 0 0 auto;
+    width: min(190px, 100%);
+    padding: 5px;
+    gap: 5px;
+  }
+
+  .contact-card.single-card .contact-card-img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .contact-card-btns.single-btns {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
   }
 }
 
@@ -2970,9 +3048,27 @@ button[data-nav].active #navCountBadge {
 
 .guide-modal-dialog {
   width: min(440px, 100%);
-  gap: 14px;
+  gap: 12px;
+}
+.guide-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 12px;
+  margin: 0 -2px;
+  padding: 2px;
+  touch-action: pan-x;
+}
+.guide-carousel-track::-webkit-scrollbar {
+  display: none;
 }
 .guide-step-card {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
   background: var(--noel-surface);
   border: 1px solid var(--noel-line);
   border-radius: var(--radius-md);
@@ -3042,14 +3138,34 @@ button[data-nav].active #navCountBadge {
   border-radius: 999px;
   background: var(--noel-pine);
 }
-.guide-nav-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+.guide-swipe-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--noel-muted);
+  letter-spacing: 0.04em;
 }
-.guide-nav-row .v3-btn {
-  flex: 1 1 0;
+#contactSheetRow.single-mode {
+  display: flex;
+  justify-content: flex-start;
+}
+.contact-card.single-card {
+  flex: 0 0 auto;
+  width: min(210px, 100%);
+  padding: 6px;
+  gap: 6px;
+}
+.contact-card.single-card .contact-card-img {
+  aspect-ratio: 4 / 3;
+}
+.contact-card-btns.single-btns {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.contact-card-btns.single-btns .cs-mini-btn {
+  min-height: 30px;
+  font-size: 11.5px;
 }
 </style>
 </head>
@@ -3083,10 +3199,6 @@ button[data-nav].active #navCountBadge {
               <span id="camStatusText">準備連線鏡頭…</span>
             </div>
             <div class="vf-hud-chips">
-              <div class="cam-picker-wrap">
-                <button type="button" id="btnCamPicker" class="v3-pill">🎥 切換鏡頭</button>
-                <div id="camPickerMenu" class="cam-picker-menu" hidden></div>
-              </div>
               <button type="button" id="btnMirror" class="v3-pill active" aria-pressed="true">🪞 鏡像</button>
               <button type="button" id="btnOnboardingGuide" class="guide-help-btn" title="新手使用引導" aria-label="新手使用引導">?</button>
             </div>
@@ -3105,12 +3217,12 @@ button[data-nav].active #navCountBadge {
             <div id="vfNoCamPlaceholder" class="vf-placeholder">
               <div class="placeholder-card">
                 <div class="placeholder-seal">📷</div>
-                <h3>請開啟鏡頭開始四連拍</h3>
-                <p>支援電腦／手機鏡頭與 8796 本機鏡頭橋接；若目前沒有鏡頭，也可從相簿挑選 4 張照片直接進入編輯。</p>
+                <h3 id="noCamTitle">請開啟鏡頭開始四連拍</h3>
+                <p id="noCamDesc">支援電腦／手機鏡頭與 8796 本機鏡頭橋接；若目前沒有鏡頭，也可從相簿挑選 4 張照片直接進入編輯。</p>
                 <div class="placeholder-btns">
                   <button type="button" id="btnRetryCam" class="v3-btn v3-btn-gold">🔄 重新偵測鏡頭</button>
                   <label class="v3-btn v3-btn-ghost" style="color:#F6F1E7;border-color:rgba(246,241,231,0.38);cursor:pointer;">
-                    🖼️ 從相簿選 4 張
+                    <span id="uploadBtnLabel">🖼️ 從相簿選 4 張</span>
                     <input type="file" id="inputShootUpload" accept="image/*" multiple hidden>
                   </label>
                 </div>
@@ -3127,12 +3239,17 @@ button[data-nav].active #navCountBadge {
           <div class="shoot-hero-head">
             <span id="countdownBanner" class="shoot-season-pill">🎄 聖誕四格拍貼暗房</span>
             <h1 class="shoot-hero-title">想到就來拍一下</h1>
-            <p class="shoot-hero-desc">按下快門自動連拍 4 張，拍完馬上套用冬日濾鏡、隨機聖誕相框與專屬底色。</p>
+            <p id="shootHeroDesc" class="shoot-hero-desc">按下快門自動連拍 4 張，拍完馬上套用冬日濾鏡、隨機聖誕相框與專屬底色。</p>
+          </div>
+
+          <div class="shoot-mode-switch" id="shootModeSwitch" role="tablist" aria-label="拍攝張數模式">
+            <button type="button" class="shoot-mode-btn active" data-shoot-mode="4" role="tab" aria-selected="true">🎞️ 四格連拍</button>
+            <button type="button" class="shoot-mode-btn" data-shoot-mode="1" role="tab" aria-selected="false">📷 只拍一張</button>
           </div>
 
           <div class="shoot-panel-section">
-            <span class="shoot-label">四格拍攝進度</span>
-            <div id="shootPoolStrip" aria-label="四格拍攝進度縮圖"></div>
+            <span id="shootProgressLabel" class="shoot-label">四格拍攝進度</span>
+            <div id="shootPoolStrip" aria-label="拍攝進度縮圖"></div>
           </div>
 
           <div class="shoot-panel-section">
@@ -3265,10 +3382,10 @@ button[data-nav].active #navCountBadge {
             </div>
           </div>
 
-          <!-- 四格版型（1x4 / 2x2）與單格調序／補拍 -->
+          <!-- 版型切換與單格調序／補拍 -->
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>📐 四格版型與單格補拍</span>
+              <span id="contactSheetTitle">📐 四格版型與單格補拍</span>
             </div>
             <div id="layoutSwitchRow" class="studio-layout-row"></div>
             <div id="contactSheetRow"></div>
@@ -3342,7 +3459,7 @@ button[data-nav].active #navCountBadge {
     <!-- v2 直覺底部匯出列：單擊直接存收藏 / 下載 PNG / 一鍵錄製預覽 MP4 -->
     <div class="result-dock" id="resultDock">
       <button type="button" class="btn-dock-ghost" id="btnBackToShoot" title="回到拍攝頁重拍">← 重拍</button>
-      <button type="button" class="btn-save-main" id="btnSaveVault">★ 存入收藏</button>
+      <button type="button" class="btn-save-main" id="btnSaveVault" title="一鍵存入收藏庫並打包高畫質照片與動態影片">★ 一鍵儲存</button>
       <button type="button" class="btn-dock-sec" id="btnDownloadPng">下載</button>
       <button type="button" class="btn-dock-sec" id="btnExportVideo">MP4</button>
     </div>
@@ -3454,25 +3571,16 @@ button[data-nav].active #navCountBadge {
   </div>
 </div>
 
-<!-- 新手操作引導彈窗 -->
+<!-- 新手操作引導彈窗（左右滑動瀏覽） -->
 <div id="onboardingModal" class="v3-modal">
   <div class="v3-modal-dialog guide-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle">
     <div class="modal-head">
       <h3 id="onboardingModalTitle">🎄 新手快速上手指南</h3>
       <button type="button" class="modal-close" id="btnCloseOnboarding" aria-label="關閉">×</button>
     </div>
-    <div class="guide-step-card">
-      <span id="guideStepBadge" class="guide-step-badge">STEP 1 / 4</span>
-      <div id="guideStepIcon" class="guide-step-icon">📸</div>
-      <h4 id="guideStepTitle" class="guide-step-title">四連拍或從相簿挑 4 張</h4>
-      <p id="guideStepDesc" class="guide-step-desc">按下畫面下方的圓形快門就會自動倒數連拍 4 張；也可以先調整倒數秒數與補光，或點「🖼️ 相簿」直接選 4 張照片開始編輯。</p>
-      <p id="guideStepTip" class="guide-step-tip">💡 拍完任一格覺得不滿意，進編輯室還能單獨補拍或調整順序喔！</p>
-    </div>
+    <div id="guideCarouselTrack" class="guide-carousel-track" aria-label="左右滑動查看教學卡片"></div>
     <div id="guideDots" class="guide-dots" role="tablist" aria-label="引導步驟"></div>
-    <div class="guide-nav-row">
-      <button type="button" id="btnGuidePrev" class="v3-btn v3-btn-ghost">← 上一步</button>
-      <button type="button" id="btnGuideNext" class="v3-btn v3-btn-primary">下一步 →</button>
-    </div>
+    <p id="guideSwipeHint" class="guide-swipe-hint">← 左右滑動看教學 →</p>
   </div>
 </div>
 
@@ -3487,7 +3595,9 @@ button[data-nav].active #navCountBadge {
 
   const LAYOUTS = [
     { id: '1x4', name: '四格直條', cols: 1, rows: 4, slots: 4, cellW: 920, cellH: 690, padX: 88, padTop: 96, padBottom: 238, gap: 26, ratioLabel: '4:3' },
-    { id: '2x2', name: '2×2 方格', cols: 2, rows: 2, slots: 4, cellW: 640, cellH: 740, padX: 84, padTop: 96, padBottom: 232, gap: 24, ratioLabel: '6:7' }
+    { id: '2x2', name: '2×2 方格', cols: 2, rows: 2, slots: 4, cellW: 640, cellH: 740, padX: 84, padTop: 96, padBottom: 232, gap: 24, ratioLabel: '6:7' },
+    { id: '1x1', name: '單張拍立得', cols: 1, rows: 1, slots: 1, cellW: 960, cellH: 720, padX: 84, padTop: 108, padBottom: 248, gap: 0, ratioLabel: '4:3' },
+    { id: '1x1-port', name: '直式明信片', cols: 1, rows: 1, slots: 1, cellW: 860, cellH: 1075, padX: 88, padTop: 108, padBottom: 248, gap: 0, ratioLabel: '4:5' }
   ];
 
   const FRAMES = [
@@ -7845,6 +7955,14 @@ button[data-nav].active #navCountBadge {
           sequence.push({ frameIdx: f, photos: uniqueFrames[f], ms: frameMs });
         }
       }
+    } else if (totalSlots === 1) {
+      // 單張靜態相片：2 輪暗房顯影節奏（空白框微停頓 -> 清晰顯影停留）
+      uniqueFrames.push([null]);
+      uniqueFrames.push(activePhotos);
+      for (let c = 0; c < 2; c++) {
+        sequence.push({ frameIdx: 0, photos: uniqueFrames[0], ms: 550 });
+        sequence.push({ frameIdx: 1, photos: uniqueFrames[1], ms: 3450 });
+      }
     } else {
       // V2 經典 3 輪逐格依序顯影動態輪播
       for (let step = 0; step < totalSlots; step++) {
@@ -8235,7 +8353,9 @@ button[data-nav].active #navCountBadge {
 
   var LAYOUT_SLOTS = {
     '1x4': 4,
-    '2x2': 4
+    '2x2': 4,
+    '1x1': 1,
+    '1x1-port': 1
   };
 
   /** 3 組首頁冬日／節慶靈感風格示意範例（皆為四格拍貼） */
@@ -9335,7 +9455,10 @@ button[data-nav].active #navCountBadge {
   const state = {
     stage: 'shoot',             // 'shoot' | 'studio' | 'vault'
     studioTab: 'style',         // 'style' | 'text' | 'sticker'
-    layoutId: '1x4',            // '1x4' | '2x2'
+    shootMode: '4',             // '4' (四格連拍) | '1' (只拍一張)
+    layoutId: '1x4',            // '1x4' | '2x2' | '1x1' | '1x1-port'
+    lastFourLayoutId: '1x4',
+    lastSingleLayoutId: '1x1',
     styleId: 'nordic-pine',
     customBg: null,
     frameShuffleQueue: [],
@@ -9409,10 +9532,11 @@ button[data-nav].active #navCountBadge {
 
     // Shoot Home
     countdownBanner: document.getElementById('countdownBanner'),
+    shootHeroDesc: document.getElementById('shootHeroDesc'),
+    shootModeBtns: Array.from(document.querySelectorAll('#shootModeSwitch button[data-shoot-mode]')),
+    shootProgressLabel: document.getElementById('shootProgressLabel'),
     camLed: document.getElementById('camLed'),
     camStatusText: document.getElementById('camStatusText'),
-    btnCamPicker: document.getElementById('btnCamPicker'),
-    camPickerMenu: document.getElementById('camPickerMenu'),
     btnMirror: document.getElementById('btnMirror'),
     btnGoStudio: document.getElementById('btnGoStudio'),
     viewfinderEl: document.getElementById('viewfinderEl'),
@@ -9420,7 +9544,11 @@ button[data-nav].active #navCountBadge {
     bridgeCamImg: document.getElementById('bridgeCamImg'),
     vfPreviewCanvas: document.getElementById('vfPreviewCanvas'),
     vfShotCounter: document.getElementById('vfShotCounter'),
+    vfRatioBadge: document.getElementById('vfRatioBadge'),
     vfNoCamPlaceholder: document.getElementById('vfNoCamPlaceholder'),
+    noCamTitle: document.getElementById('noCamTitle'),
+    noCamDesc: document.getElementById('noCamDesc'),
+    uploadBtnLabel: document.getElementById('uploadBtnLabel'),
     btnRetryCam: document.getElementById('btnRetryCam'),
     inputShootUpload: document.getElementById('inputShootUpload'),
     countdownOverlay: document.getElementById('countdownOverlay'),
@@ -9479,6 +9607,7 @@ button[data-nav].active #navCountBadge {
     tuneGrain: document.getElementById('tuneGrain'),
     tuneWarmGlow: document.getElementById('tuneWarmGlow'),
     layoutSwitchRow: document.getElementById('layoutSwitchRow'),
+    contactSheetTitle: document.getElementById('contactSheetTitle'),
     contactSheetRow: document.getElementById('contactSheetRow'),
     inputUploadSlot: document.getElementById('inputUploadSlot'),
     inputCaption: document.getElementById('inputCaption'),
@@ -9510,6 +9639,7 @@ button[data-nav].active #navCountBadge {
     // Modals & Toast (v2 direct video modal)
     toast: document.getElementById('toast'),
     videoModal: document.getElementById('videoModal'),
+    videoModalTitle: document.getElementById('videoModalTitle'),
     videoMetaTag: document.getElementById('videoMetaTag'),
     videoLoading: document.getElementById('videoLoading'),
     videoLoadingText: document.getElementById('videoLoadingText'),
@@ -9589,8 +9719,54 @@ button[data-nav].active #navCountBadge {
     el.tuneWarmGlow.value = String(state.tuning.warmGlow ?? 0.15);
   }
 
+  function getTargetShotCount() {
+    return state.shootMode === '1' ? 1 : FIXED_SHOT_COUNT;
+  }
+
+  function isSingleShotLayout(layoutId) {
+    return layoutId === '1x1' || layoutId === '1x1-port';
+  }
+
   function isReadyForStudio() {
-    return state.pool.length >= FIXED_SHOT_COUNT;
+    return state.pool.length >= getTargetShotCount();
+  }
+
+  function setShootMode(nextMode, opts = {}) {
+    const mode = nextMode === '1' ? '1' : '4';
+    if (state.isShooting) return;
+    const changed = state.shootMode !== mode;
+    state.shootMode = mode;
+    state.retakeTargetPoolIdx = null;
+
+    if (mode === '1') {
+      if (!isSingleShotLayout(state.layoutId)) {
+        state.lastFourLayoutId = state.layoutId === '2x2' ? '2x2' : '1x4';
+        state.layoutId = state.lastSingleLayoutId || '1x1';
+      }
+    } else {
+      if (isSingleShotLayout(state.layoutId)) {
+        state.lastSingleLayoutId = state.layoutId;
+        state.layoutId = state.lastFourLayoutId || '1x4';
+      }
+    }
+
+    state.activeIndices = V3Vault.ContactSheet.reconcileSelection(
+      state.pool.length,
+      state.activeIndices,
+      state.layoutId
+    );
+
+    if (el.inputShootUpload) {
+      el.inputShootUpload.multiple = mode !== '1';
+    }
+
+    renderShootPoolStrip();
+    syncShootControlLabels();
+
+    if (changed && !opts.silent) {
+      V3Optics.sfx.click();
+      showToast(mode === '1' ? '已切換為「只拍一張」拍立得模式 📷' : '已切換為「四格連拍」模式 🎞️');
+    }
   }
 
   function syncStudioAccessUI() {
@@ -9613,7 +9789,8 @@ button[data-nav].active #navCountBadge {
      ========================================================================= */
   async function setStage(nextStage, opts = {}) {
     if (nextStage === 'studio' && !isReadyForStudio()) {
-      showToast('請先完成四連拍（4 張）後再進入編輯室');
+      const targetCount = getTargetShotCount();
+      showToast(targetCount === 1 ? '請先拍一張照片後再進入編輯室' : '請先完成四連拍（4 張）後再進入編輯室');
       nextStage = 'shoot';
     }
 
@@ -9716,9 +9893,6 @@ button[data-nav].active #navCountBadge {
         {
           onStatus: (status) => {
             updateCameraStatusUI(status);
-          },
-          onDevices: (devices) => {
-            renderCamPickerMenu(devices);
           }
         }
       );
@@ -9728,7 +9902,8 @@ button[data-nav].active #navCountBadge {
         updateCameraStatusUI(res);
       } catch (_) {
         state.cameraMode = 'none';
-        updateCameraStatusUI({ mode: 'none', label: '請允許鏡頭權限或從相簿選 4 張' });
+        const targetCount = getTargetShotCount();
+        updateCameraStatusUI({ mode: 'none', label: `請允許鏡頭權限或從相簿選 ${targetCount} 張` });
       }
     }
 
@@ -9758,66 +9933,76 @@ button[data-nav].active #navCountBadge {
     }
   }
 
-  async function renderCamPickerMenu(devices) {
-    if (!el.camPickerMenu) return;
-    const list = devices || (await V3Optics.listCameras().catch(() => []));
-    el.camPickerMenu.innerHTML = '';
-    if (!list.length) {
-      const empty = document.createElement('div');
-      empty.className = 'cam-menu-empty';
-      empty.textContent = '目前未偵測到可用攝影機';
-      el.camPickerMenu.appendChild(empty);
-      return;
-    }
-    list.forEach((dev) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cam-menu-item';
-      btn.textContent = `${dev.source === 'bridge' ? '🎥 ' : '📷 '}${dev.label || dev.id}`;
-      btn.addEventListener('click', async () => {
-        el.camPickerMenu.hidden = true;
-        const res = await V3Optics.startCamera(dev.id, { mirrored: state.mirrored });
-        updateCameraStatusUI(res);
-        showToast('已切換鏡頭：' + (res.label || dev.label));
-      });
-      el.camPickerMenu.appendChild(btn);
-    });
-  }
-
   function renderShootPoolStrip() {
     if (!el.shootPoolStrip) return;
+    const targetCount = getTargetShotCount();
+    const isSingle = targetCount === 1;
     el.shootPoolStrip.innerHTML = '';
+    el.shootPoolStrip.classList.toggle('single-mode', isSingle);
 
-    for (let i = 0; i < FIXED_SHOT_COUNT; i++) {
+    for (let i = 0; i < targetCount; i++) {
       const item = state.pool[i];
       const cell = document.createElement('div');
       cell.className = 'pool-thumb' + (item ? ' filled' : '') + (state.retakeTargetPoolIdx === i ? ' retaking' : '');
       if (item) {
+        const retakeTitle = isSingle ? '補拍此張' : `單張補拍第 ${i + 1} 格`;
         cell.innerHTML = `
           <img src="${item.dataUrl}" alt="第 ${i + 1} 張">
-          <span class="pool-thumb-badge">${i + 1}</span>
-          <button type="button" class="pool-retake-btn" title="單張補拍第 ${i + 1} 格" aria-label="單張補拍第 ${i + 1} 格">↺</button>
+          <span class="pool-thumb-badge">${isSingle ? '1 張' : i + 1}</span>
+          <button type="button" class="pool-retake-btn" title="${retakeTitle}" aria-label="${retakeTitle}">↺</button>
         `;
         cell.querySelector('.pool-retake-btn').addEventListener('click', (ev) => {
           ev.stopPropagation();
           state.retakeTargetPoolIdx = i;
           syncShootControlLabels();
           renderShootPoolStrip();
-          showToast(`已鎖定第 ${i + 1} 格，按快門補拍此張`);
+          showToast(isSingle ? '已鎖定補拍，按快門重拍此張' : `已鎖定第 ${i + 1} 格，按快門補拍此張`);
         });
       } else {
-        cell.innerHTML = `<span>${i + 1}</span>`;
+        cell.innerHTML = `<span>${isSingle ? '📷 1' : i + 1}</span>`;
       }
       el.shootPoolStrip.appendChild(cell);
     }
 
     if (el.vfShotCounter) {
-      el.vfShotCounter.textContent = `${Math.min(state.pool.length, FIXED_SHOT_COUNT)} / ${FIXED_SHOT_COUNT} 張`;
+      el.vfShotCounter.textContent = `${Math.min(state.pool.length, targetCount)} / ${targetCount} 張`;
     }
     syncStudioAccessUI();
   }
 
   function syncShootControlLabels() {
+    const targetCount = getTargetShotCount();
+    const isSingle = targetCount === 1;
+
+    if (el.shootModeBtns && el.shootModeBtns.length) {
+      el.shootModeBtns.forEach((btn) => {
+        const active = btn.dataset.shootMode === state.shootMode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+    if (el.vfRatioBadge) {
+      el.vfRatioBadge.textContent = isSingle ? '單張拍立得模式' : '四格連拍模式';
+    }
+    if (el.shootProgressLabel) {
+      el.shootProgressLabel.textContent = isSingle ? '單張拍攝預覽' : '四格拍攝進度';
+    }
+    if (el.shootHeroDesc) {
+      el.shootHeroDesc.textContent = isSingle
+        ? '按下快門只拍 1 張，拍完馬上套用冬日濾鏡、14 款聖誕相框、貼圖與專屬底色。'
+        : '按下快門自動連拍 4 張，拍完馬上套用冬日濾鏡、隨機聖誕相框與專屬底色。';
+    }
+    if (el.noCamTitle) {
+      el.noCamTitle.textContent = isSingle ? '請開啟鏡頭開始單張拍攝' : '請開啟鏡頭開始四連拍';
+    }
+    if (el.noCamDesc) {
+      el.noCamDesc.textContent = isSingle
+        ? '支援電腦／手機鏡頭與 8796 本機鏡頭橋接；若目前沒有鏡頭，也可從相簿挑選 1 張照片直接進入編輯。'
+        : '支援電腦／手機鏡頭與 8796 本機鏡頭橋接；若目前沒有鏡頭，也可從相簿挑選 4 張照片直接進入編輯。';
+    }
+    if (el.uploadBtnLabel) {
+      el.uploadBtnLabel.textContent = isSingle ? '🖼️ 從相簿選 1 張' : '🖼️ 從相簿選 4 張';
+    }
     if (el.btnTimer) el.btnTimer.textContent = `⏱ ${state.timerSec}秒倒數`;
     if (el.btnFlash) {
       el.btnFlash.classList.toggle('active', state.flashOn);
@@ -9832,14 +10017,14 @@ button[data-nav].active #navCountBadge {
       if (state.isShooting) {
         el.shutterLabel.textContent = '拍攝中…';
       } else if (state.retakeTargetPoolIdx !== null) {
-        el.shutterLabel.textContent = `補拍第 ${state.retakeTargetPoolIdx + 1} 張`;
-      } else if (state.pool.length >= FIXED_SHOT_COUNT) {
-        el.shutterLabel.textContent = '重新開始四連拍';
+        el.shutterLabel.textContent = isSingle ? '補拍此張照片' : `補拍第 ${state.retakeTargetPoolIdx + 1} 張`;
+      } else if (state.pool.length >= targetCount) {
+        el.shutterLabel.textContent = isSingle ? '重新拍一張' : '重新開始四連拍';
       } else if (state.pool.length > 0) {
-        const remain = FIXED_SHOT_COUNT - state.pool.length;
+        const remain = targetCount - state.pool.length;
         el.shutterLabel.textContent = `繼續連拍剩餘 ${remain} 張`;
       } else {
-        el.shutterLabel.textContent = '開始拍攝（四連拍）';
+        el.shutterLabel.textContent = isSingle ? '按下快門（只拍一張）' : '開始拍攝（四連拍）';
       }
     }
   }
@@ -9957,8 +10142,10 @@ button[data-nav].active #navCountBadge {
 
   async function handleRealShutter() {
     if (state.isShooting) return;
+    const targetCount = getTargetShotCount();
+    const isSingle = targetCount === 1;
     if (state.cameraMode === 'none') {
-      showToast('尚未偵測到鏡頭，請先允許鏡頭權限，或點「從相簿選 4 張」');
+      showToast(`尚未偵測到鏡頭，請先允許鏡頭權限，或點「從相簿選 ${targetCount} 張」`);
       return;
     }
 
@@ -9983,8 +10170,8 @@ button[data-nav].active #navCountBadge {
         return;
       }
 
-      // 固定四連拍模式：若已拍滿 4 張，重新清空拍新一輪
-      if (state.pool.length >= FIXED_SHOT_COUNT) {
+      // 若已拍滿目標張數，重新清空拍新一輪
+      if (state.pool.length >= targetCount) {
         state.pool = [];
         state.activeIndices = [];
         rerollSnowSeed();
@@ -9992,14 +10179,14 @@ button[data-nav].active #navCountBadge {
       }
 
       const startIdx = state.pool.length;
-      for (let i = startIdx; i < FIXED_SHOT_COUNT; i++) {
+      for (let i = startIdx; i < targetCount; i++) {
         startSlotTimelapse(i);
         await runCountdown(state.timerSec);
         stopSlotTimelapse();
         const frames = slotTimelapseBuffer.slice();
         slotTimelapseBuffer = [];
         await captureOneIntoPool(i, frames);
-        if (i < FIXED_SHOT_COUNT - 1) await sleep(360);
+        if (i < targetCount - 1) await sleep(360);
       }
 
       state.activeIndices = V3Vault.ContactSheet.reconcileSelection(
@@ -10007,7 +10194,7 @@ button[data-nav].active #navCountBadge {
         [],
         state.layoutId
       );
-      showToast('四連拍完成！正在印出拍貼 🎄');
+      showToast(isSingle ? '單張拍攝完成！正在印出拍立得 🎄' : '四連拍完成！正在印出拍貼 🎄');
       await setStage('studio', { printAnim: true });
     } finally {
       stopSlotTimelapse();
@@ -10021,14 +10208,15 @@ button[data-nav].active #navCountBadge {
   async function appendFilesToPool(fileList, replaceIdx = null) {
     const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
+    const targetCount = getTargetShotCount();
 
-    if (replaceIdx === null && state.pool.length >= FIXED_SHOT_COUNT) {
+    if (replaceIdx === null && state.pool.length >= targetCount) {
       state.pool = [];
       state.activeIndices = [];
     }
 
     for (const file of files) {
-      if (replaceIdx === null && state.pool.length >= FIXED_SHOT_COUNT) break;
+      if (replaceIdx === null && state.pool.length >= targetCount) break;
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
@@ -10064,12 +10252,12 @@ button[data-nav].active #navCountBadge {
     if (state.stage === 'studio') {
       renderContactSheet();
       renderPreviewCanvas();
-      showToast('已替換該格照片');
+      showToast('已替換照片');
     } else if (isReadyForStudio()) {
-      showToast('已載入 4 張照片，正在印出拍貼！');
+      showToast(`已載入 ${targetCount} 張照片，正在印出拍貼！`);
       await setStage('studio', { printAnim: true });
     } else {
-      showToast(`已載入 ${state.pool.length} / ${FIXED_SHOT_COUNT} 張，請再補選 ${FIXED_SHOT_COUNT - state.pool.length} 張`);
+      showToast(`已載入 ${state.pool.length} / ${targetCount} 張，請再補選 ${targetCount - state.pool.length} 張`);
     }
   }
 
@@ -10315,23 +10503,28 @@ button[data-nav].active #navCountBadge {
   }
 
   function renderLayoutSwitchers() {
+    const isSingle = state.shootMode === '1';
     if (el.stages.studio) {
-      el.stages.studio.dataset.layout = state.layoutId || '1x4';
+      el.stages.studio.dataset.layout = state.layoutId || (isSingle ? '1x1' : '1x4');
+      el.stages.studio.dataset.shootMode = state.shootMode;
     }
     if (!el.layoutSwitchRow) return;
     el.layoutSwitchRow.innerHTML = '';
-    V3Frames.LAYOUTS.forEach((lay) => {
+    const allowedLayouts = V3Frames.LAYOUTS.filter((lay) => (isSingle ? lay.slots === 1 : lay.slots > 1));
+    allowedLayouts.forEach((lay) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'layout-pill' + (state.layoutId === lay.id ? ' active' : '');
       btn.dataset.layoutId = lay.id;
       btn.innerHTML = `
-        <span class="lay-code">${escapeHtml(lay.id)}</span>
+        <span class="lay-code">${escapeHtml(lay.ratioLabel || lay.id)}</span>
         <span class="lay-name">${escapeHtml(lay.name)}</span>
       `;
       btn.addEventListener('click', () => {
         V3Optics.sfx.click();
         state.layoutId = lay.id;
+        if (isSingleShotLayout(lay.id)) state.lastSingleLayoutId = lay.id;
+        else state.lastFourLayoutId = lay.id;
         resetPreviewZoom();
         state.activeIndices = V3Vault.ContactSheet.reconcileSelection(
           state.pool.length,
@@ -10348,50 +10541,66 @@ button[data-nav].active #navCountBadge {
 
   function renderContactSheet() {
     if (!el.contactSheetRow) return;
+    const isSingle = state.shootMode === '1';
+    if (el.contactSheetTitle) {
+      el.contactSheetTitle.textContent = isSingle ? '📐 單張版型與補拍換圖' : '📐 四格版型與單格補拍';
+    }
     el.contactSheetRow.innerHTML = '';
+    el.contactSheetRow.classList.toggle('single-mode', isSingle);
 
     state.activeIndices.forEach((poolIdx, slotPos) => {
       const photo = state.pool[poolIdx];
       if (!photo) return;
 
       const card = document.createElement('div');
-      card.className = 'contact-card selected';
+      card.className = 'contact-card selected' + (isSingle ? ' single-card' : '');
       card.dataset.poolIdx = String(poolIdx);
 
-      card.innerHTML = `
-        <img class="contact-card-img" src="${photo.dataUrl}" alt="第 ${slotPos + 1} 格">
-        <span class="contact-toggle-badge">#${slotPos + 1}</span>
-        <div class="contact-card-btns">
-          <button type="button" class="cs-mini-btn js-move-left" title="往前調換" ${slotPos === 0 ? 'disabled' : ''}>◀</button>
-          <button type="button" class="cs-mini-btn js-move-right" title="往後調換" ${slotPos === state.activeIndices.length - 1 ? 'disabled' : ''}>▶</button>
-          <button type="button" class="cs-mini-btn js-retake" title="補拍此格">↺</button>
-          <button type="button" class="cs-mini-btn js-replace" title="相簿替換">📁</button>
-        </div>
-      `;
+      if (isSingle) {
+        card.innerHTML = `
+          <img class="contact-card-img" src="${photo.dataUrl}" alt="單張照片">
+          <span class="contact-toggle-badge">單張</span>
+          <div class="contact-card-btns single-btns">
+            <button type="button" class="cs-mini-btn js-retake" title="重新拍攝此張">↺ 重拍</button>
+            <button type="button" class="cs-mini-btn js-replace" title="從相簿替換">📁 換圖</button>
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <img class="contact-card-img" src="${photo.dataUrl}" alt="第 ${slotPos + 1} 格">
+          <span class="contact-toggle-badge">#${slotPos + 1}</span>
+          <div class="contact-card-btns">
+            <button type="button" class="cs-mini-btn js-move-left" title="往前調換" ${slotPos === 0 ? 'disabled' : ''}>◀</button>
+            <button type="button" class="cs-mini-btn js-move-right" title="往後調換" ${slotPos === state.activeIndices.length - 1 ? 'disabled' : ''}>▶</button>
+            <button type="button" class="cs-mini-btn js-retake" title="補拍此格">↺</button>
+            <button type="button" class="cs-mini-btn js-replace" title="相簿替換">📁</button>
+          </div>
+        `;
 
-      card.querySelector('.js-move-left').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (slotPos <= 0) return;
-        V3Optics.sfx.click();
-        state.activeIndices = V3Vault.ContactSheet.moveOrder(state.activeIndices, slotPos, slotPos - 1);
-        renderContactSheet();
-        renderPreviewCanvas();
-      });
+        card.querySelector('.js-move-left').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (slotPos <= 0) return;
+          V3Optics.sfx.click();
+          state.activeIndices = V3Vault.ContactSheet.moveOrder(state.activeIndices, slotPos, slotPos - 1);
+          renderContactSheet();
+          renderPreviewCanvas();
+        });
 
-      card.querySelector('.js-move-right').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (slotPos >= state.activeIndices.length - 1) return;
-        V3Optics.sfx.click();
-        state.activeIndices = V3Vault.ContactSheet.moveOrder(state.activeIndices, slotPos, slotPos + 1);
-        renderContactSheet();
-        renderPreviewCanvas();
-      });
+        card.querySelector('.js-move-right').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (slotPos >= state.activeIndices.length - 1) return;
+          V3Optics.sfx.click();
+          state.activeIndices = V3Vault.ContactSheet.moveOrder(state.activeIndices, slotPos, slotPos + 1);
+          renderContactSheet();
+          renderPreviewCanvas();
+        });
+      }
 
       card.querySelector('.js-retake').addEventListener('click', (e) => {
         e.stopPropagation();
         state.retakeTargetPoolIdx = poolIdx;
         setStage('shoot');
-        showToast(`請補拍第 ${slotPos + 1} 格照片`);
+        showToast(isSingle ? '請重新拍攝照片' : `請補拍第 ${slotPos + 1} 格照片`);
       });
 
       card.querySelector('.js-replace').addEventListener('click', (e) => {
@@ -10587,8 +10796,11 @@ button[data-nav].active #navCountBadge {
     const allDecos = V3Frames.STICKERS.filter((s) => s.category !== 'word');
     const allWords = V3Frames.STICKERS.filter((s) => s.category === 'word');
 
-    // 每次隨機 5 ~ 8 個貼圖，圖案從完整蠟筆手繪池中真隨機抽取
-    const totalCount = 5 + Math.floor(Math.random() * 4); // 5, 6, 7, or 8
+    // 依版型格數調整貼圖數量：單張 3~4 個優雅留白、四格 5~8 個熱鬧錯落
+    const isSingle = lay.slots === 1;
+    const totalCount = isSingle
+      ? (3 + Math.floor(Math.random() * 2)) // 3 或 4
+      : (5 + Math.floor(Math.random() * 4)); // 5, 6, 7, or 8
     const includeWord = allWords.length > 0 && Math.random() < 0.62;
     const decoCount = includeWord ? totalCount - 1 : totalCount;
 
@@ -11381,16 +11593,21 @@ button[data-nav].active #navCountBadge {
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
-  async function tryMobileShare(file, title) {
+  async function tryMobileShareFiles(files, title) {
     if (!navigator.share || !navigator.canShare) return false;
     try {
-      if (!navigator.canShare({ files: [file] })) return false;
-      await navigator.share({ files: [file], title });
+      const validFiles = (Array.isArray(files) ? files : [files]).filter(Boolean);
+      if (!validFiles.length || !navigator.canShare({ files: validFiles })) return false;
+      await navigator.share({ files: validFiles, title });
       return true;
     } catch (err) {
       if (err && err.name === 'AbortError') return 'aborted';
       return false;
     }
+  }
+
+  async function tryMobileShare(file, title) {
+    return tryMobileShareFiles([file], title);
   }
 
   function dataUrlToBlobSync(dataUrl, fallbackMime = 'image/png') {
@@ -11463,10 +11680,10 @@ button[data-nav].active #navCountBadge {
     await saveDataUrlToDevice(dataUrl, `zn-noel-v3-${state.layoutId}-${stamp}.png`, 'ZN STUDIO v3 拍貼相片');
   }
 
-  async function saveCurrentToVault(markStarred = false) {
+  async function saveCurrentToVault(markStarred = false, opts = {}) {
     if (state.isPrinting) return null;
     if (!isReadyForStudio()) {
-      showToast('請先完成四連拍再收藏');
+      showToast(state.shootMode === '1' ? '請先拍一張照片再收藏' : '請先完成四連拍再收藏');
       return null;
     }
     if (el.btnSaveVault?.disabled) return null;
@@ -11476,12 +11693,14 @@ button[data-nav].active #navCountBadge {
     }
     if (el.btnSaveVault) el.btnSaveVault.disabled = true;
     try {
-      V3Optics.sfx.click();
+      if (!opts.silent) V3Optics.sfx.click();
+      const targetCount = getTargetShotCount();
       const style = V3Frames.getStyle(state.styleId);
       const dataUrl = buildExportDataUrl('image/png');
       const thumbDataUrl = buildThumbDataUrl();
-      const sourcePhotos = state.pool.slice(0, FIXED_SHOT_COUNT).map((p) => p.dataUrl).filter(Boolean);
+      const sourcePhotos = state.pool.slice(0, targetCount).map((p) => p.dataUrl).filter(Boolean);
       const editState = {
+        shootMode: state.shootMode,
         layoutId: state.layoutId,
         styleId: state.styleId,
         customBg: state.customBg,
@@ -11506,7 +11725,7 @@ button[data-nav].active #navCountBadge {
         paperId: state.customBg || style.bg,
         recipeId: state.recipeId,
         starred: markStarred,
-        frameCount: FIXED_SHOT_COUNT,
+        frameCount: targetCount,
         sourceVersion: 'v3',
         sourcePhotos,
         editState
@@ -11514,8 +11733,10 @@ button[data-nav].active #navCountBadge {
       state.lastSavedWorkId = saved.id;
       playPaperCutPop();
       await updateNavBadgeCount();
-      showToast('已存入「我的收藏庫」（V2 / V3 同步可見）★');
-      return saved;
+      if (!opts.silent) {
+        showToast('已存入「我的收藏庫」（V2 / V3 同步可見）★');
+      }
+      return { saved, dataUrl };
     } catch (err) {
       console.error(err);
       showToast('無法存入收藏，請檢查瀏覽器空間或改用下載');
@@ -11523,6 +11744,23 @@ button[data-nav].active #navCountBadge {
     } finally {
       if (el.btnSaveVault) el.btnSaveVault.disabled = false;
     }
+  }
+
+  // 一鍵全套儲存：按一次完成「存入收藏庫 + 產出高畫質 PNG 照片 + 產出閃爍燈串 MP4 並存進相簿」
+  async function saveAllOneClick() {
+    if (state.isPrinting) return;
+    if (!isReadyForStudio()) {
+      showToast(state.shootMode === '1' ? '請先拍一張照片再儲存' : '請先完成四連拍再儲存');
+      return;
+    }
+    V3Optics.sfx.click();
+    const vaultRes = await saveCurrentToVault(false, { silent: true });
+    const pngDataUrl = (vaultRes && vaultRes.dataUrl) || buildExportDataUrl('image/png');
+    const pngBlob = dataUrlToBlobSync(pngDataUrl, 'image/png');
+    state.pendingBundlePngBlob = pngBlob;
+    state.pendingBundlePngUrl = pngDataUrl;
+    state.isBundleSaveMode = true;
+    await openVideoPreview({ bundleMode: true });
   }
 
   function resetVideoFallbackUI() {
@@ -11559,22 +11797,62 @@ button[data-nav].active #navCountBadge {
     const res = state.lastVideoResult;
     if (!res) return;
     const stamp = new Date().toISOString().slice(0, 10);
-    const filename = `zn-noel-v3-${state.layoutId}-${stamp}.${res.ext || 'mp4'}`;
+    const videoFilename = `zn-noel-v3-${state.layoutId}-${stamp}.${res.ext || 'mp4'}`;
+    const pngFilename = `zn-noel-v3-${state.layoutId}-${stamp}.png`;
+
+    // 一鍵全套儲存模式：一次把 PNG 照片 + MP4 影片一起存進相簿或下載
+    if (state.isBundleSaveMode && state.pendingBundlePngBlob) {
+      const pngBlob = state.pendingBundlePngBlob;
+      if (isMobileDevice() && res.blob) {
+        const pngFile = new File([pngBlob], pngFilename, { type: 'image/png' });
+        const vidFile = new File([res.blob], videoFilename, { type: res.blob.type || 'video/mp4' });
+        const multiRes = await tryMobileShareFiles([pngFile, vidFile], 'ZN STUDIO v3 拍貼照片＋動態影片');
+        if (multiRes === true) {
+          showToast('已開啟相簿分享（選「儲存 2 個項目」即可一次存入照片＋影片）');
+          return;
+        }
+        if (multiRes === 'aborted') return;
+        // 若裝置不支援一次分享 2 檔，先存照片再存影片
+        await saveBlobToDevice(pngBlob, pngFilename, 'ZN STUDIO v3 拍貼成品照', false);
+        await saveBlobToDevice(res.blob, videoFilename, 'ZN STUDIO v3 動態拍貼影片', true);
+        return;
+      }
+      // 電腦端：直接自動下載 PNG 照片 + MP4 影片
+      if (state.pendingBundlePngUrl) {
+        triggerDownload(state.pendingBundlePngUrl, pngFilename);
+      }
+      setTimeout(() => {
+        if (res.blob) {
+          const objUrl = URL.createObjectURL(res.blob);
+          triggerDownload(objUrl, videoFilename);
+          setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 4000);
+        } else if (res.url) {
+          triggerDownload(res.url, videoFilename);
+        }
+      }, 320);
+      showToast('已存入收藏庫，並下載高畫質 PNG 照片＋動態 MP4 影片 ★');
+      return;
+    }
+
     if (res.blob) {
-      await saveBlobToDevice(res.blob, filename, 'ZN STUDIO v3 動態拍貼影片', true);
+      await saveBlobToDevice(res.blob, videoFilename, 'ZN STUDIO v3 動態拍貼影片', true);
     } else if (res.url) {
-      triggerDownload(res.url, filename);
+      triggerDownload(res.url, videoFilename);
       showToast(`已下載高畫質動態影片（.${res.ext || 'mp4'}）`);
     }
   }
 
-  async function openVideoPreview() {
+  async function openVideoPreview(opts = {}) {
+    const bundleMode = Boolean(opts && opts.bundleMode);
+    if (!bundleMode) {
+      state.isBundleSaveMode = false;
+    }
     if (state.isPrinting) return;
     if (!isReadyForStudio()) {
       showToast('目前沒有可匯出的拍貼作品');
       return;
     }
-    V3Optics.sfx.click();
+    if (!bundleMode) V3Optics.sfx.click();
     if (state.doodleMode) setDoodleMode(false);
     if (state.selectedStickerId) {
       state.selectedStickerId = null;
@@ -11583,15 +11861,27 @@ button[data-nav].active #navCountBadge {
 
     resetVideoFallbackUI();
     if (el.videoModal) el.videoModal.classList.add('open');
+    if (el.videoModalTitle) {
+      el.videoModalTitle.textContent = bundleMode ? '★ 已存入收藏 · 打包照片與影片' : '動態影片預覽';
+    }
     if (el.videoLoading) el.videoLoading.style.display = 'flex';
-    if (el.videoLoadingText) el.videoLoadingText.textContent = '正在製作 8 秒 1080p 高畫質 IG 動態影片...';
+    if (el.videoLoadingText) {
+      el.videoLoadingText.textContent = bundleMode
+        ? '已自動收入收藏庫！正在合成 8 秒閃爍燈串 MP4…'
+        : '正在製作 8 秒 1080p 高畫質 IG 動態影片...';
+    }
     if (el.videoProgressFill) el.videoProgressFill.style.width = '6%';
     if (el.videoPreviewPlayer) {
       el.videoPreviewPlayer.pause();
       el.videoPreviewPlayer.style.display = 'none';
     }
     if (el.videoMetaTag) el.videoMetaTag.textContent = 'MP4 · 8s · 1080×1920';
-    if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = true;
+    if (el.btnDownloadPreviewVideo) {
+      el.btnDownloadPreviewVideo.disabled = true;
+      el.btnDownloadPreviewVideo.textContent = bundleMode
+        ? '📥 存照片＋影片進相簿（2 個檔案）'
+        : '儲存／分享影片';
+    }
     if (el.btnExportVideo) el.btnExportVideo.disabled = true;
 
     try {
@@ -11655,9 +11945,17 @@ button[data-nav].active #navCountBadge {
         ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`
         : `${Math.max(1, Math.round(sizeBytes / 1024))} KB`;
       if (el.videoMetaTag) {
-        el.videoMetaTag.textContent = `${(res.ext || 'mp4').toUpperCase()} · 8s · 1080p · ${sizeStr}`;
+        el.videoMetaTag.textContent = bundleMode
+          ? `PNG + ${(res.ext || 'mp4').toUpperCase()} · 8s · ${sizeStr}`
+          : `${(res.ext || 'mp4').toUpperCase()} · 8s · 1080p · ${sizeStr}`;
       }
       if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = false;
+      // 電腦端一鍵全套儲存完成後自動下載 PNG + MP4；手機端按鈕亮起一鍵分享 2 個檔案進相簿
+      if (bundleMode && !isMobileDevice()) {
+        await downloadPreviewedVideo();
+      } else if (bundleMode) {
+        showToast('★ 已存入收藏！點下方按鈕即可一次存照片＋影片進相簿');
+      }
     } catch (err) {
       const msg = err && err.message ? err.message : '瀏覽器不支援此編碼格式';
       showVideoFallbackUI(`動態影片錄製失敗（${msg}），已切換為高畫質 PNG 序列保底模式。`);
@@ -11746,7 +12044,8 @@ button[data-nav].active #navCountBadge {
         month: '2-digit',
         day: '2-digit',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
+        hour12: false
       });
 
       card.innerHTML = `
@@ -11757,13 +12056,7 @@ button[data-nav].active #navCountBadge {
             ${work.starred ? '★' : '☆'}
           </button>
         </div>
-        <h4>${escapeHtml(work.title || '想到就來拍一下')}</h4>
-        <p class="vault-meta">${escapeHtml(work.frameName || verLabel)} · ${escapeHtml(dateStr)}</p>
-        <div class="vault-card-actions">
-          <button type="button" class="v3-btn v3-btn-sm js-v-open">詳情</button>
-          <button type="button" class="v3-btn v3-btn-sm js-v-dl">⬇ PNG</button>
-          <button type="button" class="v3-btn v3-btn-sm js-v-del">刪除</button>
-        </div>
+        <p class="vault-meta" style="text-align:center;">${escapeHtml(dateStr)}</p>
       `;
 
       // V2 作品清單預設只帶小縮圖，於背景自動升級成完整高畫質原圖
@@ -11785,27 +12078,6 @@ button[data-nav].active #navCountBadge {
       });
 
       card.addEventListener('click', () => openVaultDetailModal(work.id));
-      card.querySelector('.js-v-open').addEventListener('click', (e) => {
-        e.stopPropagation();
-        openVaultDetailModal(work.id);
-      });
-
-      card.querySelector('.js-v-dl').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const fullWork = await V3Vault.getWork(work.id);
-        const dlUrl = (fullWork && fullWork.dataUrl) || work.dataUrl || work.thumbDataUrl;
-        if (dlUrl) {
-          await saveDataUrlToDevice(dlUrl, `zn-${ver}-${work.id}.png`, 'ZN STUDIO 拍貼收藏');
-        }
-      });
-
-      card.querySelector('.js-v-del').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await V3Vault.deleteWork(work.id);
-        await updateNavBadgeCount();
-        await renderVaultView();
-        showToast('已從收藏庫移除');
-      });
 
       el.vaultGrid.appendChild(card);
     });
@@ -11883,24 +12155,34 @@ button[data-nav].active #navCountBadge {
     if (!work) return;
 
     try {
-      let photoUrls = [];
-      let nextLayout = work.layout === '2x2' ? '2x2' : '1x4';
+      const isSingleWork =
+        work.frameCount === 1 ||
+        isSingleShotLayout(work.layout) ||
+        (work.editState && (work.editState.shootMode === '1' || isSingleShotLayout(work.editState.layoutId)));
+      const targetCount = isSingleWork ? 1 : FIXED_SHOT_COUNT;
 
-      if (Array.isArray(work.sourcePhotos) && work.sourcePhotos.length === FIXED_SHOT_COUNT) {
-        photoUrls = work.sourcePhotos;
+      let photoUrls = [];
+      let nextLayout = isSingleWork
+        ? (work.layout === '1x1-port' ? '1x1-port' : '1x1')
+        : (work.layout === '2x2' ? '2x2' : '1x4');
+
+      if (Array.isArray(work.sourcePhotos) && work.sourcePhotos.length >= targetCount) {
+        photoUrls = work.sourcePhotos.slice(0, targetCount);
+      } else if (isSingleWork && (work.dataUrl || work.thumbDataUrl)) {
+        photoUrls = [work.dataUrl || work.thumbDataUrl];
       } else if (work.dataUrl || work.thumbDataUrl) {
         const sliced = await sliceStripIntoFourPhotos(work.dataUrl || work.thumbDataUrl, work.layout);
         photoUrls = sliced.photos;
         nextLayout = sliced.layoutId;
       }
 
-      if (photoUrls.length < FIXED_SHOT_COUNT) {
-        showToast('找不到可載入的四格照片');
+      if (photoUrls.length < targetCount) {
+        showToast(isSingleWork ? '找不到可載入的照片' : '找不到可載入的四格照片');
         return;
       }
 
       const newPool = [];
-      for (let i = 0; i < FIXED_SHOT_COUNT; i++) {
+      for (let i = 0; i < targetCount; i++) {
         const url = photoUrls[i];
         const img = await loadImageFromDataUrl(url);
         newPool.push({
@@ -11915,8 +12197,9 @@ button[data-nav].active #navCountBadge {
         });
       }
 
+      state.shootMode = isSingleWork ? '1' : '4';
       state.pool = newPool;
-      state.activeIndices = [0, 1, 2, 3];
+      state.activeIndices = isSingleWork ? [0] : [0, 1, 2, 3];
 
       if (work.editState) {
         const es = work.editState;
@@ -11939,6 +12222,9 @@ button[data-nav].active #navCountBadge {
         state.stickers = [];
         state.doodleStrokes = [];
       }
+      if (isSingleShotLayout(state.layoutId)) state.lastSingleLayoutId = state.layoutId;
+      else state.lastFourLayoutId = state.layoutId;
+      if (el.inputShootUpload) el.inputShootUpload.multiple = state.shootMode !== '1';
 
       state.selectedStickerId = null;
       if (el.inputCaption) el.inputCaption.value = state.caption;
@@ -11965,16 +12251,8 @@ button[data-nav].active #navCountBadge {
     });
 
     // Shoot Home
-    el.btnCamPicker?.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      if (!el.camPickerMenu) return;
-      el.camPickerMenu.hidden = !el.camPickerMenu.hidden;
-      if (!el.camPickerMenu.hidden) await renderCamPickerMenu();
-    });
-    document.addEventListener('click', (e) => {
-      if (el.camPickerMenu && !el.camPickerMenu.hidden && !el.camPickerMenu.contains(e.target) && e.target !== el.btnCamPicker) {
-        el.camPickerMenu.hidden = true;
-      }
+    el.shootModeBtns?.forEach((btn) => {
+      btn.addEventListener('click', () => setShootMode(btn.dataset.shootMode));
     });
     el.btnRetryCam?.addEventListener('click', async () => {
       const res = await V3Optics.startCamera(null, { mirrored: state.mirrored });
@@ -12179,7 +12457,7 @@ button[data-nav].active #navCountBadge {
     });
     el.btnDownloadPng?.addEventListener('click', downloadHighResPng);
     el.btnExportVideo?.addEventListener('click', openVideoPreview);
-    el.btnSaveVault?.addEventListener('click', () => saveCurrentToVault(false));
+    el.btnSaveVault?.addEventListener('click', saveAllOneClick);
     el.btnBackToShoot?.addEventListener('click', () => {
       V3Optics.sfx.click();
       setStage('shoot');
@@ -12271,74 +12549,103 @@ button[data-nav].active #navCountBadge {
     const modal = document.getElementById('onboardingModal');
     const btnOpen = document.getElementById('btnOnboardingGuide');
     const btnClose = document.getElementById('btnCloseOnboarding');
-    const btnPrev = document.getElementById('btnGuidePrev');
-    const btnNext = document.getElementById('btnGuideNext');
-    const badgeEl = document.getElementById('guideStepBadge');
-    const iconEl = document.getElementById('guideStepIcon');
-    const titleEl = document.getElementById('guideStepTitle');
-    const descEl = document.getElementById('guideStepDesc');
-    const tipEl = document.getElementById('guideStepTip');
+    const trackEl = document.getElementById('guideCarouselTrack');
     const dotsEl = document.getElementById('guideDots');
-    if (!modal || !btnOpen) return;
+    const hintEl = document.getElementById('guideSwipeHint');
+    if (!modal || !btnOpen || !trackEl) return;
 
     const steps = [
       {
         icon: '📸',
-        title: '四連拍或從相簿挑 4 張',
-        desc: '按下下方圓形快門即可自動倒數連拍 4 張；可先調整 3 秒／5 秒倒數與螢幕補光，沒開鏡頭也能點「🖼️ 相簿」直接選 4 張照片製作。',
-        tip: '💡 小技巧：點上方的「🪞 鏡像」可切換左右翻轉，自拍更自然！'
+        title: '四連拍或只拍一張，自由切換',
+        desc: '拍攝頁可隨時切換「🎞️ 四格連拍」或「📷 只拍一張」拍立得模式；按下方圓形快門就會自動倒數拍攝，沒開鏡頭也能點「🖼️ 相簿」直接選照片！',
+        tip: '💡 小技巧：點上方的「🪞 鏡像」可切換左右翻轉，自拍更自然。'
       },
       {
         icon: '🎄',
-        title: '右側自由換相框、濾鏡與版型',
-        desc: '拍完自動印出拍貼！右側工具列可以一鍵「🎲 隨機相框」、開關「🎄 燈飾雪花」、套用日系／冬日濾鏡，也能切換 1×4 直條或 2×2 方格。',
-        tip: '💡 每次拍新的一組或重新點選相框，雪花大小與數量都會隨機變化！'
+        title: '自由換相框、濾鏡與版型',
+        desc: '拍完自動印出相紙！右側工具列可一鍵「🎲 隨機相框」、開關「🎄 燈飾雪花」、套用冬日濾鏡；四格可切 1×4 / 2×2，單張可切 4:3 拍立得 / 4:5 直式明信片。',
+        tip: '💡 每次拍新的一組或重選相框，雪花大小與數量都會隨機變化！'
       },
       {
         icon: '🎀',
         title: '貼圖塗鴉與左側雙指縮放',
-        desc: '切換到「貼圖塗鴉」分頁可一鍵隨機排版或手繪塗鴉；想細看或微調貼圖時，直接用雙指在「左側拍貼畫面」縮放即可，右側工具列會穩穩鎖住不誤觸。',
-        tip: '💡 選中貼圖後可單指拖曳、雙指旋轉縮放，放大畫面後點右上角「還原」即可恢復原大小。'
+        desc: '切換到「貼圖塗鴉」分頁可一鍵隨機排版或手繪塗鴉；想微調貼圖時，直接用雙指在「左側拍貼畫面」縮放即可，右側工具列會穩穩鎖住不誤觸。',
+        tip: '💡 選中貼圖後可單指拖曳、雙指旋轉縮放，放大畫面後點右上角「還原」即可恢復。'
       },
       {
         icon: '✨',
-        title: '存入收藏庫、下載 PNG 與 MP4',
-        desc: '完成後點下方發光的「★ 存入收藏」就能存進「我的收藏庫」（最新拍的會在最上方），也能直接下載高畫質 PNG 或錄製 1080p 動態影片！',
+        title: '一鍵儲存：收藏庫＋照片＋MP4',
+        desc: '完成後點下方發光的「★ 一鍵儲存」，就會自動收入「我的收藏庫」（最新拍的在最上方），並同步打包高畫質 PNG 照片＋閃爍燈串 MP4 影片一次存入相簿！',
         tip: '💡 隨時點右上角「我的收藏庫」，點選任一張作品還能重新載入編輯室修改喔！'
       }
     ];
 
-    let stepIdx = 0;
+    let activeIdx = 0;
 
-    function renderStep() {
-      const s = steps[stepIdx];
-      if (badgeEl) badgeEl.textContent = `STEP ${stepIdx + 1} / ${steps.length}`;
-      if (iconEl) iconEl.textContent = s.icon;
-      if (titleEl) titleEl.textContent = s.title;
-      if (descEl) descEl.textContent = s.desc;
-      if (tipEl) tipEl.textContent = s.tip;
-      if (btnPrev) btnPrev.disabled = stepIdx === 0;
-      if (btnNext) btnNext.textContent = stepIdx === steps.length - 1 ? '開始拍照 ✓' : '下一步 →';
+    function buildSlides() {
+      trackEl.innerHTML = '';
+      steps.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.className = 'guide-step-card';
+        card.innerHTML = `
+          <span class="guide-step-badge">STEP ${idx + 1} / ${steps.length}</span>
+          <div class="guide-step-icon">${s.icon}</div>
+          <h4 class="guide-step-title">${escapeHtml(s.title)}</h4>
+          <p class="guide-step-desc">${escapeHtml(s.desc)}</p>
+          <p class="guide-step-tip">${escapeHtml(s.tip)}</p>
+        `;
+        trackEl.appendChild(card);
+      });
+
       if (dotsEl) {
         dotsEl.innerHTML = '';
         steps.forEach((_, idx) => {
           const dot = document.createElement('button');
           dot.type = 'button';
-          dot.className = 'guide-dot' + (idx === stepIdx ? ' active' : '');
+          dot.className = 'guide-dot' + (idx === 0 ? ' active' : '');
           dot.setAttribute('aria-label', `第 ${idx + 1} 步`);
           dot.addEventListener('click', () => {
-            stepIdx = idx;
-            renderStep();
+            const slideW = trackEl.clientWidth || 1;
+            trackEl.scrollTo({ left: idx * (slideW + 12), behavior: 'smooth' });
           });
           dotsEl.appendChild(dot);
         });
       }
     }
 
+    function syncActiveDot(idx) {
+      activeIdx = Math.max(0, Math.min(steps.length - 1, idx));
+      if (dotsEl) {
+        Array.from(dotsEl.children).forEach((dot, i) => {
+          dot.classList.toggle('active', i === activeIdx);
+        });
+      }
+      if (hintEl) {
+        hintEl.textContent = activeIdx === steps.length - 1
+          ? '✨ 準備好了！點右上角 × 或空白處開始拍照'
+          : '← 左右滑動看教學 →';
+      }
+    }
+
+    let scrollRaf = 0;
+    trackEl.addEventListener('scroll', () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        const slideW = (trackEl.clientWidth || 1) + 12;
+        const nextIdx = Math.round(trackEl.scrollLeft / slideW);
+        if (nextIdx !== activeIdx) syncActiveDot(nextIdx);
+      });
+    }, { passive: true });
+
     function openGuide() {
-      stepIdx = 0;
-      renderStep();
+      if (!trackEl.children.length) buildSlides();
       modal.classList.add('open');
+      requestAnimationFrame(() => {
+        trackEl.scrollLeft = 0;
+        syncActiveDot(0);
+      });
     }
 
     function closeGuide() {
@@ -12353,22 +12660,6 @@ button[data-nav].active #navCountBadge {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeGuide();
     });
-    btnPrev?.addEventListener('click', () => {
-      if (stepIdx > 0) {
-        V3Optics.sfx.click();
-        stepIdx--;
-        renderStep();
-      }
-    });
-    btnNext?.addEventListener('click', () => {
-      V3Optics.sfx.click();
-      if (stepIdx < steps.length - 1) {
-        stepIdx++;
-        renderStep();
-      } else {
-        closeGuide();
-      }
-    });
   }
 
   async function boot() {
@@ -12382,6 +12673,7 @@ button[data-nav].active #navCountBadge {
       getState: () => ({
         stage: state.stage,
         studioTab: state.studioTab,
+        shootMode: state.shootMode,
         layoutId: state.layoutId,
         styleId: state.styleId,
         customBg: state.customBg,
@@ -12395,6 +12687,7 @@ button[data-nav].active #navCountBadge {
         vaultFilter: state.vaultFilter
       }),
       setStage,
+      setShootMode,
       pickNextRandomChristmasFrame,
       autoDecorateStickers,
       triggerPrinterAnimation
