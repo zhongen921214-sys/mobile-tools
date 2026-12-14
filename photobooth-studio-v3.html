@@ -3427,7 +3427,7 @@ button[data-nav].active #navCountBadge {
         <section class="studio-tab-pane" data-pane="sticker">
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>🖍️ 手繪蠟筆貼圖（45 款 · 點選加入或隨機排版）</span>
+              <span>🖍️ 純手繪蠟筆塗鴉（24 款 · 直接畫在照片上）</span>
             </div>
             <div class="sticker-auto-bar">
               <button type="button" id="btnAutoStickers" class="v3-btn v3-btn-gold v3-btn-sm">🎲 隨機貼圖（隨機大小位置）</button>
@@ -3638,53 +3638,31 @@ button[data-nav].active #navCountBadge {
   ];
 
   const STICKERS = [
-    // Nano Banana 3 AI 精繪手繪貼紙（高質感水彩粉彩刀模貼紙）
-    { id: 'ai-santa-bear',      name: '聖誕泰迪熊',   category: 'ai',   defaultSize: 152, imgSrc: 'assets/stickers/ai-santa-bear.png' },
-    { id: 'ai-winter-cat',      name: '圍巾橘貓',     category: 'ai',   defaultSize: 150, imgSrc: 'assets/stickers/ai-winter-cat.png' },
-    { id: 'ai-earmuff-penguin', name: '耳罩小企鵝',   category: 'ai',   defaultSize: 148, imgSrc: 'assets/stickers/ai-earmuff-penguin.png' },
-    { id: 'ai-snow-bunny',      name: '雪地小兔',     category: 'ai',   defaultSize: 148, imgSrc: 'assets/stickers/ai-snow-bunny.png' },
-    { id: 'ai-mulled-wine',     name: '肉桂熱紅酒',   category: 'ai',   defaultSize: 148, imgSrc: 'assets/stickers/ai-mulled-wine.png' },
-    { id: 'ai-xmas-cake',       name: '草莓聖誕蛋糕', category: 'ai',   defaultSize: 150, imgSrc: 'assets/stickers/ai-xmas-cake.png' },
-    { id: 'ai-ginger-house',    name: '糖霜薑餅屋',   category: 'ai',   defaultSize: 154, imgSrc: 'assets/stickers/ai-ginger-house.png' },
-    { id: 'ai-cocoa-bear',      name: '拉花熱可可',   category: 'ai',   defaultSize: 148, imgSrc: 'assets/stickers/ai-cocoa-bear.png' },
-    { id: 'ai-retro-cam',       name: '復古底片機',   category: 'ai',   defaultSize: 154, imgSrc: 'assets/stickers/ai-retro-cam.png' },
-    { id: 'ai-nutcracker',      name: '胡桃鉗士兵',   category: 'ai',   defaultSize: 152, imgSrc: 'assets/stickers/ai-nutcracker.png' },
-    { id: 'ai-ice-skates',      name: '復古冰刀鞋',   category: 'ai',   defaultSize: 152, imgSrc: 'assets/stickers/ai-ice-skates.png' },
-    { id: 'ai-warm-lantern',    name: '暖光提燈',     category: 'ai',   defaultSize: 150, imgSrc: 'assets/stickers/ai-warm-lantern.png' },
-    { id: 'ai-gold-wreath',     name: '金鈴聖誕環',   category: 'ai',   defaultSize: 154, imgSrc: 'assets/stickers/ai-gold-wreath.png' },
-    { id: 'ai-winter-robin',    name: '冬日知更鳥',   category: 'ai',   defaultSize: 148, imgSrc: 'assets/stickers/ai-winter-robin.png' },
-    { id: 'ai-carousel-horse',  name: '金色旋轉木馬', category: 'ai',   defaultSize: 154, imgSrc: 'assets/stickers/ai-carousel-horse.png' },
-    { id: 'ai-noel-postage',    name: '北歐雪夜郵票', category: 'ai',   defaultSize: 152, imgSrc: 'assets/stickers/ai-noel-postage.png' },
-    // 經典手繪蠟筆貼圖
-    { id: 'pinecone',       name: '立體松果',     category: 'deco', defaultSize: 132 },
-    { id: 'holly-berry',    name: '冬青漿果',     category: 'deco', defaultSize: 136 },
-    { id: 'hand-tree',      name: '手繪聖誕樹',   category: 'deco', defaultSize: 148 },
-    { id: 'mistletoe',      name: '槲寄生環',     category: 'deco', defaultSize: 136 },
-    { id: 'snowflake',      name: '晶透雪花',     category: 'deco', defaultSize: 126 },
-    { id: 'hot-cocoa',      name: '棉花糖可可',   category: 'deco', defaultSize: 134 },
-    { id: 'gingerbread',    name: '糖霜薑餅人',   category: 'deco', defaultSize: 134 },
-    { id: 'wax-seal',       name: '火漆蠟封章',   category: 'deco', defaultSize: 124 },
-    { id: 'knit-beanie',    name: '針織毛線帽',   category: 'deco', defaultSize: 132 },
-    { id: 'ribbon-bow',     name: '絲絨蝴蝶結',   category: 'deco', defaultSize: 136 },
-    { id: 'candle-glow',    name: '香氛暖燭',     category: 'deco', defaultSize: 134 },
-    { id: 'post-stamp',     name: '聖誕郵票',     category: 'deco', defaultSize: 138 },
-    { id: 'bell-charm',     name: '黃銅鈴鐺',     category: 'deco', defaultSize: 132 },
-    { id: 'star-ornament',  name: '香檳金星',     category: 'deco', defaultSize: 128 },
-    { id: 'candy-cane',     name: '條紋拐杖糖',   category: 'deco', defaultSize: 134 },
-    { id: 'snowman',        name: '微笑雪人',     category: 'deco', defaultSize: 142 },
-    { id: 'mittens',        name: '毛線暖手套',   category: 'deco', defaultSize: 136 },
-    { id: 'santa-hat',      name: '聖誕小紅帽',   category: 'deco', defaultSize: 138 },
-    { id: 'gift-box',       name: '蝴蝶結禮盒',   category: 'deco', defaultSize: 136 },
-    { id: 'reindeer',       name: '紅鼻小麋鹿',   category: 'deco', defaultSize: 142 },
-    { id: 'cookie-star',    name: '糖霜星餅乾',   category: 'deco', defaultSize: 130 },
-    { id: 'sparkle-trio',   name: '手繪金星芒',   category: 'deco', defaultSize: 124 },
-    { id: 'crayon-heart',   name: '蠟筆暖愛心',   category: 'deco', defaultSize: 122 },
-    { id: 'crescent-moon',  name: '彎月小星',     category: 'deco', defaultSize: 130 },
-    { id: 'cozy-scarf',     name: '格紋暖圍巾',   category: 'deco', defaultSize: 138 },
+    // 純手繪蠟筆塗鴉（無白邊貼紙感、真實蠟筆不均勻筆觸直接畫在照片上）
+    { id: 'hand-tree',      name: '蠟筆聖誕樹',   category: 'deco', defaultSize: 152 },
+    { id: 'snowflake',      name: '蠟筆雪花',     category: 'deco', defaultSize: 132 },
+    { id: 'santa-hat',      name: '聖誕小紅帽',   category: 'deco', defaultSize: 140 },
+    { id: 'snowman',        name: '微笑雪人',     category: 'deco', defaultSize: 144 },
+    { id: 'reindeer',       name: '紅鼻小麋鹿',   category: 'deco', defaultSize: 144 },
+    { id: 'gift-box',       name: '蝴蝶結禮盒',   category: 'deco', defaultSize: 138 },
+    { id: 'candy-cane',     name: '條紋拐杖糖',   category: 'deco', defaultSize: 136 },
     { id: 'christmas-sock', name: '聖誕長襪',     category: 'deco', defaultSize: 138 },
-    { id: 'snow-globe',     name: '冬日水晶球',   category: 'deco', defaultSize: 140 },
-    { id: 'music-notes',    name: '歡樂小音符',   category: 'deco', defaultSize: 124 },
-    { id: 'tag-noel26',     name: "Noël '26",     category: 'word', defaultSize: 168 }
+    { id: 'holly-berry',    name: '冬青漿果',     category: 'deco', defaultSize: 136 },
+    { id: 'mistletoe',      name: '聖誕花圈',     category: 'deco', defaultSize: 140 },
+    { id: 'gingerbread',    name: '薑餅人',       category: 'deco', defaultSize: 136 },
+    { id: 'hot-cocoa',      name: '棉花糖可可',   category: 'deco', defaultSize: 136 },
+    { id: 'ribbon-bow',     name: '手繪蝴蝶結',   category: 'deco', defaultSize: 138 },
+    { id: 'candle-glow',    name: '香氛暖燭',     category: 'deco', defaultSize: 136 },
+    { id: 'bell-charm',     name: '黃銅鈴鐺',     category: 'deco', defaultSize: 134 },
+    { id: 'star-ornament',  name: '蠟筆金星',     category: 'deco', defaultSize: 130 },
+    { id: 'sparkle-trio',   name: '手繪小閃光',   category: 'deco', defaultSize: 126 },
+    { id: 'crayon-heart',   name: '蠟筆暖愛心',   category: 'deco', defaultSize: 124 },
+    { id: 'knit-beanie',    name: '針織毛線帽',   category: 'deco', defaultSize: 134 },
+    { id: 'mittens',        name: '毛線暖手套',   category: 'deco', defaultSize: 136 },
+    { id: 'cozy-scarf',     name: '格紋暖圍巾',   category: 'deco', defaultSize: 138 },
+    { id: 'cookie-star',    name: '糖霜星餅乾',   category: 'deco', defaultSize: 132 },
+    { id: 'crescent-moon',  name: '彎月小星',     category: 'deco', defaultSize: 130 },
+    { id: 'pinecone',       name: '手繪松果',     category: 'deco', defaultSize: 132 }
   ];
 
   // ---------- 幾何與配色工具 ----------
@@ -3842,29 +3820,39 @@ button[data-nav].active #navCountBadge {
   }
 
   function drawSnowflakeVector(ctx, x, y, radius, color, lineWidth, alpha, rotation) {
+    const rng = makeRng(((Math.round(x * 13) ^ Math.round(y * 29) ^ Math.round(radius * 7)) >>> 0) || 77);
+    const lw = Math.max(1.5, lineWidth || 1.8);
     ctx.save();
     ctx.translate(x, y);
     if (rotation) ctx.rotate(rotation);
     ctx.strokeStyle = color;
-    ctx.lineWidth = lineWidth || 1.6;
+    ctx.fillStyle = color;
     ctx.lineCap = 'round';
-    ctx.globalAlpha = alpha !== undefined ? alpha : 1;
-    for (let i = 0; i < 6; i++) {
-      ctx.save();
-      ctx.rotate((Math.PI / 3) * i);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -radius);
-      ctx.moveTo(0, -radius * 0.52);
-      ctx.lineTo(-radius * 0.24, -radius * 0.72);
-      ctx.moveTo(0, -radius * 0.52);
-      ctx.lineTo(radius * 0.24, -radius * 0.72);
-      ctx.moveTo(0, -radius * 0.78);
-      ctx.lineTo(-radius * 0.14, -radius * 0.9);
-      ctx.moveTo(0, -radius * 0.78);
-      ctx.lineTo(radius * 0.14, -radius * 0.9);
-      ctx.stroke();
-      ctx.restore();
+    ctx.lineJoin = 'round';
+    const baseAlpha = alpha !== undefined ? alpha : 1;
+    // 雙層微抖蠟筆雪花筆觸，呈現手繪在畫面上的柔和粉蠟感
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.globalAlpha = baseAlpha * (pass === 0 ? 0.85 : 0.42);
+      ctx.lineWidth = lw * (pass === 0 ? 1.0 : 0.65);
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((Math.PI / 3) * i + (rng() - 0.5) * 0.06);
+        const jx = (rng() - 0.5) * Math.min(2.2, radius * 0.08);
+        const jy = (rng() - 0.5) * Math.min(2.2, radius * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(jx * 0.4, jy * 0.4);
+        ctx.lineTo(jx, -radius * (0.94 + rng() * 0.10));
+        ctx.moveTo(jx * 0.5, -radius * 0.50);
+        ctx.lineTo(-radius * 0.25 + jx, -radius * 0.72 + jy);
+        ctx.moveTo(jx * 0.5, -radius * 0.50);
+        ctx.lineTo(radius * 0.25 + jx, -radius * 0.72 + jy);
+        ctx.moveTo(jx * 0.6, -radius * 0.76);
+        ctx.lineTo(-radius * 0.15 + jx, -radius * 0.90 + jy);
+        ctx.moveTo(jx * 0.6, -radius * 0.76);
+        ctx.lineTo(radius * 0.15 + jx, -radius * 0.90 + jy);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
     ctx.restore();
   }
@@ -5267,28 +5255,39 @@ button[data-nav].active #navCountBadge {
         ? GLOBE_COOL
         : GLOBE_XMAS;
 
-      // 單張簡約拍貼模式：只在頂部掛一條輕盈歡樂的聖誕彩色暖光燈串＋兩顆迷你紅金吊球，清新俏皮不沉重
+      // 單張簡約拍貼模式：斜弧角落垂墜聖誕燈串（從上方中偏左優雅彎弧垂落到左側中段，右側輔以輕盈小斜弧，絕不死板水平）
       if (lay.slots === 1) {
-        const ty = Math.max(12, photoTop - 44);
-        drawGlobeFestoon(ctx, [
-          { x: 10, y: ty },
-          { x: w * 0.5, y: ty + 6 },
-          { x: w - 10, y: ty }
-        ], 15, 58, 7.8, globes, rng, lightOpts, 1);
-        drawHangingOrnamentThread(ctx, w * 0.14, ty + 14, 16, 8, '#C8222E', '#FFB3BC', lightOpts.wireColor);
-        drawHangingOrnamentThread(ctx, w * 0.86, ty + 14, 20, 8, '#E0A838', '#FFF3C4', lightOpts.wireColor);
-        // 角落點綴少量小雪花與金星
+        const photoH = Math.max(200, photoBottom - photoTop);
+        // 主燈串：依紅線構圖從上緣中左斜弧垂墜至左側邊緣中段
+        drawGlobeStrand(
+          ctx,
+          2, photoTop + photoH * 0.48,
+          w * 0.46, 2,
+          -Math.round(photoH * 0.11), // 向內上方微凹，形成自然斜弧垂墜感
+          54, 8.2, globes, rng, lightOpts, 1
+        );
+        // 右上角輕盈呼應小斜弧（不對稱更自然像聖誕樹燈飾）
+        drawGlobeStrand(
+          ctx,
+          w * 0.72, 2,
+          w - 2, photoTop + photoH * 0.24,
+          Math.round(photoH * 0.05),
+          52, 7.2, globes, rng, lightOpts, 0.92
+        );
+        // 兩顆迷你紅金聖誕球點綴於斜弧邊角（避開人像中央）
+        drawHangingOrnamentThread(ctx, w * 0.16, photoTop + photoH * 0.22, 16, 7.5, '#C8222E', '#FFB3BC', lightOpts.wireColor);
+        drawHangingOrnamentThread(ctx, w * 0.88, photoTop + photoH * 0.13, 14, 7.0, '#E0A838', '#FFF3C4', lightOpts.wireColor);
+        // 角落點綴少量蠟筆感小雪花與金星
         const singleCorners = [
-          [photoL + 28, photoTop + 26],
-          [photoR - 28, photoTop + 28],
-          [photoL + 26, photoBottom - 26],
-          [photoR - 26, photoBottom - 28]
+          [photoR - 36, photoTop + 34],
+          [photoL + 30, photoBottom - 30],
+          [photoR - 30, photoBottom - 32]
         ];
         singleCorners.forEach(function (pt, idx) {
           if (idx % 2 === 0) {
-            drawSnowflakeVector(ctx, pt[0], pt[1], 11 + rng() * 6, snowTint, 1.3, 0.68, rng() * Math.PI);
+            drawSnowflakeVector(ctx, pt[0], pt[1], 12 + rng() * 6, snowTint, 1.8, 0.76, rng() * Math.PI);
           } else {
-            drawFourPointStar(ctx, pt[0], pt[1], 7 + rng() * 3, goldTint, 0.78);
+            drawFourPointStar(ctx, pt[0], pt[1], 7 + rng() * 3, goldTint, 0.80);
           }
         });
         ctx.restore();
@@ -5326,22 +5325,18 @@ button[data-nav].active #navCountBadge {
       };
 
       if (mode === 'canopy-fan') {
-        // 構圖 A：如實拍天幕燈海——多條燈串由一側高點呈扇形垂墜到另一側
-        const topAnchorY = Math.max(10, photoTop - 78);
-        for (let k = 0; k < 5; k++) {
-          const depth = 0.72 + k * 0.07;
-          drawGlobeStrand(ctx,
-            fx(4), topAnchorY + k * 6,
-            fx(w - 4), photoTop - 64 + k * 17,
-            16 + k * 9, 40 - k * 1.5, R, globes, rng, lightOpts, depth);
-        }
+        // 構圖 A：斜角聖誕燈海——多條燈串由頂部斜弧垂墜至左右側邊緣（非死板水平線）
+        const firstH = first.h || 640;
+        drawGlobeStrand(ctx, fx(2), photoTop + firstH * 0.44, fx(w * 0.48), 2, -46, 46, R, globes, rng, lightOpts, 1);
+        drawGlobeStrand(ctx, fx(2), photoTop + firstH * 0.24, fx(w * 0.34), 2, -26, 44, R * 0.88, globes, rng, lightOpts, 0.86);
+        drawGlobeStrand(ctx, fx(w * 0.64), 2, fx(w - 2), photoTop + firstH * 0.30, 34, 48, R * 0.92, globes, rng, lightOpts, 0.92);
         const botAnchorY = Math.min(h - 70, photoBottom + 52);
-        for (let k = 0; k < 4; k++) {
-          const depth = 0.95 - k * 0.07;
+        for (let k = 0; k < 2; k++) {
+          const depth = 0.94 - k * 0.10;
           drawGlobeStrand(ctx,
-            fx(w - 4), botAnchorY - k * 4,
-            fx(4), photoBottom - 26 + k * 16,
-            10 + k * 7, 40, R, globes, rng, lightOpts, depth);
+            fx(w - 4), botAnchorY - k * 14,
+            fx(w * 0.25), photoBottom + 18 + k * 20,
+            14 + k * 8, 46, R * 0.9, globes, rng, lightOpts, depth);
         }
         drawSeamStrands(2);
       } else if (mode === 'garland-bows') {
@@ -5375,39 +5370,22 @@ button[data-nav].active #navCountBadge {
         ], 10, rng, lightOpts, { thickness: 0.72, bowAt: [], tailLen: 60 });
         drawSeamStrands(2);
       } else if (mode === 'layered-festoon') {
-        // 構圖 C：三層交錯花綵燈串（不同掛點與垂度疊出空間層次）
-        const ty = photoTop;
-        drawGlobeFestoon(ctx, [0, 0.5, 1].map(function (t, i) {
-          return { x: t * w, y: Math.max(10, ty - 70 + (i === 1 ? 4 : 0)) };
-        }), 20, 42, R * 0.82, globes, rng, lightOpts, 0.75);
-        drawGlobeFestoon(ctx, [0, 0.25, 0.75, 1].map(function (t) {
-          return { x: fx(t * w), y: ty - 46 };
-        }), 16, 40, R * 0.92, globes, rng, lightOpts, 0.88);
-        drawGlobeFestoon(ctx, [0, 1 / 3, 2 / 3, 1].map(function (t) {
-          return { x: fx(t * w), y: ty - 22 };
-        }), 12, 38, R, globes, rng, lightOpts, 1);
-        // 掛勾處垂吊小玻璃球
-        [1 / 3, 2 / 3].forEach(function (t, i) {
-          drawHangingOrnamentThread(ctx, fx(t * w), ty - 20, 18 + rng() * 16, 9,
-            i === 0 ? '#B3182E' : '#D9A845', i === 0 ? '#FFB3BC' : '#FFF2C8', lightOpts.wireColor);
-        });
+        // 構圖 C：不對稱雙側斜角垂墜燈串（像纏繞在聖誕樹角落的彩燈，自然有層次）
+        const firstH = first.h || 640;
+        drawGlobeStrand(ctx, fx(2), photoTop + firstH * 0.42, fx(w * 0.46), 2, -44, 46, R, globes, rng, lightOpts, 1);
+        drawGlobeStrand(ctx, fx(w * 0.56), 2, fx(w - 2), photoTop + firstH * 0.34, 38, 46, R * 0.94, globes, rng, lightOpts, 0.94);
+        drawHangingOrnamentThread(ctx, fx(w * 0.18), photoTop + firstH * 0.20, 22, 9, '#B3182E', '#FFB3BC', lightOpts.wireColor);
+        drawHangingOrnamentThread(ctx, fx(w * 0.84), photoTop + firstH * 0.16, 20, 9, '#D9A845', '#FFF2C8', lightOpts.wireColor);
         const by = photoBottom;
-        drawGlobeFestoon(ctx, [0, 0.5, 1].map(function (t) {
-          return { x: fx(t * w), y: by + 14 };
-        }), 12, 40, R, globes, rng, lightOpts, 1);
-        drawGlobeFestoon(ctx, [0, 0.25, 0.75, 1].map(function (t) {
-          return { x: fx(t * w), y: by + 40 };
-        }), 9, 40, R * 0.85, globes, rng, lightOpts, 0.8);
-        drawSeamStrands(1);
+        drawGlobeStrand(ctx, fx(2), by - 22, fx(w * 0.44), by + 44, 18, 48, R * 0.9, globes, rng, lightOpts, 0.9);
+        drawGlobeStrand(ctx, fx(w * 0.58), by + 40, fx(w - 2), by - 14, 16, 48, R * 0.88, globes, rng, lightOpts, 0.86);
+        drawSeamStrands(2);
       } else {
-        // 構圖 D：頂部雙層燈串＋左右邊框直向垂墜燈簾（沿邊緣不遮臉）
+        // 構圖 D：左上斜弧主燈串＋左右邊框蜿蜒垂墜燈簾（自然聖誕樹垂感）
+        const firstH = first.h || 640;
         const ty = photoTop;
-        drawGlobeFestoon(ctx, [0, 0.5, 1].map(function (t) {
-          return { x: t * w, y: Math.max(10, ty - 62) };
-        }), 18, 40, R * 0.9, globes, rng, lightOpts, 0.85);
-        drawGlobeFestoon(ctx, [0, 1 / 3, 2 / 3, 1].map(function (t) {
-          return { x: fx(t * w), y: ty - 30 };
-        }), 13, 40, R, globes, rng, lightOpts, 1);
+        drawGlobeStrand(ctx, fx(2), photoTop + firstH * 0.46, fx(w * 0.50), 2, -48, 46, R, globes, rng, lightOpts, 1);
+        drawGlobeStrand(ctx, fx(w * 0.68), 2, fx(w - 2), photoTop + firstH * 0.24, 28, 48, R * 0.88, globes, rng, lightOpts, 0.88);
         // 左右邊框：垂直鋸齒花綵（掛點沿邊框交錯）
         const marginL = photoL * 0.5;
         const marginR = w - (w - photoR) * 0.5;
@@ -5704,39 +5682,47 @@ button[data-nav].active #navCountBadge {
     const dx = x2 - x1;
     const dy = y2 - y1;
     const dist = Math.hypot(dx, dy) || 1;
-    const steps = Math.max(4, Math.ceil(dist / 5));
-    const jitter = Math.min(2.2, 0.55 + (width || 2) * 0.22);
+    const w = width || 2.6;
+    const steps = Math.max(4, Math.ceil(dist / 4.2));
+    const jitter = Math.min(2.6, 0.7 + w * 0.28);
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = color;
 
-    // 雙層微微錯位手繪線條，營造蠟筆粗糙邊緣感
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.globalAlpha = pass === 0 ? 0.88 : 0.42;
-      ctx.lineWidth = (width || 2.4) * (pass === 0 ? 1 : 0.65);
+    // 三層錯位乾蠟筆纖維線，模擬真實蠟筆在紙面摩擦的毛糙斷續感
+    const passes = [
+      { alpha: 0.78, mul: 0.92, off: 0 },
+      { alpha: 0.46, mul: 0.62, off: 0.8 },
+      { alpha: 0.26, mul: 0.42, off: -0.9 }
+    ];
+    for (let pass = 0; pass < passes.length; pass++) {
+      const p = passes[pass];
+      ctx.globalAlpha = p.alpha;
+      ctx.lineWidth = Math.max(0.8, w * p.mul);
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
-        const px = x1 + dx * t + (rng() - 0.5) * jitter * (i === 0 || i === steps ? 0.4 : 1.2);
-        const py = y1 + dy * t + (rng() - 0.5) * jitter * (i === 0 || i === steps ? 0.4 : 1.2);
+        const endScale = (i === 0 || i === steps) ? 0.35 : 1.15;
+        const px = x1 + dx * t + p.off + (rng() - 0.5) * jitter * endScale;
+        const py = y1 + dy * t - p.off * 0.6 + (rng() - 0.5) * jitter * endScale;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
     }
 
-    // 乾蠟筆顆粒飛白點
+    // 乾蠟筆顆粒飛白碎點（模擬蠟屑殘留）
     ctx.fillStyle = color;
-    const dots = Math.max(3, Math.floor(dist / 4.5));
+    const dots = Math.max(4, Math.floor(dist / 3.2));
     for (let i = 0; i < dots; i++) {
       const t = rng();
-      const px = x1 + dx * t + (rng() - 0.5) * (width || 2) * 1.1;
-      const py = y1 + dy * t + (rng() - 0.5) * (width || 2) * 1.1;
-      ctx.globalAlpha = 0.22 + rng() * 0.35;
+      const px = x1 + dx * t + (rng() - 0.5) * w * 1.25;
+      const py = y1 + dy * t + (rng() - 0.5) * w * 1.25;
+      ctx.globalAlpha = 0.25 + rng() * 0.48;
       ctx.beginPath();
-      ctx.arc(px, py, 0.6 + rng() * 1.1, 0, Math.PI * 2);
+      ctx.arc(px, py, 0.55 + rng() * 1.15, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -5747,7 +5733,7 @@ button[data-nav].active #navCountBadge {
     const pts = [];
     for (let i = 0; i < segs; i++) {
       const ang = (i / segs) * Math.PI * 2;
-      const wob = 1 + (rng() - 0.5) * 0.13;
+      const wob = 1 + (rng() - 0.5) * 0.14;
       pts.push([cx + Math.cos(ang) * rx * wob, cy + Math.sin(ang) * ry * wob]);
     }
     crayonPoly(ctx, pts, fillColor, strokeColor, lineWidth, rng, true);
@@ -5765,11 +5751,8 @@ button[data-nav].active #navCountBadge {
     if (isClosed) ctx.closePath();
 
     if (fillColor) {
+      // 真實蠟筆斜向來回塗色（不用整片實心填滿，刻意保留中間自然沒塗均勻的筆觸縫隙，讓照片微微透出）
       ctx.save();
-      ctx.globalAlpha = 0.88;
-      ctx.fillStyle = fillColor;
-      ctx.fill();
-      // 剪裁內加入斜向蠟筆塗色筆觸與細微紙紋
       ctx.clip();
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       pts.forEach(function (p) {
@@ -5778,15 +5761,45 @@ button[data-nav].active #navCountBadge {
         if (p[0] > maxX) maxX = p[0];
         if (p[1] > maxY) maxY = p[1];
       });
-      ctx.strokeStyle = 'rgba(255, 250, 240, 0.22)';
-      ctx.lineWidth = 2.2;
-      for (let d = minX - (maxY - minY); d < maxX + (maxY - minY); d += 6.5) {
+      const bw = Math.max(4, maxX - minX);
+      const bh = Math.max(4, maxY - minY);
+
+      // 極薄底色粉層（不死板填死）
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = fillColor;
+      ctx.fillRect(minX - 2, minY - 2, bw + 4, bh + 4);
+
+      // 第一層：主要斜向蠟筆塗色筆觸（粗細與濃淡不一，中間有自然留白透氣感）
+      ctx.strokeStyle = fillColor;
+      ctx.lineCap = 'round';
+      const step = Math.max(3.6, Math.min(5.8, Math.max(bw, bh) * 0.085));
+      for (let d = minX - bh; d < maxX + bh; d += step) {
+        if (rng() < 0.14) continue; // 偶爾跳筆形成自然沒塗滿的蠟筆縫隙
+        const xStart = d + (rng() - 0.5) * 3;
+        const xEnd = d + bh * 0.62 + (rng() - 0.5) * 3;
+        ctx.globalAlpha = 0.48 + rng() * 0.34;
+        ctx.lineWidth = step * (0.58 + rng() * 0.42);
         ctx.beginPath();
-        ctx.moveTo(d + (rng() - 0.5) * 2, minY - 4);
-        ctx.lineTo(d + (maxY - minY) * 0.65, maxY + 4);
+        ctx.moveTo(xStart, minY - 4);
+        ctx.quadraticCurveTo(
+          (xStart + xEnd) * 0.5 + (rng() - 0.5) * 3.5,
+          minY + bh * 0.5 + (rng() - 0.5) * 3,
+          xEnd,
+          maxY + 4
+        );
         ctx.stroke();
       }
-      crayonGrainOverlay(ctx, minX, minY, maxX - minX, maxY - minY, 'rgba(255, 252, 244, 0.5)', rng, 20);
+
+      // 第二層：反斜向輕掃筆觸＋蠟筆顆粒飛白（強化手繪粉蠟質感）
+      for (let d = minX - bh; d < maxX + bh; d += step * 2.1) {
+        ctx.globalAlpha = 0.20 + rng() * 0.24;
+        ctx.lineWidth = Math.max(1.4, step * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(d + bh * 0.45, minY - 4);
+        ctx.lineTo(d + (rng() - 0.5) * 4, maxY + 4);
+        ctx.stroke();
+      }
+      crayonGrainOverlay(ctx, minX, minY, bw, bh, fillColor, rng, Math.min(48, Math.max(14, Math.round((bw * bh) / 48))));
       ctx.restore();
     }
 
@@ -5795,7 +5808,7 @@ button[data-nav].active #navCountBadge {
       for (let i = 0; i < len; i++) {
         const a = pts[i];
         const b = pts[(i + 1) % pts.length];
-        crayonLine(ctx, a[0], a[1], b[0], b[1], strokeColor, lineWidth || 2.2, rng);
+        crayonLine(ctx, a[0], a[1], b[0], b[1], strokeColor, lineWidth || 2.4, rng);
       }
     }
     ctx.restore();
