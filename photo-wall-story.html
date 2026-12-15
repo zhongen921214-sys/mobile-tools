@@ -455,6 +455,64 @@
   }
   .hub-back{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 10px;border-radius:999px;background:var(--card-hi);border:1px solid var(--line-strong);color:var(--text);font-size:11.5px;font-weight:600;text-decoration:none;flex:none;white-space:nowrap}
   .hub-back:hover{background:#2D2D37}
+
+  /* Photobooth Live Wall Feature Card & Freeform Editor Controls */
+  .booth-hero-card{
+    background:linear-gradient(135deg, rgba(232,122,93,.15) 0%, rgba(232,122,93,.04) 100%);
+    border:1px solid rgba(232,122,93,.38);
+    border-radius:14px;
+    padding:13px;
+    margin-bottom:12px;
+  }
+  .booth-hero-card .sec-head{margin-bottom:6px}
+  .booth-hero-desc{font-size:11.5px;color:var(--dim);line-height:1.45;margin:0 0 10px}
+  .booth-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .booth-hero-actions .big-sm{
+    flex:1 1 auto;min-height:40px;padding:8px 12px;border-radius:10px;border:0;
+    background:var(--accent);color:#161312;font-size:12.5px;font-weight:700;
+  }
+  .booth-hero-actions .big-sm:hover{background:var(--accent-hi)}
+  .booth-hero-card .booth-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .booth-badge{
+    font-size:10.5px;font-family:var(--mono);padding:2px 8px;border-radius:999px;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);
+  }
+  .booth-badge.ok{background:rgba(94,201,149,.14);border-color:rgba(94,201,149,.32);color:#86E2B4}
+
+  .thumb.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,122,93,.35)}
+  .thumb .ctag{
+    position:absolute;left:3px;bottom:3px;font-family:var(--mono);font-size:8.5px;
+    background:rgba(94,201,149,.9);color:#111;font-weight:700;padding:1px 4px;border-radius:4px;line-height:1.2;
+  }
+
+  .phone.editing canvas{touch-action:none;cursor:move}
+  .sel-bar{
+    display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+    width:min(540px, 100%);
+    padding:6px 10px;border-radius:14px;
+    background:rgba(28,28,35,.92);border:1px solid rgba(232,122,93,.42);
+    backdrop-filter:blur(10px);
+    font-size:11.5px;color:var(--text);
+  }
+  .sel-bar.on{display:flex}
+  .sel-bar .sel-label{font-family:var(--mono);font-size:11px;color:var(--accent-hi);font-weight:700;margin-right:2px}
+  .sel-bar button{
+    min-height:30px;padding:4px 9px;font-size:11.5px;border-radius:8px;
+    background:var(--card-hi);border:1px solid var(--line-strong);color:var(--text);
+  }
+  .sel-bar button:hover{background:#32323D}
+  .sel-bar button.danger{color:#ff9494;border-color:rgba(255,120,120,.3)}
+  .sel-bar input[type=range]{width:78px;height:22px;accent-color:var(--accent);cursor:pointer}
+  .edit-tip{
+    font-size:11px;color:var(--dim);text-align:center;line-height:1.3;
+    display:none;
+  }
+  .edit-tip.on{display:block}
+  @media (max-width: 860px){
+    .sel-bar{padding:5px 8px;gap:4px}
+    .sel-bar button{min-height:30px;padding:3px 7px;font-size:11px}
+    .sel-bar input[type=range]{width:62px}
+  }
 </style>
 </head>
 <body>
@@ -478,23 +536,46 @@
   <div class="panels-scroll" id="panelsScroll">
     <!-- TAB 1: 素材 -->
     <div class="tab-panel on" data-panel="media">
+      <div class="booth-hero-card">
+        <div class="sec-head">
+          <h2>🎬 批量拍貼動動自由牆</h2>
+          <span class="pill-ok" id="boothModeBadge">15s 同時顯示</span>
+        </div>
+        <p class="booth-hero-desc">一次匯入多支全版拍貼動動，自動裁切去除外圍背景邊框、全部同時播放 15 秒，並支援畫面上直接拖移與縮放排版。</p>
+        <div class="booth-hero-actions">
+          <button class="big-sm" id="addBoothBatch">🎬 批量匯入拍貼動動</button>
+          <button id="toggleBoothMode" title="切換「同時顯示自由牆」或「依序登場」">同時顯示中</button>
+        </div>
+        <div class="booth-badges">
+          <span class="booth-badge ok" id="badgeAutoCrop">自動去邊裁切 ON</span>
+          <span class="booth-badge ok" id="badgeFreeEdit">拖移縮放 ON</span>
+          <span class="booth-badge" id="badgeDur">時長 15s</span>
+        </div>
+      </div>
+
       <section>
         <div class="sec-head">
           <h2>照片與拍貼影片</h2>
           <span class="sec-kicker" id="count">0 / 100</span>
         </div>
         <div class="drop" id="drop">
-          <b>點擊選擇或拖入照片 / MP4 影片</b>
-          <span>支援 v1/v2/v3 拍貼條、一般照片與 8 秒 MP4（最多 100 個）</span>
+          <b>點擊選擇或拖入照片 / MP4 拍貼動動</b>
+          <span>支援 v1/v2/v3 拍貼條、一般照片與拍貼動動 MP4（最多 100 個）</span>
         </div>
         <input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple class="hidden">
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="autoCropBooth" checked> 自動裁切全版拍貼外框（保留剛好圖紙大小）</label>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <label class="chk"><input type="checkbox" id="freeEditChk" checked> 畫布自由拖移 / 改變大小 / 旋轉排版</label>
+        </div>
         <div class="thumbs" id="thumbs"></div>
         <div class="row">
           <button id="shuffleOrder" style="flex:1">打亂順序</button>
           <button id="demo" style="flex:1">示範拍貼</button>
           <button id="clear">清空</button>
         </div>
-        <div class="hint">拖曳縮圖可調整出場順序；點擊縮圖直接跳轉到該張登場瞬間。</div>
+        <div class="hint">拖曳縮圖可調整圖層／出場順序；點擊縮圖選取該張拍貼並直接編輯位置與大小。</div>
       </section>
     </div>
 
@@ -502,10 +583,26 @@
     <div class="tab-panel" data-panel="director">
       <section>
         <div class="sec-head">
+          <h2>顯示方式</h2>
+          <span class="sec-kicker" id="displayModeHint">同時 / 依序</span>
+        </div>
+        <div class="seg" id="displayModeSeg">
+          <button data-v="simultaneous">同時顯示（自由排版）</button>
+          <button data-v="sequential" class="on">依序登場</button>
+        </div>
+        <div class="hint">「同時顯示」會讓所有拍貼動動從第 0 秒一起同框循環播放，不照順序一張張出現，最適合批量拍貼動動拼貼牆。</div>
+      </section>
+
+      <section>
+        <div class="sec-head">
           <h2>導演剪輯腳本</h2>
           <span class="sec-kicker">一鍵套用</span>
         </div>
         <div class="preset-grid" id="directorPresets">
+          <button class="preset-card" data-preset="boothwall">
+            <span class="preset-title">拍貼動動自由牆</span>
+            <span class="preset-desc">同時播放 · 15秒循環 · 拖移縮放</span>
+          </button>
           <button class="preset-card" data-preset="editorial">
             <span class="preset-title">日系極簡寫真</span>
             <span class="preset-desc">雜誌拼版 · 輕放顯影 · 零晃動</span>
@@ -618,6 +715,7 @@
         </div>
         <div class="row">
           <button id="relayout" style="flex:1">重新微調排版</button>
+          <button id="resetManual" style="flex:1" title="清除手動拖移與縮放，恢復自動排版">重置手調位置</button>
           <button id="canvasPreset" style="flex:1" title="亞麻布板＋無邊框相片＋圖釘＋隨性重疊">畫布拼貼風</button>
         </div>
       </section>
@@ -842,6 +940,18 @@
     </div>
     <div id="busy">處理中…</div>
   </div>
+  <div class="edit-tip" id="editTip">拖曳拍貼移動位置 · 拉四角縮放 · 拉上方圓點旋轉</div>
+  <div class="sel-bar" id="selBar">
+    <span class="sel-label" id="selLabel">#1</span>
+    <span style="color:var(--dim)">大小</span>
+    <input type="range" id="selSize" min="120" max="1050" value="380" title="調整選取拍貼的大小">
+    <button id="selRot0" title="旋轉歸零擺正">擺正</button>
+    <button id="selFront" title="移到最上層">上移</button>
+    <button id="selBack" title="移到最下層">下移</button>
+    <button id="selCropBtn" title="切換此張是否套用自動去邊裁切">去邊✓</button>
+    <button id="selDel" class="danger" title="刪除此張">刪除</button>
+    <button id="selDone" title="取消選取">完成</button>
+  </div>
   <div class="transport">
     <button class="play" id="play" aria-label="播放或暫停">▶</button>
     <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="scrub" min="0" max="15" step="0.01" value="0"></div>
@@ -879,9 +989,10 @@ function shuffle(arr, r){ for (let i = arr.length - 1; i > 0; i--){ const j = Ma
 const S = {
   photos: [], wall: 'brick', wallColor: '#e8dfd3', customWallBmp: null, ambient: 'auto',
   layout: 'ordered', fairyLights: true, sway: true, swayAmp: 1.0, keepAspect: true,
-  frame: 'original', fastener: 'mixed', order: 'rows', filter: 'none', stamp: 'none',
+  frame: 'original', fastener: 'none', order: 'rows', filter: 'none', stamp: 'none',
   tilt: 6, sizeVar: .15, overlap: .20, density: 1.06, seed: 20261124,
-  animMode: 'settle', camMode: 'kenburns', camShake: false, camDrift: false,
+  displayMode: 'simultaneous', autoCropBooth: true, freeEdit: true,
+  animMode: 'settle', camMode: 'still', camShake: false, camDrift: false,
   music: 'house', upload: null, uploadName: '', offset: 0, volume: .8, sync: true, sfxType: 'shutter',
   duration: 15, title: '', quality: '1080',
   places: [], ropes: [], filmStrips: [], timelineGuide: null,
@@ -3404,7 +3515,18 @@ function rebuildLayout(){
       flyAng: sl.onRope ? (Math.PI / 2 + (r() - .5) * .9) : r() * Math.PI * 2,
       flyRot: (r() < .5 ? -1 : 1) * (.32 + r() * .42), flyDist: 900,
     };
-    if (sl.onRope && S.ropes[sl.ropeIdx]) S.ropes[sl.ropeIdx].items.push(i);
+    // 保留使用者在畫布上手動拖移、縮放與旋轉後的排版位置
+    if (p.custom){
+      place.x = p.custom.x;
+      place.y = p.custom.y;
+      place.w = p.custom.w;
+      place.h = p.custom.w * sp.height / sp.width;
+      place.rot = p.custom.rot;
+      place.onRope = false;
+      place.ropeIdx = -1;
+    } else if (sl.onRope && S.ropes[sl.ropeIdx]){
+      S.ropes[sl.ropeIdx].items.push(i);
+    }
     S.places.push(place);
   });
   const nr = mulberry32(S.seed + 5);
@@ -3427,8 +3549,18 @@ function clampCam(x, y, z){
 }
 function rebuildTimeline(){
   const n = S.photos.length, D = S.duration;
-  const outro = clamp(D * .2, 2.4, 4.5), start = .6, end = D - outro, span = end - start;
   const T = []; let synced = false;
+  if (S.displayMode === 'simultaneous'){
+    // 同時顯示模式：所有拍貼與拍貼動動從第 0 秒一起同框顯示，不照順序一張張出現
+    for (let i = 0; i < n; i++) T.push(0);
+    S.times = T; S.synced = false; S.flight = 0;
+    S.camKeys = T.map((t, i) => ({ t: 0, x: W / 2, y: H / 2, z: 1 }));
+    S.outroMove = 1.0;
+    S.noteT = Math.max(.5, D - 2.2);
+    updateMarkers(); updateBeatInfo();
+    return;
+  }
+  const outro = clamp(D * .2, 2.4, 4.5), start = .6, end = D - outro, span = end - start;
   const beats = getBeats();
   if (n === 1) T.push(start + .4);
   else if (n > 1){
@@ -3467,10 +3599,11 @@ function cameraAt(t){
   const K = S.camKeys, n = K.length;
   if (!n) return { x: W / 2, y: H / 2, z: 1 };
   let x = W / 2, y = H / 2, z = 1;
-  if (S.camMode === 'still'){
+  const effCam = (S.displayMode === 'simultaneous' && (S.camMode === 'follow' || S.camMode === 'dynamic')) ? 'still' : S.camMode;
+  if (effCam === 'still'){
     // 固定全景（零晃動・穩如腳架）
     x = W / 2; y = H / 2; z = 1;
-  } else if (S.camMode === 'kenburns'){
+  } else if (effCam === 'kenburns'){
     // 緩慢推拉（Ken Burns 電影感）：全程平緩呼吸推進／拉遠，零急甩、零頭暈
     const u = clamp(t / Math.max(.1, S.duration), 0, 1);
     const e = easeInOutCubic(u);
@@ -3647,10 +3780,13 @@ function drawLiveVideoInsideSprite(g, item, sprite, fw, fh){
   const sxScale = fw / sprite.width, syScale = fh / sprite.height;
   const dx = -fw / 2 + pr.x * sxScale, dy = -fh / 2 + pr.y * syScale;
   const dw = pr.w * sxScale, dh = pr.h * syScale, rad = (pr.radius || 0) * sxScale;
-  const ia = v.videoWidth / v.videoHeight, a = pr.a || (dw / dh);
-  let sx = 0, sy = 0, sw = v.videoWidth, sh = v.videoHeight;
-  if (ia > a){ sw = sh * a; sx = (v.videoWidth - sw) / 2; }
-  else { sh = sw / a; sy = (v.videoHeight - sh) / 2; }
+  const cr = (item.useCrop && item.autoCropRect) ? item.autoCropRect : { x: 0, y: 0, w: 1, h: 1 };
+  const vx = cr.x * v.videoWidth, vy = cr.y * v.videoHeight;
+  const vw = Math.max(1, cr.w * v.videoWidth), vh = Math.max(1, cr.h * v.videoHeight);
+  const ia = vw / vh, a = pr.a || (dw / dh);
+  let sx = vx, sy = vy, sw = vw, sh = vh;
+  if (ia > a){ sw = sh * a; sx = vx + (vw - sw) / 2; }
+  else { sh = sw / a; sy = vy + (vh - sh) / 2; }
   g.save();
   if (rad > 0){ rr(g, dx, dy, dw, dh, rad); g.clip(); }
   else { g.beginPath(); g.rect(dx, dy, dw, dh); g.clip(); }
@@ -3740,11 +3876,12 @@ function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
   const fw = P.w, fh = P.w * sprite.height / sprite.width;
   let x = P.x, y = P.y, rot = P.rot, sc = 1, sxScale = 1, alpha = 1, h = 0, swayAng = 0;
   let flashOverlay = 0, developVeil = 0;
-  const landed = t >= T;
+  const isSimul = S.displayMode === 'simultaneous' && idx >= 0;
+  const landed = isSimul || t >= T;
   const anim = S.animMode || 'settle';
 
   if (!landed){
-    const p = clamp((t - (T - fl)) / fl, 0, 1);
+    const p = clamp((t - (T - fl)) / Math.max(.001, fl), 0, 1);
     const e = easeOutCubic(p);
     if (anim === 'settle'){
       // 輕放顯影：原地極微浮起柔順淡入貼合，零飛甩、零震動
@@ -3785,13 +3922,15 @@ function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
       rot += P.flyRot * (1 - e); sc = 1 + h * .85;
     }
   } else {
-    const dt = t - T;
-    if (anim === 'slap' && S.camShake){
-      sc = 1 - .042 * Math.exp(-dt * 16) * Math.cos(dt * 38);
-    } else if (anim === 'filmpop' && dt < .22){
-      flashOverlay = (1 - dt / .22) * .24;
-    } else if (anim === 'develop' && dt < .9){
-      developVeil = .86 * (1 - easeOutCubic(dt / .9));
+    const dt = Math.max(0, t - T);
+    if (!isSimul){
+      if (anim === 'slap' && S.camShake){
+        sc = 1 - .042 * Math.exp(-dt * 16) * Math.cos(dt * 38);
+      } else if (anim === 'filmpop' && dt < .22){
+        flashOverlay = (1 - dt / .22) * .24;
+      } else if (anim === 'develop' && dt < .9){
+        developVeil = .86 * (1 - easeOutCubic(dt / .9));
+      }
     }
     if (P.onRope && S.sway && S.ropes[P.ropeIdx]){
       // 照片夾點與動態物理麻繩鎖定同步移動 + 長度相關單擺物理擺盪
@@ -3833,7 +3972,7 @@ function drawItem(g, item, P, idx, t, T, fl, realNowSec, physT){
     g.fillStyle = `rgba(255,248,235,${flashOverlay.toFixed(3)})`;
     g.fillRect(-fw / 2, -fh / 2, fw, fh);
   }
-  if (landed) drawFastener(g, P, fw, fh, t - T);
+  if (landed) drawFastener(g, P, fw, fh, isSimul ? 10 : (t - T));
   g.restore();
 }
 function render(t){
@@ -3853,8 +3992,9 @@ function render(t){
   drawFairyLights(g, physT, false, realNowSec);
   const fl = S.flight;
   for (let i = 0; i < S.photos.length; i++){
-    const T = S.times[i]; if (T === undefined || t < T - fl) continue;
-    drawItem(g, S.photos[i], S.places[i], i, t, T, fl, realNowSec, physT);
+    const T = S.times[i];
+    if (S.displayMode !== 'simultaneous' && (T === undefined || t < T - fl)) continue;
+    drawItem(g, S.photos[i], S.places[i], i, t, T ?? 0, fl, realNowSec, physT);
   }
   if (S.note && S.photos.length && t >= S.noteT - .45){
     drawItem(g, { sprite: S.note.canvas, shadow: S.note.shadow, isVideo: false }, S.notePlace, -1, t, S.noteT, .45, realNowSec, physT);
@@ -3867,6 +4007,9 @@ function render(t){
   if (ambientWarmCanvas){
     g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = .72;
     g.drawImage(ambientWarmCanvas, -M, -M, W + 2 * M, H + 2 * M); g.restore();
+  }
+  if (mode !== 'export' && S.freeEdit && selectedIdx >= 0 && selectedIdx < S.photos.length){
+    drawSelectionGizmo(g, cam);
   }
   g.setTransform(q, 0, 0, q, 0, 0);
   if (grainCanvas){
@@ -4222,7 +4365,9 @@ async function buildMix(){
     s.connect(g).connect(ac.destination); s.start(0, off);
   }
   if (S.sfxType !== 'none' && S.photos.length){
-    const nb = noiseBuffer(ac, 1); const ts = [...S.times]; if (S.note) ts.push(S.noteT);
+    const nb = noiseBuffer(ac, 1);
+    const ts = S.displayMode === 'simultaneous' ? [] : [...S.times];
+    if (S.note) ts.push(S.noteT);
     ts.forEach(t => triggerSfx(ac, nb, Math.max(0, t), S.sfxType, .55));
   }
   const out = await ac.startRendering();
@@ -4239,20 +4384,28 @@ function startAudio(t0){
 }
 function syncVideos(t, isPlaying){
   const fl = S.flight;
+  const isSimul = S.displayMode === 'simultaneous';
   for (let i = 0; i < S.photos.length; i++){
     const item = S.photos[i];
     if (!item.isVideo || !item.video) continue;
     const v = item.video;
     const T = S.times[i];
-    const appearT = T !== undefined ? T - fl : 0;
-    const visible = T !== undefined && t >= appearT;
+    const appearT = isSimul ? 0 : (T !== undefined ? T - fl : 0);
+    const visible = isSimul || (T !== undefined && t >= appearT);
     const dur = item.duration && isFinite(item.duration) && item.duration > 0.1 ? item.duration : 8;
     if (isPlaying){
       if (visible){
         const target = Math.max(0, t - appearT) % dur;
-        if (v.paused){
-          try { if (Math.abs(v.currentTime - target) > 0.35) v.currentTime = target; } catch (e){}
+        if (v.paused || v.ended){
+          try { if (Math.abs(v.currentTime - target) > 0.35 || v.ended) v.currentTime = target; } catch (e){}
           v.play().catch(() => {});
+        } else {
+          // 防止 8s 影片循環跨過 15s 時產生漂移（避開循環接縫 0.3s 區間）
+          const delta = Math.abs(v.currentTime - target);
+          const nearWrap = delta > dur - 0.45;
+          if (delta > 0.65 && !nearWrap){
+            try { v.currentTime = target; } catch (e){}
+          }
         }
       } else {
         if (!v.paused) v.pause();
@@ -4260,8 +4413,11 @@ function syncVideos(t, isPlaying){
       }
     } else {
       if (visible){
-        // 閒置預覽時，讓已上牆的 MP4 影片也能現場循環播放！
-        if (v.paused && !item._scrubPaused) v.play().catch(() => {});
+        // 閒置預覽時，讓已上牆的 MP4 拍貼動動也能同時現場循環播放！
+        if ((v.paused || v.ended) && !item._scrubPaused){
+          if (v.ended){ try { v.currentTime = 0; } catch (e){} }
+          v.play().catch(() => {});
+        }
       } else {
         if (!v.paused) v.pause();
       }
@@ -4270,13 +4426,14 @@ function syncVideos(t, isPlaying){
 }
 function seekVideosForScrub(t){
   const fl = S.flight;
+  const isSimul = S.displayMode === 'simultaneous';
   for (let i = 0; i < S.photos.length; i++){
     const item = S.photos[i];
     if (!item.isVideo || !item.video) continue;
     const v = item.video, T = S.times[i];
-    const appearT = T !== undefined ? T - fl : 0;
+    const appearT = isSimul ? 0 : (T !== undefined ? T - fl : 0);
     const dur = item.duration && isFinite(item.duration) && item.duration > 0.1 ? item.duration : 8;
-    if (T !== undefined && t >= appearT){
+    if (isSimul || (T !== undefined && t >= appearT)){
       try { v.currentTime = Math.max(0, t - appearT) % dur; } catch (e){}
     }
   }
@@ -4306,6 +4463,7 @@ async function exportVideo(){
   if (!S.photos.length){ alert('請先加入照片'); return; }
   if (!window.MediaRecorder || !cv.captureStream){ alert('此瀏覽器不支援錄製，請使用最新版 Chrome / Edge / Safari'); return; }
   pause();
+  selectItem(-1);
   const qCfg = QUALITIES[S.quality] || QUALITIES['1080'];
   const btn = $('#export'); btn.disabled = true; btn.textContent = '準備中…'; $('#result').innerHTML = '';
   if (!S.mix){ clearTimeout(mixTimer); await buildMix(); }
@@ -4386,14 +4544,18 @@ function syncTransport(){
 function showBusy(on){ $('#busy').style.display = on ? 'block' : 'none'; }
 function updateMarkers(){
   const box = $('#marks'); box.innerHTML = '';
-  S.times.forEach(t => { const i = document.createElement('i'); i.style.left = (t / S.duration * 100) + '%'; box.appendChild(i); });
+  if (S.displayMode !== 'simultaneous'){
+    S.times.forEach(t => { const i = document.createElement('i'); i.style.left = (t / S.duration * 100) + '%'; box.appendChild(i); });
+  }
   if (S.note && S.photos.length){ const i = document.createElement('i'); i.className = 'note'; i.style.left = (S.noteT / S.duration * 100) + '%'; box.appendChild(i); }
 }
 function updateBeatInfo(){
   let s = '';
   if (TRACKS[S.music]) s = `節拍：<b style="color:#5fd39a">${TRACKS[S.music].bpm} BPM</b>`;
   else if (S.music === 'upload') s = S.detect ? `偵測節拍：<b style="color:#5fd39a">約 ${S.detect.bpm.toFixed(0)} BPM</b>` : (S.upload ? '節拍偵測失敗，改用平均間隔' : '');
-  if (S.photos.length > 1){
+  if (S.displayMode === 'simultaneous'){
+    s += `${s ? ' · ' : ''}全部同時顯示（循環播放 ${S.duration}s）`;
+  } else if (S.photos.length > 1){
     const sp = (S.times[S.times.length - 1] - S.times[0]) / (S.times.length - 1);
     s += `${s ? ' · ' : ''}每 ${sp.toFixed(2)} 秒貼一張${S.synced ? '（已對拍）' : ''}`;
   }
@@ -4402,10 +4564,12 @@ function updateBeatInfo(){
 function onPhotosChanged(){
   $('#empty').classList.toggle('hidden', S.photos.length > 0);
   $('#count').textContent = `${S.photos.length} / ${MAX_PHOTOS}`;
+  if (selectedIdx >= S.photos.length) selectedIdx = S.photos.length - 1;
   renderThumbs(); rebuildLayout(); rebuildTimeline(); scheduleMix();
-  // 首次加入照片或示範時，預設直接跳到整面牆完成態讓使用者立刻看到排版與麻繩晃動（按播放時會自動從頭重播）
-  if (mode === 'idle' && S.photos.length > 0 && curT < 0.05) curT = S.duration;
+  // 首次加入照片或示範時，預設直接跳到整面牆完成態讓使用者立刻看到排版與拍貼動動（按播放時會自動從頭重播）
+  if (mode === 'idle' && S.photos.length > 0 && curT < 0.05) curT = S.displayMode === 'simultaneous' ? 0 : S.duration;
   syncVideos(curT, false);
+  syncSelectionUI();
   needsDraw = true;
 }
 let dragFrom = null;
@@ -4413,25 +4577,309 @@ function releaseItemResources(item){
   if (!item) return;
   if (item.video){ try { item.video.pause(); item.video.src = ''; } catch (e){} }
   if (item.videoUrl){ try { URL.revokeObjectURL(item.videoUrl); } catch (e){} }
+  if (item.bmp && item.bmp !== item.rawBmp && item.bmp.close){ try { item.bmp.close(); } catch (e){} }
+  if (item.rawBmp && item.rawBmp.close){ try { item.rawBmp.close(); } catch (e){} }
+}
+/* ================= auto-crop full-frame photobooth strip ================= */
+function solve3x3(A, b){
+  const m = [
+    [A[0][0], A[0][1], A[0][2], b[0]],
+    [A[1][0], A[1][1], A[1][2], b[1]],
+    [A[2][0], A[2][1], A[2][2], b[2]],
+  ];
+  for (let col = 0; col < 3; col++){
+    let piv = col;
+    for (let r = col + 1; r < 3; r++) if (Math.abs(m[r][col]) > Math.abs(m[piv][col])) piv = r;
+    if (Math.abs(m[piv][col]) < 1e-9) return null;
+    if (piv !== col){ const tmp = m[col]; m[col] = m[piv]; m[piv] = tmp; }
+    const d = m[col][col];
+    for (let j = col; j < 4; j++) m[col][j] /= d;
+    for (let r = 0; r < 3; r++){
+      if (r === col) continue;
+      const f = m[r][col];
+      for (let j = col; j < 4; j++) m[r][j] -= f * m[col][j];
+    }
+  }
+  return [m[0][3], m[1][3], m[2][3]];
+}
+function detectBoothCropRect(src){
+  const W0 = src.width || src.videoWidth || 0, H0 = src.height || src.videoHeight || 0;
+  if (W0 < 80 || H0 < 80) return null;
+  const sc = Math.min(1, 360 / Math.max(W0, H0));
+  const sw = Math.max(32, Math.round(W0 * sc)), sh = Math.max(32, Math.round(H0 * sc));
+  const c = mkCanvas(sw, sh), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, 0, 0, sw, sh);
+  const data = g.getImageData(0, 0, sw, sh).data;
+
+  // Stage 1: fit 2D linear plane to outer backdrop border (handles solid & v1/v2/v3 studio gradient)
+  const bx = Math.max(3, Math.round(sw * .025)), by = Math.max(3, Math.round(sh * .025));
+  let s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
+  const br = [0, 0, 0], bg = [0, 0, 0], bb = [0, 0, 0];
+  const borderCoords = [];
+  for (let y = 1; y < sh - 1; y++){
+    for (let x = 1; x < sw - 1; x++){
+      if (x <= bx || x >= sw - 1 - bx || y <= by || y >= sh - 1 - by){
+        const idx = (y * sw + x) * 4;
+        const r = data[idx], grn = data[idx + 1], b = data[idx + 2];
+        const nx = x / sw, ny = y / sh;
+        s00 += 1; s01 += nx; s02 += ny; s11 += nx * nx; s12 += nx * ny; s22 += ny * ny;
+        br[0] += r; br[1] += r * nx; br[2] += r * ny;
+        bg[0] += grn; bg[1] += grn * nx; bg[2] += grn * ny;
+        bb[0] += b; bb[1] += b * nx; bb[2] += b * ny;
+        borderCoords.push(x, y, idx);
+      }
+    }
+  }
+  const A = [[s00, s01, s02], [s01, s11, s12], [s02, s12, s22]];
+  const pR = solve3x3(A, br), pG = solve3x3(A, bg), pB = solve3x3(A, bb);
+  if (!pR || !pG || !pB) return null;
+
+  const errs = new Float32Array(borderCoords.length / 3);
+  let errSum = 0;
+  for (let i = 0, k = 0; i < borderCoords.length; i += 3, k++){
+    const x = borderCoords[i], y = borderCoords[i + 1], idx = borderCoords[i + 2];
+    const nx = x / sw, ny = y / sh;
+    const e = Math.max(
+      Math.abs(data[idx] - (pR[0] + pR[1] * nx + pR[2] * ny)),
+      Math.abs(data[idx + 1] - (pG[0] + pG[1] * nx + pG[2] * ny)),
+      Math.abs(data[idx + 2] - (pB[0] + pB[1] * nx + pB[2] * ny))
+    );
+    errs[k] = e; errSum += e;
+  }
+  const outerMAE = errSum / Math.max(1, errs.length);
+  errs.sort();
+  const p90Err = errs[Math.floor(errs.length * .90)] || 0;
+  // 若最外圈本身就不是平滑背景（代表是一般滿版照片或已裁切好的拍貼），則不裁切
+  if (outerMAE > 13 || p90Err > 26) return null;
+
+  // Stage 2: background diff + sharp directional gradients
+  const diff = new Float32Array(sw * sh);
+  const gx = new Float32Array(sw * sh);
+  const gy = new Float32Array(sw * sh);
+  for (let y = 0; y < sh; y++){
+    const ny = y / sh;
+    for (let x = 0; x < sw; x++){
+      const nx = x / sw, p = y * sw + x, idx = p * 4;
+      diff[p] = Math.max(
+        Math.abs(data[idx] - (pR[0] + pR[1] * nx + pR[2] * ny)),
+        Math.abs(data[idx + 1] - (pG[0] + pG[1] * nx + pG[2] * ny)),
+        Math.abs(data[idx + 2] - (pB[0] + pB[1] * nx + pB[2] * ny))
+      );
+      if (x > 0 && x < sw - 1){
+        const il = (p - 1) * 4, ir = (p + 1) * 4;
+        gx[p] = Math.max(Math.abs(data[ir] - data[il]), Math.abs(data[ir + 1] - data[il + 1]), Math.abs(data[ir + 2] - data[il + 2]));
+      }
+      if (y > 0 && y < sh - 1){
+        const it = (p - sw) * 4, ib = (p + sw) * 4;
+        gy[p] = Math.max(Math.abs(data[ib] - data[it]), Math.abs(data[ib + 1] - data[it + 1]), Math.abs(data[ib + 2] - data[it + 2]));
+      }
+    }
+  }
+
+  // Stage 3: coarse foreground bbox (includes strip + drop shadow)
+  const coarseThr = Math.max(12, outerMAE * 2.8 + 8);
+  let cL = sw, cR = -1, cT = sh, cB = -1;
+  for (let x = 2; x < sw - 2; x++){
+    let cnt = 0;
+    for (let y = 2; y < sh - 2; y++) if (diff[y * sw + x] > coarseThr) cnt++;
+    if (cnt >= (sh - 4) * .08){ if (x < cL) cL = x; if (x > cR) cR = x; }
+  }
+  for (let y = 2; y < sh - 2; y++){
+    let cnt = 0;
+    for (let x = 2; x < sw - 2; x++) if (diff[y * sw + x] > coarseThr) cnt++;
+    if (cnt >= (sw - 4) * .08){ if (y < cT) cT = y; if (y > cB) cB = y; }
+  }
+  if (cR <= cL || cB <= cT) return null;
+  if ((cR - cL) < sw * .15 || (cB - cT) < sh * .20) return null;
+
+  // Sharp inner core (excludes soft drop shadow completely)
+  let kL = cR, kR = cL, kT = cB, kB = cT;
+  const spanY = Math.max(1, cB - cT + 1), spanX = Math.max(1, cR - cL + 1);
+  for (let x = cL; x <= cR; x++){
+    let cnt = 0;
+    for (let y = cT; y <= cB; y++){
+      const p = y * sw + x;
+      if (diff[p] > 54 || gx[p] > 20 || gy[p] > 20) cnt++;
+    }
+    if (cnt >= spanY * .05){ if (x < kL) kL = x; if (x > kR) kR = x; }
+  }
+  for (let y = cT; y <= cB; y++){
+    let cnt = 0;
+    for (let x = cL; x <= cR; x++){
+      const p = y * sw + x;
+      if (diff[p] > 54 || gx[p] > 20 || gy[p] > 20) cnt++;
+    }
+    if (cnt >= spanX * .05){ if (y < kT) kT = y; if (y > kB) kB = y; }
+  }
+  if (kR <= kL || kB <= kT){ kL = cL; kR = cR; kT = cT; kB = cB; }
+
+  // Stage 4: sharpen all 4 boundaries to exact strip paper edge (stripping soft drop shadow)
+  const colEdgeMetrics = (x, y0, y1) => {
+    let sum = 0, cov = 0, dCov = 0, n = Math.max(1, y1 - y0 + 1);
+    const dThr = Math.max(24, outerMAE * 4 + 14);
+    for (let y = y0; y <= y1; y++){
+      const p = y * sw + x, v = gx[p];
+      sum += Math.min(v, 42);
+      if (v >= 5) cov++;
+      if (diff[p] >= dThr) dCov++;
+    }
+    return { mean: sum / n, cov: cov / n, dCov: dCov / n };
+  };
+  const rowEdgeMetrics = (y, x0, x1) => {
+    let sum = 0, cov = 0, dCov = 0, n = Math.max(1, x1 - x0 + 1);
+    const dThr = Math.max(24, outerMAE * 4 + 14);
+    for (let x = x0; x <= x1; x++){
+      const p = y * sw + x, v = gy[p];
+      sum += Math.min(v, 42);
+      if (v >= 5) cov++;
+      if (diff[p] >= dThr) dCov++;
+    }
+    return { mean: sum / n, cov: cov / n, dCov: dCov / n };
+  };
+
+  let left = kL;
+  const lStart = Math.max(2, cL - 2), lEnd = Math.min(sw - 3, kL + 4);
+  for (let x = lStart; x <= lEnd; x++){
+    const m = colEdgeMetrics(x, kT, kB);
+    if (m.cov >= .42 && m.mean >= 4.5){
+      let bestX = x, bestM = m.mean;
+      for (let xx = x + 1; xx <= Math.min(lEnd, x + 6); xx++){
+        const m2 = colEdgeMetrics(xx, kT, kB);
+        if (m2.mean > bestM){ bestM = m2.mean; bestX = xx; }
+      }
+      left = bestX; break;
+    }
+  }
+  let right = kR;
+  const rStart = Math.min(sw - 3, cR + 2), rEnd = Math.max(2, kR - 4);
+  for (let x = rStart; x >= rEnd; x--){
+    const m = colEdgeMetrics(x, kT, kB);
+    if (m.cov >= .42 && m.mean >= 4.5){
+      let bestX = x, bestM = m.mean;
+      for (let xx = x - 1; xx >= Math.max(rEnd, x - 6); xx--){
+        const m2 = colEdgeMetrics(xx, kT, kB);
+        if (m2.mean > bestM){ bestM = m2.mean; bestX = xx; }
+      }
+      right = bestX; break;
+    }
+  }
+
+  const rx0 = Math.min(right - 2, left + 3), rx1 = Math.max(rx0 + 2, right - 3);
+  let top = kT;
+  const tStart = Math.max(2, cT - 2), tEnd = Math.min(sh - 3, kT + 4);
+  for (let y = tStart; y <= tEnd; y++){
+    const m = rowEdgeMetrics(y, rx0, rx1);
+    if (m.cov >= .42 && m.mean >= 4.5){
+      let bestY = y, bestM = m.mean;
+      for (let yy = y + 1; yy <= Math.min(tEnd, y + 6); yy++){
+        const m2 = rowEdgeMetrics(yy, rx0, rx1);
+        if (m2.mean > bestM){ bestM = m2.mean; bestY = yy; }
+      }
+      top = bestY; break;
+    }
+  }
+  let bottom = kB;
+  const bStart = Math.min(sh - 3, cB + 2), bEnd = Math.max(2, kB - 4);
+  for (let y = bStart; y >= bEnd; y--){
+    const m = rowEdgeMetrics(y, rx0, rx1);
+    if (m.cov >= .42 && m.mean >= 4.5){
+      let bestY = y, bestM = m.mean;
+      for (let yy = y - 1; yy >= Math.max(bEnd, y - 6); yy--){
+        const m2 = rowEdgeMetrics(yy, rx0, rx1);
+        if (m2.mean > bestM){ bestM = m2.mean; bestY = yy; }
+      }
+      bottom = bestY; break;
+    }
+  }
+
+  // Symmetry rescue when top paper border matches light backdrop closely (v1/v2/v3 strips are centered)
+  const symTop = sh - 1 - bottom;
+  if (Math.abs(left - (sw - 1 - right)) <= sw * .06 && symTop >= 3 && top > symTop + 4){
+    let bestY = symTop, bestM = 0;
+    for (let yy = Math.max(2, symTop - 2); yy <= Math.min(top - 1, symTop + 2); yy++){
+      const mSym = rowEdgeMetrics(yy, rx0, rx1);
+      if (mSym.mean > bestM){ bestM = mSym.mean; bestY = yy; }
+    }
+    if (bestM >= .8) top = bestY;
+  }
+
+  // Inset 1px on trimmed sides so zero shadow halo bleeds in
+  const inset = Math.max(1, Math.round(Math.min(sw, sh) * .003));
+  if (left > 3) left += inset;
+  if (right < sw - 4) right -= inset;
+  if (top > 3) top += inset;
+  if (bottom < sh - 4) bottom -= inset;
+
+  const cw = right - left + 1, ch = bottom - top + 1;
+  if (cw < sw * .18 || ch < sh * .22) return null;
+  const trimmedFrac = 1 - (cw * ch) / (sw * sh);
+  if (trimmedFrac < .08) return null;
+
+  return {
+    x: clamp(left / sw, 0, .45),
+    y: clamp(top / sh, 0, .45),
+    w: clamp(cw / sw, .18, 1),
+    h: clamp(ch / sh, .22, 1),
+  };
+}
+async function cropBitmapByRect(rawBmp, rect){
+  if (!rect) return rawBmp;
+  const sx = Math.max(0, Math.round(rect.x * rawBmp.width));
+  const sy = Math.max(0, Math.round(rect.y * rawBmp.height));
+  const sw = Math.max(16, Math.min(rawBmp.width - sx, Math.round(rect.w * rawBmp.width)));
+  const sh = Math.max(16, Math.min(rawBmp.height - sy, Math.round(rect.h * rawBmp.height)));
+  const c = mkCanvas(sw, sh), g = c.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(rawBmp, sx, sy, sw, sh, 0, 0, sw, sh);
+  return await createImageBitmap(c);
+}
+async function applyItemCropState(item, idx, useCrop){
+  const want = !!(useCrop && item.autoCropRect);
+  if (item.useCrop === want) return;
+  const oldBmp = item.bmp;
+  item.useCrop = want;
+  item.bmp = want ? await cropBitmapByRect(item.rawBmp, item.autoCropRect) : item.rawBmp;
+  if (oldBmp && oldBmp !== item.rawBmp && oldBmp.close){ try { oldBmp.close(); } catch (e){} }
+  item.thumb = makeThumb(item.bmp);
+  item.sprite = makeSprite(item.bmp, S.frame, S.filter, S.stamp, idx, item.takenAt, item.isVideo);
+  item.shadow = makeShadow(item.sprite);
 }
 function renderThumbs(){
   const box = $('#thumbs'); box.innerHTML = '';
   S.photos.forEach((p, i) => {
-    const d = document.createElement('div'); d.className = 'thumb'; d.draggable = true;
+    const d = document.createElement('div');
+    d.className = 'thumb' + (i === selectedIdx ? ' sel' : '');
+    d.draggable = true;
     const dateTip = p.takenAt ? ` · 拍攝日期 ${fmtDateYMD(p.takenAt)}${p.dateSource ? `（${p.dateSource}）` : ''}` : '';
     const vTip = p.isVideo ? ` · MP4 動態影片 (${(p.duration || 8).toFixed(1)}s)` : '';
-    d.title = `${p.name}${vTip}${dateTip}`;
+    const cTip = p.useCrop ? ' · 已自動裁切外框' : '';
+    d.title = `${p.name}${vTip}${cTip}${dateTip}`;
     const vBadge = p.isVideo ? `<span class="vtag">🎬 ${Math.round(p.duration || 8)}s</span>` : '';
-    d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span>${vBadge}<button class="x" title="移除">×</button>`;
-    d.querySelector('.x').onclick = e => { e.stopPropagation(); releaseItemResources(S.photos[i]); S.photos.splice(i, 1); onPhotosChanged(); };
-    d.onclick = () => { pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); seekVideosForScrub(curT); needsDraw = true; };
+    const cBadge = p.useCrop ? `<span class="ctag">裁切</span>` : '';
+    d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span>${cBadge}${vBadge}<button class="x" title="移除">×</button>`;
+    d.querySelector('.x').onclick = e => {
+      e.stopPropagation();
+      releaseItemResources(S.photos[i]); S.photos.splice(i, 1);
+      if (selectedIdx === i) selectedIdx = -1;
+      else if (selectedIdx > i) selectedIdx--;
+      onPhotosChanged();
+    };
+    d.onclick = () => {
+      if (S.freeEdit){
+        selectItem(i);
+      } else {
+        pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); seekVideosForScrub(curT); needsDraw = true;
+      }
+    };
     d.addEventListener('dragstart', e => { dragFrom = i; d.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'reorder'); });
     d.addEventListener('dragend', () => { d.classList.remove('dragging'); dragFrom = null; });
     d.addEventListener('dragover', e => { if (dragFrom !== null){ e.preventDefault(); d.classList.add('over'); } });
     d.addEventListener('dragleave', () => d.classList.remove('over'));
     d.addEventListener('drop', e => {
       if (dragFrom === null) return; e.preventDefault(); e.stopPropagation();
-      const [m] = S.photos.splice(dragFrom, 1); S.photos.splice(i, 0, m); dragFrom = null; onPhotosChanged();
+      const [m] = S.photos.splice(dragFrom, 1); S.photos.splice(i, 0, m);
+      if (selectedIdx === dragFrom) selectedIdx = i;
+      dragFrom = null; onPhotosChanged();
     });
     box.appendChild(d);
   });
@@ -4442,12 +4890,16 @@ function makeThumb(bmp){
   const c = mkCanvas(w, h), g = c.getContext('2d');
   g.drawImage(bmp, 0, 0, w, h); return c.toDataURL('image/jpeg', .78);
 }
-function addPhoto(bmp, name, takenAt = null, dateSource = '', videoMeta = null){
+async function addPhoto(rawBmp, name, takenAt = null, dateSource = '', videoMeta = null){
   const idx = S.photos.length;
   const isVideo = !!videoMeta;
+  const autoCropRect = detectBoothCropRect(rawBmp);
+  const useCrop = !!(S.autoCropBooth && autoCropRect);
+  const bmp = useCrop ? await cropBitmapByRect(rawBmp, autoCropRect) : rawBmp;
   const sprite = makeSprite(bmp, S.frame, S.filter, S.stamp, idx, takenAt, isVideo);
   S.photos.push({
-    id: Math.random().toString(36).slice(2), name, bmp, takenAt, dateSource,
+    id: Math.random().toString(36).slice(2), name, rawBmp, bmp, takenAt, dateSource,
+    autoCropRect, useCrop, custom: null,
     thumb: makeThumb(bmp), sprite, shadow: makeShadow(sprite),
     isVideo, video: videoMeta ? videoMeta.video : null,
     videoUrl: videoMeta ? videoMeta.url : null,
@@ -4470,7 +4922,7 @@ function loadVideoItem(file){
     const timer = setTimeout(() => fail(new Error('影片載入逾時')), 12000);
     v.onerror = () => { clearTimeout(timer); fail(new Error('無法解碼此影片格式')); };
     v.onloadeddata = () => {
-      const targetT = v.duration && isFinite(v.duration) ? Math.min(0.15, v.duration * 0.1) : 0;
+      const targetT = v.duration && isFinite(v.duration) ? Math.min(0.25, v.duration * 0.12) : 0;
       const capture = async () => {
         if (settled) return;
         settled = true; clearTimeout(timer);
@@ -4509,7 +4961,7 @@ async function addFiles(files){
       if (isVid){
         const vMeta = await loadVideoItem(f);
         const fnDate = parseFilenameDate(f.name) || (f.lastModified ? new Date(f.lastModified) : null);
-        addPhoto(vMeta.bmp, f.name, fnDate, fnDate ? '檔案日期' : '', vMeta);
+        await addPhoto(vMeta.bmp, f.name, fnDate, fnDate ? '檔案日期' : '', vMeta);
       } else {
         const [bmpRaw, meta] = await Promise.all([createImageBitmap(f), extractPhotoDate(f)]);
         let bmp = bmpRaw;
@@ -4517,7 +4969,7 @@ async function addFiles(files){
         if (mx > 2400){ const s = 2400 / mx;
           const b2 = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * s), resizeHeight: Math.round(bmp.height * s), resizeQuality: 'high' });
           bmp.close && bmp.close(); bmp = b2; }
-        addPhoto(bmp, f.name, meta.date, meta.source);
+        await addPhoto(bmp, f.name, meta.date, meta.source);
       }
     } catch (e){ failed.push(f.name); }
   }
@@ -4592,7 +5044,7 @@ async function makeDemoPhotos(n = 12){
       g.fillText(`PHOTO BOOTH #${i + 1}`, w / 2, h - 78);
     }
     const demoDate = new Date(2026, 11, 1 + (i % 12));
-    addPhoto(await createImageBitmap(c), `zn-booth-${modeKind === 0 ? '1x4' : (modeKind === 1 ? '2x2' : '3x4')}-${i + 1}.png`, demoDate, '示範拍貼');
+    await addPhoto(await createImageBitmap(c), `zn-booth-${modeKind === 0 ? '1x4' : (modeKind === 1 ? '2x2' : '3x4')}-${i + 1}.png`, demoDate, '示範拍貼');
   }
   showBusy(false); onPhotosChanged();
 }
@@ -4701,7 +5153,8 @@ bindRange('tilt', v => v + '°', v => { S.tilt = v; rebuildLayout(); rebuildTime
 bindRange('sizeVar', v => v + '%', v => { S.sizeVar = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
 bindRange('overlap', v => v + '%', v => { S.overlap = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
 bindRange('density', v => v + '%', v => { S.density = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
-$('#relayout').onclick = () => { S.seed = (Math.random() * 1e9) | 0; rebuildSprites(); };
+$('#relayout').onclick = () => { S.photos.forEach(p => { p.custom = null; }); S.seed = (Math.random() * 1e9) | 0; rebuildSprites(); syncSelectionUI(); };
+$('#resetManual').onclick = () => { S.photos.forEach(p => { p.custom = null; }); selectItem(-1); rebuildLayout(); rebuildTimeline(); needsDraw = true; };
 $('#canvasPreset').onclick = () => {
   S.wall = 'linen'; setSegUI('wallSeg', 'linen');
   $('#solidRow').classList.add('hidden'); $('#customWallRow').classList.add('hidden');
@@ -4785,40 +5238,90 @@ updateStableBadge();
 
 // Director's Cut 1-click presets
 const DIRECTOR_PRESETS = {
+  boothwall: {
+    displayMode: 'simultaneous', duration: 15, freeEdit: true, autoCropBooth: true,
+    wall: 'brick', ambient: 'soft', layout: 'wall', animMode: 'settle', camMode: 'still',
+    camShake: false, camDrift: false, frame: 'original', fastener: 'none', filter: 'none', stamp: 'none',
+    tilt: 5, sizeVar: 12, overlap: 18, density: 108, music: 'house', sfxType: 'none'
+  },
   editorial: {
+    displayMode: 'sequential',
     wall: 'plaster', ambient: 'soft', layout: 'editorial', animMode: 'settle', camMode: 'still',
     camShake: false, camDrift: false, frame: 'border', fastener: 'none', filter: 'fuji', stamp: 'none',
     tilt: 0, sizeVar: 0, overlap: 12, density: 102, music: 'piano', sfxType: 'shutter'
   },
   filmrecap: {
+    displayMode: 'sequential',
     wall: 'concrete', ambient: 'warm', layout: 'filmstrip', animMode: 'filmpop', camMode: 'kenburns',
     camShake: false, camDrift: false, frame: 'original', fastener: 'none', filter: 'warm', stamp: 'date',
     tilt: 0, sizeVar: 0, overlap: 10, density: 104, music: 'indie', sfxType: 'shutter'
   },
   tabletop: {
+    displayMode: 'sequential',
     wall: 'linen', ambient: 'window', layout: 'stack', animMode: 'develop', camMode: 'still',
     camShake: false, camDrift: false, frame: 'polaroid', fastener: 'none', filter: 'warm', stamp: 'handwriting',
     tilt: 12, sizeVar: 8, overlap: 20, density: 104, music: 'lofi', sfxType: 'polaroid'
   },
   cinema: {
+    displayMode: 'sequential',
     wall: 'chalkboard', ambient: 'warm', layout: 'triptych', animMode: 'slide', camMode: 'kenburns',
     camShake: false, camDrift: false, frame: 'blackframe', fastener: 'none', filter: 'vintage', stamp: 'date',
     tilt: 0, sizeVar: 0, overlap: 10, density: 102, music: 'citypop', sfxType: 'shutter'
   },
   diary: {
+    displayMode: 'sequential',
     wall: 'sunlight', ambient: 'window', layout: 'timeline', animMode: 'settle', camMode: 'kenburns',
     camShake: false, camDrift: false, frame: 'border', fastener: 'tape', filter: 'fuji', stamp: 'none',
     tilt: 4, sizeVar: 5, overlap: 15, density: 104, music: 'acoustic', sfxType: 'tape'
   },
   cozywall: {
+    displayMode: 'sequential',
     wall: 'molding', ambient: 'warm', layout: 'string', animMode: 'settle', camMode: 'kenburns',
     camShake: false, camDrift: false, frame: 'polaroid', fastener: 'clip', filter: 'warm', stamp: 'handwriting',
     tilt: 5, sizeVar: 12, overlap: 15, density: 106, music: 'acoustic', sfxType: 'shutter'
   }
 };
+function syncBoothModeUI(){
+  const isSimul = S.displayMode === 'simultaneous';
+  setSegUI('displayModeSeg', S.displayMode);
+  const badge = $('#boothModeBadge');
+  if (badge) badge.textContent = isSimul ? `${S.duration}s 同時顯示` : `${S.duration}s 依序登場`;
+  const tog = $('#toggleBoothMode');
+  if (tog) tog.textContent = isSimul ? '同時顯示中' : '切換同時顯示';
+  const ac = $('#badgeAutoCrop');
+  if (ac){ ac.textContent = S.autoCropBooth ? '自動去邊裁切 ON' : '自動去邊裁切 OFF'; ac.classList.toggle('ok', S.autoCropBooth); }
+  const fe = $('#badgeFreeEdit');
+  if (fe){ fe.textContent = S.freeEdit ? '拖移縮放 ON' : '拖移縮放 OFF'; fe.classList.toggle('ok', S.freeEdit); }
+  const bd = $('#badgeDur');
+  if (bd) bd.textContent = `時長 ${S.duration}s`;
+  $('#autoCropBooth').checked = S.autoCropBooth;
+  $('#freeEditChk').checked = S.freeEdit;
+  $('#phone').classList.toggle('editing', S.freeEdit && S.photos.length > 0);
+  $('#editTip').classList.toggle('on', S.freeEdit && S.photos.length > 0 && selectedIdx < 0);
+}
+function activateBoothLiveWallMode(){
+  S.displayMode = 'simultaneous';
+  S.duration = 15;
+  $('#duration').value = 15; $('#durationV').textContent = '15s'; syncDurPills(15);
+  S.autoCropBooth = true;
+  S.freeEdit = true;
+  S.camMode = 'still'; setSegUI('camSeg', 'still');
+  S.frame = 'original'; setSegUI('frameSeg', 'original');
+  updateStableBadge();
+  updateOffsetRange();
+  rebuildTimeline();
+  scheduleMix();
+  syncBoothModeUI();
+  syncVideos(curT, mode === 'play');
+  needsDraw = true;
+}
 function applyDirectorPreset(key){
   const p = DIRECTOR_PRESETS[key]; if (!p) return;
   document.querySelectorAll('#directorPresets .preset-card').forEach(c => c.classList.toggle('on', c.dataset.preset === key));
+  if (p.displayMode) S.displayMode = p.displayMode;
+  if (p.duration){ S.duration = p.duration; $('#duration').value = p.duration; $('#durationV').textContent = p.duration + 's'; syncDurPills(p.duration); updateOffsetRange(); }
+  if (typeof p.freeEdit === 'boolean') S.freeEdit = p.freeEdit;
+  if (typeof p.autoCropBooth === 'boolean') S.autoCropBooth = p.autoCropBooth;
   S.wall = p.wall; setSegUI('wallSeg', p.wall);
   $('#solidRow').classList.add('hidden'); $('#customWallRow').classList.add('hidden');
   S.ambient = p.ambient; $('#ambient').value = p.ambient;
@@ -4837,21 +5340,60 @@ function applyDirectorPreset(key){
   S.density = p.density / 100; $('#density').value = p.density; $('#densityV').textContent = p.density + '%';
   if (S.music !== 'upload'){ S.music = p.music; $('#music').value = p.music; }
   S.sfxType = p.sfxType; $('#sfxType').value = p.sfxType;
-  updateStableBadge();
+  updateStableBadge(); syncBoothModeUI();
   setWall(); rebuildSprites(); musicChanged();
 }
 document.querySelectorAll('#directorPresets .preset-card').forEach(btn => btn.onclick = () => applyDirectorPreset(btn.dataset.preset));
+
+// Live Booth Wall controls
+segInit('displayModeSeg', 'displayMode', () => {
+  if (S.displayMode === 'simultaneous' && (S.camMode === 'follow' || S.camMode === 'dynamic')){
+    S.camMode = 'still'; setSegUI('camSeg', 'still'); updateStableBadge();
+  }
+  if (S.displayMode === 'simultaneous' && mode === 'idle') curT = 0;
+  rebuildTimeline(); scheduleMix(); syncBoothModeUI(); syncVideos(curT, mode === 'play'); needsDraw = true;
+});
+$('#addBoothBatch').onclick = () => {
+  activateBoothLiveWallMode();
+  $('#file').click();
+};
+$('#toggleBoothMode').onclick = () => {
+  if (S.displayMode === 'simultaneous'){
+    S.displayMode = 'sequential';
+  } else {
+    activateBoothLiveWallMode();
+    return;
+  }
+  rebuildTimeline(); scheduleMix(); syncBoothModeUI(); syncVideos(curT, mode === 'play'); needsDraw = true;
+};
+$('#autoCropBooth').onchange = async e => {
+  S.autoCropBooth = e.target.checked;
+  syncBoothModeUI();
+  if (S.photos.length){
+    showBusy(true);
+    for (let i = 0; i < S.photos.length; i++){
+      await applyItemCropState(S.photos[i], i, S.autoCropBooth);
+    }
+    showBusy(false);
+    renderThumbs(); rebuildLayout(); rebuildTimeline(); syncSelectionUI(); needsDraw = true;
+  }
+};
+$('#freeEditChk').onchange = e => {
+  S.freeEdit = e.target.checked;
+  if (!S.freeEdit) selectItem(-1);
+  syncBoothModeUI(); needsDraw = true;
+};
 
 // video
 function syncDurPills(v){
   document.querySelectorAll('#durPresets button').forEach(b => b.classList.toggle('on', +b.dataset.dur === v));
 }
-bindRange('duration', v => v + 's', v => { S.duration = v; syncDurPills(v); if (curT > v) curT = v; updateOffsetRange();
+bindRange('duration', v => v + 's', v => { S.duration = v; syncDurPills(v); syncBoothModeUI(); if (curT > v) curT = v; updateOffsetRange();
   clearTimeout(window._dt); window._dt = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true; }, 120); });
 document.querySelectorAll('#durPresets button').forEach(b => b.onclick = () => {
   const v = +b.dataset.dur;
   $('#duration').value = v; $('#durationV').textContent = v + 's';
-  S.duration = v; syncDurPills(v); if (curT > v) curT = v; updateOffsetRange();
+  S.duration = v; syncDurPills(v); syncBoothModeUI(); if (curT > v) curT = v; updateOffsetRange();
   clearTimeout(window._dt); redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true;
 });
 $('#title').oninput = e => { S.title = e.target.value; S.note = makeNote(S.title); updateMarkers(); scheduleMix(); needsDraw = true; };
@@ -4859,6 +5401,196 @@ $('#safeChk').onchange = e => $('#safe').classList.toggle('on', e.target.checked
 // transport
 $('#play').onclick = () => { getActx(); mode === 'play' ? pause() : play(); };
 $('#scrub').oninput = e => { const wasPlaying = mode === 'play'; curT = +e.target.value; if (wasPlaying){ startAudio(curT); syncVideos(curT, true); } else { seekVideosForScrub(curT); needsDraw = true; } };
+
+/* ================= freeform canvas drag, resize & rotate editor ================= */
+let selectedIdx = -1;
+let editAction = null; // { type: 'move'|'resize'|'rotate'|'pinch', idx, ... }
+let snapGuides = { x: false, y: false };
+const activePointers = new Map();
+
+function clientToWorld(clientX, clientY){
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width || !rect.height) return { x: W / 2, y: H / 2, cam: cameraAt(curT) };
+  const sx = (clientX - rect.left) / rect.width * W;
+  const sy = (clientY - rect.top) / rect.height * H;
+  const cam = cameraAt(curT);
+  return { x: (sx - W / 2) / cam.z + cam.x, y: (sy - H / 2) / cam.z + cam.y, cam };
+}
+function ensureCustomPlace(idx){
+  const item = S.photos[idx], P = S.places[idx];
+  if (!item || !P) return null;
+  if (!item.custom){
+    item.custom = { x: P.x, y: P.y, w: P.w, rot: P.rot };
+    P.onRope = false; P.ropeIdx = -1;
+  }
+  return item.custom;
+}
+function applyCustomToPlace(idx){
+  const item = S.photos[idx], P = S.places[idx];
+  if (!item || !P || !item.custom) return;
+  P.x = item.custom.x;
+  P.y = item.custom.y;
+  P.w = item.custom.w;
+  P.h = P.w * item.sprite.height / item.sprite.width;
+  P.rot = item.custom.rot;
+  P.onRope = false; P.ropeIdx = -1;
+}
+function getItemHandles(idx){
+  const item = S.photos[idx], P = S.places[idx];
+  if (!item || !P) return null;
+  const fw = P.w, fh = P.w * item.sprite.height / item.sprite.width;
+  const c = Math.cos(P.rot), s = Math.sin(P.rot);
+  const toWorld = (lx, ly) => ({ x: P.x + lx * c - ly * s, y: P.y + lx * s + ly * c });
+  const corners = [
+    toWorld(-fw / 2, -fh / 2),
+    toWorld(fw / 2, -fh / 2),
+    toWorld(fw / 2, fh / 2),
+    toWorld(-fw / 2, fh / 2),
+  ];
+  const rotStem = 58;
+  const rotate = toWorld(0, -fh / 2 - rotStem);
+  const topMid = toWorld(0, -fh / 2);
+  return { fw, fh, corners, rotate, topMid };
+}
+function hitTestItem(wx, wy, idx){
+  const item = S.photos[idx], P = S.places[idx];
+  if (!item || !P) return false;
+  if (S.displayMode !== 'simultaneous'){
+    const T = S.times[idx];
+    if (T === undefined || curT < T - S.flight) return false;
+  }
+  const fw = P.w, fh = P.w * item.sprite.height / item.sprite.width;
+  const dx = wx - P.x, dy = wy - P.y;
+  const c = Math.cos(-P.rot), s = Math.sin(-P.rot);
+  const lx = dx * c - dy * s, ly = dx * s + dy * c;
+  return Math.abs(lx) <= fw / 2 + 10 && Math.abs(ly) <= fh / 2 + 10;
+}
+function hitTestHandles(wx, wy, idx, cam){
+  const h = getItemHandles(idx);
+  if (!h) return null;
+  const r = 42 / Math.max(.5, cam.z);
+  if (Math.hypot(wx - h.rotate.x, wy - h.rotate.y) <= r) return { kind: 'rotate' };
+  for (let i = 0; i < 4; i++){
+    if (Math.hypot(wx - h.corners[i].x, wy - h.corners[i].y) <= r) return { kind: 'resize', corner: i };
+  }
+  return null;
+}
+function drawSelectionGizmo(g, cam){
+  const h = getItemHandles(selectedIdx);
+  if (!h) return;
+  const invZ = 1 / Math.max(.5, cam.z);
+  g.save();
+  // 中心對齊輔助線
+  if (snapGuides.x || snapGuides.y){
+    g.strokeStyle = 'rgba(232,122,93,0.75)';
+    g.lineWidth = 2.2 * invZ;
+    g.setLineDash([12 * invZ, 10 * invZ]);
+    if (snapGuides.x){ g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); }
+    if (snapGuides.y){ g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke(); }
+    g.setLineDash([]);
+  }
+  // 選取外框
+  g.strokeStyle = '#E87A5D';
+  g.lineWidth = 3.2 * invZ;
+  g.beginPath();
+  g.moveTo(h.corners[0].x, h.corners[0].y);
+  for (let i = 1; i < 4; i++) g.lineTo(h.corners[i].x, h.corners[i].y);
+  g.closePath();
+  g.stroke();
+
+  // 旋轉把手連線
+  g.beginPath();
+  g.moveTo(h.topMid.x, h.topMid.y);
+  g.lineTo(h.rotate.x, h.rotate.y);
+  g.stroke();
+
+  // 四角縮放圓點
+  const hr = 13 * invZ;
+  for (const pt of h.corners){
+    g.fillStyle = '#FFFFFF';
+    g.beginPath(); g.arc(pt.x, pt.y, hr, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 3.2 * invZ; g.strokeStyle = '#E87A5D'; g.stroke();
+  }
+  // 頂部旋轉圓點
+  g.fillStyle = '#E87A5D';
+  g.beginPath(); g.arc(h.rotate.x, h.rotate.y, hr * 1.15, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 3 * invZ; g.strokeStyle = '#FFFFFF'; g.stroke();
+  g.restore();
+}
+function syncSelectionUI(){
+  const bar = $('#selBar');
+  const has = S.freeEdit && selectedIdx >= 0 && selectedIdx < S.photos.length && S.places[selectedIdx];
+  bar.classList.toggle('on', !!has);
+  $('#phone').classList.toggle('editing', S.freeEdit && S.photos.length > 0);
+  $('#editTip').classList.toggle('on', S.freeEdit && S.photos.length > 0 && !has);
+  if (has){
+    const item = S.photos[selectedIdx], P = S.places[selectedIdx];
+    $('#selLabel').textContent = `#${selectedIdx + 1}`;
+    $('#selSize').value = Math.round(clamp(P.w, 120, 1050));
+    const cb = $('#selCropBtn');
+    if (item.autoCropRect){
+      cb.disabled = false;
+      cb.textContent = item.useCrop ? '去邊✓' : '原版';
+    } else {
+      cb.disabled = true;
+      cb.textContent = '無外框';
+    }
+  }
+  document.querySelectorAll('#thumbs .thumb').forEach((el, i) => el.classList.toggle('sel', i === selectedIdx));
+}
+function selectItem(idx){
+  selectedIdx = (idx >= 0 && idx < S.photos.length) ? idx : -1;
+  syncSelectionUI();
+  needsDraw = true;
+}
+
+// Selection toolbar actions
+$('#selSize').oninput = e => {
+  if (selectedIdx < 0 || !S.photos[selectedIdx]) return;
+  const c = ensureCustomPlace(selectedIdx);
+  c.w = clamp(+e.target.value, 120, 1080);
+  applyCustomToPlace(selectedIdx);
+  needsDraw = true;
+};
+$('#selRot0').onclick = () => {
+  if (selectedIdx < 0 || !S.photos[selectedIdx]) return;
+  const c = ensureCustomPlace(selectedIdx);
+  c.rot = 0;
+  applyCustomToPlace(selectedIdx);
+  needsDraw = true;
+};
+$('#selFront').onclick = () => {
+  if (selectedIdx < 0 || selectedIdx >= S.photos.length - 1) return;
+  const [m] = S.photos.splice(selectedIdx, 1);
+  S.photos.push(m);
+  selectedIdx = S.photos.length - 1;
+  onPhotosChanged();
+};
+$('#selBack').onclick = () => {
+  if (selectedIdx <= 0) return;
+  const [m] = S.photos.splice(selectedIdx, 1);
+  S.photos.unshift(m);
+  selectedIdx = 0;
+  onPhotosChanged();
+};
+$('#selCropBtn').onclick = async () => {
+  if (selectedIdx < 0 || !S.photos[selectedIdx]) return;
+  const item = S.photos[selectedIdx];
+  if (!item.autoCropRect) return;
+  showBusy(true);
+  await applyItemCropState(item, selectedIdx, !item.useCrop);
+  showBusy(false);
+  renderThumbs(); rebuildLayout(); rebuildTimeline(); syncSelectionUI(); needsDraw = true;
+};
+$('#selDel').onclick = () => {
+  if (selectedIdx < 0 || !S.photos[selectedIdx]) return;
+  releaseItemResources(S.photos[selectedIdx]);
+  S.photos.splice(selectedIdx, 1);
+  selectedIdx = -1;
+  onPhotosChanged();
+};
+$('#selDone').onclick = () => selectItem(-1);
+
 // 麻繩模式互動撥動：在預覽畫面上滑動滑鼠或手指即可輕拂繩子與掛著的拍貼！
 let lastPtr = null;
 function pokeRopeAtClient(clientX, clientY){
@@ -4891,19 +5623,161 @@ function pokeRopeAtClient(clientX, clientY){
     needsDraw = true;
   }
 }
-cv.addEventListener('pointermove', e => { if (e.buttons > 0 || e.pointerType === 'mouse') pokeRopeAtClient(e.clientX, e.clientY); });
-cv.addEventListener('pointerdown', e => { lastPtr = null; pokeRopeAtClient(e.clientX, e.clientY); });
+
+cv.addEventListener('pointerdown', e => {
+  if (mode === 'export') return;
+  if (S.freeEdit && S.photos.length){
+    const pt = clientToWorld(e.clientX, e.clientY);
+    activePointers.set(e.pointerId, { x: pt.x, y: pt.y });
+    try { cv.setPointerCapture(e.pointerId); } catch (err){}
+
+    // 雙指捏合縮放 + 旋轉
+    if (activePointers.size === 2 && selectedIdx >= 0){
+      const pts = [...activePointers.values()];
+      const c = ensureCustomPlace(selectedIdx);
+      editAction = {
+        type: 'pinch', idx: selectedIdx,
+        startDist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+        startAng: Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x),
+        startMidX: (pts[0].x + pts[1].x) / 2, startMidY: (pts[0].y + pts[1].y) / 2,
+        origW: c.w, origRot: c.rot, origX: c.x, origY: c.y,
+      };
+      e.preventDefault();
+      return;
+    }
+
+    // 1. 優先檢查已選取拍貼的旋轉／縮放把手
+    if (selectedIdx >= 0){
+      const handle = hitTestHandles(pt.x, pt.y, selectedIdx, pt.cam);
+      if (handle){
+        const c = ensureCustomPlace(selectedIdx);
+        if (handle.kind === 'rotate'){
+          editAction = {
+            type: 'rotate', idx: selectedIdx,
+            startAng: Math.atan2(pt.y - c.y, pt.x - c.x), origRot: c.rot,
+          };
+        } else {
+          editAction = {
+            type: 'resize', idx: selectedIdx,
+            startDist: Math.max(20, Math.hypot(pt.x - c.x, pt.y - c.y)), origW: c.w,
+          };
+        }
+        e.preventDefault();
+        return;
+      }
+    }
+
+    // 2. 從最上層往下命中拍貼
+    let hit = -1;
+    for (let i = S.photos.length - 1; i >= 0; i--){
+      if (hitTestItem(pt.x, pt.y, i)){ hit = i; break; }
+    }
+    if (hit >= 0){
+      selectItem(hit);
+      const c = ensureCustomPlace(hit);
+      editAction = {
+        type: 'move', idx: hit,
+        startX: pt.x, startY: pt.y, origX: c.x, origY: c.y,
+      };
+      e.preventDefault();
+      return;
+    } else {
+      selectItem(-1);
+    }
+  }
+  lastPtr = null;
+  pokeRopeAtClient(e.clientX, e.clientY);
+});
+
+cv.addEventListener('pointermove', e => {
+  if (mode === 'export') return;
+  if (editAction && S.freeEdit){
+    const pt = clientToWorld(e.clientX, e.clientY);
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: pt.x, y: pt.y });
+    const idx = editAction.idx;
+    const c = S.photos[idx] && S.photos[idx].custom;
+    if (!c) return;
+
+    if (editAction.type === 'pinch' && activePointers.size >= 2){
+      const pts = [...activePointers.values()];
+      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const ang = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+      const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+      c.w = clamp(editAction.origW * (dist / editAction.startDist), 120, 1080);
+      c.rot = editAction.origRot + (ang - editAction.startAng);
+      if (Math.abs(c.rot) < 0.04) c.rot = 0;
+      c.x = clamp(editAction.origX + (midX - editAction.startMidX), -120, W + 120);
+      c.y = clamp(editAction.origY + (midY - editAction.startMidY), -120, H + 120);
+      applyCustomToPlace(idx); syncSelectionUI(); needsDraw = true;
+      return;
+    }
+    if (editAction.type === 'move'){
+      let nx = clamp(editAction.origX + (pt.x - editAction.startX), -120, W + 120);
+      let ny = clamp(editAction.origY + (pt.y - editAction.startY), -120, H + 120);
+      snapGuides.x = Math.abs(nx - W / 2) < 16;
+      snapGuides.y = Math.abs(ny - H / 2) < 16;
+      if (snapGuides.x) nx = W / 2;
+      if (snapGuides.y) ny = H / 2;
+      c.x = nx; c.y = ny;
+      applyCustomToPlace(idx); needsDraw = true;
+      return;
+    }
+    if (editAction.type === 'resize'){
+      const dist = Math.max(20, Math.hypot(pt.x - c.x, pt.y - c.y));
+      c.w = clamp(editAction.origW * (dist / editAction.startDist), 120, 1080);
+      applyCustomToPlace(idx); syncSelectionUI(); needsDraw = true;
+      return;
+    }
+    if (editAction.type === 'rotate'){
+      let ang = editAction.origRot + (Math.atan2(pt.y - c.y, pt.x - c.x) - editAction.startAng);
+      // 接近水平 0° 時輕微吸附擺正
+      if (Math.abs(ang) < 0.045) ang = 0;
+      c.rot = ang;
+      applyCustomToPlace(idx); needsDraw = true;
+      return;
+    }
+  }
+  if (e.buttons > 0 || e.pointerType === 'mouse') pokeRopeAtClient(e.clientX, e.clientY);
+});
+
+function endPointerEdit(e){
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2 && editAction && editAction.type === 'pinch') editAction = null;
+  if (activePointers.size === 0){ editAction = null; snapGuides.x = false; snapGuides.y = false; needsDraw = true; }
+}
+cv.addEventListener('pointerup', endPointerEdit);
+cv.addEventListener('pointercancel', endPointerEdit);
 cv.addEventListener('pointerleave', () => { lastPtr = null; });
-document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#play').click(); } });
+cv.addEventListener('wheel', e => {
+  if (!S.freeEdit || selectedIdx < 0 || mode === 'export' || !S.photos[selectedIdx]) return;
+  e.preventDefault();
+  const c = ensureCustomPlace(selectedIdx);
+  const factor = e.deltaY < 0 ? 1.05 : 0.95;
+  c.w = clamp(c.w * factor, 120, 1080);
+  applyCustomToPlace(selectedIdx); syncSelectionUI(); needsDraw = true;
+}, { passive: false });
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#play').click(); }
+  if ((e.code === 'Delete' || e.code === 'Backspace') && selectedIdx >= 0 && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); $('#selDel').click();
+  }
+  if (e.code === 'Escape' && selectedIdx >= 0){ selectItem(-1); }
+});
 $('#quality').onchange = e => { S.quality = e.target.value; if (S.photos.length) rebuildSprites(); };
 $('#export').onclick = exportVideo;
 
 /* ================= boot ================= */
+setSegUI('camSeg', S.camMode);
+$('#fastener').value = S.fastener;
+syncBoothModeUI();
+updateStableBadge();
 vignette = makeVignette(); grainCanvas = makeFilmGrain(); buildFasteners(); setWall(); rebuildTimeline(); scheduleMix();
 requestAnimationFrame(tick);
 // dev hooks: ?demo=16&wall=molding&layout=string&frame=mixed&t=14
 (async () => {
   const q = new URLSearchParams(location.search);
+  if (q.get('display')){ S.displayMode = q.get('display'); syncBoothModeUI(); }
   if (q.get('wall')){ S.wall = q.get('wall'); setSegUI('wallSeg', S.wall); setWall(); }
   if (q.get('ambient')){ S.ambient = q.get('ambient'); $('#ambient').value = S.ambient; buildAmbientOverlays(); }
   if (q.get('layout')){
@@ -4919,7 +5793,7 @@ requestAnimationFrame(tick);
   if (q.get('stamp')){ S.stamp = q.get('stamp'); $('#stamp').value = S.stamp; }
   if (q.get('anim')){ S.animMode = q.get('anim'); setSegUI('animSeg', S.animMode); }
   if (q.get('cam')){ S.camMode = q.get('cam'); setSegUI('camSeg', S.camMode); updateStableBadge(); }
-  if (q.get('dur')){ const d = clamp(+q.get('dur'), 10, 90); S.duration = d; $('#duration').value = d; $('#durationV').textContent = d + 's'; syncDurPills(d); }
+  if (q.get('dur')){ const d = clamp(+q.get('dur'), 10, 90); S.duration = d; $('#duration').value = d; $('#durationV').textContent = d + 's'; syncDurPills(d); syncBoothModeUI(); }
   if (q.get('preset')){ applyDirectorPreset(q.get('preset')); }
   if (q.get('title')){ S.title = q.get('title'); $('#title').value = S.title; S.note = makeNote(S.title); }
   if (q.get('demo')){ await makeDemoPhotos(+q.get('demo') > 1 ? +q.get('demo') : 16); }
