@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ZN STUDIO v3｜北歐聖誕四格拍貼機</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23173228'/><circle cx='50' cy='50' r='30' fill='%23D6B272'/><circle cx='50' cy='50' r='20' fill='%23F6F1E7'/><circle cx='50' cy='50' r='10' fill='%236B1F27'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
    ZN STUDIO v3｜北歐聖誕四格拍貼機 — Nordic Noël Film Atelier Design System
@@ -33,11 +36,11 @@
   --nav-h-mobile: 48px;       /* 手機頂部極簡導覽列高度 */
   --dock-h: 174px;            /* 手機 Studio 底部 Compact Dock 鎖定高度 */
 
-  /* 零外部 CDN 字體堆疊 */
-  --font-ming: "Noto Serif TC", "PMingLiU", "Songti TC", Georgia, serif;
-  --font-hand: "Klee One", "DFKai-SB", "標楷體", "KaiTi", cursive;
-  --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: "Cormorant Garamond", "Times New Roman", "Noto Serif TC", Georgia, serif;
+  /* 繁體中文字體堆疊（含 Google Fonts + iOS/macOS/Windows 本機回退） */
+  --font-ming: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-hand: "LXGW WenKai TC", "Klee One", "Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "標楷體", cursive;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Cormorant Garamond", "Cactus Classical Serif", "Songti TC", "PMingLiU", Georgia, serif;
   --font-mono: "JetBrains Mono", "Consolas", "SF Mono", ui-monospace, monospace;
 
   /* 圓角與陰影 */
@@ -62,6 +65,8 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   min-height: 100dvh;
   font-family: var(--font-sans);
   color: var(--noel-ink);
@@ -386,7 +391,9 @@ button[data-nav].active #navCountBadge {
 }
 
 .home-shoot-wrap {
+  width: 100%;
   max-width: 1120px;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -398,12 +405,16 @@ button[data-nav].active #navCountBadge {
   grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.82fr);
   gap: 24px;
   align-items: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .shoot-stage-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .shoot-hud-bar {
@@ -412,6 +423,8 @@ button[data-nav].active #navCountBadge {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
 }
 
 .vf-hud-chips {
@@ -419,6 +432,8 @@ button[data-nav].active #navCountBadge {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  flex: 0 0 auto;
+  flex-shrink: 0;
 }
 
 #viewfinderEl {
@@ -1970,8 +1985,8 @@ button[data-nav].active #navCountBadge {
 
   .random-frame-bar {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .random-frame-btn {
@@ -1983,10 +1998,16 @@ button[data-nav].active #navCountBadge {
 
   .random-frame-bar .v3-pill {
     min-height: 30px;
-    padding: 4px 4px;
+    padding: 4px 5px;
     font-size: 10.5px;
     width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .random-frame-bar #btnPlainPaper {
+    grid-column: 1 / -1;
   }
 
   .frame-picker-grid {
@@ -2485,9 +2506,25 @@ button[data-nav].active #navCountBadge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--noel-ink);
+}
+#camStatusText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .cam-status-badge {
+    font-size: 11.5px;
+  }
 }
 .cam-led {
   width: 8px;
@@ -2567,7 +2604,9 @@ button[data-nav].active #navCountBadge {
   text-align: center;
 }
 .placeholder-card {
+  width: 100%;
   max-width: 340px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2577,6 +2616,51 @@ button[data-nav].active #navCountBadge {
 .placeholder-card h3 { margin: 0; font-family: var(--font-ming); font-size: 18px; color: var(--noel-gold-lt); }
 .placeholder-card p { margin: 0; font-size: 12.5px; color: rgba(246, 241, 231, 0.84); line-height: 1.6; }
 .placeholder-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+
+/* 燈飾造型選擇列 */
+.light-style-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+.light-style-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--noel-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+.light-style-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.light-style-row .v3-pill {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+}
+@media (max-width: 899px) {
+  .light-style-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .light-style-row .v3-pill {
+    width: 100%;
+    min-width: 0;
+    min-height: 28px;
+    padding: 3px 4px;
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 
 /* 編輯室濾鏡晶片與光學微調 */
 .recipe-chip {
@@ -3356,6 +3440,13 @@ button[data-nav].active #navCountBadge {
                 純色
               </button>
             </div>
+            <div class="light-style-wrap">
+              <div class="light-style-label">
+                <span>💡 燈飾造型</span>
+                <span id="currentLightStyleBadge">✨ 暖金微燈</span>
+              </div>
+              <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型"></div>
+            </div>
             <div id="framePickerGrid" class="frame-picker-grid"></div>
           </div>
 
@@ -3635,10 +3726,22 @@ button[data-nav].active #navCountBadge {
   ];
 
   const FONTS = [
-    { id: 'ming',  name: '文青明體', family: '"Noto Serif TC", "PMingLiU", "Songti TC", Georgia, serif', tracking: 0.08, weight: 600 },
-    { id: 'hand',  name: '日系手寫', family: '"Klee One", "DFKai-SB", "標楷體", "KaiTi", cursive', tracking: 0.04, weight: 500 },
-    { id: 'sans',  name: '極簡黑體', family: '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif', tracking: 0.06, weight: 600 },
-    { id: 'serif', name: '典雅襯線', family: '"Cormorant Garamond", "Times New Roman", "Noto Serif TC", Georgia, serif', tracking: 0.1, weight: 600 }
+    { id: 'ming',  name: '文青明體', family: '"Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif', tracking: 0.08, weight: 700, loadFamily: 'Noto Serif TC' },
+    { id: 'hand',  name: '日系手寫', family: '"LXGW WenKai TC", "Klee One", "Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "標楷體", cursive', tracking: 0.05, weight: 700, loadFamily: 'LXGW WenKai TC' },
+    { id: 'sans',  name: '極簡黑體', family: '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif', tracking: 0.06, weight: 700, loadFamily: 'Noto Sans TC' },
+    { id: 'serif', name: '典雅襯線', family: '"Cormorant Garamond", "Cactus Classical Serif", "Songti TC", "PMingLiU", Georgia, serif', tracking: 0.11, weight: 400, loadFamily: 'Cactus Classical Serif', latinLoadFamily: 'Cormorant Garamond' },
+    { id: 'round', name: '圓潤可愛', family: '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", "PingFang TC", "Microsoft JhengHei", sans-serif', tracking: 0.05, weight: 700, loadFamily: 'Zen Maru Gothic' }
+  ];
+
+  const LIGHT_STYLES = [
+    { id: 'classic',   name: '暖金微燈', icon: '✨' },
+    { id: 'star',      name: '星光燈串', icon: '⭐' },
+    { id: 'icicle',    name: '冰柱垂燈', icon: '🧊' },
+    { id: 'lantern',   name: '復古油燈', icon: '🏮' },
+    { id: 'snowflake', name: '雪花冰燈', icon: '❄️' },
+    { id: 'candy',     name: '彩球聖誕燈', icon: '🎄' },
+    { id: 'moon',      name: '星月夢境', icon: '🌙' },
+    { id: 'heart',     name: '暖心愛心', icon: '💗' }
   ];
 
   const STICKERS = [
@@ -5326,14 +5429,46 @@ button[data-nav].active #navCountBadge {
     drawCrayonStrokePts(ctx, hiPts, hiCol, width * 0.36, rng, 0.48);
   }
 
-  // 蠟筆粉彩微光燈珠（溫暖手作光暈＋同步註冊至動態閃爍收集器）
-  function drawCrayonFairyBulb(ctx, x, y, r, c, rng, lightOpts, alpha) {
+  // 蠟筆粉彩微光燈珠（支援 8 種燈飾造型＋同步註冊至動態閃爍收集器）
+  function drawCrayonFairyBulb(ctx, x, y, r, c, rng, lightOpts, alpha, idx) {
     const dimStatic = Boolean(lightOpts && lightOpts.dimStaticLights);
     const collector = lightOpts && Array.isArray(lightOpts.bulbCollector) ? lightOpts.bulbCollector : null;
+    const style = (lightOpts && lightOpts.lightStyle) || 'classic';
     const a = alpha == null ? 1 : alpha;
+    const bulbIdx = typeof idx === 'number' ? idx : Math.floor(rng() * 10);
+
+    // 依造型覆寫特色光色
+    let col = c;
+    if (style === 'candy') {
+      const candyPal = [
+        { core: '#FF9EA4', edge: '#D62839', mid: 'rgba(235, 52, 68, 0.48)',  glow: 'rgba(255, 130, 140, 0.92)' },
+        { core: '#9AF5C0', edge: '#1C8E53', mid: 'rgba(42, 196, 112, 0.46)', glow: 'rgba(130, 245, 178, 0.90)' },
+        { core: '#FFF3B0', edge: '#E69F2C', mid: 'rgba(255, 206, 84, 0.48)', glow: 'rgba(255, 232, 145, 0.94)' },
+        { core: '#A8E0FF', edge: '#2B8AD6', mid: 'rgba(72, 172, 245, 0.46)', glow: 'rgba(165, 224, 255, 0.92)' },
+        { core: '#FFB8E2', edge: '#D94B9A', mid: 'rgba(235, 96, 176, 0.46)', glow: 'rgba(255, 176, 222, 0.92)' }
+      ];
+      col = candyPal[bulbIdx % candyPal.length];
+    } else if (style === 'icicle' || style === 'snowflake') {
+      const icePal = [
+        { core: '#FFFFFF', edge: '#88CEF5', mid: 'rgba(166, 222, 255, 0.48)', glow: 'rgba(225, 246, 255, 0.95)' },
+        { core: '#F4FBFF', edge: '#A4D8F8', mid: 'rgba(196, 232, 255, 0.45)', glow: 'rgba(240, 250, 255, 0.92)' },
+        { core: '#FFF9E2', edge: '#E6C274', mid: 'rgba(255, 234, 168, 0.40)', glow: 'rgba(255, 245, 204, 0.88)' }
+      ];
+      col = icePal[bulbIdx % icePal.length];
+    } else if (style === 'heart') {
+      const heartPal = [
+        { core: '#FFD4DF', edge: '#E05777', mid: 'rgba(242, 108, 140, 0.48)', glow: 'rgba(255, 182, 202, 0.94)' },
+        { core: '#FFE7CE', edge: '#E5945A', mid: 'rgba(250, 168, 114, 0.45)', glow: 'rgba(255, 218, 184, 0.92)' },
+        { core: '#FFF0F5', edge: '#D9728C', mid: 'rgba(238, 134, 162, 0.44)', glow: 'rgba(255, 210, 224, 0.92)' }
+      ];
+      col = heartPal[bulbIdx % heartPal.length];
+    } else if (style === 'lantern') {
+      col = { core: '#FFF3C4', edge: '#D9862B', mid: 'rgba(255, 184, 76, 0.50)', glow: 'rgba(255, 222, 134, 0.95)' };
+    }
+
     if (collector) {
       collector.push({
-        x: x, y: y, bulbR: r * 0.95, glowR: r * 3.6, color: c,
+        x: x, y: y, bulbR: r * 0.95, glowR: r * 3.6, color: col,
         phase: rng() * Math.PI * 2, speed: 2.2 + rng() * 2.4
       });
     }
@@ -5341,42 +5476,222 @@ button[data-nav].active #navCountBadge {
     ctx.globalAlpha = a;
     if (dimStatic) {
       ctx.globalAlpha = a * 0.42;
-      ctx.fillStyle = c.core;
+      ctx.fillStyle = col.core;
       ctx.beginPath();
       ctx.arc(x, y, r * 0.9, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       return;
     }
-    // 柔和粉彩暖光暈
-    const halo = ctx.createRadialGradient(x, y, r * 0.15, x, y, r * 3.4);
-    halo.addColorStop(0, c.glow);
-    halo.addColorStop(0.42, c.mid);
+
+    // 共用柔和粉彩暖光暈
+    const glowR = style === 'icicle' ? r * 3.0 : r * 3.5;
+    const halo = ctx.createRadialGradient(x, y, r * 0.15, x, y, glowR);
+    halo.addColorStop(0, col.glow);
+    halo.addColorStop(0.42, col.mid);
     halo.addColorStop(1, 'rgba(255, 224, 140, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+    ctx.arc(x, y, glowR, 0, Math.PI * 2);
     ctx.fill();
 
-    // 手繪微橢圓蠟筆燈珠（帶一點不規則拙趣）
-    const rx = r * (0.95 + rng() * 0.16);
-    const ry = r * (0.90 + rng() * 0.16);
-    const rot = (rng() - 0.5) * 0.6;
-    ctx.fillStyle = c.edge || '#E8B24A';
-    ctx.beginPath();
-    ctx.ellipse(x + 0.6, y + 0.6, rx * 1.08, ry * 1.08, rot, 0, Math.PI * 2);
-    ctx.fill();
+    if (style === 'star') {
+      // ⭐ 5 芒星光燈泡
+      const sr = r * 1.55;
+      const rot = (rng() - 0.5) * 0.45;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = col.edge || '#E8B24A';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? sr : sr * 0.46;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = col.core;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? sr * 0.78 : sr * 0.36;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === 'icicle') {
+      // 🧊 冰柱垂墜晶鑽燈
+      const dropLen = r * (2.6 + (bulbIdx % 3) * 0.95);
+      ctx.strokeStyle = 'rgba(220, 242, 255, 0.78)';
+      ctx.lineWidth = Math.max(1.1, r * 0.2);
+      ctx.beginPath();
+      ctx.moveTo(x, y - r * 0.6);
+      ctx.lineTo(x, y + dropLen * 0.35);
+      ctx.stroke();
+      // 冰柱棱形本體
+      ctx.fillStyle = col.edge;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + r * 0.65, y + dropLen * 0.35);
+      ctx.lineTo(x, y + dropLen);
+      ctx.lineTo(x - r * 0.65, y + dropLen * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = col.core;
+      ctx.beginPath();
+      ctx.moveTo(x, y + r * 0.25);
+      ctx.lineTo(x + r * 0.38, y + dropLen * 0.36);
+      ctx.lineTo(x, y + dropLen * 0.85);
+      ctx.lineTo(x - r * 0.38, y + dropLen * 0.36);
+      ctx.closePath();
+      ctx.fill();
+      // 尖端微星芒
+      drawFourPointStar(ctx, x, y + dropLen, r * 1.15, '#FFFFFF', 0.85);
+    } else if (style === 'lantern') {
+      // 🏮 復古北歐黃銅油燈
+      const lw = r * 1.15;
+      const lh = r * 1.65;
+      ctx.save();
+      ctx.translate(x, y + lh * 0.35);
+      // 黃銅頂蓋與底座
+      ctx.fillStyle = '#8F6224';
+      ctx.beginPath();
+      ctx.moveTo(-lw * 0.72, -lh * 0.55);
+      ctx.quadraticCurveTo(0, -lh * 0.95, lw * 0.72, -lh * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(-lw * 0.65, lh * 0.45, lw * 1.3, lh * 0.18);
+      // 暖光玻璃燈罩
+      const lg = ctx.createRadialGradient(0, -lh * 0.05, r * 0.1, 0, 0, lh * 0.7);
+      lg.addColorStop(0, '#FFFFFF');
+      lg.addColorStop(0.45, col.core);
+      lg.addColorStop(1, col.edge);
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-lw * 0.58, -lh * 0.55, lw * 1.16, lh, r * 0.35) : ctx.rect(-lw * 0.58, -lh * 0.55, lw * 1.16, lh);
+      ctx.fill();
+      // 細金屬燈籠直柵
+      ctx.strokeStyle = 'rgba(116, 76, 24, 0.72)';
+      ctx.lineWidth = Math.max(1, r * 0.16);
+      ctx.strokeRect(-lw * 0.58, -lh * 0.55, lw * 1.16, lh);
+      ctx.beginPath();
+      ctx.moveTo(0, -lh * 0.55);
+      ctx.lineTo(0, lh * 0.45);
+      ctx.stroke();
+      ctx.restore();
+    } else if (style === 'snowflake') {
+      // ❄️ 結晶雪花 LED 燈
+      const sr = r * 1.65;
+      drawSnowflakeVector(ctx, x, y, sr, col.edge, Math.max(1.5, r * 0.28), 0.92, (bulbIdx * 0.52));
+      drawSnowflakeVector(ctx, x, y, sr * 0.85, '#FFFFFF', Math.max(1.0, r * 0.16), 0.95, (bulbIdx * 0.52));
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (style === 'candy') {
+      // 🎄 復古彩色 C9 聖誕尖頭燈泡
+      const tilt = (bulbIdx % 2 === 0 ? 1 : -1) * 0.24 + (rng() - 0.5) * 0.2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      // 深綠燈座
+      ctx.fillStyle = '#1D4D34';
+      ctx.fillRect(-r * 0.42, -r * 1.15, r * 0.84, r * 0.58);
+      // 尖頭水滴玻璃燈身
+      const bg = ctx.createRadialGradient(-r * 0.22, r * 0.1, r * 0.1, 0, r * 0.35, r * 1.5);
+      bg.addColorStop(0, '#FFFFFF');
+      bg.addColorStop(0.38, col.core);
+      bg.addColorStop(1, col.edge);
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.45, -r * 0.58);
+      ctx.bezierCurveTo(-r * 1.12, r * 0.2, -r * 0.72, r * 1.35, 0, r * 1.75);
+      ctx.bezierCurveTo(r * 0.72, r * 1.35, r * 1.12, r * 0.2, r * 0.45, -r * 0.58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.28, r * 0.22, r * 0.22, r * 0.46, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === 'moon') {
+      // 🌙 星月夢境燈（交替彎月與四芒星）
+      ctx.save();
+      ctx.translate(x, y);
+      if (bulbIdx % 2 === 0) {
+        const mr = r * 1.48;
+        ctx.rotate(-0.35 + (rng() - 0.5) * 0.3);
+        ctx.fillStyle = col.edge || '#E8B24A';
+        ctx.beginPath();
+        ctx.arc(0, 0, mr, 0.35, Math.PI * 2 - 0.35, false);
+        ctx.arc(mr * 0.44, -mr * 0.08, mr * 0.78, Math.PI * 2 - 0.55, 0.55, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = col.core;
+        ctx.beginPath();
+        ctx.arc(-mr * 0.06, 0, mr * 0.84, 0.4, Math.PI * 2 - 0.4, false);
+        ctx.arc(mr * 0.38, -mr * 0.06, mr * 0.68, Math.PI * 2 - 0.6, 0.6, true);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        drawFourPointStar(ctx, 0, 0, r * 1.85, col.edge || '#E8B24A', 0.96);
+        drawFourPointStar(ctx, 0, 0, r * 1.25, '#FFFFFF', 0.96);
+      }
+      ctx.restore();
+    } else if (style === 'heart') {
+      // 💗 暖心愛心燈
+      const hr = r * 1.38;
+      const rot = (rng() - 0.5) * 0.35;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      const drawHeartPath = function (s) {
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.82);
+        ctx.bezierCurveTo(-s * 1.25, s * 0.15, -s * 1.12, -s * 0.95, 0, -s * 0.28);
+        ctx.bezierCurveTo(s * 1.12, -s * 0.95, s * 1.25, s * 0.15, 0, s * 0.82);
+        ctx.closePath();
+      };
+      ctx.fillStyle = col.edge;
+      drawHeartPath(hr);
+      ctx.fill();
+      ctx.fillStyle = col.core;
+      drawHeartPath(hr * 0.74);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(-hr * 0.32, -hr * 0.25, hr * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // ✨ classic 暖金微燈（手繪微橢圓蠟筆燈珠）
+      const rx = r * (0.95 + rng() * 0.16);
+      const ry = r * (0.90 + rng() * 0.16);
+      const rot = (rng() - 0.5) * 0.6;
+      ctx.fillStyle = col.edge || '#E8B24A';
+      ctx.beginPath();
+      ctx.ellipse(x + 0.6, y + 0.6, rx * 1.08, ry * 1.08, rot, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = c.core;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx * 0.88, ry * 0.88, rot, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = col.core;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx * 0.88, ry * 0.88, rot, 0, Math.PI * 2);
+      ctx.fill();
 
-    // 奶油白高光點
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.beginPath();
-    ctx.arc(x - r * 0.24, y - r * 0.24, r * 0.34, 0, Math.PI * 2);
-    ctx.fill();
+      // 奶油白高光點
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.24, y - r * 0.24, r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -5630,7 +5945,7 @@ button[data-nav].active #navCountBadge {
       ctx.stroke();
       ctx.restore();
       const c = bulbPal[(i + Math.floor(rng() * bulbPal.length)) % bulbPal.length];
-      drawCrayonFairyBulb(ctx, bx, by, (6.4 + rng() * 2.0) * sc, c, rng, lightOpts, 0.96);
+      drawCrayonFairyBulb(ctx, bx, by, (6.4 + rng() * 2.0) * sc, c, rng, lightOpts, 0.96, i);
     }
 
     // 5. 沿曲線點綴蝴蝶結、復古金鈴鐺、迷你聖誕球、星星、冬青葉
@@ -5736,11 +6051,12 @@ button[data-nav].active #navCountBadge {
       const lightOpts = {
         dimStaticLights: Boolean(opts && opts.dimStaticLights),
         bulbCollector: opts && opts.bulbCollector,
-        wireColor: paletteCfg.wireColor
+        wireColor: paletteCfg.wireColor,
+        lightStyle: (opts && opts.lightStyle) || 'classic'
       };
 
-      // 決定本次燈串編排模式（5 種完全不同的跨畫面垂墜走勢 + 隨機左右鏡像）
-      const modes = ['sketch-sweep', 's-wave-ribbon', 'asymmetric-cascade', 'diagonal-zigzag', 'corner-embrace'];
+      // 決定本次燈串編排模式（7 種完全不同的跨畫面垂墜走勢 + 隨機左右鏡像）
+      const modes = ['sketch-sweep', 's-wave-ribbon', 'asymmetric-cascade', 'diagonal-zigzag', 'corner-embrace', 'curtain-valance', 'halo-border'];
       const forcedIdx = (opts && typeof opts.decorLayoutIdx === 'number' && opts.decorLayoutIdx >= 0)
         ? (opts.decorLayoutIdx % modes.length)
         : Math.floor(rng() * modes.length);
@@ -6018,6 +6334,74 @@ button[data-nav].active #navCountBadge {
             withPine: false,
             ornaments: [{ t: 0.52, type: 'star' }]
           }));
+        } else if (mode === 'curtain-valance') {
+          // 走勢 6（頂部雙拱流蘇燈簾＋左右對稱垂墜，清爽不擋人臉）
+          drawCrayonDrapeGarland(ctx, [
+            { x0: fx(10), y0: r0.y + 10, cx: fx(w * 0.26), cy: r0.y + 78, x1: fx(w * 0.50), y1: r0.y - 6 },
+            { x0: fx(w * 0.50), y0: r0.y - 6, cx: fx(w * 0.74), cy: r0.y + 78, x1: fx(w - 10), y1: r0.y + 10 }
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 46,
+            ornaments: [
+              { t: 0.14, type: 'bow', scale: 1.1 },
+              { t: 0.50, type: 'bow', scale: 1.24 },
+              { t: 0.86, type: 'bow', scale: 1.1 }
+            ]
+          }));
+          // 兩側柔和垂墜燈帶
+          drawCrayonDrapeGarland(ctx, [
+            { x0: fx(10), y0: s01 + 14, cx: fx(w * 0.18), cy: r1.y + r1.h * 0.55, x1: fx(10), y1: s12 - 12 }
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            bulbSpacing: 52,
+            ornaments: [{ t: 0.5, type: 'bell' }]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            { x0: fx(w - 10), y0: s12 + 12, cx: fx(w * 0.82), cy: r2.y + r2.h * 0.55, x1: fx(w - 10), y1: s23 - 12 }
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            bulbSpacing: 52,
+            ornaments: [{ t: 0.5, type: 'star' }]
+          }));
+          // 底部呼應雙弧
+          drawCrayonDrapeGarland(ctx, [
+            { x0: fx(10), y0: r3.y + r3.h * 0.82, cx: fx(w * 0.28), cy: r3.y + r3.h + 18, x1: fx(w * 0.50), y1: r3.y + r3.h + 4 },
+            { x0: fx(w * 0.50), y0: r3.y + r3.h + 4, cx: fx(w * 0.72), cy: r3.y + r3.h + 18, x1: fx(w - 10), y1: r3.y + r3.h * 0.82 }
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            bulbSpacing: 50,
+            ornaments: [{ t: 0.25, type: 'holly' }, { t: 0.50, type: 'bauble' }, { t: 0.75, type: 'holly' }]
+          }));
+        } else if (mode === 'halo-border') {
+          // 走勢 7（全框輕盈環繞星光花框 — 沿著四格左右邊緣優雅起伏）
+          drawCrayonDrapeGarland(ctx, [
+            { x0: fx(16), y0: r0.y - 12, cx: fx(photoL + 22), cy: s01, x1: fx(12), y1: s12 },
+            { x0: fx(12), y0: s12, cx: fx(photoL + 26), cy: s23, x1: fx(20), y1: r3.y + r3.h + 14 }
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ribbonWidth: 5.2,
+            bulbSpacing: 54,
+            ornaments: [
+              { t: 0.12, type: 'bow', scale: 1.08 },
+              { t: 0.38, type: 'star' },
+              { t: 0.64, type: 'bell' },
+              { t: 0.88, type: 'holly' }
+            ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            { x0: fx(w - 16), y0: r0.y - 12, cx: fx(photoR - 22), cy: s01, x1: fx(w - 12), y1: s12 },
+            { x0: fx(w - 12), y0: s12, cx: fx(photoR - 26), cy: s23, x1: fx(w - 20), y1: r3.y + r3.h + 14 }
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ribbonWidth: 5.2,
+            bulbSpacing: 54,
+            ornaments: [
+              { t: 0.16, type: 'holly' },
+              { t: 0.42, type: 'bauble' },
+              { t: 0.68, type: 'star' },
+              { t: 0.90, type: 'bow', scale: 1.08 }
+            ]
+          }));
         } else {
           // 走勢 5（四角錯落環抱花環 — 每一格左右交替輕掛，節奏活潑又清透）
           const cornerSpecs = [
@@ -6240,7 +6624,7 @@ button[data-nav].active #navCountBadge {
     const basePx = Math.round(w * 0.053);
     let fontSize = Math.round(basePx * scale);
     let trackingPx = Math.round(fontSize * (fontDef.tracking || 0.06));
-    const weight = Math.max(700, fontDef.weight || 700);
+    const weight = fontDef.weight || 600;
     ctx.font = weight + ' ' + fontSize + 'px ' + fontDef.family;
     if (text) {
       while (measureTrackedText(ctx, text, trackingPx) > maxTextW && fontSize > 24) {
@@ -7003,6 +7387,7 @@ button[data-nav].active #navCountBadge {
     FRAMES: FRAMES,
     PAPERS: PAPERS,
     FONTS: FONTS,
+    LIGHT_STYLES: LIGHT_STYLES,
     STICKERS: STICKERS,
     getLayout: getLayout,
     getStyle: getStyle,
@@ -7622,11 +8007,11 @@ button[data-nav].active #navCountBadge {
     if (!stream) {
       stopCamera(false);
       const errName = lastErr ? lastErr.name : '';
-      let hint = '未偵測到可用攝影機，可改用「模擬聖誕底片試拍」立即體驗';
+      let hint = '未偵測到鏡頭，可從相簿選照或先逛相框';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        hint = '請允許瀏覽器使用相機權限後再試一次，或點「模擬聖誕底片試拍」';
+        hint = '未開啟相機權限，可重新偵測或從相簿選照';
       } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-        hint = '系統相機正被佔用或需啟動 DirectShow 橋接（port 8796），亦可先用模擬試拍';
+        hint = '相機正被佔用，可重新偵測或改用相簿選照';
       }
       emitStatus({ mode: 'none', state: 'error', message: hint });
       return { mode: 'none', label: hint, mirrored: camState.mirrored, error: hint };
@@ -10196,6 +10581,7 @@ button[data-nav].active #navCountBadge {
 
     // 貼圖與手繪筆刷
     foregroundDecor: true,
+    lightStyle: 'classic',
     snowSeed: ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1,
     decorLayoutIdx: 0,
     stickers: [],
@@ -10224,9 +10610,9 @@ button[data-nav].active #navCountBadge {
   function rerollSnowSeed(advanceLayout = true) {
     state.snowSeed = ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1;
     if (advanceLayout) {
-      // 每次抽換都切到不同的走勢＋鏡像組合（5 種走勢 × 2 方向 = 10 種明顯不同編排）
+      // 每次抽換都切到不同的走勢＋鏡像組合（7 種走勢 × 2 方向 = 14 種明顯不同編排）
       const step = 1 + Math.floor(Math.random() * 3);
-      state.decorLayoutIdx = (state.decorLayoutIdx + step) % 10;
+      state.decorLayoutIdx = (state.decorLayoutIdx + step) % 14;
     }
   }
 
@@ -10311,6 +10697,8 @@ button[data-nav].active #navCountBadge {
     btnShuffleDecor: document.getElementById('btnShuffleDecor'),
     btnToggleFgDecor: document.getElementById('btnToggleFgDecor'),
     btnPlainPaper: document.getElementById('btnPlainPaper'),
+    lightStyleRow: document.getElementById('lightStyleRow'),
+    currentLightStyleBadge: document.getElementById('currentLightStyleBadge'),
     framePickerGrid: document.getElementById('framePickerGrid'),
     paperSwatchRow: document.getElementById('paperSwatchRow'),
     inputCustomBg: document.getElementById('inputCustomBg'),
@@ -11185,6 +11573,34 @@ button[data-nav].active #navCountBadge {
       el.btnToggleFgDecor.setAttribute('aria-pressed', String(state.foregroundDecor));
     }
 
+    if (el.currentLightStyleBadge && Array.isArray(V3Frames.LIGHT_STYLES)) {
+      const curLight = V3Frames.LIGHT_STYLES.find((ls) => ls.id === state.lightStyle) || V3Frames.LIGHT_STYLES[0];
+      el.currentLightStyleBadge.textContent = curLight ? `${curLight.icon} ${curLight.name}` : '✨ 暖金微燈';
+    }
+
+    if (el.lightStyleRow && Array.isArray(V3Frames.LIGHT_STYLES)) {
+      el.lightStyleRow.innerHTML = '';
+      V3Frames.LIGHT_STYLES.forEach((ls) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'v3-pill' + (state.lightStyle === ls.id && state.foregroundDecor ? ' active' : '');
+        pill.textContent = `${ls.icon} ${ls.name}`;
+        pill.addEventListener('click', () => {
+          V3Optics.sfx.click();
+          const stNow = V3Frames.getStyle(state.styleId);
+          if (!stNow.isTheme) {
+            state.customBg = stNow.bg;
+            state.styleId = 'eve-lights';
+          }
+          state.foregroundDecor = true;
+          state.lightStyle = ls.id;
+          renderFrameAndBgControls();
+          renderPreviewCanvas();
+        });
+        el.lightStyleRow.appendChild(pill);
+      });
+    }
+
     if (el.framePickerGrid) {
       el.framePickerGrid.innerHTML = '';
       V3Frames.FRAMES.forEach((f) => {
@@ -11413,6 +11829,7 @@ button[data-nav].active #navCountBadge {
           state.captionFont = f.id;
           renderTextControls();
           renderPreviewCanvas();
+          ensureCaptionFontLoaded(f.id, state.caption);
         });
         el.fontSelectRow.appendChild(btn);
       });
@@ -11431,10 +11848,38 @@ button[data-nav].active #navCountBadge {
           if (el.inputCaption) el.inputCaption.value = phrase;
           renderTextControls();
           renderPreviewCanvas();
+          ensureCaptionFontLoaded(state.captionFont, phrase);
         });
         el.captionPresetRow.appendChild(btn);
       });
     }
+  }
+
+  let _captionFontLoadTimer = null;
+  function ensureCaptionFontLoaded(fontId, sampleText) {
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    const f = V3Frames.FONTS.find((item) => item.id === fontId) || V3Frames.FONTS[0];
+    const text = String(sampleText || state.caption || '聖誕快樂').trim() || '聖誕快樂';
+    const w = f.weight || 600;
+    const jobs = [];
+    if (f.loadFamily) {
+      jobs.push(document.fonts.load(`${w} 48px "${f.loadFamily}"`, text).catch(() => null));
+    }
+    if (f.latinLoadFamily) {
+      jobs.push(document.fonts.load(`600 48px "${f.latinLoadFamily}"`, text).catch(() => null));
+    }
+    if (jobs.length === 0) return;
+    Promise.all(jobs).then(() => {
+      if (state.captionFont === f.id) {
+        renderPreviewCanvas();
+      }
+    });
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      ensureCaptionFontLoaded(state.captionFont, state.caption);
+    });
   }
 
   function renderStickersAndDoodleUI() {
@@ -11810,6 +12255,7 @@ button[data-nav].active #navCountBadge {
     V3Frames.drawFrameOverlay(targetCtx, lay, style, cellRects, {
       customBg: state.customBg,
       foregroundDecor: state.foregroundDecor,
+      lightStyle: state.lightStyle,
       snowSeed: state.snowSeed,
       decorLayoutIdx: state.decorLayoutIdx,
       dimStaticLights: Boolean(opts.dimStaticLights),
@@ -12480,6 +12926,7 @@ button[data-nav].active #navCountBadge {
         showDate: state.showDate,
         showTime: state.showTime,
         foregroundDecor: state.foregroundDecor,
+        lightStyle: state.lightStyle,
         stickers: state.stickers.map((s) => Object.assign({}, s)),
         doodleStrokes: state.doodleStrokes.map((st) => Object.assign({}, st, { points: (st.points || []).map((pt) => Object.assign({}, pt)) }))
       };
@@ -12983,6 +13430,7 @@ button[data-nav].active #navCountBadge {
         state.showDate = es.showDate !== false;
         state.showTime = Boolean(es.showTime);
         state.foregroundDecor = es.foregroundDecor !== false;
+        state.lightStyle = es.lightStyle || 'classic';
         state.stickers = Array.isArray(es.stickers) ? es.stickers.map((s) => Object.assign({}, s)) : [];
         state.doodleStrokes = Array.isArray(es.doodleStrokes) ? es.doodleStrokes.slice() : [];
       } else {
@@ -13194,6 +13642,10 @@ button[data-nav].active #navCountBadge {
     el.inputCaption?.addEventListener('input', () => {
       state.caption = el.inputCaption.value;
       renderPreviewCanvas();
+      clearTimeout(_captionFontLoadTimer);
+      _captionFontLoadTimer = setTimeout(() => {
+        ensureCaptionFontLoaded(state.captionFont, state.caption);
+      }, 180);
     });
     el.inputCaptionScale?.addEventListener('input', () => {
       state.captionScale = Number(el.inputCaptionScale.value) || 1;
