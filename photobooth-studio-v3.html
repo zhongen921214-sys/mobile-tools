@@ -1738,9 +1738,9 @@ button[data-nav].active #navCountBadge {
   }
 
   .shoot-mode-btn {
-    min-height: 30px;
-    padding: 4px 8px;
-    font-size: 11.5px;
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
   }
 
   .shoot-hero-head,
@@ -1782,7 +1782,7 @@ button[data-nav].active #navCountBadge {
   }
 
   .shoot-actions-grid .v3-pill {
-    min-height: 34px;
+    min-height: 38px;
     padding: 4px 6px;
     font-size: 11.5px;
     gap: 3px;
@@ -2049,15 +2049,15 @@ button[data-nav].active #navCountBadge {
 
   .random-frame-btn {
     grid-column: 1 / -1;
-    min-height: 34px;
-    padding: 5px 8px;
-    font-size: 12px;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12.5px;
   }
 
   .random-frame-bar .v3-pill {
-    min-height: 30px;
-    padding: 4px 5px;
-    font-size: 10.5px;
+    min-height: 34px;
+    padding: 4px 6px;
+    font-size: 11px;
     width: 100%;
     min-width: 0;
     overflow: hidden;
@@ -2070,14 +2070,14 @@ button[data-nav].active #navCountBadge {
 
   .frame-picker-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
+    gap: 5px;
   }
 
   .frame-chip {
-    min-height: 30px;
-    padding: 3px 5px;
-    font-size: 10.5px;
-    gap: 4px;
+    min-height: 34px;
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 5px;
   }
 
   .frame-chip-dot {
@@ -2558,6 +2558,24 @@ button[data-nav].active #navCountBadge {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+@media (min-width: 640px) {
+  .v3-toast {
+    top: auto;
+    bottom: 78px;
+    transform: translateX(-50%) translateY(10px);
+  }
+  .v3-toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+body.doodle-fullscreen-active .v3-toast {
+  top: calc(58px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  transform: translateX(-50%) translateY(-8px);
+}
+body.doodle-fullscreen-active .v3-toast.show {
+  transform: translateX(-50%) translateY(0);
+}
 
 /* 鏡頭狀態與選單 */
 .cam-status-badge {
@@ -2675,22 +2693,97 @@ button[data-nav].active #navCountBadge {
 .placeholder-card p { margin: 0; font-size: 12.5px; color: rgba(246, 241, 231, 0.84); line-height: 1.6; }
 .placeholder-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
 
-/* 燈飾造型選擇列 */
+/* 燈飾造型選擇列（預設收合折疊列） */
 .light-style-wrap {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   margin-top: 2px;
 }
-.light-style-label {
-  font-size: 11px;
+.light-style-toggle {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--noel-line);
+  background: var(--noel-surface);
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--noel-muted);
+  color: var(--noel-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   white-space: nowrap;
+  transition: border-color 0.16s, background 0.16s;
+}
+.light-style-toggle-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--noel-pine);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.light-style-chevron {
+  display: inline-block;
+  transition: transform 0.18s var(--ease-atelier);
+}
+.light-style-toggle[aria-expanded="true"] .light-style-chevron {
+  transform: rotate(180deg);
+}
+.frame-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+@media (max-width: 899px) {
+  .frame-filter-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
+.frame-filter-pill {
+  flex: 1 1 auto;
+  min-height: 28px;
+  padding: 3px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--noel-line);
+  background: var(--noel-surface);
+  color: var(--noel-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.frame-filter-pill.active {
+  background: var(--noel-pine);
+  color: var(--noel-gold-lt);
+  border-color: var(--noel-gold);
+}
+.flash-tone-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(31, 27, 24, 0.35);
+  flex-shrink: 0;
+}
+.pool-thumb.filled {
+  cursor: pointer;
+}
+.desktop-only-inline {
+  display: inline;
+}
+@media (max-width: 899px) {
+  .desktop-only-inline {
+    display: none;
+  }
 }
 .light-style-row {
   display: flex;
@@ -2918,7 +3011,7 @@ body.doodle-fullscreen-active #topNav {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   max-width: 100%;
 }
@@ -2926,10 +3019,11 @@ body.doodle-fullscreen-active #topNav {
 .doodle-tb-group {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 2px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
 }
 
 .doodle-tb-sep {
@@ -2944,14 +3038,25 @@ body.doodle-fullscreen-active #topNav {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
+  min-height: 34px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  color: rgba(246, 241, 231, 0.85);
+  color: rgba(246, 241, 231, 0.88);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.doodle-tb-btn.size-dot-btn {
+  min-width: 32px;
+  padding: 4px 7px;
+}
+
+.doodle-tb-btn.danger-btn {
+  color: #F4B4B8;
+  background: rgba(140, 47, 57, 0.28);
+  border: 1px solid rgba(217, 108, 116, 0.32);
 }
 
 .doodle-tb-btn:active {
@@ -2980,76 +3085,103 @@ body.doodle-fullscreen-active #topNav {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
+  flex-wrap: nowrap;
+  gap: 8px;
 }
 
 #doodleFloatToolbar .doodle-color-dot {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.32);
+  border: 2px solid rgba(255, 255, 255, 0.34);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
 }
 
 #doodleFloatToolbar .doodle-color-dot.active {
-  transform: scale(1.18);
+  transform: scale(1.15);
   border-color: var(--noel-gold-lt);
-  box-shadow: 0 0 0 2px rgba(214, 178, 114, 0.72), 0 3px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 2px rgba(214, 178, 114, 0.78), 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 
-.doodle-entry-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border-radius: var(--radius-md);
-  background: var(--noel-surface);
-  border: 1px solid var(--noel-line);
+.doodle-tb-clear-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(214, 178, 114, 0.28);
+  flex-shrink: 0;
 }
 
-.doodle-entry-tip {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--noel-muted);
+.sticker-dual-entry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
-
-.doodle-entry-actions {
+@media (max-width: 899px) {
+  .sticker-dual-entry {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+.sticker-dual-entry .v3-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sticker-sub-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
-
-.doodle-entry-actions #doodleToggleBtn {
-  flex: 1 1 100%;
-  min-height: 40px;
-  font-size: 13px;
+.sticker-sub-actions .v3-pill {
+  flex: 1 1 0;
+  min-height: 32px;
+  padding: 4px 6px;
+  font-size: 11px;
 }
 
 @media (max-width: 600px) {
   #stageStudio.doodle-fullscreen #previewStage,
   #stageStudio.doodle-fullscreen .paper-chute {
-    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #doodleFloatToolbar {
-    padding: 7px 9px;
-    border-radius: 18px;
-    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 20px;
+    gap: 7px;
+  }
+  .doodle-tb-row {
+    gap: 5px;
   }
   .doodle-tb-btn {
-    min-height: 30px;
+    min-height: 32px;
     padding: 3px 8px;
     font-size: 11px;
+  }
+  .doodle-tb-btn.size-dot-btn {
+    min-width: 28px;
+    padding: 3px 6px;
   }
   .doodle-tb-sep {
     display: none;
   }
+  #doodleFloatToolbar #doodleColorRow {
+    gap: 6px;
+  }
   #doodleFloatToolbar .doodle-color-dot {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
+  }
+  .doodle-tb-clear-wrap {
+    margin-left: 4px;
+    padding-left: 6px;
   }
   #doodleStatusPill {
     font-size: 11px;
@@ -3160,6 +3292,36 @@ body.doodle-fullscreen-active #topNav {
   flex-wrap: nowrap;
 }
 .studio-text-bar .v3-input { min-width: 170px; flex: 1 1 auto; }
+@media (max-width: 899px) {
+  .studio-text-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .studio-text-bar .v3-input {
+    min-width: 0;
+    flex: 1 1 100%;
+    min-height: 38px;
+    padding: 6px 9px;
+    font-size: 13.5px;
+  }
+  .studio-text-bar .v3-pill {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .nav-brand-title {
+    display: block;
+    font-size: 14px;
+  }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  .frame-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .studio-inline-row {
   display: flex;
   align-items: center;
@@ -3278,6 +3440,11 @@ body.doodle-fullscreen-active #topNav {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+@media (min-width: 900px) {
+  .mobile-only-close {
+    display: none !important;
+  }
 }
 /* v2 直覺動態影片預覽視窗 (#videoModal) 與 PNG 序列保底卡 */
 .video-modal-backdrop {
@@ -3698,7 +3865,7 @@ body.doodle-fullscreen-active #topNav {
               <button type="button" id="btnTimer" class="v3-pill">⏱ 3秒倒數</button>
               <button type="button" id="btnFlash" class="v3-pill">💡 補光關</button>
               <button type="button" id="btnOpenInspirationSheet" class="v3-pill mobile-only-pill">✨ 風格預覽</button>
-              <label class="v3-pill mobile-only-pill" style="cursor:pointer;" for="inputShootUpload">🖼️ 相簿</label>
+              <label class="v3-pill" style="cursor:pointer;" for="inputShootUpload"><span>🖼️</span><span><span class="desktop-only-inline">從</span>相簿<span class="desktop-only-inline">選照</span></span></label>
             </div>
           </div>
 
@@ -3765,13 +3932,13 @@ body.doodle-fullscreen-active #topNav {
         <button type="button" id="btnExitDoodleQuick">✓ 完成手繪</button>
       </div>
 
-      <!-- 全螢幕沉浸式手繪模式：GoodNotes / Flexcil 風格浮動膠囊工具列 -->
+      <!-- 全螢幕沉浸式手繪模式：GoodNotes / Flexcil 風格 2 排浮動膠囊工具列 -->
       <div id="doodleFloatToolbar" role="toolbar" aria-label="手繪筆刷工具列" hidden>
         <div class="doodle-tb-row">
           <div id="doodleSizeRow" class="doodle-tb-group" role="group" aria-label="筆畫粗細">
-            <button type="button" class="doodle-tb-btn active" data-brush-size="6"><span class="doodle-tb-size-dot" style="width:5px;height:5px;"></span>細</button>
-            <button type="button" class="doodle-tb-btn" data-brush-size="14"><span class="doodle-tb-size-dot" style="width:8px;height:8px;"></span>中</button>
-            <button type="button" class="doodle-tb-btn" data-brush-size="24"><span class="doodle-tb-size-dot" style="width:11px;height:11px;"></span>粗</button>
+            <button type="button" class="doodle-tb-btn size-dot-btn active" data-brush-size="6" title="細筆畫" aria-label="細筆畫"><span class="doodle-tb-size-dot" style="width:5px;height:5px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="14" title="中筆畫" aria-label="中筆畫"><span class="doodle-tb-size-dot" style="width:9px;height:9px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="24" title="粗筆畫" aria-label="粗筆畫"><span class="doodle-tb-size-dot" style="width:13px;height:13px;"></span></button>
           </div>
           <span class="doodle-tb-sep" aria-hidden="true"></span>
           <div id="doodleStyleRow" class="doodle-tb-group" role="group" aria-label="筆刷質感">
@@ -3780,13 +3947,15 @@ body.doodle-fullscreen-active #topNav {
           </div>
           <span class="doodle-tb-sep" aria-hidden="true"></span>
           <div class="doodle-tb-group">
-            <button type="button" id="btnUndoDoodle" class="doodle-tb-btn" title="復原上一筆">↶ 復原</button>
-            <button type="button" id="btnClearDoodle" class="doodle-tb-btn" title="清除全部手繪">🗑 清除</button>
+            <button type="button" id="btnUndoDoodle" class="doodle-tb-btn" title="復原上一筆（亦可救回誤清筆跡）">↶ 復原</button>
             <button type="button" id="btnFloatResetZoom" class="doodle-tb-btn" title="重設畫布縮放回 100%">100%</button>
           </div>
         </div>
         <div class="doodle-tb-row">
           <div id="doodleColorRow" role="group" aria-label="筆刷顏色"></div>
+          <div class="doodle-tb-clear-wrap">
+            <button type="button" id="btnClearDoodle" class="doodle-tb-btn danger-btn" title="清除全部手繪（點復原可救回）">🗑 清除</button>
+          </div>
         </div>
       </div>
     </section>
@@ -3822,11 +3991,20 @@ body.doodle-fullscreen-active #topNav {
               </button>
             </div>
             <div class="light-style-wrap">
-              <div class="light-style-label">
+              <button type="button" id="btnToggleLightStyles" class="light-style-toggle" aria-expanded="false" aria-controls="lightStyleRow">
                 <span>💡 燈飾造型</span>
-                <span id="currentLightStyleBadge">✨ 暖金微燈</span>
-              </div>
-              <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型"></div>
+                <span class="light-style-toggle-right">
+                  <span id="currentLightStyleBadge">✨ 暖金微燈</span>
+                  <span class="light-style-chevron" aria-hidden="true">▾</span>
+                </span>
+              </button>
+              <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型" hidden></div>
+            </div>
+            <div id="frameFilterRow" class="frame-filter-row" role="group" aria-label="篩選相框分類">
+              <button type="button" class="frame-filter-pill active" data-frame-filter="all">全部</button>
+              <button type="button" class="frame-filter-pill" data-frame-filter="classic">🎄 經典</button>
+              <button type="button" class="frame-filter-pill" data-frame-filter="hand">🎨 手繪</button>
+              <button type="button" class="frame-filter-pill" data-frame-filter="dark">🌙 暗房</button>
             </div>
             <div id="framePickerGrid" class="frame-picker-grid"></div>
           </div>
@@ -3899,32 +4077,29 @@ body.doodle-fullscreen-active #topNav {
           </div>
         </section>
 
-        <!-- Tab 3: 貼圖（含一鍵隨機搭配）與手繪筆刷 -->
+        <!-- Tab 3: 手繪全螢幕入口置頂＋隨機貼圖雙主入口＋24 款蠟筆塗鴉 -->
         <section class="studio-tab-pane" data-pane="sticker">
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>🖍️ 純手繪蠟筆塗鴉（24 款 · 直接畫在照片上）</span>
+              <span>✏️ 手繪塗鴉＆隨機貼圖</span>
+              <span id="doodleStrokeBadge" class="frame-current-badge">0 筆</span>
             </div>
-            <div class="sticker-auto-bar">
-              <button type="button" id="btnAutoStickers" class="v3-btn v3-btn-gold v3-btn-sm">🎲 隨機貼圖（隨機大小位置）</button>
+            <div class="sticker-dual-entry">
+              <button type="button" id="doodleToggleBtn" class="v3-btn v3-btn-primary">✏️ 開啟全螢幕手繪</button>
+              <button type="button" id="btnAutoStickers" class="v3-btn v3-btn-gold">🎲 隨機貼圖</button>
+            </div>
+            <div class="sticker-sub-actions">
+              <button type="button" id="btnSidebarUndoDoodle" class="v3-pill">↶ 復原筆跡</button>
+              <button type="button" id="btnSidebarClearDoodle" class="v3-pill">🗑 清空筆跡</button>
               <button type="button" id="btnClearStickers" class="v3-pill">🗑 清空貼圖</button>
             </div>
-            <div id="stickerGrid"></div>
           </div>
 
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>✏️ 手繪塗鴉筆刷</span>
-              <span id="doodleStrokeBadge" class="frame-current-badge">0 筆</span>
+              <span>🖍️ 純手繪蠟筆貼圖（24 款 · 點選疊加）</span>
             </div>
-            <div class="doodle-entry-card">
-              <div class="doodle-entry-actions">
-                <button type="button" id="doodleToggleBtn" class="v3-btn v3-btn-primary">✏️ 開啟全螢幕手繪</button>
-                <button type="button" id="btnSidebarUndoDoodle" class="v3-pill" style="flex:1;">↶ 復原</button>
-                <button type="button" id="btnSidebarClearDoodle" class="v3-pill" style="flex:1;">🗑 清除</button>
-              </div>
-              <p class="doodle-entry-tip">進入全螢幕暗房畫布，單指平滑繪圖、兩指捏合縮放平移（最高 4x），所有筆刷工具浮動不擋畫面。</p>
-            </div>
+            <div id="stickerGrid"></div>
           </div>
         </section>
       </div>
@@ -3966,7 +4141,7 @@ body.doodle-fullscreen-active #topNav {
         </div>
       </div>
       <p id="vaultSyncNote" class="vault-sync-note" hidden>
-        💡 <strong>V2 ↔ V3 同源即時互通：</strong>在同一個瀏覽器與網址下，你在 V2 按「存入紀錄」或 V3 按「存入我的收藏庫」，兩邊都會自動看到彼此的作品；若想把以前 V1 下載過的拍貼也收進來，點「📥 匯入」即可批次加入。
+        💡 <strong>V2 ↔ V3 同源即時互通：</strong>在同一個瀏覽器與網址下，你在 V2 按「存入紀錄」或 V3 按「★ 一鍵儲存」，兩邊都會自動看到彼此的作品；若想把以前 V1 下載過的拍貼也收進來，點「📥 匯入」即可批次加入。
       </p>
       <div id="vaultGrid"></div>
     </div>
@@ -11745,6 +11920,8 @@ body.doodle-fullscreen-active #topNav {
     // 貼圖與手繪筆刷
     foregroundDecor: true,
     lightStyle: 'classic',
+    lightStylesOpen: false,
+    frameFilter: 'all',         // 'all' | 'classic' | 'hand' | 'dark'
     snowSeed: ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1,
     decorLayoutIdx: 0,
     stickers: [],
@@ -11868,8 +12045,10 @@ body.doodle-fullscreen-active #topNav {
     btnShuffleDecor: document.getElementById('btnShuffleDecor'),
     btnToggleFgDecor: document.getElementById('btnToggleFgDecor'),
     btnPlainPaper: document.getElementById('btnPlainPaper'),
+    btnToggleLightStyles: document.getElementById('btnToggleLightStyles'),
     lightStyleRow: document.getElementById('lightStyleRow'),
     currentLightStyleBadge: document.getElementById('currentLightStyleBadge'),
+    frameFilterBtns: Array.from(document.querySelectorAll('#frameFilterRow [data-frame-filter]')),
     framePickerGrid: document.getElementById('framePickerGrid'),
     paperSwatchRow: document.getElementById('paperSwatchRow'),
     inputCustomBg: document.getElementById('inputCustomBg'),
@@ -12268,13 +12447,16 @@ body.doodle-fullscreen-active #topNav {
           <span class="pool-thumb-badge">${isSingle ? '1 張' : i + 1}</span>
           <button type="button" class="pool-retake-btn" title="${retakeTitle}" aria-label="${retakeTitle}">↺</button>
         `;
-        cell.querySelector('.pool-retake-btn').addEventListener('click', (ev) => {
+        const triggerRetake = (ev) => {
           ev.stopPropagation();
           state.retakeTargetPoolIdx = i;
           syncShootControlLabels();
           renderShootPoolStrip();
           showToast(isSingle ? '已鎖定補拍，按快門重拍此張' : `已鎖定第 ${i + 1} 格，按快門補拍此張`);
-        });
+        };
+        cell.title = retakeTitle;
+        cell.addEventListener('click', triggerRetake);
+        cell.querySelector('.pool-retake-btn').addEventListener('click', triggerRetake);
       } else {
         cell.innerHTML = `<span>${isSingle ? '📷 1' : i + 1}</span>`;
       }
@@ -12326,9 +12508,10 @@ body.doodle-fullscreen-active #topNav {
       el.btnFlash.setAttribute('aria-pressed', String(state.flashOn));
       if (state.flashOn) {
         const tone = getActiveFlashTone();
-        el.btnFlash.textContent = `${tone.icon || '⚡'} ${tone.name}`;
+        const dotColor = tone.color || '#FFF3DC';
+        el.btnFlash.innerHTML = `<span class="flash-tone-dot" style="background:${dotColor};box-shadow:0 0 6px ${dotColor};" aria-hidden="true"></span><span>${escapeHtml(tone.name)}</span>`;
       } else {
-        el.btnFlash.textContent = '💡 補光關';
+        el.btnFlash.innerHTML = '<span class="flash-tone-dot" style="background:transparent;border-color:currentColor;opacity:0.55;" aria-hidden="true"></span><span>補光關</span>';
       }
     }
     if (el.btnMirror) {
@@ -12889,6 +13072,12 @@ body.doodle-fullscreen-active #topNav {
       const curLight = V3Frames.LIGHT_STYLES.find((ls) => ls.id === state.lightStyle) || V3Frames.LIGHT_STYLES[0];
       el.currentLightStyleBadge.textContent = curLight ? `${curLight.icon} ${curLight.name}` : '✨ 暖金微燈';
     }
+    if (el.btnToggleLightStyles) {
+      el.btnToggleLightStyles.setAttribute('aria-expanded', String(Boolean(state.lightStylesOpen)));
+    }
+    if (el.lightStyleRow) {
+      el.lightStyleRow.hidden = !state.lightStylesOpen;
+    }
 
     if (el.lightStyleRow && Array.isArray(V3Frames.LIGHT_STYLES)) {
       el.lightStyleRow.innerHTML = '';
@@ -12913,14 +13102,27 @@ body.doodle-fullscreen-active #topNav {
       });
     }
 
+    if (el.frameFilterBtns && el.frameFilterBtns.length) {
+      el.frameFilterBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.frameFilter === state.frameFilter);
+      });
+    }
+
     if (el.framePickerGrid) {
       el.framePickerGrid.innerHTML = '';
-      V3Frames.FRAMES.forEach((f) => {
+      const filteredFrames = V3Frames.FRAMES.filter((f) => {
+        if (state.frameFilter === 'hand') return Boolean(f.isHandDrawn);
+        if (state.frameFilter === 'dark') return Boolean(f.dark);
+        if (state.frameFilter === 'classic') return !f.isHandDrawn && !f.dark;
+        return true;
+      });
+      filteredFrames.forEach((f) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'frame-chip' + (state.styleId === f.id ? ' active' : '');
-        chip.title = f.name;
-        chip.innerHTML = `<span class="frame-chip-dot" style="background:${f.bg};border-color:${f.accent || '#D6B272'}"></span><span>${escapeHtml(f.name)}</span>`;
+        chip.title = f.isHandDrawn ? `${f.name}（手繪插畫風）` : f.name;
+        const handTag = f.isHandDrawn ? '<span class="desktop-only-inline">✎</span>' : '';
+        chip.innerHTML = `<span class="frame-chip-dot" style="background:${f.bg};border-color:${f.accent || '#D6B272'}"></span><span>${handTag}${escapeHtml(f.name)}</span>`;
         chip.addEventListener('click', () => {
           V3Optics.sfx.click();
           state.styleId = f.id;
@@ -13262,6 +13464,7 @@ body.doodle-fullscreen-active #topNav {
     }
 
     const strokeCount = state.doodleStrokes.length;
+    const canUndoDoodle = strokeCount > 0 || Boolean(doodleClearedBackup && doodleClearedBackup.length > 0);
     if (el.doodleToggleBtn) {
       el.doodleToggleBtn.classList.toggle('active', state.doodleMode);
       el.doodleToggleBtn.textContent = state.doodleMode ? '✓ 完成手繪' : '✏️ 開啟全螢幕手繪';
@@ -13275,7 +13478,10 @@ body.doodle-fullscreen-active #topNav {
     if (el.doodleStrokeBadge) {
       el.doodleStrokeBadge.textContent = `${strokeCount} 筆`;
     }
-    [el.btnUndoDoodle, el.btnClearDoodle, el.btnSidebarUndoDoodle, el.btnSidebarClearDoodle].forEach((btn) => {
+    [el.btnUndoDoodle, el.btnSidebarUndoDoodle].forEach((btn) => {
+      if (btn) btn.disabled = !canUndoDoodle;
+    });
+    [el.btnClearDoodle, el.btnSidebarClearDoodle].forEach((btn) => {
       if (btn) btn.disabled = strokeCount === 0;
     });
     el.doodleSizeBtns.forEach((b) =>
@@ -13528,9 +13734,10 @@ body.doodle-fullscreen-active #topNav {
     // 不再顯示通知，避免遮擋拍貼畫面
   }
 
-  // 高效離屏底圖快取（手繪時 60–120fps 即時渲染不卡頓、不掉點）
+  // 高效離屏底圖快取（手繪時 60–120fps 即時渲染不卡頓、不掉點）與清除防誤刪備份
   let doodleBaseCache = null;
   let doodleBaseCacheValid = false;
+  let doodleClearedBackup = null;
 
   function invalidateDoodleBaseCache() {
     doodleBaseCacheValid = false;
@@ -14106,6 +14313,7 @@ body.doodle-fullscreen-active #topNav {
           size: state.brushSize,
           glow: state.brushGlow
         };
+        doodleClearedBackup = null;
         state.doodleStrokes.push(stroke);
         gesture = {
           type: 'draw',
@@ -14839,9 +15047,14 @@ body.doodle-fullscreen-active #topNav {
         <div class="vault-empty">
           <div class="placeholder-seal">📮</div>
           <h3>${escapeHtml(emptyMsg)}</h3>
-          <p>拍完並編輯好四格拍貼後點「★ 存入我的收藏庫」，或在 V2 存入紀錄，都會統一彙整在這裡。</p>
+          <p>拍完並編輯好四格拍貼後點「★ 一鍵儲存」，或在 V2 存入紀錄，都會統一彙整在這裡。</p>
+          <button type="button" class="v3-btn v3-btn-primary" id="btnVaultEmptyShoot" style="margin-top:16px;">📷 立即去拍一組</button>
         </div>
       `;
+      el.vaultGrid.querySelector('#btnVaultEmptyShoot')?.addEventListener('click', () => {
+        V3Optics.sfx.click();
+        setStage('shoot');
+      });
       return;
     }
 
@@ -15166,6 +15379,19 @@ body.doodle-fullscreen-active #topNav {
       }
     });
 
+    el.btnToggleLightStyles?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.lightStylesOpen = !state.lightStylesOpen;
+      renderFrameAndBgControls();
+    });
+    el.frameFilterBtns?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        V3Optics.sfx.click();
+        state.frameFilter = btn.dataset.frameFilter || 'all';
+        renderFrameAndBgControls();
+      });
+    });
+
     el.btnRandomFrame?.addEventListener('click', pickNextRandomChristmasFrame);
     el.btnShuffleDecor?.addEventListener('click', () => {
       V3Optics.sfx.click();
@@ -15277,15 +15503,25 @@ body.doodle-fullscreen-active #topNav {
         renderPreviewCanvas();
         if (state.doodleMode) snapshotDoodleBaseCache();
         renderStickersAndDoodleUI();
+      } else if (doodleClearedBackup && doodleClearedBackup.length > 0) {
+        state.doodleStrokes = doodleClearedBackup.slice();
+        doodleClearedBackup = null;
+        invalidateDoodleBaseCache();
+        renderPreviewCanvas();
+        if (state.doodleMode) snapshotDoodleBaseCache();
+        renderStickersAndDoodleUI();
+        showToast('已救回剛剛清除的手繪筆跡！');
       }
     }
     function clearAllDoodleStrokes() {
       if (state.doodleStrokes.length === 0) return;
+      doodleClearedBackup = state.doodleStrokes.slice();
       state.doodleStrokes = [];
       invalidateDoodleBaseCache();
       renderPreviewCanvas();
       if (state.doodleMode) snapshotDoodleBaseCache();
       renderStickersAndDoodleUI();
+      showToast('已清除全部筆跡，點「↶ 復原」可一鍵救回');
     }
 
     el.doodleToggleBtn?.addEventListener('click', () => {
