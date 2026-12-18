@@ -2765,20 +2765,316 @@ button[data-nav].active #navCountBadge {
 }
 .optics-tune-panel input[type="range"] { width: 100%; accent-color: var(--noel-pine); }
 
-/* 編輯室元件補齊 */
-#doodleHint {
+/* 編輯室元件補齊 & 全螢幕沉浸式手繪模式（GoodNotes / Flexcil 風格） */
+#doodleTopBar[hidden],
+#doodleFloatToolbar[hidden] {
+  display: none !important;
+}
+
+body.doodle-fullscreen-active {
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+
+body.doodle-fullscreen-active #topNav {
+  display: none !important;
+}
+
+#stageStudio.doodle-fullscreen #studioEditorPane,
+#stageStudio.doodle-fullscreen #resultDock,
+#stageStudio.doodle-fullscreen .printer-slot-bar,
+#stageStudio.doodle-fullscreen .paper-chute::before,
+#stageStudio.doodle-fullscreen #btnResetPreviewZoom {
+  display: none !important;
+}
+
+#stageStudio.doodle-fullscreen #studioPreviewPane {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  z-index: 95 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(214, 178, 114, 0.08), transparent 60%),
+    linear-gradient(160deg, #1E1A16 0%, #0E0C0A 100%) !important;
+  touch-action: none !important;
+  overflow: hidden !important;
+}
+
+#stageStudio.doodle-fullscreen #previewStage,
+#stageStudio.doodle-fullscreen .paper-chute {
+  width: 100% !important;
+  height: 100% !important;
+  margin-top: 0 !important;
+  padding: calc(60px + env(safe-area-inset-top, 0px)) 14px calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+
+#stageStudio.doodle-fullscreen .paper-sheet {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#stageStudio.doodle-fullscreen #previewCanvas {
+  cursor: crosshair;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(214, 178, 114, 0.18);
+}
+
+/* 全螢幕手繪頂部浮動列 */
+#doodleTopBar {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 108;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#doodleStatusPill {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-#btnExitDoodleQuick {
-  padding: 3px 10px;
+  gap: 6px;
+  padding: 7px 13px;
   border-radius: var(--radius-pill);
+  background: rgba(24, 21, 18, 0.84);
+  border: 1px solid rgba(214, 178, 114, 0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--noel-cream);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100vw - 148px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+#btnExitDoodleQuick {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--noel-gold-lt), var(--noel-gold));
+  color: var(--noel-pine-deep);
+  border: 1px solid rgba(255, 248, 232, 0.55);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  transition: transform 0.14s var(--ease-atelier), filter 0.16s;
+}
+
+#btnExitDoodleQuick:active {
+  transform: scale(0.95);
+}
+
+/* 全螢幕手繪底部浮動膠囊工具列（GoodNotes / Flexcil 風格） */
+#doodleFloatToolbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 108;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 22px;
+  background: rgba(24, 21, 18, 0.90);
+  border: 1px solid rgba(214, 178, 114, 0.36);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  touch-action: manipulation;
+}
+
+.doodle-tb-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.doodle-tb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.doodle-tb-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(214, 178, 114, 0.24);
+  flex-shrink: 0;
+}
+
+.doodle-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  color: rgba(246, 241, 231, 0.85);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.doodle-tb-btn:active {
+  transform: scale(0.93);
+}
+
+.doodle-tb-btn.active {
   background: var(--noel-gold);
   color: var(--noel-pine-deep);
-  font-size: 11px;
   font-weight: 700;
+}
+
+.doodle-tb-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.doodle-tb-size-dot {
+  display: inline-block;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+#doodleFloatToolbar #doodleColorRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+#doodleFloatToolbar .doodle-color-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+#doodleFloatToolbar .doodle-color-dot.active {
+  transform: scale(1.18);
+  border-color: var(--noel-gold-lt);
+  box-shadow: 0 0 0 2px rgba(214, 178, 114, 0.72), 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.doodle-entry-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--noel-surface);
+  border: 1px solid var(--noel-line);
+}
+
+.doodle-entry-tip {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--noel-muted);
+}
+
+.doodle-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.doodle-entry-actions #doodleToggleBtn {
+  flex: 1 1 100%;
+  min-height: 40px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  #stageStudio.doodle-fullscreen #previewStage,
+  #stageStudio.doodle-fullscreen .paper-chute {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #doodleFloatToolbar {
+    padding: 7px 9px;
+    border-radius: 18px;
+    gap: 6px;
+  }
+  .doodle-tb-btn {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .doodle-tb-sep {
+    display: none;
+  }
+  #doodleFloatToolbar .doodle-color-dot {
+    width: 22px;
+    height: 22px;
+  }
+  #doodleStatusPill {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  #btnExitDoodleQuick {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-height: 520px) {
+  #stageStudio.doodle-fullscreen #previewStage,
+  #stageStudio.doodle-fullscreen .paper-chute {
+    padding: calc(48px + env(safe-area-inset-top, 0px)) 12px calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #doodleFloatToolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px 10px;
+    gap: 5px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
 }
 @media (max-width: 899px) {
   .studio-section-title-mobile-hide { display: none !important; }
@@ -3427,7 +3723,7 @@ button[data-nav].active #navCountBadge {
         <div class="inspiration-head">
           <div>
             <h2>✨ 冬日／節慶靈感風格預覽</h2>
-            <p>完成四連拍後，即可在編輯頁套用以下風格濾鏡、14 款隨機聖誕相框與自訂底色</p>
+            <p>完成四連拍後，即可在編輯頁套用以下風格濾鏡、20 款聖誕與手繪相框與自訂底色</p>
           </div>
           <div class="inspiration-head-right">
             <span class="inspiration-hint-badge">拍完 4 張自動解鎖編輯</span>
@@ -3461,9 +3757,36 @@ button[data-nav].active #navCountBadge {
           <canvas id="previewCanvas"></canvas>
         </div>
         <button type="button" id="btnResetPreviewZoom" class="preview-zoom-reset-btn" hidden>🔍 1.0x · 還原</button>
-        <div id="doodleHint" hidden>
-          <span>✏️ 手繪筆刷開啟中</span>
-          <button type="button" id="btnExitDoodleQuick">完成</button>
+      </div>
+
+      <!-- 全螢幕沉浸式手繪模式：頂部狀態與完成按鈕 -->
+      <div id="doodleTopBar" hidden>
+        <div id="doodleStatusPill">✏️ 手繪模式 · 單指繪圖 / 雙指縮放</div>
+        <button type="button" id="btnExitDoodleQuick">✓ 完成手繪</button>
+      </div>
+
+      <!-- 全螢幕沉浸式手繪模式：GoodNotes / Flexcil 風格浮動膠囊工具列 -->
+      <div id="doodleFloatToolbar" role="toolbar" aria-label="手繪筆刷工具列" hidden>
+        <div class="doodle-tb-row">
+          <div id="doodleSizeRow" class="doodle-tb-group" role="group" aria-label="筆畫粗細">
+            <button type="button" class="doodle-tb-btn active" data-brush-size="6"><span class="doodle-tb-size-dot" style="width:5px;height:5px;"></span>細</button>
+            <button type="button" class="doodle-tb-btn" data-brush-size="14"><span class="doodle-tb-size-dot" style="width:8px;height:8px;"></span>中</button>
+            <button type="button" class="doodle-tb-btn" data-brush-size="24"><span class="doodle-tb-size-dot" style="width:11px;height:11px;"></span>粗</button>
+          </div>
+          <span class="doodle-tb-sep" aria-hidden="true"></span>
+          <div id="doodleStyleRow" class="doodle-tb-group" role="group" aria-label="筆刷質感">
+            <button type="button" class="doodle-tb-btn active" data-brush-glow="0">實心</button>
+            <button type="button" class="doodle-tb-btn" data-brush-glow="1">螢光</button>
+          </div>
+          <span class="doodle-tb-sep" aria-hidden="true"></span>
+          <div class="doodle-tb-group">
+            <button type="button" id="btnUndoDoodle" class="doodle-tb-btn" title="復原上一筆">↶ 復原</button>
+            <button type="button" id="btnClearDoodle" class="doodle-tb-btn" title="清除全部手繪">🗑 清除</button>
+            <button type="button" id="btnFloatResetZoom" class="doodle-tb-btn" title="重設畫布縮放回 100%">100%</button>
+          </div>
+        </div>
+        <div class="doodle-tb-row">
+          <div id="doodleColorRow" role="group" aria-label="筆刷顏色"></div>
         </div>
       </div>
     </section>
@@ -3481,8 +3804,8 @@ button[data-nav].active #navCountBadge {
           <!-- 12 款聖誕相框（可直接選＋隨機＋前景穿插雪花開關） -->
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>🎄 聖誕相框（14 款）</span>
-              <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/14</span>
+              <span>🎨 聖誕＆手繪相框（20 款）</span>
+              <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/20</span>
             </div>
             <div class="random-frame-bar">
               <button type="button" id="btnRandomFrame" class="v3-btn v3-btn-gold random-frame-btn">
@@ -3590,21 +3913,17 @@ button[data-nav].active #navCountBadge {
           </div>
 
           <div class="studio-section">
-            <div class="studio-section-title"><span>✏️ 手繪筆刷</span></div>
-            <div class="studio-brush-bar">
-              <button type="button" id="doodleToggleBtn" class="v3-pill">✏️ 開啟筆刷</button>
-              <div id="doodleSizeRow">
-                <button type="button" class="v3-pill active" data-brush-size="6">細</button>
-                <button type="button" class="v3-pill" data-brush-size="14">中</button>
-                <button type="button" class="v3-pill" data-brush-size="24">粗</button>
+            <div class="studio-section-title">
+              <span>✏️ 手繪塗鴉筆刷</span>
+              <span id="doodleStrokeBadge" class="frame-current-badge">0 筆</span>
+            </div>
+            <div class="doodle-entry-card">
+              <div class="doodle-entry-actions">
+                <button type="button" id="doodleToggleBtn" class="v3-btn v3-btn-primary">✏️ 開啟全螢幕手繪</button>
+                <button type="button" id="btnSidebarUndoDoodle" class="v3-pill" style="flex:1;">↶ 復原</button>
+                <button type="button" id="btnSidebarClearDoodle" class="v3-pill" style="flex:1;">🗑 清除</button>
               </div>
-              <div id="doodleStyleRow">
-                <button type="button" class="v3-pill active" data-brush-glow="0">實心</button>
-                <button type="button" class="v3-pill" data-brush-glow="1">螢光</button>
-              </div>
-              <div id="doodleColorRow"></div>
-              <button type="button" id="btnUndoDoodle" class="v3-pill">↶ 復原</button>
-              <button type="button" id="btnClearDoodle" class="v3-pill">🗑 清除</button>
+              <p class="doodle-entry-tip">進入全螢幕暗房畫布，單指平滑繪圖、兩指捏合縮放平移（最高 4x），所有筆刷工具浮動不擋畫面。</p>
             </div>
           </div>
         </section>
@@ -3771,7 +4090,13 @@ button[data-nav].active #navCountBadge {
     { id: 'frost-ribbon',     name: '冬霜緞帶',   code: 'FROST SILK',    bg: '#DCE4EC', ink: '#222D3A', sub: '#647589', accent: '#7D93AC', chip: '#A8B9CC', dark: false, isTheme: true },
     { id: 'gold-darkroom',    name: '金箔暗房',   code: 'GOLD ARCHIVE',  bg: '#161514', ink: '#EFE5D2', sub: '#A39276', accent: '#D6B272', chip: '#2B2620', dark: true,  isTheme: true },
     { id: 'fairy-garland',    name: '星夜燈海',   code: 'FAIRY LIGHTS',  bg: '#111926', ink: '#FFF5DF', sub: '#F3C876', accent: '#FFE08A', chip: '#F5C45E', dark: true,  isTheme: true },
-    { id: 'tree-ornament',    name: '絲絨松環',   code: 'NOËL GARLAND',  bg: '#142A20', ink: '#FAF2E4', sub: '#E5BC74', accent: '#D93B3B', chip: '#1F5B3D', dark: true,  isTheme: true }
+    { id: 'tree-ornament',    name: '絲絨松環',   code: 'NOËL GARLAND',  bg: '#142A20', ink: '#FAF2E4', sub: '#E5BC74', accent: '#D93B3B', chip: '#1F5B3D', dark: true,  isTheme: true },
+    { id: 'watercolor-wreath',   name: '水彩花圈',   code: 'WATERCOLOR',    bg: '#FBF7F0', ink: '#2B463C', sub: '#7E6E5E', accent: '#C96D68', chip: '#C96D68', dark: false, isTheme: true, isHandDrawn: true },
+    { id: 'cream-doodle',        name: '奶油塗鴉',   code: 'CREAM DOODLE',  bg: '#FFF9EE', ink: '#3E2D23', sub: '#8F7563', accent: '#E28764', chip: '#F2B880', dark: false, isTheme: true, isHandDrawn: true },
+    { id: 'journal-tape',        name: '手帳膠帶',   code: 'JOURNAL TAPE',  bg: '#F4ECE0', ink: '#352B24', sub: '#837162', accent: '#6C8B74', chip: '#B8CBB9', dark: false, isTheme: true, isHandDrawn: true },
+    { id: 'colored-pencil-town', name: '色鉛小鎮',   code: 'WINTER TOWN',   bg: '#EEF3F7', ink: '#263B4D', sub: '#677E91', accent: '#C95B52', chip: '#7FA3BE', dark: false, isTheme: true, isHandDrawn: true },
+    { id: 'pastel-stars',        name: '粉彩星夜',   code: 'PASTEL STARS',  bg: '#252238', ink: '#FFF5E4', sub: '#C7B8E0', accent: '#F7C6D0', chip: '#9E8AC9', dark: true,  isTheme: true, isHandDrawn: true },
+    { id: 'vintage-ink',         name: '鋼筆線稿',   code: 'INK SKETCH',    bg: '#F5EFE4', ink: '#211D1A', sub: '#6B6056', accent: '#4A3F35', chip: '#3B342E', dark: false, isTheme: true, isHandDrawn: true }
   ];
 
   const PAPERS = [
@@ -4127,6 +4452,288 @@ button[data-nav].active #navCountBadge {
     ctx.restore();
   }
 
+  // ---------- 手繪插畫相框專屬繪圖輔助 ----------
+
+  function drawWobblyRect(ctx, x, y, w, h, rng, jitter, step) {
+    const j = jitter || 2.2;
+    const st = step || 24;
+    ctx.beginPath();
+    ctx.moveTo(x + (rng() - 0.5) * j, y + (rng() - 0.5) * j);
+    for (let px = x + st; px <= x + w; px += st) {
+      ctx.lineTo(Math.min(x + w, px), y + (rng() - 0.5) * j);
+    }
+    for (let py = y + st; py <= y + h; py += st) {
+      ctx.lineTo(x + w + (rng() - 0.5) * j, Math.min(y + h, py));
+    }
+    for (let px = x + w - st; px >= x; px -= st) {
+      ctx.lineTo(Math.max(x, px), y + h + (rng() - 0.5) * j);
+    }
+    for (let py = y + h - st; py >= y; py -= st) {
+      ctx.lineTo(x + (rng() - 0.5) * j, Math.max(y, py));
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawWatercolorWash(ctx, cx, cy, r, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha || 0.16;
+    const g = ctx.createRadialGradient(cx - r * 0.12, cy - r * 0.1, r * 0.08, cx, cy, r);
+    g.addColorStop(0, color);
+    g.addColorStop(0.68, color);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWatercolorLeafBranch(ctx, x, y, angle, scale, leafColor, berryColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = leafColor || '#5F826D';
+    ctx.globalAlpha = 0.72;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(38, -10, 82, 4);
+    ctx.stroke();
+
+    const leaves = [
+      [16, -4, -0.75, 13, 6], [24, 1, 0.72, 12, 5.5],
+      [38, -5, -0.62, 14, 6.2], [46, 1, 0.65, 13, 5.8],
+      [60, -2, -0.52, 12, 5.2], [68, 3, 0.55, 11, 4.8],
+      [81, 4, 0.05, 11, 5]
+    ];
+    leaves.forEach(function (lf, idx) {
+      ctx.save();
+      ctx.translate(lf[0], lf[1]);
+      ctx.rotate(lf[2]);
+      ctx.fillStyle = leafColor || '#6F937B';
+      ctx.globalAlpha = idx % 2 === 0 ? 0.42 : 0.30;
+      ctx.beginPath();
+      ctx.ellipse(lf[3] * 0.55, 0, lf[3] * 0.65, lf[4], 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.ellipse(lf[3] * 0.42, -1, lf[3] * 0.45, lf[4] * 0.7, 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    if (berryColor) {
+      [[20, 7, 4.4], [30, -9, 3.8], [52, 8, 4.1]].forEach(function (b) {
+        ctx.fillStyle = berryColor;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(b[0], b[1], b[2], 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDF8';
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.arc(b[0] - 1.2, b[1] - 1.2, b[2] * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawWashiTapeStrip(ctx, cx, cy, len, thickness, angle, baseColor, stripeColor, patternType) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    const hw = len / 2;
+    const hh = thickness / 2;
+
+    // 撕裂感鋸齒膠帶外型
+    ctx.beginPath();
+    ctx.moveTo(-hw, -hh);
+    ctx.lineTo(hw, -hh);
+    const teeth = 4;
+    for (let i = 0; i < teeth; i++) {
+      const ty1 = -hh + (i + 0.5) * (thickness / teeth);
+      const ty2 = -hh + (i + 1) * (thickness / teeth);
+      ctx.lineTo(hw - 3.5, ty1);
+      ctx.lineTo(hw + 1, ty2);
+    }
+    ctx.lineTo(-hw, hh);
+    for (let i = teeth - 1; i >= 0; i--) {
+      const ty1 = -hh + (i + 0.5) * (thickness / teeth);
+      const ty2 = -hh + i * (thickness / teeth);
+      ctx.lineTo(-hw + 3.5, ty1);
+      ctx.lineTo(-hw - 1, ty2);
+    }
+    ctx.closePath();
+
+    ctx.save();
+    ctx.clip();
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(-hw - 4, -hh - 2, len + 8, thickness + 4);
+
+    if (patternType === 'stripe') {
+      ctx.strokeStyle = stripeColor;
+      ctx.globalAlpha = 0.36;
+      ctx.lineWidth = 4;
+      for (let sx = -hw - thickness; sx < hw + thickness; sx += 11) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -hh - 2);
+        ctx.lineTo(sx + thickness, hh + 2);
+        ctx.stroke();
+      }
+    } else if (patternType === 'dot') {
+      ctx.fillStyle = stripeColor;
+      ctx.globalAlpha = 0.45;
+      for (let dx = -hw + 8; dx < hw - 4; dx += 13) {
+        ctx.beginPath();
+        ctx.arc(dx, -hh * 0.34, 2.2, 0, Math.PI * 2);
+        ctx.arc(dx + 6, hh * 0.34, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // gingham 格紋
+      ctx.fillStyle = stripeColor;
+      ctx.globalAlpha = 0.24;
+      for (let gx = -hw; gx < hw; gx += 12) {
+        ctx.fillRect(gx, -hh, 5, thickness);
+      }
+      ctx.fillRect(-hw, -2.5, len, 5);
+    }
+    ctx.restore();
+
+    ctx.globalAlpha = 0.14;
+    ctx.strokeStyle = '#3B2F25';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMiniWinterCottage(ctx, x, y, scale, roofColor, wallColor, windowColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    // 柔和色鉛筆外框
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // 牆面
+    ctx.fillStyle = wallColor || '#F7EDE0';
+    ctx.strokeStyle = '#3A4F63';
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(-16, -20, 32, 22);
+    ctx.strokeRect(-16, -20, 32, 22);
+    // 煙囪與微煙
+    ctx.fillStyle = '#8C5B4A';
+    ctx.fillRect(6, -34, 6, 12);
+    ctx.strokeRect(6, -34, 6, 12);
+    ctx.strokeStyle = 'rgba(130, 152, 174, 0.65)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(9, -36);
+    ctx.quadraticCurveTo(13, -42, 8, -47);
+    ctx.quadraticCurveTo(5, -51, 11, -55);
+    ctx.stroke();
+    // 尖屋頂＋積雪
+    ctx.fillStyle = roofColor || '#C95B52';
+    ctx.strokeStyle = '#3A4F63';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-21, -18);
+    ctx.lineTo(0, -37);
+    ctx.lineTo(21, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-19, -19);
+    ctx.lineTo(0, -36);
+    ctx.lineTo(19, -19);
+    ctx.stroke();
+    // 暖黃小窗＋木門
+    ctx.fillStyle = windowColor || '#F6C76B';
+    ctx.fillRect(-10, -13, 8, 8);
+    ctx.strokeStyle = '#3A4F63';
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(-10, -13, 8, 8);
+    ctx.fillStyle = '#7C543E';
+    ctx.fillRect(3, -11, 7, 13);
+    ctx.restore();
+  }
+
+  function drawHandDrawnStar5(ctx, cx, cy, r, color, alpha, rng, rot) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rot) ctx.rotate(rot);
+    ctx.globalAlpha = alpha !== undefined ? alpha : 0.88;
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.4, r * 0.16);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = (i % 2 === 0 ? r : r * 0.46) * (0.92 + (rng ? rng() * 0.16 : 0.08));
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawInkBotanicalSprig(ctx, x, y, angle, scale, inkColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = inkColor || '#26201C';
+    ctx.fillStyle = inkColor || '#26201C';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(22, -6, 48, 6, 76, -2);
+    ctx.stroke();
+    // 鋼筆細線葉片＋排線
+    for (let i = 0; i < 6; i++) {
+      const t = (i + 1) / 7;
+      const bx = t * 72;
+      const by = Math.sin(t * Math.PI * 2) * -3;
+      const side = i % 2 === 0 ? -1 : 1;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(side * 0.65);
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(9, side * -6, 18, 0);
+      ctx.quadraticCurveTo(9, side * 6, 0, 0);
+      ctx.stroke();
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(3, 0);
+      ctx.lineTo(14, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 鋼筆小漿果點
+    [[14, 5], [22, -6], [42, 7]].forEach(function (pt) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
   // ---------- 相框背景繪製 ----------
 
   function drawFrameBackground(ctx, layout, style, opts) {
@@ -4167,6 +4774,18 @@ button[data-nav].active #navCountBadge {
       g.addColorStop(0, '#172E25');
       g.addColorStop(1, '#0F1E18');
       ctx.fillStyle = g;
+    } else if (!col.isCustom && st.id === 'colored-pencil-town') {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#E6EFF6');
+      g.addColorStop(0.55, '#F2F5F8');
+      g.addColorStop(1, '#E8EEF2');
+      ctx.fillStyle = g;
+    } else if (!col.isCustom && st.id === 'pastel-stars') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#2A2542');
+      g.addColorStop(0.55, '#221F36');
+      g.addColorStop(1, '#1A182B');
+      ctx.fillStyle = g;
     } else {
       ctx.fillStyle = col.bg;
     }
@@ -4175,8 +4794,8 @@ button[data-nav].active #navCountBadge {
     // 細緻紙張／亞麻／暗房纖維肌理
     drawPaperTexture(ctx, w, h, col.dark ? 0.04 : 0.032);
 
-    // 單張拍貼模式：改採現代簡約拍立得留白風格（去掉厚重雙層外框與莊重角花，清新活潑不顯沉重）
-    if (lay.slots === 1) {
+    // 單張拍貼模式：既有聖誕框採現代簡約拍立得留白；手繪插畫風相框則保留專屬手繪紙紋與框線
+    if (lay.slots === 1 && !st.isHandDrawn) {
       drawTopHeaderText(
         ctx,
         (st.code || 'ZN STUDIO') + '  ·  NOËL',
@@ -4412,6 +5031,126 @@ button[data-nav].active #navCountBadge {
           drawTopHeaderText(ctx, 'MERRY NOËL  ·  FESTIVE GARLAND', w, lay.padTop, '#F2D28E');
           break;
         }
+        case 'watercolor-wreath': {
+          const rng = makeRng(202601);
+          // 柔和角落水彩暈染
+          drawWatercolorWash(ctx, 42, 46, Math.min(w, h) * 0.22, '#9BB8A3', col.dark ? 0.2 : 0.22);
+          drawWatercolorWash(ctx, w - 44, 52, Math.min(w, h) * 0.20, '#DF9A96', col.dark ? 0.18 : 0.20);
+          drawWatercolorWash(ctx, 56, h - 54, Math.min(w, h) * 0.21, '#E6C68A', col.dark ? 0.16 : 0.20);
+          drawWatercolorWash(ctx, w - 52, h - 48, Math.min(w, h) * 0.22, '#9BB8A3', col.dark ? 0.18 : 0.22);
+          ctx.strokeStyle = col.dark ? 'rgba(235, 210, 160, 0.45)' : 'rgba(110, 146, 123, 0.48)';
+          ctx.lineWidth = 2;
+          drawWobblyRect(ctx, 20, 20, w - 40, h - 40, rng, 2.8, 26);
+          ctx.strokeStyle = col.dark ? 'rgba(223, 154, 150, 0.35)' : 'rgba(201, 109, 104, 0.32)';
+          ctx.lineWidth = 1.2;
+          drawWobblyRect(ctx, 28, 28, w - 56, h - 56, rng, 2.2, 30);
+          drawTopHeaderText(ctx, 'WATERCOLOR  ·  WINTER WREATH', w, lay.padTop * 0.92, col.ink);
+          break;
+        }
+        case 'cream-doodle': {
+          const rng = makeRng(202602);
+          // 奶油波浪手作線框與彩點
+          ctx.strokeStyle = col.accent;
+          ctx.lineWidth = 2.8;
+          ctx.lineCap = 'round';
+          drawWobblyRect(ctx, 20, 20, w - 40, h - 40, rng, 3.8, 20);
+          ctx.strokeStyle = col.dark ? 'rgba(240, 198, 107, 0.65)' : '#F0C66B';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([8, 8]);
+          drawWobblyRect(ctx, 29, 29, w - 58, h - 58, rng, 2.4, 24);
+          ctx.setLineDash([]);
+          const dotCols = ['#E28764', '#F0C66B', '#8AB09A', '#D98B9F'];
+          for (let i = 0; i < 36; i++) {
+            const dx = 14 + rng() * (w - 28);
+            const dy = 14 + rng() * (h - 28);
+            ctx.fillStyle = dotCols[i % dotCols.length];
+            ctx.globalAlpha = 0.38;
+            ctx.beginPath();
+            ctx.arc(dx, dy, 2.4 + rng() * 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          drawTopHeaderText(ctx, 'CREAM DOODLE  ·  SNAP DIARY', w, lay.padTop * 0.92, col.ink, '700 17px "Zen Maru Gothic", "Noto Sans TC", sans-serif');
+          break;
+        }
+        case 'journal-tape': {
+          // 手帳方格點陣紙肌理
+          ctx.fillStyle = col.dark ? 'rgba(246, 241, 231, 0.14)' : 'rgba(92, 76, 62, 0.18)';
+          const dotStep = 26;
+          for (let gx = 24; gx < w - 16; gx += dotStep) {
+            for (let gy = 24; gy < h - 16; gy += dotStep) {
+              ctx.beginPath();
+              ctx.arc(gx, gy, 1.35, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // 筆記本頂部細橫線
+          ctx.strokeStyle = col.dark ? 'rgba(214, 178, 114, 0.35)' : 'rgba(108, 139, 116, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(26, lay.padTop - 10);
+          ctx.lineTo(w - 26, lay.padTop - 10);
+          ctx.stroke();
+          drawTopHeaderText(ctx, 'DAILY JOURNAL  ·  NO. 26', w, lay.padTop * 0.72, col.ink, '700 16px "JetBrains Mono", monospace');
+          break;
+        }
+        case 'colored-pencil-town': {
+          const rng = makeRng(202604);
+          // 雙層色鉛筆手繪框線
+          ctx.strokeStyle = col.dark ? '#9BBAD4' : '#5E829E';
+          ctx.lineWidth = 2.6;
+          drawWobblyRect(ctx, 20, 20, w - 40, h - 40, rng, 3.2, 22);
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = '#C95B52';
+          ctx.lineWidth = 1.6;
+          drawWobblyRect(ctx, 25, 25, w - 50, h - 50, rng, 2.8, 22);
+          ctx.globalAlpha = 1;
+          drawTopHeaderText(ctx, 'COLORED PENCIL  ·  SNOWY TOWN', w, lay.padTop * 0.92, col.ink, '700 17px "LXGW WenKai TC", "Noto Serif TC", serif');
+          break;
+        }
+        case 'pastel-stars': {
+          const rng = makeRng(202605);
+          // 粉彩柔光雲團
+          drawWatercolorWash(ctx, w * 0.14, h * 0.08, Math.min(w, h) * 0.24, '#F7C6D0', 0.16);
+          drawWatercolorWash(ctx, w * 0.88, h * 0.14, Math.min(w, h) * 0.22, '#A7D8DE', 0.15);
+          drawWatercolorWash(ctx, w * 0.18, h * 0.92, Math.min(w, h) * 0.24, '#F9E1A8', 0.15);
+          drawWatercolorWash(ctx, w * 0.84, h * 0.90, Math.min(w, h) * 0.24, '#C5B0E8', 0.18);
+          ctx.strokeStyle = 'rgba(247, 198, 208, 0.52)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          drawWobblyRect(ctx, 20, 20, w - 40, h - 40, rng, 2.6, 26);
+          ctx.setLineDash([]);
+          drawTopHeaderText(ctx, 'PASTEL NIGHT  ·  STARLIGHT', w, lay.padTop * 0.92, col.ink);
+          break;
+        }
+        case 'vintage-ink': {
+          const rng = makeRng(202606);
+          // 復古鋼筆細線雙框＋角落排線陰影
+          ctx.strokeStyle = col.ink;
+          ctx.lineWidth = 1.8;
+          drawWobblyRect(ctx, 18, 18, w - 36, h - 36, rng, 1.5, 28);
+          ctx.lineWidth = 0.9;
+          ctx.globalAlpha = 0.72;
+          drawWobblyRect(ctx, 25, 25, w - 50, h - 50, rng, 1.2, 28);
+          // 四角鋼筆排線（cross-hatching）
+          ctx.globalAlpha = 0.22;
+          ctx.lineWidth = 0.9;
+          [[22, 22, 1, 1], [w - 22, 22, -1, 1], [22, h - 22, 1, -1], [w - 22, h - 22, -1, -1]].forEach(function (c) {
+            ctx.save();
+            ctx.translate(c[0], c[1]);
+            ctx.scale(c[2], c[3]);
+            for (let k = 6; k <= 34; k += 6) {
+              ctx.beginPath();
+              ctx.moveTo(2, k);
+              ctx.lineTo(k, 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          });
+          ctx.globalAlpha = 1;
+          drawTopHeaderText(ctx, 'FOUNTAIN PEN  ·  ATELIER SKETCH', w, lay.padTop * 0.92, col.ink, '600 17px "Cormorant Garamond", Georgia, serif');
+          break;
+        }
       }
     } else {
       // 8 款純色質感相紙：微內框線與極簡暗房印記
@@ -4444,8 +5183,8 @@ button[data-nav].active #navCountBadge {
     const h = lay.totalH;
     const rects = (cellRects && cellRects.length) ? cellRects : (lay.cellRects || getCellRects(lay));
 
-    // 單張簡約拍貼模式：不畫沉重的四角框線與蠟封，只保留輕盈歡樂的頂部聖誕燈飾與微雪點綴
-    if (lay.slots === 1) {
+    // 單張簡約拍貼模式：既有聖誕框不畫沉重四角框線；手繪插畫風相框則保留專屬手繪角落插畫
+    if (lay.slots === 1 && !st.isHandDrawn) {
       if (!opts || opts.foregroundDecor !== false) {
         drawPhotoOverlappingFestiveLayer(ctx, lay, st, col, rects, opts);
       }
@@ -4672,8 +5411,149 @@ button[data-nav].active #navCountBadge {
         drawFourPointStar(ctx, w - 62, 54, 10, '#F5D284', 0.9);
         break;
       }
+      case 'watercolor-wreath': {
+        const sc = lay.slots === 1 ? 0.78 : 0.92;
+        drawWatercolorLeafBranch(ctx, 20, 30, 0.28, sc, '#5D876E', '#C96D68');
+        drawWatercolorLeafBranch(ctx, w - 20, 30, Math.PI - 0.28, sc, '#5D876E', '#C96D68');
+        drawWatercolorLeafBranch(ctx, 24, h - 38, -0.32, sc * 0.92, '#6E947B', '#D9857E');
+        drawWatercolorLeafBranch(ctx, w - 24, h - 38, Math.PI + 0.32, sc * 0.92, '#6E947B', '#D9857E');
+        break;
+      }
+      case 'cream-doodle': {
+        const rng = makeRng(202612);
+        // 角落手繪小愛心與捲捲塗鴉
+        function drawMiniDoodleHeart(hx, hy, hr, color) {
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(0, hr * 0.45);
+          ctx.bezierCurveTo(-hr * 1.15, -hr * 0.25, -hr * 0.65, -hr * 1.1, 0, -hr * 0.35);
+          ctx.bezierCurveTo(hr * 0.65, -hr * 1.1, hr * 1.15, -hr * 0.25, 0, hr * 0.45);
+          ctx.fill();
+          ctx.restore();
+        }
+        drawMiniDoodleHeart(44, 42, 11, '#E28764');
+        drawMiniDoodleHeart(w - 44, 42, 11, '#F0B660');
+        drawMiniDoodleHeart(48, h - 54, 12, '#D98B9F');
+        drawMiniDoodleHeart(w - 48, h - 54, 12, '#7FA992');
+        // 手繪小波浪線在底部兩側（避開文字）
+        ctx.strokeStyle = '#E28764';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        [[36, h - 32], [w - 92, h - 32]].forEach(function (pt) {
+          ctx.beginPath();
+          ctx.moveTo(pt[0], pt[1]);
+          ctx.quadraticCurveTo(pt[0] + 14, pt[1] - 8, pt[0] + 28, pt[1]);
+          ctx.quadraticCurveTo(pt[0] + 42, pt[1] + 8, pt[0] + 56, pt[1]);
+          ctx.stroke();
+        });
+        drawHandDrawnStar5(ctx, 76, 40, 7, '#F0C66B', 0.85, rng, 0.2);
+        drawHandDrawnStar5(ctx, w - 76, 40, 7, '#E28764', 0.85, rng, -0.3);
+        break;
+      }
+      case 'journal-tape': {
+        // 角落手帳小標籤與迴紋針塗鴉
+        ctx.save();
+        ctx.translate(w - 58, 34);
+        ctx.rotate(0.18);
+        ctx.strokeStyle = col.ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, -8, 6, Math.PI, 0);
+        ctx.lineTo(6, 12);
+        ctx.arc(1.5, 12, 4.5, 0, Math.PI);
+        ctx.lineTo(-3, -4);
+        ctx.arc(0, -4, 3, Math.PI, 0);
+        ctx.lineTo(3, 8);
+        ctx.stroke();
+        ctx.restore();
+        // 左下小手寫勾選記號
+        ctx.save();
+        ctx.strokeStyle = col.accent;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeRect(34, h - 68, 14, 14);
+        ctx.beginPath();
+        ctx.moveTo(37, h - 61);
+        ctx.lineTo(41, h - 57);
+        ctx.lineTo(49, h - 69);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'colored-pencil-town': {
+        const sc = lay.slots === 1 ? 0.82 : 0.96;
+        // 底部左右兩側色鉛筆冬日小屋（避開中間標題字）
+        drawMiniWinterCottage(ctx, 64, h - 38, sc, '#C95B52', '#FAF2E6', '#F7C96B');
+        drawMiniWinterCottage(ctx, w - 64, h - 38, sc, '#4A738C', '#F4EFE8', '#FFE08A');
+        // 頂部兩側小雪花
+        drawSnowflakeVector(ctx, 48, 42, 12, '#6A8FA8', 1.6, 0.82);
+        drawSnowflakeVector(ctx, w - 48, 42, 12, '#C95B52', 1.6, 0.78);
+        break;
+      }
+      case 'pastel-stars': {
+        const rng = makeRng(202615);
+        const pastelCols = ['#F7C6D0', '#F9E1A8', '#A7D8DE', '#D4C2F0', '#FFF5E4'];
+        drawHandDrawnStar5(ctx, 48, 44, 13, '#F9E1A8', 0.92, rng, 0.15);
+        drawHandDrawnStar5(ctx, w - 50, 44, 12, '#F7C6D0', 0.9, rng, -0.2);
+        drawHandDrawnStar5(ctx, 56, h - 54, 14, '#A7D8DE', 0.88, rng, 0.3);
+        drawHandDrawnStar5(ctx, w - 56, h - 54, 13, '#D4C2F0', 0.9, rng, -0.15);
+        for (let i = 0; i < 24; i++) {
+          const sx = 18 + rng() * (w - 36);
+          const sy = 18 + rng() * (h - 36);
+          if (sy > h - lay.padBottom + 18 && sx > w * 0.22 && sx < w * 0.78) continue;
+          const c = pastelCols[i % pastelCols.length];
+          if (i % 3 === 0) {
+            drawHandDrawnStar5(ctx, sx, sy, 4.5 + rng() * 4.5, c, 0.65 + rng() * 0.28, rng, rng() * 1.5);
+          } else {
+            drawFourPointStar(ctx, sx, sy, 4 + rng() * 5, c, 0.55 + rng() * 0.35);
+          }
+        }
+        break;
+      }
+      case 'vintage-ink': {
+        const sc = lay.slots === 1 ? 0.75 : 0.88;
+        drawInkBotanicalSprig(ctx, 26, 36, 0.25, sc, col.ink);
+        drawInkBotanicalSprig(ctx, w - 26, 36, Math.PI - 0.25, sc, col.ink);
+        drawInkBotanicalSprig(ctx, 28, h - 42, -0.28, sc * 0.9, col.ink);
+        drawInkBotanicalSprig(ctx, w - 28, h - 42, Math.PI + 0.28, sc * 0.9, col.ink);
+        // 復古檔案編號手寫註記
+        ctx.save();
+        ctx.fillStyle = col.sub;
+        ctx.font = 'italic 600 13px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Fig. 01', 36, h - 24);
+        ctx.textAlign = 'right';
+        ctx.fillText('Archive · 26', w - 36, h - 24);
+        ctx.restore();
+        break;
+      }
     }
     ctx.restore();
+
+    // 手帳膠帶相框專屬：在照片四個極邊角貼上半透明紙膠帶（僅壓在最外角，絕不遮擋人臉）
+    if (st.id === 'journal-tape' && rects.length > 0) {
+      const tapeConfigs = [
+        ['#9BB8A3', '#496B54', 'stripe'],
+        ['#E3A587', '#A65335', 'gingham'],
+        ['#E8CA7E', '#9E7827', 'dot'],
+        ['#B2BDD0', '#546885', 'stripe']
+      ];
+      rects.forEach(function (r, idx) {
+        const tc = tapeConfigs[idx % tapeConfigs.length];
+        const tLen = Math.min(84, Math.max(54, r.w * 0.14));
+        const tThick = Math.min(22, Math.max(15, r.w * 0.036));
+        if (idx % 2 === 0) {
+          drawWashiTapeStrip(ctx, r.x + 8, r.y + 6, tLen, tThick, -0.68, tc[0], tc[1], tc[2]);
+          drawWashiTapeStrip(ctx, r.x + r.w - 8, r.y + r.h - 6, tLen, tThick, -0.68, tapeConfigs[(idx + 1) % 4][0], tapeConfigs[(idx + 1) % 4][1], tapeConfigs[(idx + 1) % 4][2]);
+        } else {
+          drawWashiTapeStrip(ctx, r.x + r.w - 8, r.y + 6, tLen, tThick, 0.68, tc[0], tc[1], tc[2]);
+          drawWashiTapeStrip(ctx, r.x + 8, r.y + r.h - 6, tLen, tThick, 0.68, tapeConfigs[(idx + 2) % 4][0], tapeConfigs[(idx + 2) % 4][1], tapeConfigs[(idx + 2) % 4][2]);
+        }
+      });
+    }
 
     // ---------- 穿插照片前景層（圖層在照片之上：橫跨右上/左下與邊角的聖誕燈條、松針吊飾與隨機雪花，絕不遮擋人臉中央） ----------
     if (!opts || opts.foregroundDecor !== false) {
@@ -10973,8 +11853,14 @@ button[data-nav].active #navCountBadge {
     btnFloatTogglePanel: document.getElementById('btnFloatTogglePanel'),
     previewStage: document.getElementById('previewStage'),
     previewCanvas: document.getElementById('previewCanvas'),
-    doodleHint: document.getElementById('doodleHint'),
+    doodleTopBar: document.getElementById('doodleTopBar'),
+    doodleStatusPill: document.getElementById('doodleStatusPill'),
+    doodleFloatToolbar: document.getElementById('doodleFloatToolbar'),
+    btnFloatResetZoom: document.getElementById('btnFloatResetZoom'),
     btnExitDoodleQuick: document.getElementById('btnExitDoodleQuick'),
+    doodleStrokeBadge: document.getElementById('doodleStrokeBadge'),
+    btnSidebarUndoDoodle: document.getElementById('btnSidebarUndoDoodle'),
+    btnSidebarClearDoodle: document.getElementById('btnSidebarClearDoodle'),
     studioTabs: Array.from(document.querySelectorAll('#studioTabs button[data-tab]')),
     tabPanes: Array.from(document.querySelectorAll('.studio-tab-pane[data-pane]')),
     currentFrameBadge: document.getElementById('currentFrameBadge'),
@@ -11225,6 +12111,7 @@ button[data-nav].active #navCountBadge {
 
     const prevStage = state.stage;
     if (prevStage === 'studio' && nextStage !== 'studio') {
+      if (state.doodleMode) setDoodleMode(false);
       clearTimeout(state.printAnimTimer);
       state.isPrinting = false;
       if (el.printerSlotBar) el.printerSlotBar.classList.remove('vibrating');
@@ -11419,7 +12306,7 @@ button[data-nav].active #navCountBadge {
     }
     if (el.shootHeroDesc) {
       el.shootHeroDesc.textContent = isSingle
-        ? '按下快門只拍 1 張，拍完馬上套用冬日濾鏡、14 款聖誕相框、貼圖與專屬底色。'
+        ? '按下快門只拍 1 張，拍完馬上套用冬日濾鏡、20 款聖誕與手繪相框、貼圖與專屬底色。'
         : '按下快門自動連拍 4 張，拍完馬上套用冬日濾鏡、隨機聖誕相框與專屬底色。';
     }
     if (el.noCamTitle) {
@@ -12355,31 +13242,49 @@ button[data-nav].active #navCountBadge {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = 'doodle-color-dot' + (state.brushColor === col ? ' active' : '');
+        dot.dataset.color = col;
         dot.style.background = col;
         dot.setAttribute('aria-label', `筆刷顏色 ${col}`);
-        dot.addEventListener('click', () => {
+        dot.addEventListener('click', (ev) => {
+          ev.stopPropagation();
           state.brushColor = col;
           Array.from(el.doodleColorRow.children).forEach((d) =>
-            d.classList.toggle('active', d.style.backgroundColor === dot.style.backgroundColor)
+            d.classList.toggle('active', d.dataset.color === col)
           );
           if (!state.doodleMode) setDoodleMode(true);
         });
         el.doodleColorRow.appendChild(dot);
       });
+    } else if (el.doodleColorRow) {
+      Array.from(el.doodleColorRow.children).forEach((d) =>
+        d.classList.toggle('active', d.dataset.color === state.brushColor)
+      );
     }
 
+    const strokeCount = state.doodleStrokes.length;
     if (el.doodleToggleBtn) {
       el.doodleToggleBtn.classList.toggle('active', state.doodleMode);
+      el.doodleToggleBtn.textContent = state.doodleMode ? '✓ 完成手繪' : '✏️ 開啟全螢幕手繪';
     }
-    if (el.doodleHint) {
-      el.doodleHint.hidden = !state.doodleMode;
+    if (el.doodleTopBar) {
+      el.doodleTopBar.hidden = !state.doodleMode;
     }
+    if (el.doodleFloatToolbar) {
+      el.doodleFloatToolbar.hidden = !state.doodleMode;
+    }
+    if (el.doodleStrokeBadge) {
+      el.doodleStrokeBadge.textContent = `${strokeCount} 筆`;
+    }
+    [el.btnUndoDoodle, el.btnClearDoodle, el.btnSidebarUndoDoodle, el.btnSidebarClearDoodle].forEach((btn) => {
+      if (btn) btn.disabled = strokeCount === 0;
+    });
     el.doodleSizeBtns.forEach((b) =>
       b.classList.toggle('active', Number(b.dataset.brushSize) === state.brushSize)
     );
     el.doodleStyleBtns.forEach((b) =>
       b.classList.toggle('active', (b.dataset.brushGlow === '1') === state.brushGlow)
     );
+    updateDoodleZoomIndicator();
   }
 
   function fisherYatesShuffle(arr) {
@@ -12623,13 +13528,116 @@ button[data-nav].active #navCountBadge {
     // 不再顯示通知，避免遮擋拍貼畫面
   }
 
+  // 高效離屏底圖快取（手繪時 60–120fps 即時渲染不卡頓、不掉點）
+  let doodleBaseCache = null;
+  let doodleBaseCacheValid = false;
+
+  function invalidateDoodleBaseCache() {
+    doodleBaseCacheValid = false;
+  }
+
+  function snapshotDoodleBaseCache() {
+    const canvas = el.previewCanvas;
+    if (!canvas || !canvas.width || !canvas.height) return;
+    if (!doodleBaseCache) {
+      doodleBaseCache = document.createElement('canvas');
+    }
+    if (doodleBaseCache.width !== canvas.width || doodleBaseCache.height !== canvas.height) {
+      doodleBaseCache.width = canvas.width;
+      doodleBaseCache.height = canvas.height;
+    }
+    const bctx = doodleBaseCache.getContext('2d');
+    bctx.clearRect(0, 0, doodleBaseCache.width, doodleBaseCache.height);
+    bctx.drawImage(canvas, 0, 0);
+    doodleBaseCacheValid = true;
+  }
+
+  function drawSmoothDoodleStroke(targetCtx, stroke, brushRatio) {
+    if (!stroke || !stroke.points || stroke.points.length === 0) return;
+    const pts = stroke.points;
+    const lw = Math.max(1.5, (stroke.size || 6) * (brushRatio || 1));
+    targetCtx.save();
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    targetCtx.strokeStyle = stroke.color || '#FFFDF8';
+    targetCtx.fillStyle = stroke.color || '#FFFDF8';
+    targetCtx.lineWidth = lw;
+    if (stroke.glow) {
+      targetCtx.shadowColor = stroke.color || '#FFFDF8';
+      targetCtx.shadowBlur = lw * 1.45;
+    }
+    if (pts.length === 1) {
+      targetCtx.beginPath();
+      targetCtx.arc(pts[0].x, pts[0].y, lw * 0.5, 0, Math.PI * 2);
+      targetCtx.fill();
+    } else if (pts.length === 2) {
+      targetCtx.beginPath();
+      targetCtx.moveTo(pts[0].x, pts[0].y);
+      targetCtx.lineTo(pts[1].x, pts[1].y);
+      targetCtx.stroke();
+    } else {
+      targetCtx.beginPath();
+      targetCtx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+        const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+        targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+      }
+      const last = pts[pts.length - 1];
+      targetCtx.lineTo(last.x, last.y);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
+
+  function renderActiveDoodleStrokeFast(stroke) {
+    const canvas = el.previewCanvas;
+    if (!canvas) return;
+    if (!doodleBaseCacheValid || !doodleBaseCache || doodleBaseCache.width !== canvas.width || doodleBaseCache.height !== canvas.height) {
+      renderPreviewCanvas();
+      return;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(doodleBaseCache, 0, 0);
+    if (stroke) {
+      drawSmoothDoodleStroke(ctx, stroke, canvas.width / 1096);
+    }
+  }
+
+  function updateDoodleZoomIndicator() {
+    const z = state.previewZoom || 1;
+    const isZoomed = z > 1.02;
+    if (el.btnFloatResetZoom) {
+      el.btnFloatResetZoom.textContent = isZoomed ? `${z.toFixed(1)}x ↺` : '100%';
+      el.btnFloatResetZoom.classList.toggle('active', isZoomed);
+    }
+    if (el.doodleStatusPill) {
+      el.doodleStatusPill.textContent = isZoomed
+        ? `✏️ 手繪模式 · ${z.toFixed(1)}x（雙指拖曳）`
+        : '✏️ 手繪模式 · 單指繪圖 / 雙指縮放';
+    }
+  }
+
   function setDoodleMode(on) {
-    state.doodleMode = Boolean(on);
-    if (state.doodleMode) {
+    const next = Boolean(on);
+    state.doodleMode = next;
+    if (next) {
       state.selectedStickerId = null;
     }
+    document.body.classList.toggle('doodle-fullscreen-active', next);
+    const studioEl = (el.stages && el.stages.studio) || document.getElementById('stageStudio');
+    if (studioEl) {
+      studioEl.classList.toggle('doodle-fullscreen', next);
+    }
+    resetPreviewZoom();
+    invalidateDoodleBaseCache();
     renderStickersAndDoodleUI();
     renderPreviewCanvas();
+    if (next) {
+      // 進入全螢幕手繪時先將底圖＋既有筆跡快取起來，首筆即可 60-120fps 絲滑開畫
+      snapshotDoodleBaseCache();
+    }
   }
 
   /* =========================================================================
@@ -12706,26 +13714,7 @@ button[data-nav].active #navCountBadge {
 
     const brushRatio = w / 1096;
     state.doodleStrokes.forEach((stroke) => {
-      if (!stroke.points || stroke.points.length === 0) return;
-      targetCtx.save();
-      targetCtx.lineCap = 'round';
-      targetCtx.lineJoin = 'round';
-      targetCtx.strokeStyle = stroke.color;
-      targetCtx.lineWidth = stroke.size * brushRatio;
-      if (stroke.glow) {
-        targetCtx.shadowColor = stroke.color;
-        targetCtx.shadowBlur = stroke.size * brushRatio * 1.4;
-      }
-      targetCtx.beginPath();
-      targetCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
-      for (let i = 1; i < stroke.points.length; i++) {
-        targetCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
-      }
-      if (stroke.points.length === 1) {
-        targetCtx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
-      }
-      targetCtx.stroke();
-      targetCtx.restore();
+      drawSmoothDoodleStroke(targetCtx, stroke, brushRatio);
     });
 
     state.stickers.forEach((stk) => {
@@ -12819,7 +13808,7 @@ button[data-nav].active #navCountBadge {
   function applyPreviewZoomTransform() {
     const canvas = el.previewCanvas;
     if (!canvas) return;
-    const z = Math.max(1, Math.min(2.8, state.previewZoom || 1));
+    const z = Math.max(1, Math.min(4.0, state.previewZoom || 1));
     state.previewZoom = z;
     if (z <= 1.01) {
       state.previewZoom = 1;
@@ -12827,18 +13816,22 @@ button[data-nav].active #navCountBadge {
       state.previewPanY = 0;
       canvas.style.transform = '';
       if (el.btnResetPreviewZoom) el.btnResetPreviewZoom.hidden = true;
+      updateDoodleZoomIndicator();
       return;
     }
     const stageRect = el.previewStage?.getBoundingClientRect();
-    const maxPanX = stageRect ? stageRect.width * 0.45 * (z - 1) : 140;
-    const maxPanY = stageRect ? stageRect.height * 0.45 * (z - 1) : 220;
+    const baseW = canvas.offsetWidth || (stageRect ? stageRect.width * 0.7 : 320);
+    const baseH = canvas.offsetHeight || (stageRect ? stageRect.height * 0.8 : 520);
+    const maxPanX = Math.max(120, baseW * 0.55 * (z - 1) + 48);
+    const maxPanY = Math.max(160, baseH * 0.55 * (z - 1) + 48);
     state.previewPanX = Math.max(-maxPanX, Math.min(maxPanX, state.previewPanX || 0));
     state.previewPanY = Math.max(-maxPanY, Math.min(maxPanY, state.previewPanY || 0));
     canvas.style.transform = `translate(${state.previewPanX.toFixed(1)}px, ${state.previewPanY.toFixed(1)}px) scale(${z.toFixed(3)})`;
     if (el.btnResetPreviewZoom) {
       el.btnResetPreviewZoom.textContent = `🔍 ${z.toFixed(1)}x · 還原`;
-      el.btnResetPreviewZoom.hidden = false;
+      el.btnResetPreviewZoom.hidden = Boolean(state.doodleMode);
     }
+    updateDoodleZoomIndicator();
   }
 
   function resetPreviewZoom() {
@@ -12849,11 +13842,12 @@ button[data-nav].active #navCountBadge {
   }
 
   /* =========================================================================
-     8. 畫布互動：單指拖曳、雙指縮放旋轉（貼圖＋左側拍貼專屬縮放）、鎖定右側工具列不縮放
+     8. 畫布互動：單指平滑手繪、雙指縮放平移（1x–4x 焦點縮放＋防誤觸取消殘筆）、貼圖操作
      ========================================================================= */
   function setupPreviewCanvasInteraction() {
     const canvas = el.previewCanvas;
-    if (!canvas) return;
+    const stage = el.previewStage || canvas;
+    if (!canvas || !stage) return;
 
     // 徹底鎖定右側工具列、導覽列與底部匯出列，禁止 iOS / 行動端雙指縮放整個頁面或工具列
     const preventNativePinch = (e) => {
@@ -12872,42 +13866,101 @@ button[data-nav].active #navCountBadge {
       }, { passive: false });
     });
 
+    // 手繪區域禁止原生捲動與雙指縮放干擾
+    stage.addEventListener('touchmove', (e) => {
+      if (state.doodleMode && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     el.btnResetPreviewZoom?.addEventListener('click', (e) => {
       e.stopPropagation();
       V3Optics.sfx.click();
       resetPreviewZoom();
     });
 
-    // 桌機端：在左側預覽區支援 Ctrl + 滾輪縮放左側拍貼畫面
+    el.btnFloatResetZoom?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      V3Optics.sfx.click();
+      resetPreviewZoom();
+    });
+
+    // 桌機端：滾輪縮放（手繪模式直接滾輪縮放 1x–4x；一般編輯模式 Ctrl + 滾輪或調整已鎖定貼圖）
     el.studioPreviewPane?.addEventListener('wheel', (e) => {
       const lockedStk = state.selectedStickerId && !state.doodleMode
         ? state.stickers.find((s) => s.id === state.selectedStickerId)
         : null;
       if (lockedStk) {
-        // 已鎖定貼圖：滾輪 / 觸控板雙指縮放 → 只調整貼圖大小
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08;
         lockedStk.size = Math.min(canvas.width * 0.72, Math.max(60, lockedStk.size * factor));
         renderPreviewCanvas();
         return;
       }
-      if (!e.ctrlKey) return;
+      if (!state.doodleMode && !e.ctrlKey) return;
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.14 : -0.14;
-      state.previewZoom = Math.max(1, Math.min(2.8, state.previewZoom + delta));
+      const prevZ = state.previewZoom || 1;
+      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+      const nextZ = Math.max(1, Math.min(4.0, prevZ * factor));
+      const rect = canvas.getBoundingClientRect();
+      const visualCenterX = rect.left + rect.width * 0.5;
+      const visualCenterY = rect.top + rect.height * 0.5;
+      const vx = e.clientX - visualCenterX;
+      const vy = e.clientY - visualCenterY;
+      const ratio = nextZ / prevZ;
+      state.previewZoom = nextZ;
+      state.previewPanX = (state.previewPanX || 0) + vx * (1 - ratio);
+      state.previewPanY = (state.previewPanY || 0) + vy * (1 - ratio);
       applyPreviewZoomTransform();
     }, { passive: false });
 
     const activePointers = new Map();
     let gesture = null;
+    let spacePanHeld = false;
 
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.doodleMode && !e.repeat) {
+        spacePanHeld = true;
+        if (canvas) canvas.style.cursor = 'grab';
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        spacePanHeld = false;
+        if (canvas) canvas.style.cursor = state.doodleMode ? 'crosshair' : '';
+      }
+    });
+
+    // 精準座標換算：完整處理 CSS translate/scale 與 object-fit: contain 內距，確保 1x–4x 落點 100% 對齊筆尖
     function toCanvasXY(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
+      const cw = Math.max(1, canvas.width);
+      const ch = Math.max(1, canvas.height);
+      const boxW = Math.max(1, rect.width);
+      const boxH = Math.max(1, rect.height);
+      const canvasAspect = cw / ch;
+      const boxAspect = boxW / boxH;
+      let renderW = boxW;
+      let renderH = boxH;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (Math.abs(boxAspect - canvasAspect) > 0.002) {
+        if (boxAspect > canvasAspect) {
+          renderW = boxH * canvasAspect;
+          offsetX = (boxW - renderW) * 0.5;
+        } else {
+          renderH = boxW / canvasAspect;
+          offsetY = (boxH - renderH) * 0.5;
+        }
+      }
+      const x = ((clientX - rect.left - offsetX) / Math.max(1, renderW)) * cw;
+      const y = ((clientY - rect.top - offsetY) / Math.max(1, renderH)) * ch;
       return {
-        x: ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width,
-        y: ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
         clientX,
-        clientY
+        clientY,
+        inside: x >= -24 && x <= cw + 24 && y >= -24 && y <= ch + 24
       };
     }
 
@@ -12948,23 +14001,60 @@ button[data-nav].active #navCountBadge {
       if (pts.length < 2) return;
       const dx = pts[1].clientX - pts[0].clientX;
       const dy = pts[1].clientY - pts[0].clientY;
+      const rect = canvas.getBoundingClientRect();
+      const startMidX = (pts[0].clientX + pts[1].clientX) * 0.5;
+      const startMidY = (pts[0].clientY + pts[1].clientY) * 0.5;
       gesture = {
         type: 'stagePinch',
         startDist: Math.max(16, Math.hypot(dx, dy)),
-        startMidX: (pts[0].clientX + pts[1].clientX) / 2,
-        startMidY: (pts[0].clientY + pts[1].clientY) / 2,
+        startMidX,
+        startMidY,
+        visualCenterX: rect.left + rect.width * 0.5,
+        visualCenterY: rect.top + rect.height * 0.5,
         origZoom: state.previewZoom || 1,
         origPanX: state.previewPanX || 0,
         origPanY: state.previewPanY || 0
       };
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
+    function cancelPendingDoodleIfNeeded() {
+      if (!gesture || gesture.type !== 'draw') return;
+      const elapsed = performance.now() - (gesture.startTime || 0);
+      const ptsLen = gesture.stroke?.points?.length || 0;
+      const idx = state.doodleStrokes.indexOf(gesture.stroke);
+      // 兩指縮放剛放上時，第一指在 380ms 內或點數極少視為誤觸殘筆 → 自動取消不留痕
+      if (idx !== -1 && (elapsed < 380 || ptsLen <= 14)) {
+        state.doodleStrokes.splice(idx, 1);
+        renderActiveDoodleStrokeFast(null);
+        renderStickersAndDoodleUI();
+      } else {
+        // 已畫出明顯筆跡：先定型快取再切換雙指縮放
+        snapshotDoodleBaseCache();
+        renderStickersAndDoodleUI();
+      }
+      gesture = null;
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      // 忽略浮動工具列與按鈕上的點擊
+      if (e.target && e.target.closest && e.target.closest('button, #doodleTopBar, #doodleFloatToolbar')) {
+        return;
+      }
+      if (!state.doodleMode && e.target !== canvas) {
+        return;
+      }
+
       const pt = toCanvasXY(e.clientX, e.clientY);
       activePointers.set(e.pointerId, pt);
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
 
-      if (!state.doodleMode && activePointers.size === 2) {
+      // 雙指觸控（手繪模式：自動取消誤觸殘筆並進入雙指縮放平移；編輯模式：貼圖雙指縮放或畫布縮放）
+      if (activePointers.size === 2) {
+        if (state.doodleMode) {
+          cancelPendingDoodleIfNeeded();
+          startStagePinchFromTwoPointers();
+          return;
+        }
         if (!state.selectedStickerId && state.stickers.length > 0) {
           for (let i = state.stickers.length - 1; i >= 0; i--) {
             const s = state.stickers[i];
@@ -12979,23 +14069,53 @@ button[data-nav].active #navCountBadge {
           startPinchFromTwoPointers();
           return;
         }
-        // 未選中貼圖時，雙指手勢專門用來縮放左邊拍貼畫面（右側工具列完全不受影響）
         startStagePinchFromTwoPointers();
         return;
       }
 
-      if (activePointers.size > 1) return;
+      if (activePointers.size > 2) {
+        if (state.doodleMode) cancelPendingDoodleIfNeeded();
+        return;
+      }
 
       if (state.doodleMode) {
+        // 桌機中鍵或 Spacebar + 拖曳可平移放大後的畫布
+        if (e.button === 1 || spacePanHeld) {
+          gesture = {
+            type: 'stagePan',
+            pointerId: e.pointerId,
+            startClientX: pt.clientX,
+            startClientY: pt.clientY,
+            origPanX: state.previewPanX || 0,
+            origPanY: state.previewPanY || 0
+          };
+          return;
+        }
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (!pt.inside) return;
+
+        if (!doodleBaseCacheValid) {
+          renderPreviewCanvas();
+          snapshotDoodleBaseCache();
+        }
+        const clampedX = Math.max(0, Math.min(canvas.width, pt.x));
+        const clampedY = Math.max(0, Math.min(canvas.height, pt.y));
         const stroke = {
-          points: [pt],
+          points: [{ x: clampedX, y: clampedY }],
           color: state.brushColor,
           size: state.brushSize,
           glow: state.brushGlow
         };
         state.doodleStrokes.push(stroke);
-        gesture = { type: 'draw', stroke };
-        renderPreviewCanvas();
+        gesture = {
+          type: 'draw',
+          pointerId: e.pointerId,
+          stroke,
+          startTime: performance.now(),
+          lastX: clampedX,
+          lastY: clampedY
+        };
+        renderActiveDoodleStrokeFast(stroke);
         return;
       }
 
@@ -13048,8 +14168,6 @@ button[data-nav].active #navCountBadge {
         }
       }
 
-      // 已選取貼圖：鎖定在調整貼圖模式——單指拖曳任意位置都移動該貼圖，雙指縮放旋轉；
-      // 只有「輕點」背景（未移動）才會取消選取，之後才可縮放平移背景拍貼畫面
       if (state.selectedStickerId) {
         const locked = state.stickers.find((s) => s.id === state.selectedStickerId);
         if (locked) {
@@ -13072,10 +14190,10 @@ button[data-nav].active #navCountBadge {
       state.selectedStickerId = null;
       gesture = null;
 
-      // 若拍貼已放大，單指拖曳空白處可平移拍貼畫面
       if (state.previewZoom > 1.02) {
         gesture = {
           type: 'stagePan',
+          pointerId: e.pointerId,
           startClientX: pt.clientX,
           startClientY: pt.clientY,
           origPanX: state.previewPanX || 0,
@@ -13105,16 +14223,33 @@ button[data-nav].active #navCountBadge {
       }
     });
 
-    canvas.addEventListener('pointermove', (e) => {
+    stage.addEventListener('pointermove', (e) => {
       if (!activePointers.has(e.pointerId)) return;
       const pt = toCanvasXY(e.clientX, e.clientY);
       activePointers.set(e.pointerId, pt);
 
-      if (!gesture) return;
+      if (!gesture || gesture.type === 'waitRelease') return;
 
       if (gesture.type === 'draw') {
-        gesture.stroke.points.push(pt);
-        renderPreviewCanvas();
+        // 嚴格鎖定起筆的單一 pointerId 且僅限單指，徹底杜絕多指互搶導致亂飛斜直線
+        if (e.pointerId !== gesture.pointerId || activePointers.size !== 1) return;
+        const samples = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+        const evList = samples && samples.length > 0 ? samples : [e];
+        let added = false;
+        for (let i = 0; i < evList.length; i++) {
+          const sp = toCanvasXY(evList[i].clientX, evList[i].clientY);
+          const cx = Math.max(0, Math.min(canvas.width, sp.x));
+          const cy = Math.max(0, Math.min(canvas.height, sp.y));
+          if (Math.hypot(cx - gesture.lastX, cy - gesture.lastY) >= 1.4) {
+            gesture.stroke.points.push({ x: cx, y: cy });
+            gesture.lastX = cx;
+            gesture.lastY = cy;
+            added = true;
+          }
+        }
+        if (added) {
+          renderActiveDoodleStrokeFast(gesture.stroke);
+        }
       } else if (gesture.type === 'drag' && activePointers.size === 1) {
         if (gesture.pendingDeselect && !gesture.moved) {
           if (Math.hypot(pt.clientX - gesture.downClientX, pt.clientY - gesture.downClientY) < 7) return;
@@ -13149,13 +14284,18 @@ button[data-nav].active #navCountBadge {
         const dx = pts[1].clientX - pts[0].clientX;
         const dy = pts[1].clientY - pts[0].clientY;
         const dist = Math.max(16, Math.hypot(dx, dy));
-        const midX = (pts[0].clientX + pts[1].clientX) / 2;
-        const midY = (pts[0].clientY + pts[1].clientY) / 2;
-        state.previewZoom = Math.max(1, Math.min(2.8, gesture.origZoom * (dist / gesture.startDist)));
-        state.previewPanX = gesture.origPanX + (midX - gesture.startMidX);
-        state.previewPanY = gesture.origPanY + (midY - gesture.startMidY);
+        const midX = (pts[0].clientX + pts[1].clientX) * 0.5;
+        const midY = (pts[0].clientY + pts[1].clientY) * 0.5;
+        const newZ = Math.max(1, Math.min(4.0, gesture.origZoom * (dist / gesture.startDist)));
+        const ratio = newZ / Math.max(0.01, gesture.origZoom);
+        const vx = gesture.startMidX - gesture.visualCenterX;
+        const vy = gesture.startMidY - gesture.visualCenterY;
+        state.previewZoom = newZ;
+        state.previewPanX = gesture.origPanX + (midX - gesture.startMidX) + vx * (1 - ratio);
+        state.previewPanY = gesture.origPanY + (midY - gesture.startMidY) + vy * (1 - ratio);
         applyPreviewZoomTransform();
       } else if (gesture.type === 'stagePan' && activePointers.size === 1) {
+        if (gesture.pointerId != null && e.pointerId !== gesture.pointerId) return;
         state.previewPanX = gesture.origPanX + (pt.clientX - gesture.startClientX);
         state.previewPanY = gesture.origPanY + (pt.clientY - gesture.startClientY);
         applyPreviewZoomTransform();
@@ -13164,8 +14304,15 @@ button[data-nav].active #navCountBadge {
 
     function onPointerEnd(e) {
       activePointers.delete(e.pointerId);
+      try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (gesture && gesture.type === 'draw' && e.pointerId === gesture.pointerId) {
+        snapshotDoodleBaseCache();
+        gesture = null;
+        renderStickersAndDoodleUI();
+        return;
+      }
       if (gesture && gesture.type === 'drag' && gesture.pendingDeselect && !gesture.moved && activePointers.size === 0) {
-        // 輕點背景（沒有拖曳）→ 解除貼圖鎖定，回到背景檢視縮放模式
         state.selectedStickerId = null;
         gesture = null;
         renderPreviewCanvas();
@@ -13181,22 +14328,45 @@ button[data-nav].active #navCountBadge {
           origX: gesture.sticker.x,
           origY: gesture.sticker.y
         };
-      } else if (gesture && gesture.type === 'stagePinch' && activePointers.size === 1 && state.previewZoom > 1.02) {
-        const [remPt] = Array.from(activePointers.values());
-        gesture = {
-          type: 'stagePan',
-          startClientX: remPt.clientX,
-          startClientY: remPt.clientY,
-          origPanX: state.previewPanX || 0,
-          origPanY: state.previewPanY || 0
-        };
+      } else if (gesture && gesture.type === 'stagePinch' && activePointers.size === 1) {
+        if (state.doodleMode) {
+          // 手繪模式下雙指縮放放開一指時，等待兩指都離手再允許下一筆，避免誤觸留下點線
+          gesture = { type: 'waitRelease' };
+        } else if (state.previewZoom > 1.02) {
+          const [remId, remPt] = Array.from(activePointers.entries())[0];
+          gesture = {
+            type: 'stagePan',
+            pointerId: remId,
+            startClientX: remPt.clientX,
+            startClientY: remPt.clientY,
+            origPanX: state.previewPanX || 0,
+            origPanY: state.previewPanY || 0
+          };
+        } else {
+          gesture = null;
+        }
       } else if (activePointers.size === 0) {
         gesture = null;
       }
     }
 
-    canvas.addEventListener('pointerup', onPointerEnd);
-    canvas.addEventListener('pointercancel', onPointerEnd);
+    stage.addEventListener('pointerup', onPointerEnd);
+    stage.addEventListener('pointercancel', onPointerEnd);
+    stage.addEventListener('lostpointercapture', onPointerEnd);
+
+    const resetStalePointers = () => {
+      if (activePointers.size === 0 && !gesture) return;
+      activePointers.clear();
+      if (gesture && gesture.type === 'draw') {
+        snapshotDoodleBaseCache();
+        renderStickersAndDoodleUI();
+      }
+      gesture = null;
+    };
+    window.addEventListener('blur', resetStalePointers);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) resetStalePointers();
+    });
   }
 
   /* =========================================================================
@@ -13991,7 +15161,7 @@ button[data-nav].active #navCountBadge {
       setFloatingStickerPanel(el.studioEditorPane?.dataset.floatMode || 'sticker', !collapsed);
     });
     el.previewCanvas?.addEventListener('pointerdown', () => {
-      if (window.innerWidth <= 899 && state.studioTab === 'sticker' && el.studioEditorPane && !el.studioEditorPane.classList.contains('float-collapsed')) {
+      if (!state.doodleMode && window.innerWidth <= 899 && state.studioTab === 'sticker' && el.studioEditorPane && !el.studioEditorPane.classList.contains('float-collapsed')) {
         setFloatingStickerPanel(el.studioEditorPane.dataset.floatMode || 'sticker', true);
       }
     });
@@ -14100,31 +15270,66 @@ button[data-nav].active #navCountBadge {
       renderPreviewCanvas();
     });
 
-    el.doodleToggleBtn?.addEventListener('click', () => setDoodleMode(!state.doodleMode));
-    el.btnExitDoodleQuick?.addEventListener('click', () => setDoodleMode(false));
+    function undoLastDoodleStroke() {
+      if (state.doodleStrokes.length > 0) {
+        state.doodleStrokes.pop();
+        invalidateDoodleBaseCache();
+        renderPreviewCanvas();
+        if (state.doodleMode) snapshotDoodleBaseCache();
+        renderStickersAndDoodleUI();
+      }
+    }
+    function clearAllDoodleStrokes() {
+      if (state.doodleStrokes.length === 0) return;
+      state.doodleStrokes = [];
+      invalidateDoodleBaseCache();
+      renderPreviewCanvas();
+      if (state.doodleMode) snapshotDoodleBaseCache();
+      renderStickersAndDoodleUI();
+    }
+
+    el.doodleToggleBtn?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      setDoodleMode(!state.doodleMode);
+    });
+    el.btnExitDoodleQuick?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      V3Optics.sfx.click();
+      setDoodleMode(false);
+    });
     el.doodleSizeBtns.forEach((b) => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
         state.brushSize = Number(b.dataset.brushSize) || 6;
         if (!state.doodleMode) setDoodleMode(true);
         else renderStickersAndDoodleUI();
       });
     });
     el.doodleStyleBtns.forEach((b) => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
         state.brushGlow = b.dataset.brushGlow === '1';
         if (!state.doodleMode) setDoodleMode(true);
         else renderStickersAndDoodleUI();
       });
     });
-    el.btnUndoDoodle?.addEventListener('click', () => {
-      if (state.doodleStrokes.length > 0) {
-        state.doodleStrokes.pop();
-        renderPreviewCanvas();
-      }
+    el.btnUndoDoodle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      V3Optics.sfx.click();
+      undoLastDoodleStroke();
     });
-    el.btnClearDoodle?.addEventListener('click', () => {
-      state.doodleStrokes = [];
-      renderPreviewCanvas();
+    el.btnClearDoodle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      V3Optics.sfx.click();
+      clearAllDoodleStrokes();
+    });
+    el.btnSidebarUndoDoodle?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      undoLastDoodleStroke();
+    });
+    el.btnSidebarClearDoodle?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      clearAllDoodleStrokes();
     });
 
     // Studio Export & v2 Printer Animation / Direct Video Preview
@@ -14152,7 +15357,8 @@ button[data-nav].active #navCountBadge {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
+        if (state.doodleMode) setDoodleMode(false);
+        else if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
         else if (el.vaultModal && el.vaultModal.classList.contains('active')) closeVaultDetailModal();
       }
     });
