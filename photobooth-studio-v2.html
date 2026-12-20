@@ -8,7 +8,8 @@
 <title>ZN STUDIO v2｜復古奶油拍貼機</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ECE7DE'/><circle cx='50' cy='50' r='30' fill='%23D4A359'/><circle cx='50' cy='50' r='22' fill='%23FAF8F5'/><circle cx='50' cy='50' r='13' fill='%23201D1A'/><circle cx='50' cy='50' r='4' fill='%23D4A359'/></svg>">
 <style>
   :root {
@@ -71,6 +72,7 @@
     z-index: 1;
     max-width: 440px;
     margin: 0 auto;
+    height: 100vh;
     height: 100dvh;
     padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
     display: flex;
@@ -309,6 +311,7 @@
     padding: 4px 9px;
     border-radius: 7px;
     backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -335,6 +338,7 @@
     font-weight: 700;
     cursor: pointer;
     backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   .vf-mini-btn:active { transform: scale(0.96); }
 
@@ -1003,6 +1007,7 @@
     inset: 0;
     background: rgba(28, 24, 20, 0.56);
     backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     display: none;
     place-items: center;
     padding: 14px;
@@ -1039,6 +1044,7 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     min-height: 220px;
+    max-height: 52vh;
     max-height: 52dvh;
     display: grid;
     place-items: center;
@@ -1047,6 +1053,7 @@
   }
   .video-preview-stage video {
     max-width: 100%;
+    max-height: 48vh;
     max-height: 48dvh;
     width: auto;
     height: auto;
@@ -3362,7 +3369,8 @@
     const p = PAPERS.find(p => p.id === state.paperId) || PAPERS[0];
     if (!state.tint && !p.mark) return p;
     const bg = state.tint || p.bg;
-    const [r,g,b] = bg.slice(1).match(/../g).map(v=>parseInt(v,16)/255)
+    const hexMatch = typeof bg === 'string' && /^#[0-9a-f]{6}$/i.test(bg) ? bg.slice(1).match(/../g) : ['f2', 'ea', 'dc'];
+    const [r,g,b] = hexMatch.map(v=>parseInt(v,16)/255)
       .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
     const dark = .2126*r+.7152*g+.0722*b < .2;
     return {...p,bg,dark,ink:dark?'#fffaf0':'#171411',sub:dark?'#fff5df':'#28231f'};
@@ -3393,15 +3401,27 @@
     const machine = cabinetEl.parentElement;
     const frameStyle = getComputedStyle(machine);
     const hints = document.getElementById('kbdHintBar');
+    const fasciaEl = cabinetEl.querySelector('.fascia');
+    const lowerEl = cabinetEl.querySelector('.booth-lower');
     const reservedHeight = parseFloat(frameStyle.paddingTop) + parseFloat(frameStyle.paddingBottom)
-      + cabinetEl.querySelector('.fascia').offsetHeight + cabinetEl.querySelector('.booth-lower').offsetHeight
-      + filmstrip.offsetHeight + (hints.offsetHeight ? hints.offsetHeight + 10 : 0);
+      + (fasciaEl ? fasciaEl.offsetHeight : 0) + (lowerEl ? lowerEl.offsetHeight : 0)
+      + (filmstrip ? filmstrip.offsetHeight : 0) + (hints && hints.offsetHeight ? hints.offsetHeight + 10 : 0);
     const maxH = wideBooth.matches ? Math.max(80, monitorStage.clientHeight - 36)
       : Math.max(176, machine.clientHeight - reservedHeight - 42);
     const w = Math.min(stageW - inset, maxH * ratio);
     monitorBezel.style.width = (w + inset) + 'px';
     viewfinderEl.style.width = '100%';
     viewfinderEl.style.height = 'auto';
+    if (typeof syncViewfinderCanvasSize === 'function') syncViewfinderCanvasSize();
+  }
+
+  let fitViewfinderRaf = 0;
+  function scheduleFitViewfinder() {
+    if (fitViewfinderRaf) return;
+    fitViewfinderRaf = requestAnimationFrame(() => {
+      fitViewfinderRaf = 0;
+      fitViewfinder();
+    });
   }
 
   /* =========================================================================
@@ -3413,7 +3433,9 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
     return audioCtx;
   }
 
@@ -3545,6 +3567,7 @@
      6. HIGH-RES PHOTO STRIP RENDERER
      ========================================================================= */
   let grainCanvas = null;
+  const grainPatternCache = new WeakMap();
   function getGrainPattern(targetCtx) {
     if (!grainCanvas) {
       grainCanvas = document.createElement('canvas');
@@ -3557,7 +3580,12 @@
       }
       gctx.putImageData(img, 0, 0);
     }
-    return targetCtx.createPattern(grainCanvas, 'repeat');
+    let pat = grainPatternCache.get(targetCtx);
+    if (!pat) {
+      pat = targetCtx.createPattern(grainCanvas, 'repeat');
+      if (pat) grainPatternCache.set(targetCtx, pat);
+    }
+    return pat;
   }
 
   function getTodayStamp() {
@@ -3596,9 +3624,9 @@
     drawRoundedRect(targetCtx, x, y, w, h, paper.deco === 'film' ? 3 : 4);
     targetCtx.clip();
 
-    if (img) {
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
+    const iw = img ? (img.naturalWidth || img.width || 0) : 0;
+    const ih = img ? (img.naturalHeight || img.height || 0) : 0;
+    if (img && iw > 0 && ih > 0) {
       const sc = Math.max(w / iw, h / ih);
       const dw = iw * sc, dh = ih * sc;
       const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
@@ -4851,7 +4879,8 @@
       const widths = chars.map(ch => c.measureText(ch).width);
       const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
       c.save();
-      const factor = Math.min(y === centerY ? state.captionScale : 1, (w - 2*lay.padX) / totalW);
+      const baseScale = y === centerY ? state.captionScale : 1;
+      const factor = totalW > 0 ? Math.min(baseScale, (w - 2 * lay.padX) / totalW) : baseScale;
       c.translate(cx,y);
       c.scale(factor,factor);
       c.translate(-cx,-y);
@@ -4895,6 +4924,7 @@
     targetCtx.restore();
   }
 
+  let renderCanvasRaf = 0;
   function renderCanvas() {
     const { w, h } = getCanvasDims();
     if (canvas.width !== w || canvas.height !== h) {
@@ -4902,6 +4932,13 @@
       canvas.height = h;
     }
     renderStripToContext(ctx, 1, state.photos);
+  }
+  function scheduleRenderCanvas() {
+    if (renderCanvasRaf) return;
+    renderCanvasRaf = requestAnimationFrame(() => {
+      renderCanvasRaf = 0;
+      renderCanvas();
+    });
   }
 
   /* =========================================================================
@@ -5247,8 +5284,11 @@
     } catch (_) {}
   }
 
+  let cameraReqId = 0;
+
   async function startBridgeCamera(cameraIndex = null) {
-    if (state.stream) stopCamera(true);
+    const reqId = ++cameraReqId;
+    if (state.stream) stopCamera(true, true);
     closeCamPickerMenu();
     hideCamDiagnostics();
 
@@ -5260,8 +5300,9 @@
         body: JSON.stringify(body)
       });
       const data = await res.json();
+      if (reqId !== cameraReqId) return false;
       if (!res.ok || !data || !data.ok) {
-        stopCamera(false);
+        stopCamera(false, true);
         showToast((data && data.error) || '本機 DirectShow 鏡頭啟動失敗');
         return false;
       }
@@ -5278,6 +5319,7 @@
       bridgeCamImg.style.display = 'block';
 
       await refreshBridgeCameras();
+      if (reqId !== cameraReqId) return false;
       camPlaceholder.style.display = 'none';
       btnFlipCam.style.display = state.bridgeCameras.length > 1 ? 'inline-block' : 'inline-block';
       btnFlipCam.textContent = '換鏡頭';
@@ -5286,28 +5328,31 @@
       updateVideoFilterPreview();
       updateBoothLed('ready');
       startViewfinderLoop();
-      requestAnimationFrame(fitViewfinder);
+      scheduleFitViewfinder();
       showToast(`已透過 DirectShow 開啟：${data.name || ('攝影機 #' + data.camera_index)}`);
       return true;
     } catch (err) {
-      stopCamera(false);
+      if (reqId !== cameraReqId) return false;
+      stopCamera(false, true);
       showToast('連線本機鏡頭引擎失敗：' + (err && err.message ? err.message : '未知錯誤'));
       return false;
     }
   }
 
   async function startCamera(useDeviceId = null, opts = {}) {
+    const reqId = ++cameraReqId;
     const { userSelected = false, fromBlackRecover = false } = opts;
 
     // 桌機端優先偵測 RigCam 同款本機 DirectShow 鏡頭引擎（Port 8796）
     if (!useDeviceId && !isMobileDevice()) {
       const hasBridge = await probeLocalCamBridge();
+      if (reqId !== cameraReqId) return false;
       if (hasBridge) {
         return await startBridgeCamera(null);
       }
     }
 
-    if (state.stream) stopCamera(true);
+    if (state.stream) stopCamera(true, true);
     closeCamPickerMenu();
     if (!fromBlackRecover) autoBlackTriedIds.clear();
 
@@ -5320,6 +5365,7 @@
     let preferredId = useDeviceId;
     if (!preferredId && !isMobileDevice()) {
       await refreshVideoDevices(null);
+      if (reqId !== cameraReqId) return false;
       const named = state.videoDevices.filter(d => d.deviceId && d.label);
       if (named.length > 0) {
         const sorted = getSortedVideoDevices(named);
@@ -5345,6 +5391,7 @@
     let lastErr = null;
     const diagRows = [];
     for (const constraints of attempts) {
+      if (reqId !== cameraReqId) return false;
       try {
         stream = await navigator.mediaDevices.getUserMedia(constraints);
         break;
@@ -5352,6 +5399,11 @@
         lastErr = err;
         if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
       }
+    }
+
+    if (reqId !== cameraReqId) {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      return false;
     }
 
     // 若預設鏡頭無法讀取（例如筆電闔蓋內建鏡頭或未啟動的虛擬鏡頭），按優先順序輪詢所有可用鏡頭
@@ -5364,14 +5416,17 @@
       lastErr.name !== 'PermissionDeniedError'
     ) {
       await refreshVideoDevices(null);
+      if (reqId !== cameraReqId) return false;
       const sorted = getSortedVideoDevices(state.videoDevices);
       for (const dev of sorted) {
+        if (reqId !== cameraReqId) return false;
         if (!dev.deviceId) continue;
         let devErr = null;
         for (const c of [
           { video: { deviceId: { exact: dev.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
           { video: { deviceId: { exact: dev.deviceId } }, audio: false }
         ]) {
+          if (reqId !== cameraReqId) return false;
           try {
             stream = await navigator.mediaDevices.getUserMedia(c);
             autoSwitchedLabel = dev.label || '';
@@ -5381,6 +5436,10 @@
             devErr = err;
             lastErr = err;
           }
+        }
+        if (reqId !== cameraReqId) {
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          return false;
         }
         if (stream) break;
         diagRows.push({
@@ -5393,8 +5452,9 @@
 
     if (!stream) {
       // 重要：失敗時務必還原 UI，絕不卡在「隱藏歡迎頁卻全黑」的假死狀態
-      stopCamera(false);
+      stopCamera(false, true);
       await refreshVideoDevices(null);
+      if (reqId !== cameraReqId) return false;
       const name = lastErr ? lastErr.name : '';
       const detail = lastErr && lastErr.message ? lastErr.message : '';
       if (diagRows.length === 0) {
@@ -5433,6 +5493,10 @@
 
     // 首次拿到權限後再檢查一次：若有明顯更佳的外接螢幕鏡頭（如 Apple Display），自動切換
     await refreshVideoDevices(stream);
+    if (reqId !== cameraReqId) {
+      stream.getTracks().forEach(t => t.stop());
+      return false;
+    }
     const currentId = stream.getVideoTracks?.()[0]?.getSettings?.()?.deviceId || '';
     if (!useDeviceId && !fromBlackRecover && !isMobileDevice() && state.videoDevices.length > 1) {
       const sorted = getSortedVideoDevices(state.videoDevices);
@@ -5463,6 +5527,7 @@
     video.srcObject = stream;
     video.style.display = 'block';
     try { await video.play(); } catch (_) {}
+    if (reqId !== cameraReqId) return false;
     camPlaceholder.style.display = 'none';
     btnFlipCam.style.display = (isMobileDevice() || state.videoDevices.length > 1) ? 'inline-block' : 'none';
     btnFlipCam.textContent = isMobileDevice() ? '翻轉' : '換鏡頭';
@@ -5471,12 +5536,13 @@
     updateVideoFilterPreview();
     updateBoothLed('ready');
     startViewfinderLoop();
-    requestAnimationFrame(fitViewfinder);
+    scheduleFitViewfinder();
     scheduleBlackFrameCheck(currentId, userSelected);
     return true;
   }
 
-  function stopCamera(silent = false) {
+  function stopCamera(silent = false, keepReqId = false) {
+    if (!keepReqId) cameraReqId++;
     clearTimeout(blackFrameCheckTimer);
     closeCamPickerMenu();
     stopTimelapse();
@@ -5921,19 +5987,24 @@
     keep.onclick=async()=>{
       if(state.isPrinting||keep.disabled)return;
       keep.disabled=true;
+      let full=null, small=null;
       try {
-        const full=document.createElement('canvas');
+        full=document.createElement('canvas');
         const {w,h}=getCanvasDims();
         full.width=w;full.height=h;
         renderStripToContext(full.getContext('2d'),1,state.photos);
-        const small=document.createElement('canvas');
+        small=document.createElement('canvas');
         small.height=360;small.width=Math.round(360*w/h);
         small.getContext('2d').drawImage(full,0,0,small.width,360);
         const [file,thumb]=await Promise.all([encode(full,'image/png'),encode(small,'image/jpeg')]);
         await store('add',{time:Date.now(),thumb},file);
         showToast('已存入「我的拍貼」');
       } catch {showToast('無法存入紀錄，請檢查瀏覽器儲存權限或空間，或改用下載');}
-      finally {keep.disabled=false;}
+      finally {
+        disposeSingleCanvas(full);
+        disposeSingleCanvas(small);
+        keep.disabled=false;
+      }
     };
     async function showList(){
       cleanup();
@@ -5974,12 +6045,16 @@
     }
     el('openHistory').onclick=()=>{
       if(state.isShooting||state.isPrinting)return showToast('請等拍攝或列印完成');
-      album.showModal();showList();
+      if(!album.open)album.showModal();
+      showList();
     };
     el('albumClose').onclick=()=>album.close();
     album.onclose=cleanup;
     el('albumBack').onclick=showList;
-    el('albumDownload').onclick=()=>triggerBlobDownload(selected.file,'ZN_'+selected.time+'.png');
+    el('albumDownload').onclick=()=>{
+      if(!selected||!selected.file)return;
+      triggerBlobDownload(selected.file,'ZN_'+selected.time+'.png');
+    };
     el('albumDelete').onclick=async()=>{
       if(!selected||!confirm('刪除這張拍貼？刪除後無法復原。'))return;
       try{await store('delete',selected.id);if(album.open)showList()}
@@ -5988,19 +6063,25 @@
   }
 
   async function savePhoto() {
+    if (btnSavePhoto.disabled) return;
     playClick();
-    renderCanvas();
-    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-    if (!blob) { showToast('儲存失敗，請再試一次'); return; }
-    const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.png`;
-    if (isMobileDevice()) {
-      const file = new File([blob], filename, { type: 'image/png' });
-      const res = await tryMobileShare(file, 'ZN STUDIO 拍貼相片');
-      if (res === true) { showToast('已開啟分享選單（點「儲存影像」存入相簿）'); return; }
-      if (res === 'aborted') return;
+    btnSavePhoto.disabled = true;
+    try {
+      renderCanvas();
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (!blob) { showToast('儲存失敗，請再試一次'); return; }
+      const filename = `ZN_Studio_${getTodayStamp().replace(/\./g, '')}.png`;
+      if (isMobileDevice()) {
+        const file = new File([blob], filename, { type: 'image/png' });
+        const res = await tryMobileShare(file, 'ZN STUDIO 拍貼相片');
+        if (res === true) { showToast('已開啟分享選單（點「儲存影像」存入相簿）'); return; }
+        if (res === 'aborted') return;
+      }
+      triggerBlobDownload(blob, filename);
+      showToast('已儲存高畫質拍貼相片');
+    } finally {
+      btnSavePhoto.disabled = false;
     }
-    triggerBlobDownload(blob, filename);
-    showToast('已儲存高畫質拍貼相片');
   }
 
   function pickVideoFormat() {
@@ -6021,7 +6102,12 @@
     return { mime: '', ext: 'mp4', type: 'video/mp4' };
   }
 
+  let cancelActiveVideoRecording = null;
+
   function closeVideoModal() {
+    if (typeof cancelActiveVideoRecording === 'function') {
+      cancelActiveVideoRecording();
+    }
     videoModal.classList.remove('open');
     videoPreviewPlayer.pause();
   }
@@ -6063,6 +6149,9 @@
     let recCanvas = null;
     let stripCanvas = null;
     let bgCanvas = null;
+    let stream = null;
+    let recorder = null;
+    let cancelled = false;
     try {
       const TARGET_VIDEO_MS = 8000;
       // Output native IG 9:16 Full HD (1080x1920) so Instagram won't downscale narrow strips
@@ -6102,7 +6191,7 @@
       bgCanvas.height = outH;
       const bg = bgCanvas.getContext('2d');
       const paper = getPaper();
-      const isDarkPaper = !!(paper && (paper.id === 'noir' || paper.id === 'film' || paper.dark));
+      const isDarkPaper = !!(paper && (paper.dark || paper.deco === 'dark' || paper.deco === 'film'));
       const grad = bg.createLinearGradient(0, 0, outW, outH);
       if (isDarkPaper) {
         grad.addColorStop(0, '#23201D');
@@ -6167,14 +6256,16 @@
         return { imgs: item.imgs, start, end: totalMs };
       });
 
-      const composeFrame = (tick) => {
-        g.drawImage(bgCanvas, 0, 0);
-        g.save();
-        g.shadowColor = isDarkPaper ? 'rgba(0,0,0,0.48)' : 'rgba(42,32,22,0.22)';
-        g.shadowBlur = 46;
-        g.shadowOffsetY = 18;
-        g.drawImage(stripCanvas, drawX, drawY);
-        g.restore();
+      const composeFrame = (tick, redrawStrip) => {
+        if (redrawStrip) {
+          g.drawImage(bgCanvas, 0, 0);
+          g.save();
+          g.shadowColor = isDarkPaper ? 'rgba(0,0,0,0.48)' : 'rgba(42,32,22,0.22)';
+          g.shadowBlur = 46;
+          g.shadowOffsetY = 18;
+          g.drawImage(stripCanvas, drawX, drawY);
+          g.restore();
+        }
         // Imperceptible 1px heartbeat keeps MediaRecorder emitting steady 30fps frames
         g.fillStyle = (tick & 1) ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.01)';
         g.fillRect(0, 0, 1, 1);
@@ -6182,12 +6273,11 @@
 
       sg.clearRect(0, 0, stripW, stripH);
       renderStripToContext(sg, exactScale, cues[0].imgs);
-      composeFrame(0);
+      composeFrame(0, true);
 
-      const stream = recCanvas.captureStream(30);
+      stream = recCanvas.captureStream(30);
       const opts = { videoBitsPerSecond: 14000000 };
       if (fmt.mime) opts.mimeType = fmt.mime;
-      let recorder;
       try {
         recorder = new MediaRecorder(stream, opts);
       } catch (_) {
@@ -6205,30 +6295,47 @@
       const recStart = performance.now();
       let lastIdx = 0;
       let tick = 1;
+      let rafId = 0;
       await new Promise(resolve => {
+        cancelActiveVideoRecording = () => {
+          cancelled = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          resolve();
+        };
         const step = () => {
+          if (cancelled) { resolve(); return; }
           const elapsed = performance.now() - recStart;
           if (elapsed >= totalMs) {
-            composeFrame(tick++);
+            composeFrame(tick++, false);
             resolve();
             return;
           }
           let idx = lastIdx;
           while (idx < cues.length - 1 && elapsed >= cues[idx].end) idx++;
+          let changed = false;
           if (idx !== lastIdx) {
             lastIdx = idx;
             sg.clearRect(0, 0, stripW, stripH);
             renderStripToContext(sg, exactScale, cues[idx].imgs);
+            changed = true;
           }
-          composeFrame(tick++);
+          composeFrame(tick++, changed);
           const pct = Math.min(96, Math.round((elapsed / totalMs) * 95));
           videoProgressFill.style.width = `${pct}%`;
-          requestAnimationFrame(step);
+          rafId = requestAnimationFrame(step);
         };
-        requestAnimationFrame(step);
+        rafId = requestAnimationFrame(step);
       });
-      recorder.stop();
+      cancelActiveVideoRecording = null;
+
+      if (recorder.state === 'recording') recorder.stop();
       stream.getTracks().forEach(t => t.stop());
+      stream = null;
+
+      if (cancelled) {
+        donePromise.catch(() => {});
+        return;
+      }
 
       const blob = await donePromise;
       releaseVideoMemory();
@@ -6246,9 +6353,18 @@
       btnDownloadPreviewVideo.disabled = false;
       try { await videoPreviewPlayer.play(); } catch (_) {}
     } catch (err) {
-      const msg = err && err.message ? err.message : '瀏覽器不支援此編碼格式';
-      showVideoFallbackUI(`動態影片錄製失敗（${msg}），已切換為高畫質 PNG 序列保底模式。`);
+      if (!cancelled) {
+        const msg = err && err.message ? err.message : '瀏覽器不支援此編碼格式';
+        showVideoFallbackUI(`動態影片錄製失敗（${msg}），已切換為高畫質 PNG 序列保底模式。`);
+      }
     } finally {
+      cancelActiveVideoRecording = null;
+      if (recorder && recorder.state === 'recording') {
+        try { recorder.stop(); } catch (_) {}
+      }
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
       disposeSingleCanvas(recCanvas);
       disposeSingleCanvas(stripCanvas);
       disposeSingleCanvas(bgCanvas);
@@ -6468,9 +6584,9 @@
       playClick();
     });
 
-    window.addEventListener('resize', fitViewfinder);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewfinder);
-    video.addEventListener('loadedmetadata', fitViewfinder);
+    window.addEventListener('resize', scheduleFitViewfinder);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitViewfinder);
+    video.addEventListener('loadedmetadata', scheduleFitViewfinder);
 
     document.getElementById('btnStartCamBig').addEventListener('click', () => { playClick(); startCamera(); });
     btnCloseCam.addEventListener('click', () => { playClick(); stopCamera(); });
@@ -6575,13 +6691,13 @@
 
     inputCaption.addEventListener('input', e => {
       state.caption = e.target.value;
-      renderCanvas();
+      scheduleRenderCanvas();
     });
 
     document.getElementById('captionSize').oninput = e => {
       state.captionScale = e.target.valueAsNumber / 100;
       document.getElementById('sizeLabel').value = e.target.value + '%';
-      renderCanvas();
+      scheduleRenderCanvas();
     };
     btnToggleTime.addEventListener('click', () => {
       playClick();
@@ -6684,6 +6800,11 @@
   let vfRunning = false;
   let vfGrainPattern = null;
   let vfVigCache = { w: 0, h: 0, alpha: -1, grad: null };
+  let vfLastVideoTime = -1;
+  let vfLastFilterId = '';
+  let vfLastMirrored = null;
+  let vfLastW = 0;
+  let vfLastH = 0;
   let poseBag = [];
   let currentPoseIdx = -1;
   let poseHiddenByCountdown = false;
@@ -6705,6 +6826,7 @@
       vfLiveCanvas.width = targetW;
       vfLiveCanvas.height = targetH;
       vfVigCache.w = 0; // 尺寸變更時重建暗角漸層快取
+      vfLastVideoTime = -1;
     }
     return true;
   }
@@ -6742,10 +6864,32 @@
       vfLiveCanvas &&
       vfLiveCtx &&
       src &&
-      syncViewfinderCanvasSize()
+      ((vfLiveCanvas.width >= 2 && vfLiveCanvas.height >= 2) || syncViewfinderCanvasSize())
     ) {
       const w = vfLiveCanvas.width;
       const h = vfLiveCanvas.height;
+      const filter = getFilter();
+
+      // 若 <video> 影格時間與濾鏡/鏡像/尺寸均未變動，略過重複重繪以降低高刷新率螢幕耗電
+      if (!state.bridgeActive && src.el === video) {
+        const curTime = video.currentTime;
+        if (
+          curTime === vfLastVideoTime &&
+          filter.id === vfLastFilterId &&
+          state.mirrored === vfLastMirrored &&
+          w === vfLastW &&
+          h === vfLastH
+        ) {
+          vfRafId = requestAnimationFrame(renderViewfinderFrame);
+          return;
+        }
+        vfLastVideoTime = curTime;
+        vfLastFilterId = filter.id;
+        vfLastMirrored = state.mirrored;
+        vfLastW = w;
+        vfLastH = h;
+      }
+
       const vw = src.w;
       const vh = src.h;
       const sc = Math.max(w / vw, h / vh);
@@ -6753,7 +6897,6 @@
       const dh = vh * sc;
       const dx = (w - dw) / 2;
       const dy = (h - dh) / 2;
-      const filter = getFilter();
 
       // 1. 主畫面（含 object-fit: cover 置中裁切、鏡像翻轉、CSS 調色與柔焦微光）
       try {
@@ -6841,6 +6984,7 @@
       return;
     }
 
+    vfLastVideoTime = -1;
     syncViewfinderCanvasSize();
     updatePoseVisibility();
 
@@ -6851,6 +6995,7 @@
 
   function stopViewfinderLoop() {
     vfRunning = false;
+    vfLastVideoTime = -1;
     if (vfRafId) {
       cancelAnimationFrame(vfRafId);
       vfRafId = 0;
@@ -8054,7 +8199,8 @@
   }
 
   function hitTestStamp(x, y, touch = false) {
-    const radius = touch ? 24 * canvas.width / canvas.getBoundingClientRect().width : 0;
+    const rectW = touch ? canvas.getBoundingClientRect().width : 0;
+    const radius = touch && rectW > 0 ? 24 * canvas.width / rectW : 0;
     let near = null, nearest = Infinity;
     ensureMod3State();
     const w = canvas.width;
@@ -8104,7 +8250,9 @@
   function eraseStrokeAt(pt) {
     // 由最上層往下找，依同一條曲線判斷命中，保留相片和印章。
     const w = canvas.width, h = canvas.height;
-    const tolerance = 5 * w / canvas.getBoundingClientRect().width;
+    const rectW = canvas.getBoundingClientRect().width;
+    if (!w || !h || !rectW) return;
+    const tolerance = 5 * w / rectW;
     ctx.save();
     ctx.lineCap = ctx.lineJoin = 'round';
     try {
@@ -8405,7 +8553,54 @@
     showToast('已清除全部貼圖');
   }
 
-  function buildMod3ControlsUI() {
+  let mod3StampGridBuilt = false;
+
+  function buildMod3StampGrid() {
+    const grid = document.getElementById('stampPickerGrid');
+    if (!grid) return;
+    mod3StampGridBuilt = true;
+    grid.innerHTML = '';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    CUTE_STICKERS.forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stamp-card-btn';
+      btn.dataset.stampKey = st.key;
+      btn.title = `貼上「${st.name}」`;
+
+      const prevCanvas = document.createElement('canvas');
+      prevCanvas.className = 'stamp-preview-canvas';
+      prevCanvas.width = Math.round(64 * dpr);
+      prevCanvas.height = Math.round(48 * dpr);
+      const pctx = prevCanvas.getContext('2d');
+      pctx.save();
+      pctx.scale(dpr, dpr);
+      pctx.translate(32, 24);
+      const maxW = 54;
+      const maxH = 40;
+      const aspect = st.wRatio / st.hRatio;
+      let bw = maxW;
+      let bh = bw / aspect;
+      if (bh > maxH) {
+        bh = maxH;
+        bw = bh * aspect;
+      }
+      pctx.rotate(st.defaultRot !== undefined ? st.defaultRot : -0.05);
+      st.draw(pctx, bw, bh);
+      pctx.restore();
+
+      const label = document.createElement('span');
+      label.className = 'stamp-card-name';
+      label.textContent = st.name;
+
+      btn.appendChild(prevCanvas);
+      btn.appendChild(label);
+      btn.addEventListener('click', () => addCuteSticker(st.key));
+      grid.appendChild(btn);
+    });
+  }
+
+  function buildMod3ControlsUI(deferStamps = false) {
     // 1. 建立 4 色筆刷按鈕（抽屜與浮動條共用同一份清單）
     const colorContainers = [
       document.getElementById('doodleDrawerColors'),
@@ -8431,48 +8626,12 @@
       });
     });
 
-    // 2. 建立 12 款可愛向量貼圖按鈕（附即時縮圖預覽）
-    const grid = document.getElementById('stampPickerGrid');
-    if (grid) {
-      grid.innerHTML = '';
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      CUTE_STICKERS.forEach(st => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'stamp-card-btn';
-        btn.dataset.stampKey = st.key;
-        btn.title = `貼上「${st.name}」`;
-
-        const prevCanvas = document.createElement('canvas');
-        prevCanvas.className = 'stamp-preview-canvas';
-        prevCanvas.width = Math.round(64 * dpr);
-        prevCanvas.height = Math.round(48 * dpr);
-        const pctx = prevCanvas.getContext('2d');
-        pctx.save();
-        pctx.scale(dpr, dpr);
-        pctx.translate(32, 24);
-        const maxW = 54;
-        const maxH = 40;
-        const aspect = st.wRatio / st.hRatio;
-        let bw = maxW;
-        let bh = bw / aspect;
-        if (bh > maxH) {
-          bh = maxH;
-          bw = bh * aspect;
-        }
-        pctx.rotate(st.defaultRot !== undefined ? st.defaultRot : -0.05);
-        st.draw(pctx, bw, bh);
-        pctx.restore();
-
-        const label = document.createElement('span');
-        label.className = 'stamp-card-name';
-        label.textContent = st.name;
-
-        btn.appendChild(prevCanvas);
-        btn.appendChild(label);
-        btn.addEventListener('click', () => addCuteSticker(st.key));
-        grid.appendChild(btn);
-      });
+    // 2. 建立 12 款可愛向量貼圖按鈕（啟動時延後到閒置或開啟貼圖分頁再繪製，加速首屏開啟）
+    if (!deferStamps) {
+      buildMod3StampGrid();
+    } else if (!mod3StampGridBuilt) {
+      const scheduleIdle = window.requestIdleCallback || (fn => setTimeout(fn, 180));
+      scheduleIdle(() => { if (!mod3StampGridBuilt) buildMod3StampGrid(); });
     }
   }
 
@@ -8516,7 +8675,7 @@
         const tool = document.getElementById('brushTool').value;
         if (tool === 'eraser') {
           mod3ActiveStroke = null;
-          canvas.setPointerCapture(e.pointerId);
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
           eraseStrokeAt(pt);
           return;
         }
@@ -8541,7 +8700,7 @@
         const st = state.stamps.find(s => s.id === mod3DraggingStampId);
         if (st && fingers.size === 1 && e.pointerType === 'touch') {
           fingers.set(e.pointerId, pt);
-          canvas.setPointerCapture(e.pointerId);
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
           anchor(st);
         }
         return;
@@ -8565,7 +8724,7 @@
         canvas.classList.add('stamp-dragging');
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         syncMod3UI();
-        fingers.set(e.pointerId, clientToCanvasPoint(e.clientX,e.clientY));
+        fingers.set(e.pointerId, pt);
         anchor(hit.stamp);
         scheduleMod3Render();
         return;
@@ -8662,13 +8821,16 @@
     if (mod3Initialized) return;
     mod3Initialized = true;
     ensureMod3State();
-    buildMod3ControlsUI();
+    buildMod3ControlsUI(true);
     bindMod3CanvasPointers();
 
     // 抽屜分頁切換
     document.querySelectorAll('#drawerTabs .drawer-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         playClick();
+        if (btn.dataset.drawerTab === 'doodle' && !mod3StampGridBuilt) {
+          buildMod3StampGrid();
+        }
         setDrawerTab(btn.dataset.drawerTab);
       });
     });
@@ -8759,9 +8921,9 @@
     if (btnSavePhoto) btnSavePhoto.addEventListener('click', clearSelectionBeforeExport, { capture: true });
     if (btnSaveVideo) btnSaveVideo.addEventListener('click', clearSelectionBeforeExport, { capture: true });
 
-    // 字體載入完成後重繪印章縮圖預覽，確保日文與襯線字體清晰
+    // 字體載入完成後僅在貼圖縮圖已建立時重繪，避免重複重建控制列 DOM
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { buildMod3ControlsUI(); syncMod3UI(); });
+      document.fonts.ready.then(() => { if (mod3StampGridBuilt) buildMod3StampGrid(); });
     }
 
     syncMod3UI();

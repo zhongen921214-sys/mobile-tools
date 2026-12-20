@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0e1117">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="手機工具站">
 <title>📱 我的手機工具站</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23161b26'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='60'>📱</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%23161b26'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='104'>📱</text></svg>">
 <style>
   :root {
     --bg: #0e1117;
@@ -78,6 +80,7 @@
     padding: 18px;
     transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    touch-action: manipulation;
   }
   .tool-card:hover, .tool-card:active {
     background: var(--card-hover);
@@ -305,5 +308,25 @@
 
     <footer>Antigravity 手機獨立工具站 · 2026-12-11</footer>
   </div>
+  <script>
+    (() => {
+      if (navigator.connection && navigator.connection.saveData) return;
+      const prefetched = new Set();
+      const prefetch = (href) => {
+        if (!href || prefetched.has(href)) return;
+        prefetched.add(href);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.as = 'document';
+        link.href = href;
+        document.head.appendChild(link);
+      };
+      document.querySelectorAll('.tool-card[href]').forEach((card) => {
+        const href = card.getAttribute('href');
+        card.addEventListener('pointerenter', () => prefetch(href), { passive: true, once: true });
+        card.addEventListener('touchstart', () => prefetch(href), { passive: true, once: true });
+      });
+    })();
+  </script>
 </body>
 </html>

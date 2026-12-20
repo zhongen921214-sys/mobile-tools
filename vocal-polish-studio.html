@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0c1017">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="彈唱美聲站">
@@ -46,6 +47,10 @@
   button, input, textarea, select {
     font-family: inherit;
     color: inherit;
+  }
+
+  button, .preset-card, .empty-upload {
+    touch-action: manipulation;
   }
 
   /* Top Navigation Bar */
@@ -1496,7 +1501,9 @@
     meterRaf: null
   };
 
+  const softClipCurveCache = new Map();
   function createSoftClipCurve(amount = 1.08) {
+    if (softClipCurveCache.has(amount)) return softClipCurveCache.get(amount);
     const samples = 2048;
     const curve = new Float32Array(samples);
     const norm = Math.tanh(amount);
@@ -1504,6 +1511,7 @@
       const x = (i * 2) / samples - 1;
       curve[i] = Math.tanh(x * amount) / norm;
     }
+    softClipCurveCache.set(amount, curve);
     return curve;
   }
 
@@ -1679,7 +1687,6 @@
 
     applyReverbType(state.reverbType);
     applyAudioParams();
-    startMeterLoop();
   }
 
   function stopAudioPlayback(flushTail = false) {
@@ -1790,7 +1797,7 @@
       if (esds > 0) {
         let p = esds + 8;
         const limit = Math.min(stsd.end, esds + 256);
-        const readLen = () => { let len = 0; for (let k = 0; k < 4; k++) { const b = u8[p++]; len = (len << 7) | (b & 0x7f); if (!(b & 0x80)) break; } return len; };
+        const readLen = () => { let len = 0; for (let k = 0; k < 4 && p < limit; k++) { const b = u8[p++]; len = (len << 7) | (b & 0x7f); if (!(b & 0x80)) break; } return len; };
         while (p < limit) {
           const tag = u8[p++];
           const len = readLen();
@@ -1876,7 +1883,7 @@
       if (!primingSec) primingSec = 2112 / (RATES[freqIdx] || 44100);
       if (primingSec > 0.5) primingSec = 0;
 
-      return { adts: out.slice(0, w), primingSec };
+      return { adts: w === out.length ? out : out.slice(0, w), primingSec };
     }
     throw new Error('影片裡找不到音軌');
   }
@@ -1915,34 +1922,63 @@
     setGate(1);
   }
 
-  async function decodeVideoAudio(file) {
+  let audioLoadSeq = 0;
+
+  async function decodeVideoAudio(file, seq = audioLoadSeq) {
     ensureAudioGraph();
     audio.bufferOffset = 0;
     const ab = await file.arrayBuffer();
+    if (seq !== audioLoadSeq) return null;
 
-    // 1) Direct decode (desktop Chrome / some mp4)
+    // Check if ISO BMFF (MOV/MP4) container: demuxing AAC first avoids duplicating a huge video
+    // ArrayBuffer in RAM (which can OOM mobile Safari) and skips slow failing container decodes.
+    const u8 = new Uint8Array(ab, 0, Math.min(12, ab.byteLength));
+    const isIsoBmff = u8.length >= 8 && u8[4] === 0x66 && u8[5] === 0x74 && u8[6] === 0x79 && u8[7] === 0x70; // 'ftyp'
+
+    if (isIsoBmff) {
+      try {
+        const r = extractAacAsAdts(ab);
+        const decoded = await decodeAudio(audio.ctx, r.adts.buffer);
+        if (seq !== audioLoadSeq) return null;
+        audio.buffer = decoded;
+        audio.bufferOffset = r.primingSec;
+        audio.mode = 'buffer';
+        audio.decodeMethod = 'demux';
+        return audio.buffer;
+      } catch (e) {
+        console.warn('Demux decode failed, trying direct decode:', e);
+      }
+    }
+
+    // Direct decode (WebM, non-AAC MP4, or fallback; no ab.slice needed since demux didn't detach ab)
     try {
-      audio.buffer = await decodeAudio(audio.ctx, ab.slice(0));
+      const decoded = await decodeAudio(audio.ctx, isIsoBmff ? ab : ab.slice(0));
+      if (seq !== audioLoadSeq) return null;
+      audio.buffer = decoded;
       audio.mode = 'buffer';
       audio.decodeMethod = 'direct';
       return audio.buffer;
     } catch (e) {
-      console.warn('Direct decode failed, trying MOV/MP4 demux:', e);
+      console.warn('Direct decode failed:', e);
     }
 
-    // 2) Demux AAC out of iPhone .mov/.mp4 -> ADTS -> decode
-    try {
-      const r = extractAacAsAdts(ab);
-      audio.buffer = await decodeAudio(audio.ctx, r.adts.buffer);
-      audio.bufferOffset = r.primingSec;
-      audio.mode = 'buffer';
-      audio.decodeMethod = 'demux';
-      return audio.buffer;
-    } catch (e) {
-      console.warn('Demux decode failed, using compatibility mode:', e);
+    if (!isIsoBmff) {
+      try {
+        const r = extractAacAsAdts(ab);
+        const decoded = await decodeAudio(audio.ctx, r.adts.buffer);
+        if (seq !== audioLoadSeq) return null;
+        audio.buffer = decoded;
+        audio.bufferOffset = r.primingSec;
+        audio.mode = 'buffer';
+        audio.decodeMethod = 'demux';
+        return audio.buffer;
+      } catch (e) {
+        console.warn('Fallback demux decode failed, using compatibility mode:', e);
+      }
     }
 
     // 3) Compatibility mode
+    if (seq !== audioLoadSeq) return null;
     audio.buffer = null;
     enableElementFallback();
     audio.decodeMethod = 'element';
@@ -2010,35 +2046,44 @@
     audio.wetGain.gain.setTargetAtTime(state.bypass ? 0 : 1, now, 0.02);
   }
 
+  function stopMeterLoop() {
+    if (audio.meterRaf) {
+      cancelAnimationFrame(audio.meterRaf);
+      audio.meterRaf = null;
+    }
+    el.meterFill.style.width = '0%';
+  }
+
   function startMeterLoop() {
-    if (audio.meterRaf) cancelAnimationFrame(audio.meterRaf);
+    if (!audio.analyser || audio.meterRaf) return;
     const data = new Uint8Array(audio.analyser.fftSize);
     const tick = () => {
-      if (audio.analyser && !el.video.paused) {
-        audio.analyser.getByteTimeDomainData(data);
-        let peak = 0;
-        let sumSq = 0;
-        for (let i = 0; i < data.length; i++) {
-          const s = (data[i] - 128) / 128;
-          const a = Math.abs(s);
-          if (a > peak) peak = a;
-          sumSq += s * s;
-        }
-        const rms = Math.sqrt(sumSq / data.length);
-        const pct = Math.min(100, Math.round(Math.pow(rms * 2.4, 0.65) * 100));
-        el.meterFill.style.width = pct + '%';
-        if (peak > 0.94) {
-          el.meterStatus.textContent = '限幅保護中';
-          el.meterStatus.style.color = '#ffd166';
-        } else if (pct > 12) {
-          el.meterStatus.textContent = state.bypass ? '原音輸出' : '飽滿正常';
-          el.meterStatus.style.color = state.bypass ? '#ffd09b' : '#5cd69a';
-        } else {
-          el.meterStatus.textContent = '輕聲段';
-          el.meterStatus.style.color = '#95a3ba';
-        }
-      } else {
+      if (!audio.analyser || (el.video.paused && !state.isExporting)) {
+        audio.meterRaf = null;
         el.meterFill.style.width = '0%';
+        return;
+      }
+      audio.analyser.getByteTimeDomainData(data);
+      let peak = 0;
+      let sumSq = 0;
+      for (let i = 0; i < data.length; i++) {
+        const s = (data[i] - 128) / 128;
+        const a = Math.abs(s);
+        if (a > peak) peak = a;
+        sumSq += s * s;
+      }
+      const rms = Math.sqrt(sumSq / data.length);
+      const pct = Math.min(100, Math.round(Math.pow(rms * 2.4, 0.65) * 100));
+      el.meterFill.style.width = pct + '%';
+      if (peak > 0.94) {
+        el.meterStatus.textContent = '限幅保護中';
+        el.meterStatus.style.color = '#ffd166';
+      } else if (pct > 12) {
+        el.meterStatus.textContent = state.bypass ? '原音輸出' : '飽滿正常';
+        el.meterStatus.style.color = state.bypass ? '#ffd09b' : '#5cd69a';
+      } else {
+        el.meterStatus.textContent = '輕聲段';
+        el.meterStatus.style.color = '#95a3ba';
       }
       audio.meterRaf = requestAnimationFrame(tick);
     };
@@ -2070,6 +2115,7 @@
   function renderPresets() {
     const all = getAllPresets();
     el.presetGrid.innerHTML = '';
+    const frag = document.createDocumentFragment();
     all.forEach((p) => {
       const isCustom = !BUILTIN_PRESETS.some(b => b.id === p.id);
       const btn = document.createElement('div');
@@ -2081,6 +2127,12 @@
         <div class="preset-desc">${escapeHtml(p.desc || '我的自訂參數')}</div>
       `;
       btn.addEventListener('click', () => selectPreset(p.id));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectPreset(p.id);
+        }
+      });
       if (isCustom) {
         const del = document.createElement('button');
         del.className = 'preset-del';
@@ -2097,8 +2149,9 @@
         });
         btn.appendChild(del);
       }
-      el.presetGrid.appendChild(btn);
+      frag.appendChild(btn);
     });
+    el.presetGrid.appendChild(frag);
   }
 
   function selectPreset(id) {
@@ -2137,8 +2190,10 @@
 
   function handleVideoFile(file) {
     if (!file) return;
+    const seq = ++audioLoadSeq;
     el.video.pause();
     stopAudioPlayback(true);
+    stopMeterLoop();
     audio.buffer = null;
     audio.mode = 'buffer';
     audio.bufferOffset = 0;
@@ -2154,8 +2209,9 @@
     el.stageBadges.style.display = 'flex';
     el.meterStatus.textContent = '解析音軌中...';
 
-    pendingAudioDecode = decodeVideoAudio(file)
+    pendingAudioDecode = decodeVideoAudio(file, seq)
       .then(() => {
+        if (seq !== audioLoadSeq) return;
         if (audio.mode === 'element') {
           el.meterStatus.textContent = '相容模式';
           showToast('✅ 已載入（相容模式，純音檔匯出不支援）');
@@ -2165,6 +2221,7 @@
         }
       })
       .catch((err) => {
+        if (seq !== audioLoadSeq) return;
         console.error('Audio decode error:', err);
         el.meterStatus.textContent = '音軌解析失敗';
         showToast('無法解析此影片音軌，請換一支影片再試');
@@ -2175,7 +2232,7 @@
     if (audio.buffer) return audio.buffer;
     if (pendingAudioDecode) await pendingAudioDecode;
     if (!audio.buffer && audio.mode !== 'element' && state.file) {
-      await decodeVideoAudio(state.file);
+      await decodeVideoAudio(state.file, audioLoadSeq);
     }
     return audio.buffer;
   }
@@ -2187,12 +2244,23 @@
         resolve();
         return;
       }
-      const onSeeked = () => {
-        el.video.removeEventListener('seeked', onSeeked);
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        el.video.removeEventListener('seeked', done);
+        el.video.removeEventListener('error', done);
         resolve();
       };
-      el.video.addEventListener('seeked', onSeeked);
-      el.video.currentTime = target;
+      const timer = setTimeout(done, 1500);
+      el.video.addEventListener('seeked', done);
+      el.video.addEventListener('error', done);
+      try {
+        el.video.currentTime = target;
+      } catch {
+        done();
+      }
     });
   }
 
@@ -2235,6 +2303,7 @@
     if (!state.isExporting && !el.video.paused && state.trimEnd > 0 && t >= state.trimEnd) {
       el.video.pause();
       stopAudioPlayback(true);
+      stopMeterLoop();
       el.video.currentTime = state.trimStart;
       el.btnPlay.textContent = '▶ 播放';
     }
@@ -2243,6 +2312,7 @@
 
   el.video.addEventListener('ended', () => {
     stopAudioPlayback(false);
+    stopMeterLoop();
     el.btnPlay.textContent = '▶ 播放';
   });
 
@@ -2263,19 +2333,28 @@
         await seekVideoTo(startPos);
       }
       flushReverbTail();
-      el.btnPlay.textContent = '⏸ 暫停';
-      if (audio.mode === 'element') {
-        await playElementFrom(startPos);
-      } else {
-        const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - startPos);
-        el.video.muted = true;
-        setGate(1, true);
-        await el.video.play();
-        startAudioAt(el.video.currentTime, maxDur);
+      try {
+        if (audio.mode === 'element') {
+          await playElementFrom(startPos);
+        } else {
+          const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - startPos);
+          el.video.muted = true;
+          setGate(1, true);
+          await el.video.play();
+          startAudioAt(el.video.currentTime, maxDur);
+        }
+        el.btnPlay.textContent = '⏸ 暫停';
+        startMeterLoop();
+      } catch (err) {
+        console.warn('Video play failed:', err);
+        stopAudioPlayback(false);
+        stopMeterLoop();
+        el.btnPlay.textContent = '▶ 播放';
       }
     } else {
       el.video.pause();
       stopAudioPlayback(true);
+      stopMeterLoop();
       if (audio.mode === 'element') setGate(0, true);
       el.btnPlay.textContent = '▶ 播放';
     }
@@ -2329,6 +2408,8 @@
   function renderCueList() {
     el.cueCount.textContent = state.cues.length;
     el.cueList.innerHTML = '';
+    lastActiveCueIdx = -1;
+    const frag = document.createDocumentFragment();
     state.cues.forEach((cue, idx) => {
       const row = document.createElement('div');
       row.className = 'cue-item';
@@ -2360,8 +2441,9 @@
         updateTapSyncUI();
         updateLiveSubtitle(el.video.currentTime);
       });
-      el.cueList.appendChild(row);
+      frag.appendChild(row);
     });
+    el.cueList.appendChild(frag);
     updateTapSyncUI();
   }
 
@@ -2394,16 +2476,36 @@
     return null;
   }
 
+  let lastSubText = null;
+  let lastSubStyleKey = '';
+  let lastActiveCueIdx = -1;
+
   function updateLiveSubtitle(t) {
     const found = getActiveSubtitle(t);
-    el.subOverlayText.textContent = found ? found.cue.text : '';
-    el.subOverlay.style.bottom = `${state.subPos}%`;
-    el.subOverlayText.style.fontSize = `${state.subSize}px`;
-    el.subOverlayText.className = `sub-overlay-text sub-style-${state.subStyle}`;
+    const nextText = found ? found.cue.text : '';
+    if (nextText !== lastSubText) {
+      el.subOverlayText.textContent = nextText;
+      lastSubText = nextText;
+    }
 
-    const rows = el.cueList.children;
-    for (let i = 0; i < rows.length; i++) {
-      rows[i].classList.toggle('active-cue', !!found && found.index === i);
+    const styleKey = `${state.subPos}|${state.subSize}|${state.subStyle}`;
+    if (styleKey !== lastSubStyleKey) {
+      el.subOverlay.style.bottom = `${state.subPos}%`;
+      el.subOverlayText.style.fontSize = `${state.subSize}px`;
+      el.subOverlayText.className = `sub-overlay-text sub-style-${state.subStyle}`;
+      lastSubStyleKey = styleKey;
+    }
+
+    const nextIdx = found ? found.index : -1;
+    if (nextIdx !== lastActiveCueIdx) {
+      const rows = el.cueList.children;
+      if (lastActiveCueIdx >= 0 && rows[lastActiveCueIdx]) {
+        rows[lastActiveCueIdx].classList.remove('active-cue');
+      }
+      if (nextIdx >= 0 && rows[nextIdx]) {
+        rows[nextIdx].classList.add('active-cue');
+      }
+      lastActiveCueIdx = nextIdx;
     }
   }
 
@@ -2662,13 +2764,25 @@
       if (e.data && e.data.size > 0) chunks.push(e.data);
     };
 
-    const finished = new Promise((resolve) => {
+    const finished = new Promise((resolve, reject) => {
       recorder.onstop = () => resolve();
+      recorder.onerror = (e) => reject(e.error || new Error('MediaRecorder error'));
     });
 
     let rafId = null;
     let vfcId = null;
     const useVfc = typeof el.video.requestVideoFrameCallback === 'function';
+
+    const finishRecording = () => {
+      el.video.pause();
+      stopAudioPlayback(false);
+      if (recorder.state === 'recording') {
+        try { recorder.stop(); } catch {}
+      }
+    };
+
+    const onExportEnded = () => finishRecording();
+    el.video.addEventListener('ended', onExportEnded);
 
     const renderStep = () => {
       const t = el.video.currentTime;
@@ -2681,9 +2795,7 @@
       el.exportProgressBar.style.width = `${pct}%`;
 
       if (t >= endSec - 0.03 || el.video.ended) {
-        el.video.pause();
-        stopAudioPlayback(false);
-        if (recorder.state === 'recording') recorder.stop();
+        finishRecording();
         return;
       }
       if (useVfc) {
@@ -2711,17 +2823,13 @@
         await el.video.play();
         startAudioAt(startSec, totalLen);
       }
+      startMeterLoop();
       if (useVfc) {
         vfcId = el.video.requestVideoFrameCallback(renderStep);
       } else {
         rafId = requestAnimationFrame(renderStep);
       }
       await finished;
-      stopAudioPlayback(true);
-      if (rafId) cancelAnimationFrame(rafId);
-      if (vfcId && typeof el.video.cancelVideoFrameCallback === 'function') {
-        el.video.cancelVideoFrameCallback(vfcId);
-      }
 
       const ext = isMp4 ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: mimeType || (isMp4 ? 'video/mp4' : 'video/webm') });
@@ -2735,6 +2843,18 @@
       console.error(err);
       showToast('匯出過程發生錯誤，請再試一次');
     } finally {
+      el.video.removeEventListener('ended', onExportEnded);
+      el.video.pause();
+      stopAudioPlayback(true);
+      stopMeterLoop();
+      if (rafId) cancelAnimationFrame(rafId);
+      if (vfcId && typeof el.video.cancelVideoFrameCallback === 'function') {
+        el.video.cancelVideoFrameCallback(vfcId);
+      }
+      if (recorder.state === 'recording') {
+        try { recorder.stop(); } catch {}
+      }
+      canvasStream.getTracks().forEach(track => track.stop());
       state.isExporting = false;
       el.btnExportVideo.disabled = false;
       el.btnExportWav.disabled = false;
@@ -2750,10 +2870,11 @@
     const bufOffset = audio.bufferOffset || 0;
 
     const startSec = state.trimStart || 0;
-    const endSec = Math.min(decoded.duration, state.trimEnd || decoded.duration);
-    const dur = Math.max(0.1, endSec - startSec);
+    const safeStart = Math.max(0, Math.min(startSec + bufOffset, Math.max(0, decoded.duration - 0.1)));
+    const endSec = Math.min(decoded.duration, (state.trimEnd || state.duration || decoded.duration) + bufOffset);
+    const dur = Math.max(0.1, Math.min(endSec - safeStart, decoded.duration - safeStart));
     const channels = mono ? 1 : Math.min(2, decoded.numberOfChannels || 2);
-    const frameCount = Math.ceil(dur * sampleRate);
+    const frameCount = Math.max(1, Math.ceil(dur * sampleRate));
 
     const offline = new OfflineAudioContext(channels, frameCount, sampleRate);
     const src = offline.createBufferSource();
@@ -2806,7 +2927,7 @@
       limiter.connect(offline.destination);
     }
 
-    src.start(0, startSec + bufOffset, dur);
+    src.start(0, safeStart, dur);
     const rendered = await offline.startRendering();
     return audioBufferToWavBlob(rendered);
   }
@@ -2976,31 +3097,49 @@
     const wasPlaying = !el.video.paused;
     el.video.pause();
     stopAudioPlayback(true);
+    stopMeterLoop();
     await seekVideoTo(state.trimStart);
     el.curTimeLabel.textContent = formatTime(state.trimStart);
     el.seekBar.value = state.trimStart;
     updateLiveSubtitle(state.trimStart);
-    if (wasPlaying && audio.mode === 'element') {
-      await playElementFrom(state.trimStart);
-    } else if (wasPlaying && audio.buffer) {
-      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - state.trimStart);
-      await el.video.play();
-      startAudioAt(state.trimStart, maxDur);
+    if (wasPlaying && (audio.mode === 'element' || audio.buffer)) {
+      try {
+        if (audio.mode === 'element') {
+          await playElementFrom(state.trimStart);
+        } else {
+          const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - state.trimStart);
+          await el.video.play();
+          startAudioAt(state.trimStart, maxDur);
+        }
+        startMeterLoop();
+      } catch (err) {
+        console.warn('Jump start play failed:', err);
+        stopAudioPlayback(false);
+        el.btnPlay.textContent = '▶ 播放';
+      }
     } else {
       el.btnPlay.textContent = '▶ 播放';
     }
   });
+  let seekAudioTimer = null;
   el.seekBar.addEventListener('input', () => {
     const t = parseFloat(el.seekBar.value) || 0;
     const wasPlaying = !el.video.paused;
-    if (wasPlaying) stopAudioPlayback(true);
+    if (wasPlaying) stopAudioPlayback(false);
     if (wasPlaying && audio.mode === 'element') gateBriefly();
     el.video.currentTime = t;
     el.curTimeLabel.textContent = formatTime(t);
     updateLiveSubtitle(t);
+    clearTimeout(seekAudioTimer);
     if (wasPlaying && audio.buffer) {
-      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - t);
-      startAudioAt(t, maxDur);
+      seekAudioTimer = setTimeout(() => {
+        if (!el.video.paused && audio.buffer) {
+          const cur = el.video.currentTime;
+          const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - cur);
+          flushReverbTail();
+          startAudioAt(cur, maxDur);
+        }
+      }, 90);
     }
   });
 
@@ -3055,8 +3194,24 @@
     if (v >= state.trimEnd - 0.3) v = Math.max(0, state.trimEnd - 0.3);
     state.trimStart = v;
     el.slTrimStart.value = v;
+    const wasPlaying = !el.video.paused;
+    if (wasPlaying) stopAudioPlayback(false);
     el.video.currentTime = v;
+    el.seekBar.value = v;
+    el.curTimeLabel.textContent = formatTime(v);
+    updateLiveSubtitle(v);
     updateTrimDisplay();
+    clearTimeout(seekAudioTimer);
+    if (wasPlaying && audio.buffer) {
+      seekAudioTimer = setTimeout(() => {
+        if (!el.video.paused && audio.buffer) {
+          const cur = el.video.currentTime;
+          const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - cur);
+          flushReverbTail();
+          startAudioAt(cur, maxDur);
+        }
+      }, 90);
+    }
   });
 
   el.slTrimEnd.addEventListener('input', () => {
@@ -3161,7 +3316,23 @@
     }
     state.cues[idx].end = round2(Math.min(state.duration || now + 4, now + 4.0));
     state.tapIndex++;
-    renderCueList();
+
+    // Patch affected rows in-place to avoid DOM teardown jank during live beat-tapping
+    const rows = el.cueList.children;
+    if (rows.length === state.cues.length) {
+      if (idx > 0 && rows[idx - 1]) {
+        const prevInputs = rows[idx - 1].querySelectorAll('input');
+        if (prevInputs[1]) prevInputs[1].value = state.cues[idx - 1].end.toFixed(1);
+      }
+      if (rows[idx]) {
+        const curInputs = rows[idx].querySelectorAll('input');
+        if (curInputs[0]) curInputs[0].value = state.cues[idx].start.toFixed(1);
+        if (curInputs[1]) curInputs[1].value = state.cues[idx].end.toFixed(1);
+      }
+      updateTapSyncUI();
+    } else {
+      renderCueList();
+    }
     updateLiveSubtitle(now);
   });
 

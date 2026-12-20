@@ -8,7 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23173228'/><circle cx='50' cy='50' r='30' fill='%23D6B272'/><circle cx='50' cy='50' r='20' fill='%23F6F1E7'/><circle cx='50' cy='50' r='10' fill='%236B1F27'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"></noscript>
 <style>
 /* ==========================================================================
    ZN STUDIO v3｜北歐聖誕四格拍貼機 — Nordic Noël Film Atelier Design System
@@ -3774,6 +3775,210 @@ body.doodle-fullscreen-active #topNav {
   min-height: 30px;
   font-size: 11.5px;
 }
+
+/* ==========================================================================
+   V3 Upgrade: Random-First Frame Bar, Frame Picker Drawer/Modal & Crayon UI
+   ========================================================================== */
+.frame-current-badge {
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, transform 0.12s;
+}
+.frame-current-badge:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  .frame-current-badge:hover {
+    background: rgba(23, 50, 40, 0.16);
+  }
+}
+
+.random-frame-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.random-frame-hero .random-frame-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  width: 100%;
+}
+
+.frame-drawer-trigger {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  width: 100%;
+  border-color: rgba(23, 50, 40, 0.24);
+  background: var(--noel-surface);
+  color: var(--noel-pine);
+}
+
+.frame-decor-subrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.frame-decor-subrow .v3-pill {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Frame Picker Modal (Desktop centered modal / Mobile bottom-sheet drawer) */
+#framePickerModal .frame-modal-dialog {
+  width: min(560px, 100%);
+  max-height: min(82dvh, 660px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+.frame-modal-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.frame-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
+}
+
+#framePickerModal .frame-filter-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#framePickerModal .frame-filter-pill {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+#framePickerModal .frame-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#framePickerModal .frame-chip {
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  border-radius: 12px;
+}
+
+@media (max-width: 899px) {
+  .random-frame-hero {
+    gap: 6px;
+  }
+  .random-frame-hero .random-frame-btn,
+  .frame-drawer-trigger {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  .frame-decor-subrow {
+    gap: 5px;
+  }
+  .frame-decor-subrow .v3-pill {
+    min-height: 32px;
+    padding: 4px 5px;
+    font-size: 11px;
+  }
+  #framePickerModal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  #framePickerModal .frame-modal-dialog {
+    width: 100%;
+    max-height: 72dvh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: frameSheetUp 0.24s var(--ease-atelier);
+  }
+  #framePickerModal .frame-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #framePickerModal .frame-chip {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+}
+
+@keyframes frameSheetUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 14 款燈飾造型：自然換行＋手機端清爽兩欄 */
+.light-style-row {
+  max-height: 196px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 1px;
+}
+
+/* 蠟筆手繪浮動工具列：行動觸控手感最佳化 */
+#doodleFloatToolbar #doodleColorRow {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 3px 4px;
+  max-width: calc(100vw - 108px);
+}
+#doodleFloatToolbar #doodleColorRow::-webkit-scrollbar {
+  display: none;
+}
+#doodleFloatToolbar .doodle-color-dot {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+}
+#doodleFloatToolbar .doodle-tb-btn.size-dot-btn .doodle-tb-size-dot {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+@media (max-width: 480px) {
+  #doodleFloatToolbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  #doodleFloatToolbar .doodle-tb-btn {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+  #doodleFloatToolbar .doodle-color-dot {
+    width: 28px;
+    height: 28px;
+  }
+}
 </style>
 </head>
 <body>
@@ -3932,18 +4137,19 @@ body.doodle-fullscreen-active #topNav {
         <button type="button" id="btnExitDoodleQuick">✓ 完成手繪</button>
       </div>
 
-      <!-- 全螢幕沉浸式手繪模式：GoodNotes / Flexcil 風格 2 排浮動膠囊工具列 -->
-      <div id="doodleFloatToolbar" role="toolbar" aria-label="手繪筆刷工具列" hidden>
+      <!-- 全螢幕沉浸式手繪模式：蠟筆手作感 2 排浮動膠囊工具列 -->
+      <div id="doodleFloatToolbar" role="toolbar" aria-label="蠟筆手繪工具列" hidden>
         <div class="doodle-tb-row">
           <div id="doodleSizeRow" class="doodle-tb-group" role="group" aria-label="筆畫粗細">
-            <button type="button" class="doodle-tb-btn size-dot-btn active" data-brush-size="6" title="細筆畫" aria-label="細筆畫"><span class="doodle-tb-size-dot" style="width:5px;height:5px;"></span></button>
-            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="14" title="中筆畫" aria-label="中筆畫"><span class="doodle-tb-size-dot" style="width:9px;height:9px;"></span></button>
-            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="24" title="粗筆畫" aria-label="粗筆畫"><span class="doodle-tb-size-dot" style="width:13px;height:13px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="8" title="細蠟筆" aria-label="細蠟筆"><span class="doodle-tb-size-dot" style="width:6px;height:6px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn active" data-brush-size="15" title="中蠟筆" aria-label="中蠟筆"><span class="doodle-tb-size-dot" style="width:10px;height:10px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="26" title="粗蠟筆" aria-label="粗蠟筆"><span class="doodle-tb-size-dot" style="width:14px;height:14px;"></span></button>
           </div>
           <span class="doodle-tb-sep" aria-hidden="true"></span>
-          <div id="doodleStyleRow" class="doodle-tb-group" role="group" aria-label="筆刷質感">
-            <button type="button" class="doodle-tb-btn active" data-brush-glow="0">實心</button>
-            <button type="button" class="doodle-tb-btn" data-brush-glow="1">螢光</button>
+          <div id="doodleStyleRow" class="doodle-tb-group" role="group" aria-label="蠟筆質感">
+            <button type="button" class="doodle-tb-btn active" data-brush-style="crayon" title="溫潤紙紋手繪蠟筆">🖍️ 蠟筆</button>
+            <button type="button" class="doodle-tb-btn" data-brush-style="pastelGlow" title="柔和微光粉彩蠟筆">✨ 粉彩</button>
+            <button type="button" class="doodle-tb-btn" data-brush-style="pencil" title="細緻手寫色鉛炭筆">✏️ 細筆</button>
           </div>
           <span class="doodle-tb-sep" aria-hidden="true"></span>
           <div class="doodle-tb-group">
@@ -3952,7 +4158,7 @@ body.doodle-fullscreen-active #topNav {
           </div>
         </div>
         <div class="doodle-tb-row">
-          <div id="doodleColorRow" role="group" aria-label="筆刷顏色"></div>
+          <div id="doodleColorRow" role="group" aria-label="蠟筆顏色"></div>
           <div class="doodle-tb-clear-wrap">
             <button type="button" id="btnClearDoodle" class="doodle-tb-btn danger-btn" title="清除全部手繪（點復原可救回）">🗑 清除</button>
           </div>
@@ -3968,31 +4174,36 @@ body.doodle-fullscreen-active #topNav {
       </div>
 
       <div id="studioTabContent">
-        <!-- Tab 1: 風格濾鏡、12 款聖誕相框一覽、一鍵換底色與四格版型 -->
+        <!-- Tab 1: 隨機優先相框、燈飾風格、濾鏡、一鍵換底色與版型 -->
         <section class="studio-tab-pane active" data-pane="style">
-          <!-- 12 款聖誕相框（可直接選＋隨機＋前景穿插雪花開關） -->
+          <!-- 隨機優先相框主控列（點擊「自選相框」才展開完整瀏覽選單） -->
           <div class="studio-section">
             <div class="studio-section-title">
-              <span>🎨 聖誕＆手繪相框（20 款）</span>
-              <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/20</span>
+              <span>🎨 相框＆燈飾</span>
+              <button type="button" id="currentFrameBadge" class="frame-current-badge" title="點擊展開相框清單">松枝郵票 · 1/20</button>
             </div>
-            <div class="random-frame-bar">
+            <div class="random-frame-hero">
               <button type="button" id="btnRandomFrame" class="v3-btn v3-btn-gold random-frame-btn">
-                🎲 隨機相框
+                🎲 隨機換框
               </button>
-              <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持目前配色，隨機換一種蠟筆燈串垂墜走勢與掛飾編排">
+              <button type="button" id="btnOpenFrameDrawer" class="v3-btn frame-drawer-trigger" aria-haspopup="dialog" aria-controls="framePickerModal">
+                📂 自選相框
+              </button>
+            </div>
+            <div class="frame-decor-subrow">
+              <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持目前配色，隨機換一種燈串垂墜走勢與掛飾編排">
                 ✨ 換個掛法
               </button>
-              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關橫跨照片邊角的蠟筆聖誕燈串、蝴蝶結鈴鐺與雪花">
+              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關橫跨照片邊角的燈飾與雪花">
                 🎄 燈飾雪花
               </button>
-              <button type="button" id="btnPlainPaper" class="v3-pill" title="切換為無聖誕裝飾的純色相紙">
-                純色
+              <button type="button" id="btnPlainPaper" class="v3-pill" title="切換為無裝飾的純色相紙">
+                純色相紙
               </button>
             </div>
             <div class="light-style-wrap">
               <button type="button" id="btnToggleLightStyles" class="light-style-toggle" aria-expanded="false" aria-controls="lightStyleRow">
-                <span>💡 燈飾造型</span>
+                <span>💡 燈飾風格（14 款）</span>
                 <span class="light-style-toggle-right">
                   <span id="currentLightStyleBadge">✨ 暖金微燈</span>
                   <span class="light-style-chevron" aria-hidden="true">▾</span>
@@ -4000,13 +4211,6 @@ body.doodle-fullscreen-active #topNav {
               </button>
               <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型" hidden></div>
             </div>
-            <div id="frameFilterRow" class="frame-filter-row" role="group" aria-label="篩選相框分類">
-              <button type="button" class="frame-filter-pill active" data-frame-filter="all">全部</button>
-              <button type="button" class="frame-filter-pill" data-frame-filter="classic">🎄 經典</button>
-              <button type="button" class="frame-filter-pill" data-frame-filter="hand">🎨 手繪</button>
-              <button type="button" class="frame-filter-pill" data-frame-filter="dark">🌙 暗房</button>
-            </div>
-            <div id="framePickerGrid" class="frame-picker-grid"></div>
           </div>
 
           <!-- 靈感風格／濾鏡套用 -->
@@ -4235,6 +4439,28 @@ body.doodle-fullscreen-active #topNav {
   </div>
 </div>
 
+<!-- 專屬相框瀏覽選單（僅在想手動挑選時開啟；主畫面維持隨機優先的清爽排版） -->
+<div id="framePickerModal" class="v3-modal">
+  <div class="v3-modal-dialog frame-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="framePickerModalTitle">
+    <div class="modal-head">
+      <h3 id="framePickerModalTitle">🎨 挑選相框（20 款）</h3>
+      <div class="frame-modal-head-actions">
+        <button type="button" id="btnModalRandomFrame" class="v3-btn v3-btn-gold v3-btn-sm">🎲 隨機抽框</button>
+        <button type="button" class="modal-close" id="btnCloseFrameModal" aria-label="關閉">×</button>
+      </div>
+    </div>
+    <div id="frameFilterRow" class="frame-filter-row" role="group" aria-label="篩選相框分類">
+      <button type="button" class="frame-filter-pill active" data-frame-filter="all">全部</button>
+      <button type="button" class="frame-filter-pill" data-frame-filter="classic">🎄 經典</button>
+      <button type="button" class="frame-filter-pill" data-frame-filter="hand">🎨 手繪</button>
+      <button type="button" class="frame-filter-pill" data-frame-filter="dark">🌙 暗房</button>
+    </div>
+    <div class="frame-modal-body">
+      <div id="framePickerGrid" class="frame-picker-grid"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ==========================================================================
    ZN STUDIO v3｜聖誕生活版 — art-frames.js (window.V3Frames)
@@ -4294,14 +4520,20 @@ body.doodle-fullscreen-active #topNav {
   ];
 
   const LIGHT_STYLES = [
-    { id: 'classic',   name: '暖金微燈', icon: '✨' },
-    { id: 'star',      name: '星光燈串', icon: '⭐' },
-    { id: 'icicle',    name: '冰柱垂燈', icon: '🧊' },
-    { id: 'lantern',   name: '復古油燈', icon: '🏮' },
-    { id: 'snowflake', name: '雪花冰燈', icon: '❄️' },
-    { id: 'candy',     name: '彩球聖誕燈', icon: '🎄' },
-    { id: 'moon',      name: '星月夢境', icon: '🌙' },
-    { id: 'heart',     name: '暖心愛心', icon: '💗' }
+    { id: 'classic',           name: '暖金微燈',   icon: '✨' },
+    { id: 'marquee',           name: '復古劇院燈', icon: '🎪' },
+    { id: 'korean-aura',       name: '韓系柔光環', icon: '🤍' },
+    { id: 'purikura',          name: '日系閃鑽貼', icon: '🌸' },
+    { id: 'neon-tube',         name: '霓虹燈管',   icon: '⚡' },
+    { id: 'photogray',         name: '膠片柔光點', icon: '🎞️' },
+    { id: 'starlight-garland', name: '銀河星瀑燈', icon: '🌠' },
+    { id: 'star',              name: '星光燈串',   icon: '⭐' },
+    { id: 'icicle',            name: '冰柱垂燈',   icon: '🧊' },
+    { id: 'lantern',           name: '復古油燈',   icon: '🏮' },
+    { id: 'snowflake',         name: '雪花冰燈',   icon: '❄️' },
+    { id: 'candy',             name: '彩球聖誕燈', icon: '🎄' },
+    { id: 'moon',              name: '星月夢境',   icon: '🌙' },
+    { id: 'heart',             name: '暖心愛心',   icon: '💗' }
   ];
 
   const STICKERS = [
@@ -6544,7 +6776,7 @@ body.doodle-fullscreen-active #topNav {
     drawCrayonStrokePts(ctx, hiPts, hiCol, width * 0.36, rng, 0.48);
   }
 
-  // 蠟筆粉彩微光燈珠（支援 8 種燈飾造型＋同步註冊至動態閃爍收集器）
+  // 蠟筆粉彩微光燈珠（支援 14 種燈飾與知名拍貼機燈光風格＋同步註冊至動態閃爍收集器）
   function drawCrayonFairyBulb(ctx, x, y, r, c, rng, lightOpts, alpha, idx) {
     const dimStatic = Boolean(lightOpts && lightOpts.dimStaticLights);
     const collector = lightOpts && Array.isArray(lightOpts.bulbCollector) ? lightOpts.bulbCollector : null;
@@ -6579,12 +6811,58 @@ body.doodle-fullscreen-active #topNav {
       col = heartPal[bulbIdx % heartPal.length];
     } else if (style === 'lantern') {
       col = { core: '#FFF3C4', edge: '#D9862B', mid: 'rgba(255, 184, 76, 0.50)', glow: 'rgba(255, 222, 134, 0.95)' };
+    } else if (style === 'marquee') {
+      // 🎪 復古劇院百老匯暖鎢絲燈泡
+      const marqueePal = [
+        { core: '#FFFBE0', edge: '#F2A93B', mid: 'rgba(255, 192, 76, 0.52)', glow: 'rgba(255, 234, 152, 0.96)' },
+        { core: '#FFF5CC', edge: '#E38A2B', mid: 'rgba(255, 168, 68, 0.48)', glow: 'rgba(255, 224, 138, 0.94)' }
+      ];
+      col = marqueePal[bulbIdx % marqueePal.length];
+    } else if (style === 'korean-aura') {
+      // 🤍 韓系 HaruFilm / Life4Cuts 奶油粉藍柔光環
+      const krPal = [
+        { core: '#FFFFFF', edge: '#B7DCFF', mid: 'rgba(186, 224, 255, 0.42)', glow: 'rgba(240, 248, 255, 0.94)' },
+        { core: '#FFFDF8', edge: '#F8CAD8', mid: 'rgba(250, 208, 222, 0.42)', glow: 'rgba(255, 244, 248, 0.94)' },
+        { core: '#FFFDF4', edge: '#EAD7B0', mid: 'rgba(245, 232, 198, 0.40)', glow: 'rgba(255, 250, 235, 0.92)' }
+      ];
+      col = krPal[bulbIdx % krPal.length];
+    } else if (style === 'purikura') {
+      // 🌸 日系大頭貼 Purikura 虹彩閃鑽光
+      const puriPal = [
+        { core: '#FFFFFF', edge: '#FF8AC6', mid: 'rgba(255, 148, 206, 0.50)', glow: 'rgba(255, 224, 244, 0.96)' },
+        { core: '#FFFFFF', edge: '#B89CFF', mid: 'rgba(190, 166, 255, 0.48)', glow: 'rgba(236, 226, 255, 0.95)' },
+        { core: '#FFFFFF', edge: '#7EE4F6', mid: 'rgba(136, 232, 248, 0.48)', glow: 'rgba(222, 250, 255, 0.95)' },
+        { core: '#FFFDF2', edge: '#FFD46E', mid: 'rgba(255, 218, 126, 0.48)', glow: 'rgba(255, 246, 208, 0.95)' }
+      ];
+      col = puriPal[bulbIdx % puriPal.length];
+    } else if (style === 'neon-tube') {
+      // ⚡ 弘大／聖水洞霓虹燈管（電光粉、賽博青、迷幻紫）
+      const neonPal = [
+        { core: '#FFF4FA', edge: '#FF3FA4', mid: 'rgba(255, 63, 164, 0.56)', glow: 'rgba(255, 130, 200, 0.96)' },
+        { core: '#F2FFFF', edge: '#1CE8FF', mid: 'rgba(28, 232, 255, 0.54)', glow: 'rgba(138, 246, 255, 0.96)' },
+        { core: '#FBF2FF', edge: '#B45BFF', mid: 'rgba(180, 91, 255, 0.52)', glow: 'rgba(216, 166, 255, 0.95)' }
+      ];
+      col = neonPal[bulbIdx % neonPal.length];
+    } else if (style === 'photogray') {
+      // 🎞️ PhotoGray 韓系編輯部冷銀香檳柔焦光點
+      const grayPal = [
+        { core: '#FFFFFF', edge: '#D4DCE6', mid: 'rgba(218, 226, 238, 0.38)', glow: 'rgba(248, 251, 255, 0.90)' },
+        { core: '#FFFDF9', edge: '#DDD0BC', mid: 'rgba(224, 212, 194, 0.36)', glow: 'rgba(252, 247, 238, 0.88)' }
+      ];
+      col = grayPal[bulbIdx % grayPal.length];
+    } else if (style === 'starlight-garland') {
+      // 🌠 銀河星瀑香檳金星塵
+      const galPal = [
+        { core: '#FFFFFF', edge: '#F6CB6E', mid: 'rgba(248, 210, 118, 0.50)', glow: 'rgba(255, 244, 198, 0.96)' },
+        { core: '#FFFDF8', edge: '#C7D8FF', mid: 'rgba(196, 216, 255, 0.44)', glow: 'rgba(240, 246, 255, 0.94)' }
+      ];
+      col = galPal[bulbIdx % galPal.length];
     }
 
     if (collector) {
       collector.push({
-        x: x, y: y, bulbR: r * 0.95, glowR: r * 3.6, color: col,
-        phase: rng() * Math.PI * 2, speed: 2.2 + rng() * 2.4
+        x: x, y: y, bulbR: r * 0.95, glowR: r * (style === 'neon-tube' ? 4.2 : 3.6), color: col,
+        phase: rng() * Math.PI * 2, speed: style === 'purikura' ? (3.0 + rng() * 2.6) : (2.2 + rng() * 2.4)
       });
     }
     ctx.save();
@@ -6600,7 +6878,9 @@ body.doodle-fullscreen-active #topNav {
     }
 
     // 共用柔和粉彩暖光暈
-    const glowR = style === 'icicle' ? r * 3.0 : r * 3.5;
+    const glowR = style === 'icicle' ? r * 3.0
+      : (style === 'neon-tube' || style === 'marquee' ? r * 4.1
+      : (style === 'korean-aura' || style === 'photogray' ? r * 3.8 : r * 3.5));
     const halo = ctx.createRadialGradient(x, y, r * 0.15, x, y, glowR);
     halo.addColorStop(0, col.glow);
     halo.addColorStop(0.42, col.mid);
@@ -6610,7 +6890,208 @@ body.doodle-fullscreen-active #topNav {
     ctx.arc(x, y, glowR, 0, Math.PI * 2);
     ctx.fill();
 
-    if (style === 'star') {
+    if (style === 'marquee') {
+      // 🎪 復古劇院百老匯球形愛迪生燈泡（黃銅燈座＋雙環暖暈＋發光燈絲）
+      const mr = r * 1.28;
+      ctx.save();
+      ctx.translate(x, y);
+      // 黃銅金屬燈座
+      ctx.fillStyle = '#8A6329';
+      ctx.fillRect(-mr * 0.36, -mr * 1.32, mr * 0.72, mr * 0.44);
+      ctx.fillStyle = '#D6AF66';
+      ctx.fillRect(-mr * 0.42, -mr * 0.98, mr * 0.84, mr * 0.16);
+      // 球形玻璃外框與漸層暖光
+      const mg = ctx.createRadialGradient(-mr * 0.22, -mr * 0.15, mr * 0.12, 0, 0, mr * 1.1);
+      mg.addColorStop(0, '#FFFFFF');
+      mg.addColorStop(0.45, col.core);
+      mg.addColorStop(0.85, col.edge);
+      mg.addColorStop(1, 'rgba(210, 120, 30, 0.88)');
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(0, 0, mr, 0, Math.PI * 2);
+      ctx.fill();
+      // 愛迪生微弧燈絲
+      ctx.strokeStyle = 'rgba(255, 245, 200, 0.92)';
+      ctx.lineWidth = Math.max(1.1, r * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(-mr * 0.26, -mr * 0.42);
+      ctx.quadraticCurveTo(0, mr * 0.28, mr * 0.26, -mr * 0.42);
+      ctx.stroke();
+      // 玻璃鏡面高光
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(-mr * 0.34, -mr * 0.32, mr * 0.22, mr * 0.34, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === 'korean-aura') {
+      // 🤍 韓系攝影棚柔光環（HaruFilm / Life4Cuts 半透明珍珠光環）
+      const kr = r * 1.42;
+      ctx.save();
+      ctx.translate(x, y);
+      // 外層霧面柔光環
+      ctx.strokeStyle = col.edge;
+      ctx.lineWidth = Math.max(2.2, r * 0.42);
+      ctx.globalAlpha = a * 0.88;
+      ctx.beginPath();
+      ctx.arc(0, 0, kr, 0, Math.PI * 2);
+      ctx.stroke();
+      // 內層純白高光環
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(1.2, r * 0.22);
+      ctx.globalAlpha = a * 0.96;
+      ctx.beginPath();
+      ctx.arc(0, 0, kr * 0.96, 0, Math.PI * 2);
+      ctx.stroke();
+      // 柔霧中央珍珠光點
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.arc(0, 0, kr * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === 'purikura') {
+      // 🌸 日系 Purikura 閃鑽星芒＋虹彩微珠
+      const pr = r * 1.72;
+      ctx.save();
+      ctx.translate(x, y);
+      if (bulbIdx % 3 === 0) {
+        // 雙層十芒閃鑽（大四芒＋斜向小四芒）
+        drawFourPointStar(ctx, 0, 0, pr * 1.12, col.edge, 0.95);
+        ctx.save();
+        ctx.rotate(Math.PI / 4);
+        drawFourPointStar(ctx, 0, 0, pr * 0.65, '#FFFFFF', 0.92);
+        ctx.restore();
+        drawFourPointStar(ctx, 0, 0, pr * 0.72, '#FFFFFF', 0.98);
+      } else if (bulbIdx % 3 === 1) {
+        // 可愛稜形菱鑽＋雙側微星塵
+        ctx.fillStyle = col.edge;
+        ctx.beginPath();
+        ctx.moveTo(0, -pr * 0.85);
+        ctx.lineTo(pr * 0.62, 0);
+        ctx.lineTo(0, pr * 0.85);
+        ctx.lineTo(-pr * 0.62, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(0, -pr * 0.48);
+        ctx.lineTo(pr * 0.34, 0);
+        ctx.lineTo(0, pr * 0.48);
+        ctx.lineTo(-pr * 0.34, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.beginPath();
+        ctx.arc(pr * 0.85, -pr * 0.42, r * 0.28, 0, Math.PI * 2);
+        ctx.arc(-pr * 0.78, pr * 0.48, r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 柔光珍珠愛心閃點
+        const hr = r * 1.15;
+        ctx.fillStyle = col.edge;
+        ctx.beginPath();
+        ctx.moveTo(0, hr * 0.78);
+        ctx.bezierCurveTo(-hr * 1.2, hr * 0.12, -hr * 1.05, -hr * 0.9, 0, -hr * 0.24);
+        ctx.bezierCurveTo(hr * 1.05, -hr * 0.9, hr * 1.2, hr * 0.12, 0, hr * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(-hr * 0.3, -hr * 0.22, hr * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (style === 'neon-tube') {
+      // ⚡ 霓虹玻璃燈管（交替發光短燈管與霓虹星形管）
+      const tilt = ((bulbIdx % 2 === 0 ? 1 : -1) * 0.38) + (rng() - 0.5) * 0.25;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = col.edge;
+      ctx.shadowBlur = r * 2.4;
+      if (bulbIdx % 3 === 1) {
+        // 迷你霓虹小閃電
+        const s = r * 1.25;
+        ctx.strokeStyle = col.edge;
+        ctx.lineWidth = Math.max(3.2, r * 0.56);
+        ctx.beginPath();
+        ctx.moveTo(s * 0.25, -s);
+        ctx.lineTo(-s * 0.38, -s * 0.04);
+        ctx.lineTo(s * 0.18, s * 0.04);
+        ctx.lineTo(-s * 0.25, s);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(1.4, r * 0.24);
+        ctx.stroke();
+      } else {
+        // 發光霓虹玻璃膠囊燈管
+        const halfLen = r * 1.25;
+        ctx.strokeStyle = col.edge;
+        ctx.lineWidth = Math.max(3.8, r * 0.68);
+        ctx.beginPath();
+        ctx.moveTo(-halfLen, 0);
+        ctx.lineTo(halfLen, 0);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(1.6, r * 0.28);
+        ctx.beginPath();
+        ctx.moveTo(-halfLen * 0.88, 0);
+        ctx.lineTo(halfLen * 0.88, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (style === 'photogray') {
+      // 🎞️ PhotoGray 編輯部鏡頭柔焦光斑＋水平變形光暈（Anamorphic Flare）
+      const br = r * 1.38;
+      ctx.save();
+      ctx.translate(x, y);
+      // 水平細長膠片炫光
+      const flareW = br * 3.1;
+      const fg = ctx.createLinearGradient(-flareW, 0, flareW, 0);
+      fg.addColorStop(0, 'rgba(255,255,255,0)');
+      fg.addColorStop(0.5, 'rgba(255,255,255,0.68)');
+      fg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(-flareW, -Math.max(0.8, r * 0.14), flareW * 2, Math.max(1.6, r * 0.28));
+      // 柔焦大光斑圓（外圈微亮、內圈清透）
+      const bg = ctx.createRadialGradient(0, 0, br * 0.15, 0, 0, br);
+      bg.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      bg.addColorStop(0.75, 'rgba(235, 242, 250, 0.28)');
+      bg.addColorStop(0.95, col.edge);
+      bg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(0, 0, br, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === 'starlight-garland') {
+      // 🌠 銀河星瀑垂墜星芒（主星芒＋垂落微星塵珠）
+      const sr = r * 1.75;
+      const drop = r * (2.1 + (bulbIdx % 3) * 0.85);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248, 224, 152, 0.55)';
+      ctx.lineWidth = Math.max(0.9, r * 0.14);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + drop);
+      ctx.stroke();
+      drawFourPointStar(ctx, x, y, sr, col.edge, 0.94);
+      drawFourPointStar(ctx, x, y, sr * 0.62, '#FFFFFF', 0.98);
+      // 垂墜星塵小光珠
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x, y + drop * 0.55, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      drawFourPointStar(ctx, x, y + drop, r * 0.95, col.core, 0.92);
+      ctx.restore();
+    } else if (style === 'star') {
       // ⭐ 5 芒星光燈泡
       const sr = r * 1.55;
       const rot = (rng() - 0.5) * 0.45;
@@ -7018,30 +7499,74 @@ body.doodle-fullscreen-active #topNav {
     ctx.restore();
   }
 
-  // 組合一條完整的蠟筆手作垂墜花環／燈串
+  // 組合一條完整的蠟筆手作垂墜花環／燈串（自動依燈飾風格切換拍貼機專屬線條與配飾）
   function drawCrayonDrapeGarland(ctx, segments, rng, lightOpts, cfg) {
     const pts = sampleMultiQuadCurve(segments, 26);
     if (pts.length < 4) return;
     const sc = (cfg && cfg.scale) || 1;
+    const ls = (lightOpts && lightOpts.lightStyle) || 'classic';
+    const isModernBooth = ls === 'korean-aura' || ls === 'purikura' || ls === 'neon-tube' || ls === 'photogray';
+    const isStarGarland = ls === 'starlight-garland';
+    const isMarquee = ls === 'marquee';
 
-    // 1. 可選松針底層
-    if (cfg.withPine) {
+    // 1. 可選松針底層（韓系/日系/霓虹/膠片/星瀑/劇院燈不強制蓋聖誕松針，保留清爽風格）
+    if (cfg.withPine && !isModernBooth && !isStarGarland && !isMarquee) {
       drawCrayonPineAlongPts(ctx, pts, rng, sc * 0.92, cfg.pineColors);
     }
 
-    // 2. 手繪蠟筆銅線燈條
-    drawCrayonStrokePts(ctx, pts, cfg.wireColor || 'rgba(218, 182, 110, 0.78)', 2.1 * sc, rng, 0.80);
-
-    // 3. 可選飄逸蠟筆絲帶
-    if (cfg.withRibbon) {
-      drawCrayonRibbonAlongPts(ctx, pts, rng, cfg.ribbonColor, cfg.ribbonHi, (cfg.ribbonWidth || 6.6) * sc, cfg.ribbonWave || 6.5);
+    // 2. 依風格繪製主燈線／霓虹光管／劇院銅線
+    if (ls === 'neon-tube') {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = '#FF3FA4';
+      ctx.shadowBlur = 12 * sc;
+      ctx.strokeStyle = 'rgba(255, 110, 198, 0.78)';
+      ctx.lineWidth = 3.0 * sc;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.1 * sc;
+      ctx.stroke();
+      ctx.restore();
+    } else if (ls === 'photogray' || ls === 'korean-aura') {
+      ctx.save();
+      ctx.strokeStyle = ls === 'photogray' ? 'rgba(218, 226, 238, 0.56)' : 'rgba(232, 236, 248, 0.72)';
+      ctx.lineWidth = 1.45 * sc;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.restore();
+    } else if (isMarquee) {
+      drawCrayonStrokePts(ctx, pts, 'rgba(92, 66, 32, 0.85)', 3.0 * sc, rng, 0.88);
+    } else {
+      const wireCol = ls === 'purikura'
+        ? 'rgba(246, 178, 218, 0.76)'
+        : (isStarGarland ? 'rgba(244, 216, 146, 0.76)' : (cfg.wireColor || 'rgba(218, 182, 110, 0.78)'));
+      drawCrayonStrokePts(ctx, pts, wireCol, 2.1 * sc, rng, 0.80);
     }
 
-    // 4. 沿著曲線垂掛暖光蠟筆粉彩燈珠
+    // 3. 可選飄逸蠟筆絲帶（Purikura 換成粉彩櫻花絲帶；霓虹／PhotoGray／劇院維持極簡線條）
+    if (cfg.withRibbon && ls !== 'neon-tube' && ls !== 'photogray' && !isMarquee) {
+      const ribCol = ls === 'purikura'
+        ? '#F6A6CE'
+        : (ls === 'korean-aura' ? '#C5DCF6' : cfg.ribbonColor);
+      const ribHi = ls === 'purikura'
+        ? '#FFF0F8'
+        : (ls === 'korean-aura' ? '#FFFFFF' : cfg.ribbonHi);
+      drawCrayonRibbonAlongPts(ctx, pts, rng, ribCol, ribHi, (cfg.ribbonWidth || 6.6) * sc * (ls === 'korean-aura' ? 0.7 : 1), cfg.ribbonWave || 6.5);
+    }
+
+    // 4. 沿著曲線垂掛燈珠
     const totalLen = pts.reduce(function (acc, p, i) {
       return i === 0 ? 0 : acc + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
     }, 0);
-    const spacing = (cfg.bulbSpacing || 54) * sc;
+    const spacing = (cfg.bulbSpacing || 54) * sc * (isMarquee ? 0.92 : 1);
     const bulbCount = Math.max(3, Math.round(totalLen / spacing));
     const bulbPal = cfg.bulbPalette;
     for (let i = 1; i < bulbCount; i++) {
@@ -7050,27 +7575,44 @@ body.doodle-fullscreen-active #topNav {
       const side = (i % 2 === 0 ? 1 : -1);
       const bx = p.x + p.nx * side * (6 + rng() * 5) * sc;
       const by = p.y + p.ny * side * (5 + rng() * 4) * sc + 5 * sc;
-      // 細手繪小燈線
-      ctx.save();
-      ctx.strokeStyle = cfg.wireColor || 'rgba(218, 182, 110, 0.72)';
-      ctx.lineWidth = 1.1 * sc;
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(bx, by);
-      ctx.stroke();
-      ctx.restore();
+      if (ls !== 'photogray') {
+        ctx.save();
+        ctx.strokeStyle = ls === 'neon-tube'
+          ? 'rgba(255, 148, 214, 0.65)'
+          : (ls === 'korean-aura' ? 'rgba(220, 232, 248, 0.65)' : (cfg.wireColor || 'rgba(218, 182, 110, 0.72)'));
+        ctx.lineWidth = 1.1 * sc;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.restore();
+      }
       const c = bulbPal[(i + Math.floor(rng() * bulbPal.length)) % bulbPal.length];
       drawCrayonFairyBulb(ctx, bx, by, (6.4 + rng() * 2.0) * sc, c, rng, lightOpts, 0.96, i);
     }
 
-    // 5. 沿曲線點綴蝴蝶結、復古金鈴鐺、迷你聖誕球、星星、冬青葉
+    // 5. 沿曲線點綴配飾（韓系/日系/霓虹/PhotoGray/劇院改以星芒或極簡留白，聖誕系列保留完整掛飾）
     const ornaments = cfg.ornaments || [];
+    if (ls === 'neon-tube' || ls === 'photogray') {
+      return;
+    }
     ornaments.forEach(function (orn) {
       const idx = Math.min(pts.length - 1, Math.max(0, Math.round(orn.t * (pts.length - 1))));
       const p = pts[idx];
       const ang = Math.atan2(p.ty, p.tx);
       const ox = p.x + (orn.dx || 0) * sc;
       const oy = p.y + (orn.dy || 0) * sc;
+      if (ls === 'korean-aura' || ls === 'purikura' || isStarGarland || isMarquee) {
+        if (orn.type === 'bow' && (ls === 'purikura' || ls === 'korean-aura')) {
+          const bCol = ls === 'purikura' ? '#FF9EC8' : '#E6D8C3';
+          const bOut = ls === 'purikura' ? '#C45588' : '#A6957E';
+          drawCrayonBow(ctx, ox, oy, ang * 0.35 + (rng() - 0.5) * 0.25, (orn.scale || 0.95) * sc, bCol, bOut, rng);
+        } else if (orn.type === 'star' || orn.type === 'bauble') {
+          const sCol = ls === 'purikura' ? '#FFB5DA' : (ls === 'korean-aura' ? '#FFFFFF' : '#F6CB6E');
+          drawFourPointStar(ctx, ox, oy + 14 * sc, (11 + rng() * 3) * sc, sCol, 0.92);
+        }
+        return;
+      }
       if (orn.type === 'bow') {
         drawCrayonBow(ctx, ox, oy, ang * 0.35 + (rng() - 0.5) * 0.25, (orn.scale || 1.05) * sc, cfg.bowColor, cfg.bowOutline, rng);
       } else if (orn.type === 'bell') {
@@ -9454,6 +9996,10 @@ body.doodle-fullscreen-active #topNav {
 
     const tick = () => {
       if (!camState.previewRunning) return;
+      if (document.hidden) {
+        camState.previewRaf = requestAnimationFrame(tick);
+        return;
+      }
       const src = getActiveSource();
       const st = (typeof getStateFn === 'function' ? getStateFn() : null) || {};
       const recipe = getRecipe(st.recipeId);
@@ -11878,7 +12424,7 @@ body.doodle-fullscreen-active #topNav {
      1. 應用程式狀態 (Single Source of Truth)
      ========================================================================= */
   const FIXED_SHOT_COUNT = 4;
-  const DOODLE_COLORS = ['#F6F1E7', '#D6B272', '#C84032', '#173228', '#7DD3FC', '#1F1B18'];
+  const DOODLE_COLORS = ['#FFFDF6', '#E5BC68', '#D44842', '#F29EB2', '#7BC8F6', '#74C69D', '#1F4A38', '#24201C'];
 
   const state = {
     stage: 'shoot',             // 'shoot' | 'studio' | 'vault'
@@ -11917,10 +12463,11 @@ body.doodle-fullscreen-active #topNav {
     cameraStarted: false,
     cameraMode: 'none',
 
-    // 貼圖與手繪筆刷
+    // 貼圖與手繪蠟筆筆刷
     foregroundDecor: true,
     lightStyle: 'classic',
     lightStylesOpen: false,
+    frameDrawerOpen: false,
     frameFilter: 'all',         // 'all' | 'classic' | 'hand' | 'dark'
     snowSeed: ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1,
     decorLayoutIdx: 0,
@@ -11928,9 +12475,10 @@ body.doodle-fullscreen-active #topNav {
     lastAutoStickerPositions: [],
     selectedStickerId: null,
     doodleMode: false,
-    brushSize: 6,
+    brushSize: 15,
+    brushStyle: 'crayon',       // 'crayon' | 'pastelGlow' | 'pencil'
     brushGlow: false,
-    brushColor: '#F6F1E7',
+    brushColor: '#FFFDF6',
     doodleStrokes: [],
 
     // 執行期快取
@@ -12028,7 +12576,6 @@ body.doodle-fullscreen-active #topNav {
     btnFloatOpenBrush: document.getElementById('btnFloatOpenBrush'),
     btnFloatAutoStickers: document.getElementById('btnFloatAutoStickers'),
     btnFloatTogglePanel: document.getElementById('btnFloatTogglePanel'),
-    previewStage: document.getElementById('previewStage'),
     previewCanvas: document.getElementById('previewCanvas'),
     doodleTopBar: document.getElementById('doodleTopBar'),
     doodleStatusPill: document.getElementById('doodleStatusPill'),
@@ -12042,6 +12589,10 @@ body.doodle-fullscreen-active #topNav {
     tabPanes: Array.from(document.querySelectorAll('.studio-tab-pane[data-pane]')),
     currentFrameBadge: document.getElementById('currentFrameBadge'),
     btnRandomFrame: document.getElementById('btnRandomFrame'),
+    btnOpenFrameDrawer: document.getElementById('btnOpenFrameDrawer'),
+    framePickerModal: document.getElementById('framePickerModal'),
+    btnCloseFrameModal: document.getElementById('btnCloseFrameModal'),
+    btnModalRandomFrame: document.getElementById('btnModalRandomFrame'),
     btnShuffleDecor: document.getElementById('btnShuffleDecor'),
     btnToggleFgDecor: document.getElementById('btnToggleFgDecor'),
     btnPlainPaper: document.getElementById('btnPlainPaper'),
@@ -12076,7 +12627,7 @@ body.doodle-fullscreen-active #topNav {
     btnClearStickers: document.getElementById('btnClearStickers'),
     doodleToggleBtn: document.getElementById('doodleToggleBtn'),
     doodleSizeBtns: Array.from(document.querySelectorAll('#doodleSizeRow [data-brush-size]')),
-    doodleStyleBtns: Array.from(document.querySelectorAll('#doodleStyleRow [data-brush-glow]')),
+    doodleStyleBtns: Array.from(document.querySelectorAll('#doodleStyleRow [data-brush-style]')),
     doodleColorRow: document.getElementById('doodleColorRow'),
     btnUndoDoodle: document.getElementById('btnUndoDoodle'),
     btnClearDoodle: document.getElementById('btnClearDoodle'),
@@ -12291,12 +12842,14 @@ body.doodle-fullscreen-active #topNav {
     const prevStage = state.stage;
     if (prevStage === 'studio' && nextStage !== 'studio') {
       if (state.doodleMode) setDoodleMode(false);
+      if (state.frameDrawerOpen) closeFramePickerModal();
       clearTimeout(state.printAnimTimer);
       state.isPrinting = false;
       if (el.printerSlotBar) el.printerSlotBar.classList.remove('vibrating');
       if (el.paperSheet) el.paperSheet.classList.remove('printing', 'cut-pop');
       if (el.resultDock) el.resultDock.classList.remove('dimmed');
       if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
+      releaseDoodleBaseCache();
     }
 
     state.stage = nextStage;
@@ -12334,11 +12887,34 @@ body.doodle-fullscreen-active #topNav {
   /* =========================================================================
      5. 階段一：極簡拍攝首頁 (Shoot Home) ＋ 下方冬日靈感風格示意區
      ========================================================================= */
+  let _inspirationObserver = null;
+  function scheduleInspirationWallIfVisible() {
+    if (!el.inspirationWall || state.inspirationRendered) return;
+    // 手機端靈感區在隱藏抽屜內，等使用者主動點「✨ 風格預覽」再繪製，大幅加速開頁速度
+    if (window.innerWidth <= 899) return;
+    if (_inspirationObserver) return;
+    if (typeof IntersectionObserver === 'function') {
+      _inspirationObserver = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          _inspirationObserver.disconnect();
+          _inspirationObserver = null;
+          renderInspirationWall();
+        }
+      }, { rootMargin: '180px 0px' });
+      _inspirationObserver.observe(el.inspirationWall);
+    } else {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 180));
+      idle(() => renderInspirationWall());
+    }
+  }
+
   function renderInspirationWall() {
     if (!el.inspirationWall || state.inspirationRendered) return;
     state.inspirationRendered = true;
     el.inspirationWall.innerHTML = '';
 
+    const queue = [];
+    const frag = document.createDocumentFragment();
     V3Vault.DEMO_PRESETS.forEach((preset, idx) => {
       const card = document.createElement('article');
       card.className = 'inspiration-card';
@@ -12360,18 +12936,27 @@ body.doodle-fullscreen-active #topNav {
 
       card.appendChild(thumbWrap);
       card.appendChild(meta);
-      el.inspirationWall.appendChild(card);
-
-      // 使用可愛冬日微笑小人插畫繪製風格成品示意（純視覺展示，無選擇互動）
-      requestAnimationFrame(() => {
-        const lay = V3Frames.getLayout(preset.layout);
-        const photos = [];
-        for (let s = 0; s < lay.slots; s++) {
-          photos.push(V3Optics.generateDemoFrame(640, 480, s, idx * 17 + s));
-        }
-        V3Frames.renderDemoPreview(demoCanvas, preset, photos);
-      });
+      frag.appendChild(card);
+      queue.push({ demoCanvas, preset, idx });
     });
+    el.inspirationWall.appendChild(frag);
+
+    // 逐張分幀繪製，避免一次同步產生數十張離屏 Canvas 造成開頁卡頓
+    let cursor = 0;
+    const drawNext = () => {
+      if (cursor >= queue.length) return;
+      const item = queue[cursor++];
+      const lay = V3Frames.getLayout(item.preset.layout);
+      const photos = [];
+      for (let s = 0; s < lay.slots; s++) {
+        photos.push(V3Optics.generateDemoFrame(480, 360, s, item.idx * 17 + s));
+      }
+      V3Frames.renderDemoPreview(item.demoCanvas, item.preset, photos);
+      if (cursor < queue.length) {
+        requestAnimationFrame(drawNext);
+      }
+    };
+    requestAnimationFrame(drawNext);
   }
 
   async function enterShootStage() {
@@ -12380,7 +12965,7 @@ body.doodle-fullscreen-active #topNav {
 
     renderShootPoolStrip();
     syncShootControlLabels();
-    renderInspirationWall();
+    scheduleInspirationWallIfVisible();
 
     if (!state.cameraStarted) {
       state.cameraStarted = true;
@@ -12991,7 +13576,7 @@ body.doodle-fullscreen-active #topNav {
     renderLayoutSwitchers();
     renderContactSheet();
     renderTextControls();
-    renderStickersAndDoodleUI();
+    renderStickersAndDoodleUI({ buildStickers: state.studioTab === 'sticker' });
     setStudioTab(state.studioTab || 'style');
 
     if (withAnimation) {
@@ -13035,10 +13620,62 @@ body.doodle-fullscreen-active #topNav {
       pane.classList.toggle('active', pane.dataset.pane === tabId);
     });
     if (tabId === 'sticker') {
+      renderStickersAndDoodleUI({ buildStickers: true });
       setFloatingStickerPanel('sticker', false);
     } else if (state.doodleMode) {
       setDoodleMode(false);
     }
+  }
+
+  function openFramePickerModal() {
+    if (!el.framePickerModal) return;
+    state.frameDrawerOpen = true;
+    renderFramePickerGrid();
+    el.framePickerModal.classList.add('open');
+  }
+
+  function closeFramePickerModal() {
+    state.frameDrawerOpen = false;
+    if (el.framePickerModal) {
+      el.framePickerModal.classList.remove('open');
+    }
+  }
+
+  function renderFramePickerGrid() {
+    if (el.frameFilterBtns && el.frameFilterBtns.length) {
+      el.frameFilterBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.frameFilter === state.frameFilter);
+      });
+    }
+    if (!el.framePickerGrid) return;
+    el.framePickerGrid.innerHTML = '';
+    const filteredFrames = V3Frames.FRAMES.filter((f) => {
+      if (state.frameFilter === 'hand') return Boolean(f.isHandDrawn);
+      if (state.frameFilter === 'dark') return Boolean(f.dark);
+      if (state.frameFilter === 'classic') return !f.isHandDrawn && !f.dark;
+      return true;
+    });
+    const frag = document.createDocumentFragment();
+    filteredFrames.forEach((f) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'frame-chip' + (state.styleId === f.id ? ' active' : '');
+      chip.title = f.isHandDrawn ? `${f.name}（手繪插畫風）` : f.name;
+      const handTag = f.isHandDrawn ? '<span class="desktop-only-inline">✎</span>' : '';
+      chip.innerHTML = `<span class="frame-chip-dot" style="background:${f.bg};border-color:${f.accent || '#D6B272'}"></span><span>${handTag}${escapeHtml(f.name)}</span>`;
+      chip.addEventListener('click', () => {
+        V3Optics.sfx.click();
+        state.styleId = f.id;
+        state.customBg = null;
+        rerollSnowSeed();
+        if (el.inputCustomBg) el.inputCustomBg.value = f.bg;
+        closeFramePickerModal();
+        renderFrameAndBgControls();
+        renderPreviewCanvas();
+      });
+      frag.appendChild(chip);
+    });
+    el.framePickerGrid.appendChild(frag);
   }
 
   function renderFrameAndBgControls() {
@@ -13079,94 +13716,81 @@ body.doodle-fullscreen-active #topNav {
       el.lightStyleRow.hidden = !state.lightStylesOpen;
     }
 
+    // 燈飾清單僅初次展開或首次建立 DOM，後續只更新 active class（消除 DOM 重建卡頓）
     if (el.lightStyleRow && Array.isArray(V3Frames.LIGHT_STYLES)) {
-      el.lightStyleRow.innerHTML = '';
-      V3Frames.LIGHT_STYLES.forEach((ls) => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'v3-pill' + (state.lightStyle === ls.id && state.foregroundDecor ? ' active' : '');
-        pill.textContent = `${ls.icon} ${ls.name}`;
-        pill.addEventListener('click', () => {
-          V3Optics.sfx.click();
-          const stNow = V3Frames.getStyle(state.styleId);
-          if (!stNow.isTheme) {
-            state.customBg = stNow.bg;
-            state.styleId = 'eve-lights';
-          }
-          state.foregroundDecor = true;
-          state.lightStyle = ls.id;
-          renderFrameAndBgControls();
-          renderPreviewCanvas();
+      if (!el.lightStyleRow.dataset.built) {
+        el.lightStyleRow.dataset.built = '1';
+        el.lightStyleRow.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        V3Frames.LIGHT_STYLES.forEach((ls) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.dataset.lightId = ls.id;
+          pill.className = 'v3-pill';
+          pill.textContent = `${ls.icon} ${ls.name}`;
+          pill.addEventListener('click', () => {
+            V3Optics.sfx.click();
+            const stNow = V3Frames.getStyle(state.styleId);
+            if (!stNow.isTheme) {
+              state.customBg = stNow.bg;
+              state.styleId = 'eve-lights';
+            }
+            state.foregroundDecor = true;
+            state.lightStyle = ls.id;
+            renderFrameAndBgControls();
+            renderPreviewCanvas();
+          });
+          frag.appendChild(pill);
         });
-        el.lightStyleRow.appendChild(pill);
+        el.lightStyleRow.appendChild(frag);
+      }
+      Array.from(el.lightStyleRow.children).forEach((pill) => {
+        pill.classList.toggle('active', state.foregroundDecor && pill.dataset.lightId === state.lightStyle);
       });
     }
 
-    if (el.frameFilterBtns && el.frameFilterBtns.length) {
-      el.frameFilterBtns.forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.frameFilter === state.frameFilter);
-      });
-    }
-
-    if (el.framePickerGrid) {
-      el.framePickerGrid.innerHTML = '';
-      const filteredFrames = V3Frames.FRAMES.filter((f) => {
-        if (state.frameFilter === 'hand') return Boolean(f.isHandDrawn);
-        if (state.frameFilter === 'dark') return Boolean(f.dark);
-        if (state.frameFilter === 'classic') return !f.isHandDrawn && !f.dark;
-        return true;
-      });
-      filteredFrames.forEach((f) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'frame-chip' + (state.styleId === f.id ? ' active' : '');
-        chip.title = f.isHandDrawn ? `${f.name}（手繪插畫風）` : f.name;
-        const handTag = f.isHandDrawn ? '<span class="desktop-only-inline">✎</span>' : '';
-        chip.innerHTML = `<span class="frame-chip-dot" style="background:${f.bg};border-color:${f.accent || '#D6B272'}"></span><span>${handTag}${escapeHtml(f.name)}</span>`;
-        chip.addEventListener('click', () => {
-          V3Optics.sfx.click();
-          state.styleId = f.id;
-          state.customBg = null;
-          rerollSnowSeed();
-          if (el.inputCustomBg) el.inputCustomBg.value = f.bg;
-          renderFrameAndBgControls();
-          renderPreviewCanvas();
-        });
-        el.framePickerGrid.appendChild(chip);
-      });
+    if (state.frameDrawerOpen) {
+      renderFramePickerGrid();
     }
 
     if (el.paperSwatchRow) {
-      const customLabel = el.paperSwatchRow.querySelector('.custom-color-chip');
-      el.paperSwatchRow.innerHTML = '';
-
-      V3Frames.PAPERS.forEach((p) => {
-        const sw = document.createElement('button');
-        sw.type = 'button';
-        const curBg = (state.customBg || curStyle.bg || '').toLowerCase();
-        sw.className = 'paper-swatch' + (curBg === p.bg.toLowerCase() ? ' active' : '');
-        sw.style.background = p.bg;
-        sw.title = p.name;
-        sw.setAttribute('aria-label', `切換底色：${p.name}`);
-        sw.addEventListener('click', () => {
-          V3Optics.sfx.click();
-          const st = V3Frames.getStyle(state.styleId);
-          if (st.isTheme) {
-            state.customBg = p.bg;
-          } else {
-            state.styleId = p.id;
-            state.customBg = null;
-          }
-          if (el.inputCustomBg) el.inputCustomBg.value = p.bg;
-          renderFrameAndBgControls();
-          renderPreviewCanvas();
+      const curBg = (state.customBg || curStyle.bg || '').toLowerCase();
+      if (!el.paperSwatchRow.dataset.built) {
+        el.paperSwatchRow.dataset.built = '1';
+        const customLabel = el.paperSwatchRow.querySelector('.custom-color-chip');
+        el.paperSwatchRow.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        V3Frames.PAPERS.forEach((p) => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.dataset.bgHex = p.bg.toLowerCase();
+          sw.className = 'paper-swatch';
+          sw.style.background = p.bg;
+          sw.title = p.name;
+          sw.setAttribute('aria-label', `切換底色：${p.name}`);
+          sw.addEventListener('click', () => {
+            V3Optics.sfx.click();
+            const st = V3Frames.getStyle(state.styleId);
+            if (st.isTheme) {
+              state.customBg = p.bg;
+            } else {
+              state.styleId = p.id;
+              state.customBg = null;
+            }
+            if (el.inputCustomBg) el.inputCustomBg.value = p.bg;
+            renderFrameAndBgControls();
+            renderPreviewCanvas();
+          });
+          frag.appendChild(sw);
         });
-        el.paperSwatchRow.appendChild(sw);
-      });
-
-      if (customLabel) {
-        el.paperSwatchRow.appendChild(customLabel);
+        el.paperSwatchRow.appendChild(frag);
+        if (customLabel) {
+          el.paperSwatchRow.appendChild(customLabel);
+        }
       }
+      Array.from(el.paperSwatchRow.querySelectorAll('.paper-swatch')).forEach((sw) => {
+        sw.classList.toggle('active', sw.dataset.bgHex === curBg);
+      });
     }
 
     if (el.btnResetBg) {
@@ -13396,11 +14020,13 @@ body.doodle-fullscreen-active #topNav {
     });
   }
 
-  function renderStickersAndDoodleUI() {
-    if (el.stickerGrid && !el.stickerGrid.dataset.built) {
+  function renderStickersAndDoodleUI(opts = {}) {
+    const shouldBuildStickers = Boolean(opts.buildStickers || state.studioTab === 'sticker');
+    if (shouldBuildStickers && el.stickerGrid && !el.stickerGrid.dataset.built) {
       el.stickerGrid.dataset.built = '1';
       el.stickerGrid.innerHTML = '';
       const tileRedrawMap = new Map();
+      const frag = document.createDocumentFragment();
       V3Frames.STICKERS.forEach((st) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -13424,8 +14050,9 @@ body.doodle-fullscreen-active #topNav {
           V3Optics.sfx.click();
           addStickerToCanvas(st);
         });
-        el.stickerGrid.appendChild(btn);
+        frag.appendChild(btn);
       });
+      el.stickerGrid.appendChild(frag);
       if (typeof V3Frames.onStickerImageLoad === 'function') {
         V3Frames.onStickerImageLoad((loadedId) => {
           const fn = tileRedrawMap.get(loadedId);
@@ -13440,23 +14067,26 @@ body.doodle-fullscreen-active #topNav {
     if (el.doodleColorRow && !el.doodleColorRow.dataset.built) {
       el.doodleColorRow.dataset.built = '1';
       el.doodleColorRow.innerHTML = '';
+      const frag = document.createDocumentFragment();
       DOODLE_COLORS.forEach((col) => {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = 'doodle-color-dot' + (state.brushColor === col ? ' active' : '');
         dot.dataset.color = col;
         dot.style.background = col;
-        dot.setAttribute('aria-label', `筆刷顏色 ${col}`);
+        dot.setAttribute('aria-label', `蠟筆顏色 ${col}`);
         dot.addEventListener('click', (ev) => {
           ev.stopPropagation();
           state.brushColor = col;
           Array.from(el.doodleColorRow.children).forEach((d) =>
             d.classList.toggle('active', d.dataset.color === col)
           );
+          renderStickersAndDoodleUI();
           if (!state.doodleMode) setDoodleMode(true);
         });
-        el.doodleColorRow.appendChild(dot);
+        frag.appendChild(dot);
       });
+      el.doodleColorRow.appendChild(frag);
     } else if (el.doodleColorRow) {
       Array.from(el.doodleColorRow.children).forEach((d) =>
         d.classList.toggle('active', d.dataset.color === state.brushColor)
@@ -13467,7 +14097,7 @@ body.doodle-fullscreen-active #topNav {
     const canUndoDoodle = strokeCount > 0 || Boolean(doodleClearedBackup && doodleClearedBackup.length > 0);
     if (el.doodleToggleBtn) {
       el.doodleToggleBtn.classList.toggle('active', state.doodleMode);
-      el.doodleToggleBtn.textContent = state.doodleMode ? '✓ 完成手繪' : '✏️ 開啟全螢幕手繪';
+      el.doodleToggleBtn.textContent = state.doodleMode ? '✓ 完成手繪' : '🖍️ 開啟全螢幕蠟筆手繪';
     }
     if (el.doodleTopBar) {
       el.doodleTopBar.hidden = !state.doodleMode;
@@ -13484,11 +14114,16 @@ body.doodle-fullscreen-active #topNav {
     [el.btnClearDoodle, el.btnSidebarClearDoodle].forEach((btn) => {
       if (btn) btn.disabled = strokeCount === 0;
     });
-    el.doodleSizeBtns.forEach((b) =>
-      b.classList.toggle('active', Number(b.dataset.brushSize) === state.brushSize)
-    );
+    el.doodleSizeBtns.forEach((b) => {
+      const isAct = Number(b.dataset.brushSize) === state.brushSize;
+      b.classList.toggle('active', isAct);
+      const dot = b.querySelector('.doodle-tb-size-dot');
+      if (dot) {
+        dot.style.background = isAct ? 'currentColor' : state.brushColor;
+      }
+    });
     el.doodleStyleBtns.forEach((b) =>
-      b.classList.toggle('active', (b.dataset.brushGlow === '1') === state.brushGlow)
+      b.classList.toggle('active', (b.dataset.brushStyle || 'crayon') === (state.brushStyle || 'crayon'))
     );
     updateDoodleZoomIndicator();
   }
@@ -13743,6 +14378,14 @@ body.doodle-fullscreen-active #topNav {
     doodleBaseCacheValid = false;
   }
 
+  function releaseDoodleBaseCache() {
+    doodleBaseCacheValid = false;
+    if (doodleBaseCache) {
+      doodleBaseCache.width = 0;
+      doodleBaseCache.height = 0;
+    }
+  }
+
   function snapshotDoodleBaseCache() {
     const canvas = el.previewCanvas;
     if (!canvas || !canvas.width || !canvas.height) return;
@@ -13759,40 +14402,173 @@ body.doodle-fullscreen-active #topNav {
     doodleBaseCacheValid = true;
   }
 
+  // 蠟筆手作紋理快取（每組 4 格 48×48 紙紋蠟筆粉粒印章，GPU 加速 60–120fps 不閃爍）
+  const _crayonSpriteCache = new Map();
+  const CRAYON_DAB_SIZE = 48;
+  const CRAYON_DAB_FRAMES = 4;
+
+  function createCrayonPrng(seed) {
+    let s = (Number(seed) || 921214) >>> 0;
+    return () => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function getCrayonDabSprite(color, style) {
+    const safeColor = color || '#FFFDF6';
+    const safeStyle = style || 'crayon';
+    const key = `${safeColor}|${safeStyle}`;
+    if (_crayonSpriteCache.has(key)) {
+      return _crayonSpriteCache.get(key);
+    }
+    if (_crayonSpriteCache.size >= 32) {
+      const oldestKey = _crayonSpriteCache.keys().next().value;
+      _crayonSpriteCache.delete(oldestKey);
+    }
+    const sprite = document.createElement('canvas');
+    sprite.width = CRAYON_DAB_SIZE * CRAYON_DAB_FRAMES;
+    sprite.height = CRAYON_DAB_SIZE;
+    const sctx = sprite.getContext('2d');
+    const half = CRAYON_DAB_SIZE * 0.5;
+    const isPencil = safeStyle === 'pencil';
+    const isPastel = safeStyle === 'pastelGlow';
+
+    for (let f = 0; f < CRAYON_DAB_FRAMES; f++) {
+      const ox = f * CRAYON_DAB_SIZE + half;
+      const oy = half;
+      const rng = createCrayonPrng(1337 + f * 7919 + safeColor.length * 31);
+
+      sctx.save();
+      sctx.fillStyle = safeColor;
+
+      // 1. 柔霧蠟芯底層（避免空洞過度碎裂，讓手寫與塗鴉自然容錯）
+      sctx.globalAlpha = isPencil ? 0.42 : (isPastel ? 0.34 : 0.30);
+      for (let c = 0; c < 4; c++) {
+        const ang = rng() * Math.PI * 2;
+        const dist = rng() * half * 0.22;
+        const rx = half * (0.48 + rng() * 0.24);
+        const ry = half * (0.42 + rng() * 0.24);
+        sctx.beginPath();
+        sctx.ellipse(ox + Math.cos(ang) * dist, oy + Math.sin(ang) * dist, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
+        sctx.fill();
+      }
+
+      // 2. 多層不規則蠟筆顆粒（模擬油性蠟筆摩擦紙張纖維的粉粒齒感）
+      const grainCount = isPencil ? 46 : (isPastel ? 58 : 74);
+      for (let g = 0; g < grainCount; g++) {
+        const u = Math.sqrt(rng());
+        const ang = rng() * Math.PI * 2;
+        const maxR = half * (isPencil ? 0.72 : 0.88);
+        const gx = ox + Math.cos(ang) * u * maxR;
+        const gy = oy + Math.sin(ang) * u * maxR;
+        const edgeFade = Math.max(0.18, 1 - u * 0.78);
+        const gr = (isPencil ? 1.1 : 1.5) + rng() * (isPencil ? 2.1 : 3.4) * (0.65 + edgeFade * 0.5);
+        sctx.globalAlpha = (isPencil ? 0.38 : 0.26) + rng() * 0.52 * edgeFade;
+        sctx.beginPath();
+        if (g % 3 === 0) {
+          sctx.ellipse(gx, gy, gr * 1.15, gr * 0.72, rng() * Math.PI, 0, Math.PI * 2);
+        } else {
+          sctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        }
+        sctx.fill();
+      }
+
+      // 3. 紙紋微空隙（輕微挖空幾個極小紙面凹點，呈現真實乾筆刷紙感）
+      sctx.globalCompositeOperation = 'destination-out';
+      const voidCount = isPencil ? 6 : 12;
+      for (let v = 0; v < voidCount; v++) {
+        const u = Math.sqrt(rng()) * half * 0.72;
+        const ang = rng() * Math.PI * 2;
+        sctx.globalAlpha = 0.28 + rng() * 0.38;
+        sctx.beginPath();
+        sctx.arc(ox + Math.cos(ang) * u, oy + Math.sin(ang) * u, 0.9 + rng() * 1.8, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      sctx.restore();
+    }
+
+    _crayonSpriteCache.set(key, sprite);
+    return sprite;
+  }
+
   function drawSmoothDoodleStroke(targetCtx, stroke, brushRatio) {
     if (!stroke || !stroke.points || stroke.points.length === 0) return;
     const pts = stroke.points;
-    const lw = Math.max(1.5, (stroke.size || 6) * (brushRatio || 1));
+    const style = stroke.brushStyle || (stroke.glow ? 'pastelGlow' : 'crayon');
+    const color = stroke.color || '#FFFDF6';
+    const baseSize = stroke.size || 15;
+    const lw = Math.max(3, baseSize * (brushRatio || 1) * (style === 'pencil' ? 0.72 : 1.08));
+    const sprite = getCrayonDabSprite(color, style);
+    const rng = createCrayonPrng(stroke.seed || (pts.length * 97 + Math.round(pts[0].x * 13 + pts[0].y * 7)));
+
+    const stepDist = Math.max(1.4, lw * (style === 'pencil' ? 0.16 : 0.21));
+    const jitterAmp = lw * (style === 'pencil' ? 0.045 : 0.085);
+
+    // 沿二階貝茲中點平滑插值，採樣等距蠟筆印章點
+    const stampDab = (x, y, pressureScale) => {
+      const dabSize = lw * (0.94 + rng() * 0.14) * (pressureScale || 1);
+      const jx = (rng() - 0.5) * jitterAmp;
+      const jy = (rng() - 0.5) * jitterAmp;
+      const frame = Math.floor(rng() * CRAYON_DAB_FRAMES);
+      targetCtx.drawImage(
+        sprite,
+        frame * CRAYON_DAB_SIZE,
+        0,
+        CRAYON_DAB_SIZE,
+        CRAYON_DAB_SIZE,
+        x + jx - dabSize * 0.5,
+        y + jy - dabSize * 0.5,
+        dabSize,
+        dabSize
+      );
+    };
+
     targetCtx.save();
-    targetCtx.lineCap = 'round';
-    targetCtx.lineJoin = 'round';
-    targetCtx.strokeStyle = stroke.color || '#FFFDF8';
-    targetCtx.fillStyle = stroke.color || '#FFFDF8';
-    targetCtx.lineWidth = lw;
-    if (stroke.glow) {
-      targetCtx.shadowColor = stroke.color || '#FFFDF8';
-      targetCtx.shadowBlur = lw * 1.45;
+    if (style === 'pastelGlow') {
+      targetCtx.shadowColor = color;
+      targetCtx.shadowBlur = lw * 1.15;
     }
+
     if (pts.length === 1) {
-      targetCtx.beginPath();
-      targetCtx.arc(pts[0].x, pts[0].y, lw * 0.5, 0, Math.PI * 2);
-      targetCtx.fill();
-    } else if (pts.length === 2) {
-      targetCtx.beginPath();
-      targetCtx.moveTo(pts[0].x, pts[0].y);
-      targetCtx.lineTo(pts[1].x, pts[1].y);
-      targetCtx.stroke();
+      targetCtx.globalAlpha = 0.92;
+      stampDab(pts[0].x, pts[0].y, 1.04);
+      stampDab(pts[0].x, pts[0].y, 0.88);
+      targetCtx.restore();
+      return;
+    }
+
+    const drawQuadDabs = (x0, y0, cx, cy, x1, y1) => {
+      const approxLen = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
+      const steps = Math.max(1, Math.ceil(approxLen / stepDist));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const omt = 1 - t;
+        const px = omt * omt * x0 + 2 * omt * t * cx + t * t * x1;
+        const py = omt * omt * y0 + 2 * omt * t * cy + t * t * y1;
+        stampDab(px, py, 1);
+      }
+    };
+
+    targetCtx.globalAlpha = style === 'pencil' ? 0.94 : 0.88;
+    if (pts.length === 2) {
+      const mx = (pts[0].x + pts[1].x) * 0.5;
+      const my = (pts[0].y + pts[1].y) * 0.5;
+      drawQuadDabs(pts[0].x, pts[0].y, mx, my, pts[1].x, pts[1].y);
     } else {
-      targetCtx.beginPath();
-      targetCtx.moveTo(pts[0].x, pts[0].y);
+      let prevX = pts[0].x;
+      let prevY = pts[0].y;
       for (let i = 1; i < pts.length - 1; i++) {
         const midX = (pts[i].x + pts[i + 1].x) * 0.5;
         const midY = (pts[i].y + pts[i + 1].y) * 0.5;
-        targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        drawQuadDabs(prevX, prevY, pts[i].x, pts[i].y, midX, midY);
+        prevX = midX;
+        prevY = midY;
       }
       const last = pts[pts.length - 1];
-      targetCtx.lineTo(last.x, last.y);
-      targetCtx.stroke();
+      const endMidX = (prevX + last.x) * 0.5;
+      const endMidY = (prevY + last.y) * 0.5;
+      drawQuadDabs(prevX, prevY, endMidX, endMidY, last.x, last.y);
     }
     targetCtx.restore();
   }
@@ -14000,7 +14776,12 @@ body.doodle-fullscreen-active #topNav {
     ctx.restore();
   }
 
+  let _previewRenderRaf = 0;
   function renderPreviewCanvas() {
+    if (_previewRenderRaf) {
+      cancelAnimationFrame(_previewRenderRaf);
+      _previewRenderRaf = 0;
+    }
     const canvas = el.previewCanvas;
     if (!canvas) return;
     const lay = V3Frames.getLayout(state.layoutId);
@@ -14010,6 +14791,14 @@ body.doodle-fullscreen-active #topNav {
     }
     const ctx = canvas.getContext('2d');
     renderComposite(ctx, 1, state.pool, { isExport: false });
+  }
+
+  function schedulePreviewRender() {
+    if (_previewRenderRaf) return;
+    _previewRenderRaf = requestAnimationFrame(() => {
+      _previewRenderRaf = 0;
+      renderPreviewCanvas();
+    });
   }
 
   function applyPreviewZoomTransform() {
@@ -14311,7 +15100,9 @@ body.doodle-fullscreen-active #topNav {
           points: [{ x: clampedX, y: clampedY }],
           color: state.brushColor,
           size: state.brushSize,
-          glow: state.brushGlow
+          brushStyle: state.brushStyle || 'crayon',
+          glow: state.brushStyle === 'pastelGlow',
+          seed: ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1
         };
         doodleClearedBackup = null;
         state.doodleStrokes.push(stroke);
@@ -14467,13 +15258,13 @@ body.doodle-fullscreen-active #topNav {
         }
         gesture.sticker.x = gesture.origX + (pt.x - gesture.startX);
         gesture.sticker.y = gesture.origY + (pt.y - gesture.startY);
-        renderPreviewCanvas();
+        schedulePreviewRender();
       } else if (gesture.type === 'transform' && activePointers.size === 1) {
         const dist = Math.max(16, Math.hypot(pt.x - gesture.sticker.x, pt.y - gesture.sticker.y));
         const angle = Math.atan2(pt.y - gesture.sticker.y, pt.x - gesture.sticker.x);
         gesture.sticker.size = Math.min(canvas.width * 0.72, Math.max(60, gesture.origSize * (dist / gesture.startDist)));
         gesture.sticker.rot = gesture.origRot + (angle - gesture.startAngle);
-        renderPreviewCanvas();
+        schedulePreviewRender();
       } else if (gesture.type === 'pinch' && activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
         const dx = pts[1].x - pts[0].x;
@@ -14486,7 +15277,7 @@ body.doodle-fullscreen-active #topNav {
         gesture.sticker.rot = gesture.origRot + (angle - gesture.startAngle);
         gesture.sticker.x = gesture.origX + (midX - gesture.startMidX);
         gesture.sticker.y = gesture.origY + (midY - gesture.startMidY);
-        renderPreviewCanvas();
+        schedulePreviewRender();
       } else if (gesture.type === 'stagePinch' && activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
         const dx = pts[1].clientX - pts[0].clientX;
@@ -15388,8 +16179,27 @@ body.doodle-fullscreen-active #topNav {
       btn.addEventListener('click', () => {
         V3Optics.sfx.click();
         state.frameFilter = btn.dataset.frameFilter || 'all';
-        renderFrameAndBgControls();
+        renderFramePickerGrid();
       });
+    });
+
+    el.btnOpenFrameDrawer?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      openFramePickerModal();
+    });
+    el.currentFrameBadge?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      openFramePickerModal();
+    });
+    el.btnCloseFrameModal?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      closeFramePickerModal();
+    });
+    el.btnModalRandomFrame?.addEventListener('click', () => {
+      pickNextRandomChristmasFrame();
+    });
+    el.framePickerModal?.addEventListener('click', (e) => {
+      if (e.target === el.framePickerModal) closeFramePickerModal();
     });
 
     el.btnRandomFrame?.addEventListener('click', pickNextRandomChristmasFrame);
@@ -15437,7 +16247,7 @@ body.doodle-fullscreen-active #topNav {
     el.inputCustomBg?.addEventListener('input', () => {
       state.customBg = el.inputCustomBg.value;
       if (el.btnResetBg) el.btnResetBg.disabled = false;
-      renderPreviewCanvas();
+      schedulePreviewRender();
     });
     el.btnResetBg?.addEventListener('click', () => {
       V3Optics.sfx.click();
@@ -15461,7 +16271,7 @@ body.doodle-fullscreen-active #topNav {
     ].forEach(([input, key]) => {
       input?.addEventListener('input', () => {
         state.tuning[key] = Number(input.value);
-        if (state.stage === 'studio') renderPreviewCanvas();
+        if (state.stage === 'studio') schedulePreviewRender();
       });
     });
 
@@ -15475,7 +16285,7 @@ body.doodle-fullscreen-active #topNav {
 
     el.inputCaption?.addEventListener('input', () => {
       state.caption = el.inputCaption.value;
-      renderPreviewCanvas();
+      schedulePreviewRender();
       clearTimeout(_captionFontLoadTimer);
       _captionFontLoadTimer = setTimeout(() => {
         ensureCaptionFontLoaded(state.captionFont, state.caption);
@@ -15483,7 +16293,7 @@ body.doodle-fullscreen-active #topNav {
     });
     el.inputCaptionScale?.addEventListener('input', () => {
       state.captionScale = Number(el.inputCaptionScale.value) || 1;
-      renderPreviewCanvas();
+      schedulePreviewRender();
     });
     el.btnToggleDate?.addEventListener('click', () => {
       state.showDate = !state.showDate;
@@ -15536,7 +16346,7 @@ body.doodle-fullscreen-active #topNav {
     el.doodleSizeBtns.forEach((b) => {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        state.brushSize = Number(b.dataset.brushSize) || 6;
+        state.brushSize = Number(b.dataset.brushSize) || 15;
         if (!state.doodleMode) setDoodleMode(true);
         else renderStickersAndDoodleUI();
       });
@@ -15544,7 +16354,8 @@ body.doodle-fullscreen-active #topNav {
     el.doodleStyleBtns.forEach((b) => {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        state.brushGlow = b.dataset.brushGlow === '1';
+        state.brushStyle = b.dataset.brushStyle || 'crayon';
+        state.brushGlow = state.brushStyle === 'pastelGlow';
         if (!state.doodleMode) setDoodleMode(true);
         else renderStickersAndDoodleUI();
       });
@@ -15593,7 +16404,10 @@ body.doodle-fullscreen-active #topNav {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const onboardingEl = document.getElementById('onboardingModal');
         if (state.doodleMode) setDoodleMode(false);
+        else if (state.frameDrawerOpen) closeFramePickerModal();
+        else if (onboardingEl && onboardingEl.classList.contains('open')) onboardingEl.classList.remove('open');
         else if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
         else if (el.vaultModal && el.vaultModal.classList.contains('active')) closeVaultDetailModal();
       }
@@ -15782,9 +16596,14 @@ body.doodle-fullscreen-active #topNav {
   }
 
   async function boot() {
-    await V3Vault.init().catch((err) => console.warn('[V3Vault] init warning:', err));
     refillFrameShuffleQueue(state.styleId);
     bindEvents();
+
+    // 不阻塞首頁互動與鏡頭啟動：IndexedDB 在背景平行初始化
+    V3Vault.init()
+      .then(() => updateNavBadgeCount())
+      .catch((err) => console.warn('[V3Vault] init warning:', err));
+
     await setStage('shoot');
 
     // 提供只讀除錯快照供自動化驗收檢查
@@ -15795,6 +16614,10 @@ body.doodle-fullscreen-active #topNav {
         shootMode: state.shootMode,
         layoutId: state.layoutId,
         styleId: state.styleId,
+        lightStyle: state.lightStyle,
+        frameDrawerOpen: state.frameDrawerOpen,
+        brushStyle: state.brushStyle,
+        brushSize: state.brushSize,
         customBg: state.customBg,
         recipeId: state.recipeId,
         caption: state.caption,
@@ -15808,6 +16631,8 @@ body.doodle-fullscreen-active #topNav {
       setStage,
       setShootMode,
       pickNextRandomChristmasFrame,
+      openFramePickerModal,
+      closeFramePickerModal,
       autoDecorateStickers,
       triggerPrinterAnimation
     };
