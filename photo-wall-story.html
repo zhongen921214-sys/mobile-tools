@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111114">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Photo Wall Story · 導演級照片回顧與限動剪輯台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2316161B'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='56'>📸</text></svg>">
+<link rel="preload" as="image" href="assets/wall-textures/brick.jpg">
 <style>
   :root{
     /* Warm Charcoal Studio Palette (taste-design calibrated: no pure black, single restrained accent <80% sat) */
@@ -230,7 +236,7 @@
     border:1px solid var(--line-strong);border-radius:10px;
     padding:8px 12px;min-height:38px;
     font:inherit;font-size:12.5px;font-weight:500;
-    cursor:pointer;transition:background .12s ease, border-color .12s ease, transform .1s ease;
+    cursor:pointer;touch-action:manipulation;transition:background .12s ease, border-color .12s ease, transform .1s ease;
   }
   button:hover{background:#2D2D37;border-color:rgba(255,255,255,.22)}
   button:active{transform:scale(.98)}
@@ -1037,16 +1043,38 @@ async function loadRealWallImage(key){
     }
     return null;
   }
+  const url = `assets/wall-textures/${key}.jpg`;
   try {
-    const resp = await fetch(`assets/wall-textures/${key}.jpg`);
+    const resp = await fetch(url);
     if (!resp.ok) return null;
     const blob = await resp.blob();
     const bmp = await createImageBitmap(blob);
     realWallCache[key] = bmp;
     return bmp;
   } catch (e){
-    return null;
+    try {
+      const img = await loadImageFromSrc(url);
+      realWallCache[key] = img;
+      return img;
+    } catch (e2){
+      return null;
+    }
   }
+}
+const WALL_PLACEHOLDER_COLORS = {
+  brick: ['#8b4c39', '#5a2d20'], whitebrick: ['#ece8e0', '#cfc8bc'], plaster: ['#dfd6c8', '#bfb5a5'],
+  sunlight: ['#ede6da', '#c8bfb0'], molding: ['#f0ebe1', '#d6cec0'], wiregrid: ['#efebe2', '#d4cdc0'],
+  pegboard: ['#e6e0d5', '#cbc3b6'], cork: ['#a87748', '#7c5128'], concrete: ['#aaa7a0', '#85827c'],
+  wood: ['#9d6a43', '#6b4324'], linen: ['#d4cab9', '#b6ab98'], wallpaper: ['#d7dcd3', '#b8bfb4'],
+  chalkboard: ['#232a2c', '#15191b'],
+};
+function makeFastWallPlaceholder(type){
+  const c = mkCanvas(360, 640), g = c.getContext('2d');
+  const [c0, c1] = WALL_PLACEHOLDER_COLORS[type] || ['#2a2a32', '#17171c'];
+  const gr = g.createRadialGradient(140, 180, 20, 180, 320, 560);
+  gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+  g.fillStyle = gr; g.fillRect(0, 0, 360, 640);
+  return c;
 }
 function drawWireGridOverlay(g, cw, ch){
   const step = 112 * WK, ox = (cw % step) / 2, oy = (ch % step) / 2;
@@ -1192,8 +1220,14 @@ function makeMicroBumpTile(size, kind, seed){
   g.putImageData(id, 0, 0);
   return c;
 }
+const microBumpCache = new Map();
 function applyMicroBump(g, cw, ch, kind, alpha, seed, tileScale = 1){
-  const tile = makeMicroBumpTile(256, kind, seed);
+  const cacheKey = `${kind}:${seed}`;
+  let tile = microBumpCache.get(cacheKey);
+  if (!tile){
+    tile = makeMicroBumpTile(256, kind, seed);
+    microBumpCache.set(cacheKey, tile);
+  }
   g.save();
   g.globalCompositeOperation = 'soft-light';
   g.globalAlpha = alpha;
@@ -1900,12 +1934,12 @@ function makeVignette(){
 }
 function makeFilmGrain(){
   const c = mkCanvas(360, 640), g = c.getContext('2d');
-  const id = g.createImageData(360, 640), d = id.data;
+  const id = g.createImageData(360, 640), u32 = new Uint32Array(id.data.buffer);
   let s = 13579;
-  for (let i = 0; i < d.length; i += 4){
+  for (let i = 0; i < u32.length; i++){
     s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
     const v = (s >>> 24) & 255;
-    d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 14;
+    u32[i] = (14 << 24) | (v << 16) | (v << 8) | v;
   }
   g.putImageData(id, 0, 0);
   return c;
@@ -2547,21 +2581,22 @@ function makeTape(cfg, seed){
   g.restore();
   return c;
 }
-function buildTapes(){
+const TAPE_DEFS = [
   // 9 款低飽和文青實體膠帶（米白美紋紙、原色牛皮和紙、霧面隱形膠帶、莫蘭迪細紋）
-  const defs = [
-    { col: '#ece0c4', alpha: .78, pat: 'plain', kind: 'washi' },
-    { col: '#dcc49e', alpha: .76, pat: 'plain', kind: 'kraft' },
-    { col: '#e6e8ec', alpha: .46, pat: 'plain', kind: 'matte' },
-    { col: '#e2b9b5', alpha: .72, pat: 'stripes', kind: 'washi' },
-    { col: '#b8cbbd', alpha: .74, pat: 'dots', kind: 'washi' },
-    { col: '#bac6d4', alpha: .73, pat: 'grid', kind: 'washi' },
-    { col: '#efe3c6', alpha: .76, pat: 'pinstripe', kind: 'washi', ink: '#8b775b' },
-    { col: '#d8c7b2', alpha: .75, pat: 'stripes', kind: 'kraft', ink: '#fffaf0' },
-    { col: '#e5e7eb', alpha: .44, pat: 'plain', kind: 'matte' },
-  ];
-  tapes = defs.map((d, i) => makeTape(d, 77 + i * 19));
+  { col: '#ece0c4', alpha: .78, pat: 'plain', kind: 'washi' },
+  { col: '#dcc49e', alpha: .76, pat: 'plain', kind: 'kraft' },
+  { col: '#e6e8ec', alpha: .46, pat: 'plain', kind: 'matte' },
+  { col: '#e2b9b5', alpha: .72, pat: 'stripes', kind: 'washi' },
+  { col: '#b8cbbd', alpha: .74, pat: 'dots', kind: 'washi' },
+  { col: '#bac6d4', alpha: .73, pat: 'grid', kind: 'washi' },
+  { col: '#efe3c6', alpha: .76, pat: 'pinstripe', kind: 'washi', ink: '#8b775b' },
+  { col: '#d8c7b2', alpha: .75, pat: 'stripes', kind: 'kraft', ink: '#fffaf0' },
+  { col: '#e5e7eb', alpha: .44, pat: 'plain', kind: 'matte' },
+];
+function buildTapes(){
+  tapes = TAPE_DEFS.map((d, i) => makeTape(d, 77 + i * 19));
 }
+function ensureTapes(){ if (!tapes.length) buildTapes(); return tapes; }
 // 6 款高級實體文具工字圖釘（黃銅、消光黑、奶油白、酒紅壓克力、墨綠、玫瑰金）
 const PINS = [
   { name: 'brass',   metal: true,  capHi: '#f8e6b4', capMid: '#cca052', capLo: '#6e4c1a', neck: '#9e7430', rim: '#fff4d4' },
@@ -2924,11 +2959,14 @@ function makeBinderSprite(styleIdx){
   c.anchorX = cx / W2; c.anchorY = cy / H2; c.bodyW = w;
   return c;
 }
+function ensurePins(){ if (!pinSprites.length) pinSprites = PINS.map(makePinSprite); return pinSprites; }
+function ensureClips(){ if (!clipSprites.length) clipSprites = [0, 1, 2, 3].map(makeClipSprite); return clipSprites; }
+function ensureBinders(){ if (!binderSprites.length) binderSprites = [0, 1, 2].map(makeBinderSprite); return binderSprites; }
 function buildFasteners(){
-  buildTapes();
-  pinSprites = PINS.map(makePinSprite);
-  clipSprites = [0, 1, 2, 3].map(makeClipSprite);
-  binderSprites = [0, 1, 2].map(makeBinderSprite);
+  ensureTapes();
+  ensurePins();
+  ensureClips();
+  ensureBinders();
 }
 
 function makeNote(text){
@@ -3509,7 +3547,7 @@ function rebuildLayout(){
     const place = {
       x: sl.x, y: py, w: fw, h: fh, rot, onRope: !!sl.onRope, ropeIdx: sl.ropeIdx ?? -1,
       slideDir: sl.slideDir || 0,
-      fast, tapeMode: r() < .65 ? 'top' : 'corners', tape: Math.floor(r() * tapes.length), tape2: Math.floor(r() * tapes.length),
+      fast, tapeMode: r() < .65 ? 'top' : 'corners', tape: Math.floor(r() * TAPE_DEFS.length), tape2: Math.floor(r() * TAPE_DEFS.length),
       tapeAng: (r() * 2 - 1) * .14, pin: Math.floor(r() * PINS.length), pinOffX,
       clipTone: r(), clipIdx: Math.floor(r() * 4), binderIdx: Math.floor(r() * 3), swayPhase: r() * 6.283,
       flyAng: sl.onRope ? (Math.PI / 2 + (r() - .5) * .9) : r() * Math.PI * 2,
@@ -3566,7 +3604,7 @@ function rebuildTimeline(){
   else if (n > 1){
     if (S.sync && beats && beats.length > 3){
       const p = (beats[beats.length - 1] - beats[0]) / (beats.length - 1), hp = p / 2;
-      const h = [48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1].find(h => (n - 1) * h * hp <= span + hp * .5);
+      const h = p > 0.05 ? [48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1].find(h => (n - 1) * h * hp <= span + hp * .5) : null;
       if (h){
         let bi = beats.findIndex(b => b >= start - .05); if (bi < 0) bi = 0;
         for (let i = 0; i < n; i++){
@@ -3617,11 +3655,11 @@ function cameraAt(t){
     else if (t >= K[n - 1].t){
       const L = K[n - 1], o0 = L.t + .35, o1 = o0 + S.outroMove;
       if (t < o0){ x = L.x; y = L.y; lz = Math.log(L.z); }
-      else if (t < o1){ const e = easeInOutCubic((t - o0) / (o1 - o0)); x = lerp(L.x, W / 2, e); y = lerp(L.y, H / 2, e); lz = lerp(Math.log(L.z), 0, e); }
+      else if (t < o1){ const e = easeInOutCubic((t - o0) / Math.max(1e-4, o1 - o0)); x = lerp(L.x, W / 2, e); y = lerp(L.y, H / 2, e); lz = lerp(Math.log(L.z), 0, e); }
       else { const e = easeOutQuad(clamp((t - o1) / Math.max(.1, S.duration - o1), 0, 1)); x = W / 2; y = H / 2; lz = lerp(0, Math.log(.97), e); }
     } else {
       let i = 0; while (i < n - 2 && K[i + 1].t <= t) i++;
-      const a = K[i], b = K[i + 1], u = (t - a.t) / (b.t - a.t), e = easeInOutCubic(clamp((u - .18) / .82, 0, 1));
+      const a = K[i], b = K[i + 1], dtCam = b.t - a.t, u = dtCam > 1e-6 ? (t - a.t) / dtCam : 1, e = easeInOutCubic(clamp((u - .18) / .82, 0, 1));
       x = lerp(a.x, b.x, e); y = lerp(a.y, b.y, e); lz = lerp(Math.log(a.z), Math.log(b.z), e);
     }
     z = Math.exp(lz);
@@ -3658,7 +3696,8 @@ function drawTape(g, tape, x, y, L, ang, alpha, s, hasEdgeCrease = false){
   g.restore();
 }
 function drawPin(g, x, y, R, pinIdx, alpha, s){
-  const sp = pinSprites[pinIdx % pinSprites.length];
+  const list = ensurePins();
+  const sp = list[pinIdx % list.length];
   if (!sp) return;
   g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
   const sc = R / sp.pinR;
@@ -3666,7 +3705,8 @@ function drawPin(g, x, y, R, pinIdx, alpha, s){
   g.restore();
 }
 function drawClip(g, x, y, cw, clipIdx, alpha, s){
-  const sp = clipSprites[clipIdx % clipSprites.length];
+  const list = ensureClips();
+  const sp = list[clipIdx % list.length];
   if (!sp) return;
   g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
   const sc = cw / sp.bodyW;
@@ -3674,7 +3714,8 @@ function drawClip(g, x, y, cw, clipIdx, alpha, s){
   g.restore();
 }
 function drawBinder(g, x, y, sz, binderIdx, alpha, s){
-  const sp = binderSprites[binderIdx % binderSprites.length];
+  const list = ensureBinders();
+  const sp = list[binderIdx % list.length];
   if (!sp) return;
   g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
   const sc = sz / sp.bodyW;
@@ -3691,12 +3732,13 @@ function drawFastener(g, P, fw, fh, dt){
   if (P.fast === 'binder'){
     drawBinder(g, 0, -fh / 2 + fw * .015, fw * .175, P.binderIdx || 0, q, s); return;
   }
+  const tList = ensureTapes();
   if (P.tapeMode === 'top'){
-    drawTape(g, tapes[P.tape], 0, -fh / 2 + fw * .018, fw * .44, P.tapeAng, q, s, true);
+    drawTape(g, tList[P.tape % tList.length], 0, -fh / 2 + fw * .018, fw * .44, P.tapeAng, q, s, true);
   } else {
     const L = fw * .33, o = L * .2;
-    drawTape(g, tapes[P.tape], -fw / 2 + o, -fh / 2 + o, L, -Math.PI / 4 + P.tapeAng, q, s, false);
-    drawTape(g, tapes[P.tape2], fw / 2 - o, -fh / 2 + o, L, Math.PI / 4 + P.tapeAng, q, s, false);
+    drawTape(g, tList[P.tape % tList.length], -fw / 2 + o, -fh / 2 + o, L, -Math.PI / 4 + P.tapeAng, q, s, false);
+    drawTape(g, tList[P.tape2 % tList.length], fw / 2 - o, -fh / 2 + o, L, Math.PI / 4 + P.tapeAng, q, s, false);
   }
 }
 function drawRopes(g, t, realNowSec){
@@ -3992,6 +4034,7 @@ function render(t){
   drawFairyLights(g, physT, false, realNowSec);
   const fl = S.flight;
   for (let i = 0; i < S.photos.length; i++){
+    if (!S.places[i]) continue;
     const T = S.times[i];
     if (S.displayMode !== 'simultaneous' && (T === undefined || t < T - fl)) continue;
     drawItem(g, S.photos[i], S.places[i], i, t, T ?? 0, fl, realNowSec, physT);
@@ -4348,7 +4391,13 @@ function detectBeats(buf, offset, dur){
 let actx = null;
 function getActx(){ if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
 let mixVer = 0, mixTimer = null;
-function scheduleMix(){ clearTimeout(mixTimer); S.mix = null; showBusy(true); mixTimer = setTimeout(buildMix, 180); }
+function scheduleMix(){
+  clearTimeout(mixTimer);
+  S.mix = null;
+  if (!S.photos.length){ showBusy(false); return; }
+  showBusy(true);
+  mixTimer = setTimeout(buildMix, 180);
+}
 async function buildMix(){
   const v = ++mixVer, D = S.duration, sr = 44100;
   let music = null, off = 0;
@@ -4375,7 +4424,15 @@ async function buildMix(){
   S.mix = out; showBusy(false);
   if (mode === 'play') startAudio(curT);
 }
-let mode = 'idle', curT = 0, clockBase = 0, srcNode = null, needsDraw = true;
+let mode = 'idle', curT = 0, clockBase = 0, srcNode = null, needsDraw = true, rafRunning = false;
+function wakeLoop(){
+  if (!rafRunning){
+    rafRunning = true;
+    lastFrameMs = performance.now();
+    requestAnimationFrame(tick);
+  }
+}
+function requestDraw(){ needsDraw = true; wakeLoop(); }
 function stopAudio(){ if (srcNode){ try { srcNode.stop(); } catch (e){} srcNode.disconnect(); srcNode = null; } }
 function startAudio(t0){
   stopAudio(); const a = getActx(); clockBase = a.currentTime - t0;
@@ -4385,6 +4442,7 @@ function startAudio(t0){
 function syncVideos(t, isPlaying){
   const fl = S.flight;
   const isSimul = S.displayMode === 'simultaneous';
+  let anyStarted = false;
   for (let i = 0; i < S.photos.length; i++){
     const item = S.photos[i];
     if (!item.isVideo || !item.video) continue;
@@ -4398,7 +4456,8 @@ function syncVideos(t, isPlaying){
         const target = Math.max(0, t - appearT) % dur;
         if (v.paused || v.ended){
           try { if (Math.abs(v.currentTime - target) > 0.35 || v.ended) v.currentTime = target; } catch (e){}
-          v.play().catch(() => {});
+          v.play().then(wakeLoop).catch(() => {});
+          anyStarted = true;
         } else {
           // 防止 8s 影片循環跨過 15s 時產生漂移（避開循環接縫 0.3s 區間）
           const delta = Math.abs(v.currentTime - target);
@@ -4412,17 +4471,19 @@ function syncVideos(t, isPlaying){
         if (v.currentTime > 0.05){ try { v.currentTime = 0; } catch (e){} }
       }
     } else {
-      if (visible){
+      if (visible && !document.hidden){
         // 閒置預覽時，讓已上牆的 MP4 拍貼動動也能同時現場循環播放！
         if ((v.paused || v.ended) && !item._scrubPaused){
           if (v.ended){ try { v.currentTime = 0; } catch (e){} }
-          v.play().catch(() => {});
+          v.play().then(wakeLoop).catch(() => {});
+          anyStarted = true;
         }
       } else {
         if (!v.paused) v.pause();
       }
     }
   }
+  if (anyStarted) wakeLoop();
 }
 function seekVideosForScrub(t){
   const fl = S.flight;
@@ -4442,16 +4503,18 @@ function play(){
   if (!S.photos.length) return;
   if (curT >= S.duration - .05) curT = 0;
   S.photos.forEach(p => { if (p.isVideo){ p._scrubPaused = false; if (p.video && curT < 0.05){ p.video.pause(); try { p.video.currentTime = 0; } catch (e){} } } });
-  mode = 'play'; startAudio(curT); syncVideos(curT, true); $('#play').textContent = '❚❚';
+  mode = 'play';
+  if (!S.mix && !mixTimer) scheduleMix();
+  startAudio(curT); syncVideos(curT, true); $('#play').textContent = '❚❚'; wakeLoop();
 }
 function pause(){
   if (mode === 'play'){
-    mode = 'idle'; stopAudio(); $('#play').textContent = '▶'; needsDraw = true;
+    mode = 'idle'; stopAudio(); $('#play').textContent = '▶'; requestDraw();
   }
 }
 
 /* ================= export ================= */
-let exp = null;
+let exp = null, lastExportUrl = null;
 function pickMime(hiRes = false){
   const mp4Hi = ['video/mp4;codecs=avc1.640034,mp4a.40.2', 'video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.640032,mp4a.40.2'];
   const mp4Std = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D4028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2'];
@@ -4482,27 +4545,42 @@ async function exportVideo(){
     alert('此瀏覽器不支援目前解析度錄製，請改選 1080p 或 2K 試試。'); return;
   }
   const chunks = [];
+  const cleanupExport = (resetT) => {
+    if (exp && exp.src){ try { exp.src.stop(); exp.src.disconnect(); } catch (e){} }
+    vstream.getTracks().forEach(t => t.stop());
+    cv.width = W; cv.height = H;
+    btn.disabled = false; btn.textContent = '⬇️ 匯出高畫質影片'; $('#prog').style.display = 'none';
+    mode = 'idle'; if (resetT !== undefined) curT = resetT; exp = null; requestDraw();
+  };
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onerror = () => {
+    cleanupExport();
+    alert('錄製過程發生錯誤，請改選 1080p 或稍後再試。');
+  };
   rec.onstop = () => {
     const blob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
+    if (lastExportUrl){ try { URL.revokeObjectURL(lastExportUrl); } catch (e){} }
     const url = URL.createObjectURL(blob);
+    lastExportUrl = url;
     const name = `photowall-${qCfg.label}-${new Date().toISOString().slice(0, 10)}.${ext}`;
     const al = document.createElement('a'); al.href = url; al.download = name; document.body.appendChild(al); al.click(); al.remove();
     $('#result').innerHTML = `✅ 完成（${cv.width}×${cv.height}）！<a href="${url}" download="${name}">${name}</a>（${(blob.size / 1048576).toFixed(1)} MB）` +
       (ext === 'webm' ? '<div class="hint" style="color:#ffb36b">⚠️ 此瀏覽器只能匯出 WebM，IG 可能不接受。建議改用最新版 Chrome / Edge / Safari 以匯出 MP4。</div>' : '');
-    vstream.getTracks().forEach(t => t.stop());
-    cv.width = W; cv.height = H;
-    btn.disabled = false; btn.textContent = '⬇️ 匯出高畫質影片'; $('#prog').style.display = 'none';
-    mode = 'idle'; curT = S.duration; needsDraw = true; exp = null;
+    cleanupExport(S.duration);
   };
   // 匯出前將所有 MP4 影片歸零並暫停，等待錄製開始時同步精準起播
   S.photos.forEach(p => { if (p.isVideo && p.video){ p._scrubPaused = false; p.video.pause(); try { p.video.currentTime = 0; } catch (e){} } });
   render(0);
   rec.start(500);
-  const src = a.createBufferSource(); src.buffer = S.mix; src.connect(dest); src.connect(a.destination);
-  const startAt = a.currentTime + .25; src.start(startAt);
+  const startAt = a.currentTime + .25;
+  let src = null;
+  if (S.mix){
+    src = a.createBufferSource(); src.buffer = S.mix; src.connect(dest); src.connect(a.destination);
+    src.start(startAt);
+  }
   exp = { rec, startAt, src, stopping: false };
   mode = 'export'; btn.textContent = `錄製中 (${qCfg.label})… 請保持此分頁在前景`; $('#prog').style.display = 'block';
+  wakeLoop();
 }
 
 /* ================= main loop ================= */
@@ -4510,6 +4588,7 @@ function hasActiveVideo(){
   return S.photos.some(p => p.isVideo && p.video && !p.video.paused && p.video.readyState >= 2);
 }
 function tick(){
+  rafRunning = false;
   const nowMs = performance.now();
   const dtFrame = clamp((nowMs - lastFrameMs) * .001, 0, .05);
   lastFrameMs = nowMs;
@@ -4518,23 +4597,39 @@ function tick(){
     if (curT >= S.duration){ curT = S.duration; pause(); }
     syncVideos(curT, true);
     render(curT); syncTransport();
+    if (mode === 'play'){ rafRunning = true; requestAnimationFrame(tick); }
+    return;
   } else if (mode === 'export' && exp){
     const t = actx.currentTime - exp.startAt;
     curT = clamp(t, 0, S.duration);
     syncVideos(curT, true);
     render(curT); syncTransport();
     $('#prog i').style.width = (clamp(t / S.duration, 0, 1) * 100) + '%';
-    if (t >= S.duration + .12 && !exp.stopping){ exp.stopping = true; setTimeout(() => exp && exp.rec.stop(), 150); }
+    if (t >= S.duration + .12 && !exp.stopping){ exp.stopping = true; setTimeout(() => exp && exp.rec.state === 'recording' && exp.rec.stop(), 150); }
+    rafRunning = true; requestAnimationFrame(tick);
+    return;
   } else {
-    const liveSway = S.layout === 'string' && S.sway && S.swayAmp > 0.001 && S.photos.length > 0;
-    const liveVid = hasActiveVideo();
+    const liveSway = S.layout === 'string' && S.sway && S.swayAmp > 0.001 && S.photos.length > 0 && !document.hidden;
+    const liveVid = !document.hidden && hasActiveVideo();
     if (liveSway) idleAnimClock += dtFrame;
     if (needsDraw || liveSway || liveVid){
       render(curT); syncTransport(); needsDraw = false;
     }
+    if (liveSway || liveVid){
+      rafRunning = true;
+      requestAnimationFrame(tick);
+    }
   }
-  requestAnimationFrame(tick);
 }
+document.addEventListener('visibilitychange', () => {
+  if (mode === 'export') return;
+  if (document.hidden){
+    S.photos.forEach(p => { if (p.isVideo && p.video && !p.video.paused) p.video.pause(); });
+  } else {
+    syncVideos(curT, mode === 'play');
+    requestDraw();
+  }
+});
 function syncTransport(){
   $('#scrub').max = S.duration; $('#scrub').value = curT;
   $('#time').textContent = `${curT.toFixed(1)} / ${S.duration.toFixed(1)}s`;
@@ -4570,7 +4665,7 @@ function onPhotosChanged(){
   if (mode === 'idle' && S.photos.length > 0 && curT < 0.05) curT = S.displayMode === 'simultaneous' ? 0 : S.duration;
   syncVideos(curT, false);
   syncSelectionUI();
-  needsDraw = true;
+  requestDraw();
 }
 let dragFrom = null;
 function releaseItemResources(item){
@@ -4846,6 +4941,7 @@ async function applyItemCropState(item, idx, useCrop){
 }
 function renderThumbs(){
   const box = $('#thumbs'); box.innerHTML = '';
+  const frag = document.createDocumentFragment();
   S.photos.forEach((p, i) => {
     const d = document.createElement('div');
     d.className = 'thumb' + (i === selectedIdx ? ' sel' : '');
@@ -4856,7 +4952,7 @@ function renderThumbs(){
     d.title = `${p.name}${vTip}${cTip}${dateTip}`;
     const vBadge = p.isVideo ? `<span class="vtag">🎬 ${Math.round(p.duration || 8)}s</span>` : '';
     const cBadge = p.useCrop ? `<span class="ctag">裁切</span>` : '';
-    d.innerHTML = `<img src="${p.thumb}"><span class="num">${i + 1}</span>${cBadge}${vBadge}<button class="x" title="移除">×</button>`;
+    d.innerHTML = `<img src="${p.thumb}" decoding="async"><span class="num">${i + 1}</span>${cBadge}${vBadge}<button class="x" title="移除">×</button>`;
     d.querySelector('.x').onclick = e => {
       e.stopPropagation();
       releaseItemResources(S.photos[i]); S.photos.splice(i, 1);
@@ -4868,7 +4964,7 @@ function renderThumbs(){
       if (S.freeEdit){
         selectItem(i);
       } else {
-        pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); seekVideosForScrub(curT); needsDraw = true;
+        pause(); curT = Math.min(S.duration, (S.times[i] || 0) + .35); seekVideosForScrub(curT); requestDraw();
       }
     };
     d.addEventListener('dragstart', e => { dragFrom = i; d.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'reorder'); });
@@ -4881,8 +4977,9 @@ function renderThumbs(){
       if (selectedIdx === dragFrom) selectedIdx = i;
       dragFrom = null; onPhotosChanged();
     });
-    box.appendChild(d);
+    frag.appendChild(d);
   });
+  box.appendChild(frag);
 }
 function makeThumb(bmp){
   const maxS = 140, sc = Math.min(maxS / bmp.width, maxS / bmp.height);
@@ -4947,6 +5044,23 @@ function loadVideoItem(file){
     v.load();
   });
 }
+async function decodeImageFile(file){
+  try {
+    return await createImageBitmap(file);
+  } catch (e){
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await loadImageFromSrc(url);
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const mx = Math.max(iw, ih), s = mx > 2400 ? 2400 / mx : 1;
+      const c = mkCanvas(Math.max(1, Math.round(iw * s)), Math.max(1, Math.round(ih * s)));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return await createImageBitmap(c);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
 async function addFiles(files){
   const list = [...files].filter(f =>
     f.type.startsWith('image/') || f.type.startsWith('video/') ||
@@ -4963,7 +5077,7 @@ async function addFiles(files){
         const fnDate = parseFilenameDate(f.name) || (f.lastModified ? new Date(f.lastModified) : null);
         await addPhoto(vMeta.bmp, f.name, fnDate, fnDate ? '檔案日期' : '', vMeta);
       } else {
-        const [bmpRaw, meta] = await Promise.all([createImageBitmap(f), extractPhotoDate(f)]);
+        const [bmpRaw, meta] = await Promise.all([decodeImageFile(f), extractPhotoDate(f)]);
         let bmp = bmpRaw;
         const mx = Math.max(bmp.width, bmp.height);
         if (mx > 2400){ const s = 2400 / mx;
@@ -5050,7 +5164,7 @@ async function makeDemoPhotos(n = 12){
 }
 function rebuildSprites(){
   S.photos.forEach((p, i) => { p.sprite = makeSprite(p.bmp, S.frame, S.filter, S.stamp, i, p.takenAt, p.isVideo); p.shadow = makeShadow(p.sprite); });
-  rebuildLayout(); rebuildTimeline(); needsDraw = true;
+  rebuildLayout(); rebuildTimeline(); requestDraw();
 }
 let wallLoadSeq = 0;
 function setWall(){
@@ -5062,27 +5176,29 @@ function setWall(){
     if (realWallCache[srcKey]){
       wallCanvas = composeRealWall(type, realWallCache[srcKey]);
       if (badge) badge.textContent = '📷 實拍材質';
-      buildAmbientOverlays(); needsDraw = true;
+      buildAmbientOverlays(); requestDraw();
       return;
     }
-    // 先立即顯示程序材質避免黑屏，同時背景載入高畫質實拍材質圖
-    wallCanvas = makeWall(type, S.wallColor, 4242);
+    // 先立即顯示輕量漸層預覽（<1ms）避免阻塞首屏，同時背景載入高畫質實拍材質圖
+    wallCanvas = makeFastWallPlaceholder(type);
     if (badge) badge.textContent = '⏳ 載入實拍材質…';
-    buildAmbientOverlays(); needsDraw = true;
+    buildAmbientOverlays(); requestDraw();
     loadRealWallImage(srcKey).then(bmp => {
       if (seq !== wallLoadSeq) return;
       if (bmp){
         wallCanvas = composeRealWall(type, bmp);
         if (badge) badge.textContent = '📷 實拍材質';
-        needsDraw = true;
-      } else if (badge){
-        badge.textContent = '🎨 擬真材質';
+        requestDraw();
+      } else {
+        wallCanvas = makeWall(type, S.wallColor, 4242);
+        if (badge) badge.textContent = '🎨 擬真材質';
+        requestDraw();
       }
     });
   } else {
     wallCanvas = makeWall(type, S.wallColor, 4242);
     if (badge) badge.textContent = type === 'custom' ? '🖼️ 自訂實拍' : '🎨 霧面乳膠漆';
-    buildAmbientOverlays(); needsDraw = true;
+    buildAmbientOverlays(); requestDraw();
   }
 }
 function segInit(id, key, cb){
@@ -5116,12 +5232,14 @@ $('#pickWall').onclick = () => $('#wallFile').click();
 $('#wallFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    S.customWallBmp = await createImageBitmap(f);
+    const bmp = await decodeImageFile(f);
+    if (S.customWallBmp && S.customWallBmp.close){ try { S.customWallBmp.close(); } catch (err){} }
+    S.customWallBmp = bmp;
     $('#wallName').textContent = f.name;
     S.wall = 'custom'; setSegUI('wallSeg', 'custom'); setWall();
   } catch (err){ alert('無法讀取背景圖片：' + err.message); }
 };
-$('#ambient').onchange = e => { S.ambient = e.target.value; buildAmbientOverlays(); needsDraw = true; };
+$('#ambient').onchange = e => { S.ambient = e.target.value; buildAmbientOverlays(); requestDraw(); };
 // layout & style
 function syncStringUI(){
   const isStr = S.layout === 'string';
@@ -5138,23 +5256,23 @@ segInit('layoutSeg', 'layout', () => {
   } else if (S.layout !== 'string' && S.layout !== 'scatter' && S.fastener === 'clip'){
     S.fastener = 'mixed'; $('#fastener').value = 'mixed';
   }
-  rebuildLayout(); rebuildTimeline(); needsDraw = true;
+  rebuildLayout(); rebuildTimeline(); requestDraw();
 });
-$('#fairyLights').onchange = e => { S.fairyLights = e.target.checked; needsDraw = true; };
-$('#swayChk').onchange = e => { S.sway = e.target.checked; syncStringUI(); needsDraw = true; };
-bindRange('swayAmp', v => v + '%', v => { S.swayAmp = v / 100; needsDraw = true; });
+$('#fairyLights').onchange = e => { S.fairyLights = e.target.checked; requestDraw(); };
+$('#swayChk').onchange = e => { S.sway = e.target.checked; syncStringUI(); requestDraw(); };
+bindRange('swayAmp', v => v + '%', v => { S.swayAmp = v / 100; requestDraw(); });
 $('#keepAspect').onchange = e => { S.keepAspect = e.target.checked; if (S.photos.length) rebuildSprites(); };
 segInit('frameSeg', 'frame', rebuildSprites);
-$('#fastener').onchange = e => { S.fastener = e.target.value; rebuildLayout(); rebuildTimeline(); needsDraw = true; };
-$('#order').onchange = e => { S.order = e.target.value; rebuildLayout(); rebuildTimeline(); needsDraw = true; };
+$('#fastener').onchange = e => { S.fastener = e.target.value; rebuildLayout(); rebuildTimeline(); requestDraw(); };
+$('#order').onchange = e => { S.order = e.target.value; rebuildLayout(); rebuildTimeline(); requestDraw(); };
 $('#filter').onchange = e => { S.filter = e.target.value; rebuildSprites(); };
 $('#stamp').onchange = e => { S.stamp = e.target.value; rebuildSprites(); };
-bindRange('tilt', v => v + '°', v => { S.tilt = v; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
-bindRange('sizeVar', v => v + '%', v => { S.sizeVar = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
-bindRange('overlap', v => v + '%', v => { S.overlap = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
-bindRange('density', v => v + '%', v => { S.density = v / 100; rebuildLayout(); rebuildTimeline(); needsDraw = true; });
+bindRange('tilt', v => v + '°', v => { S.tilt = v; rebuildLayout(); rebuildTimeline(); requestDraw(); });
+bindRange('sizeVar', v => v + '%', v => { S.sizeVar = v / 100; rebuildLayout(); rebuildTimeline(); requestDraw(); });
+bindRange('overlap', v => v + '%', v => { S.overlap = v / 100; rebuildLayout(); rebuildTimeline(); requestDraw(); });
+bindRange('density', v => v + '%', v => { S.density = v / 100; rebuildLayout(); rebuildTimeline(); requestDraw(); });
 $('#relayout').onclick = () => { S.photos.forEach(p => { p.custom = null; }); S.seed = (Math.random() * 1e9) | 0; rebuildSprites(); syncSelectionUI(); };
-$('#resetManual').onclick = () => { S.photos.forEach(p => { p.custom = null; }); selectItem(-1); rebuildLayout(); rebuildTimeline(); needsDraw = true; };
+$('#resetManual').onclick = () => { S.photos.forEach(p => { p.custom = null; }); selectItem(-1); rebuildLayout(); rebuildTimeline(); requestDraw(); };
 $('#canvasPreset').onclick = () => {
   S.wall = 'linen'; setSegUI('wallSeg', 'linen');
   $('#solidRow').classList.add('hidden'); $('#customWallRow').classList.add('hidden');
@@ -5172,7 +5290,7 @@ $('#canvasPreset').onclick = () => {
 function musicChanged(){
   $('#uploadBox').classList.toggle('hidden', S.music !== 'upload');
   $('#sync').disabled = S.music === 'none';
-  rebuildTimeline(); scheduleMix(); needsDraw = true;
+  rebuildTimeline(); scheduleMix(); requestDraw();
 }
 $('#music').onchange = e => { S.music = e.target.value; musicChanged(); if (S.music === 'upload' && !S.upload) $('#audioFile').click(); };
 $('#pickAudio').onclick = () => $('#audioFile').click();
@@ -5193,9 +5311,9 @@ function updateOffsetRange(){
 }
 function redetect(){ S.detect = S.upload ? detectBeats(S.upload, S.offset, S.duration) : null; }
 $('#offset').oninput = e => { S.offset = +e.target.value; $('#offsetV').textContent = S.offset.toFixed(1) + 's';
-  clearTimeout(window._ot); window._ot = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true; }, 150); };
+  clearTimeout(window._ot); window._ot = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); requestDraw(); }, 150); };
 bindRange('volume', v => v + '%', v => { S.volume = v / 100; scheduleMix(); });
-$('#sync').onchange = e => { S.sync = e.target.checked; rebuildTimeline(); scheduleMix(); needsDraw = true; };
+$('#sync').onchange = e => { S.sync = e.target.checked; rebuildTimeline(); scheduleMix(); requestDraw(); };
 $('#sfxType').onchange = e => { S.sfxType = e.target.value; scheduleMix(); };
 $('#testSfx').onclick = () => {
   if (S.sfxType === 'none') return;
@@ -5230,10 +5348,10 @@ function updateStableBadge(){
     badge.style.opacity = '1';
   }
 }
-segInit('camSeg', 'camMode', () => { updateStableBadge(); rebuildTimeline(); needsDraw = true; });
-segInit('animSeg', 'animMode', () => { rebuildTimeline(); needsDraw = true; });
-$('#camShake').onchange = e => { S.camShake = e.target.checked; updateStableBadge(); needsDraw = true; };
-$('#camDrift').onchange = e => { S.camDrift = e.target.checked; updateStableBadge(); needsDraw = true; };
+segInit('camSeg', 'camMode', () => { updateStableBadge(); rebuildTimeline(); requestDraw(); });
+segInit('animSeg', 'animMode', () => { rebuildTimeline(); requestDraw(); });
+$('#camShake').onchange = e => { S.camShake = e.target.checked; updateStableBadge(); requestDraw(); };
+$('#camDrift').onchange = e => { S.camDrift = e.target.checked; updateStableBadge(); requestDraw(); };
 updateStableBadge();
 
 // Director's Cut 1-click presets
@@ -5313,7 +5431,7 @@ function activateBoothLiveWallMode(){
   scheduleMix();
   syncBoothModeUI();
   syncVideos(curT, mode === 'play');
-  needsDraw = true;
+  requestDraw();
 }
 function applyDirectorPreset(key){
   const p = DIRECTOR_PRESETS[key]; if (!p) return;
@@ -5351,7 +5469,7 @@ segInit('displayModeSeg', 'displayMode', () => {
     S.camMode = 'still'; setSegUI('camSeg', 'still'); updateStableBadge();
   }
   if (S.displayMode === 'simultaneous' && mode === 'idle') curT = 0;
-  rebuildTimeline(); scheduleMix(); syncBoothModeUI(); syncVideos(curT, mode === 'play'); needsDraw = true;
+  rebuildTimeline(); scheduleMix(); syncBoothModeUI(); syncVideos(curT, mode === 'play'); requestDraw();
 });
 $('#addBoothBatch').onclick = () => {
   activateBoothLiveWallMode();
@@ -5364,7 +5482,7 @@ $('#toggleBoothMode').onclick = () => {
     activateBoothLiveWallMode();
     return;
   }
-  rebuildTimeline(); scheduleMix(); syncBoothModeUI(); syncVideos(curT, mode === 'play'); needsDraw = true;
+  rebuildTimeline(); scheduleMix(); syncBoothModeUI(); syncVideos(curT, mode === 'play'); requestDraw();
 };
 $('#autoCropBooth').onchange = async e => {
   S.autoCropBooth = e.target.checked;
@@ -5375,13 +5493,13 @@ $('#autoCropBooth').onchange = async e => {
       await applyItemCropState(S.photos[i], i, S.autoCropBooth);
     }
     showBusy(false);
-    renderThumbs(); rebuildLayout(); rebuildTimeline(); syncSelectionUI(); needsDraw = true;
+    renderThumbs(); rebuildLayout(); rebuildTimeline(); syncSelectionUI(); requestDraw();
   }
 };
 $('#freeEditChk').onchange = e => {
   S.freeEdit = e.target.checked;
   if (!S.freeEdit) selectItem(-1);
-  syncBoothModeUI(); needsDraw = true;
+  syncBoothModeUI(); requestDraw();
 };
 
 // video
@@ -5389,18 +5507,18 @@ function syncDurPills(v){
   document.querySelectorAll('#durPresets button').forEach(b => b.classList.toggle('on', +b.dataset.dur === v));
 }
 bindRange('duration', v => v + 's', v => { S.duration = v; syncDurPills(v); syncBoothModeUI(); if (curT > v) curT = v; updateOffsetRange();
-  clearTimeout(window._dt); window._dt = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true; }, 120); });
+  clearTimeout(window._dt); window._dt = setTimeout(() => { redetect(); rebuildTimeline(); scheduleMix(); requestDraw(); }, 120); });
 document.querySelectorAll('#durPresets button').forEach(b => b.onclick = () => {
   const v = +b.dataset.dur;
   $('#duration').value = v; $('#durationV').textContent = v + 's';
   S.duration = v; syncDurPills(v); syncBoothModeUI(); if (curT > v) curT = v; updateOffsetRange();
-  clearTimeout(window._dt); redetect(); rebuildTimeline(); scheduleMix(); needsDraw = true;
+  clearTimeout(window._dt); redetect(); rebuildTimeline(); scheduleMix(); requestDraw();
 });
-$('#title').oninput = e => { S.title = e.target.value; S.note = makeNote(S.title); updateMarkers(); scheduleMix(); needsDraw = true; };
+$('#title').oninput = e => { S.title = e.target.value; S.note = makeNote(S.title); updateMarkers(); scheduleMix(); requestDraw(); };
 $('#safeChk').onchange = e => $('#safe').classList.toggle('on', e.target.checked);
 // transport
 $('#play').onclick = () => { getActx(); mode === 'play' ? pause() : play(); };
-$('#scrub').oninput = e => { const wasPlaying = mode === 'play'; curT = +e.target.value; if (wasPlaying){ startAudio(curT); syncVideos(curT, true); } else { seekVideosForScrub(curT); needsDraw = true; } };
+$('#scrub').oninput = e => { const wasPlaying = mode === 'play'; curT = +e.target.value; if (wasPlaying){ startAudio(curT); syncVideos(curT, true); } else { seekVideosForScrub(curT); requestDraw(); } };
 
 /* ================= freeform canvas drag, resize & rotate editor ================= */
 let selectedIdx = -1;
@@ -5541,7 +5659,7 @@ function syncSelectionUI(){
 function selectItem(idx){
   selectedIdx = (idx >= 0 && idx < S.photos.length) ? idx : -1;
   syncSelectionUI();
-  needsDraw = true;
+  requestDraw();
 }
 
 // Selection toolbar actions
@@ -5550,14 +5668,14 @@ $('#selSize').oninput = e => {
   const c = ensureCustomPlace(selectedIdx);
   c.w = clamp(+e.target.value, 120, 1080);
   applyCustomToPlace(selectedIdx);
-  needsDraw = true;
+  requestDraw();
 };
 $('#selRot0').onclick = () => {
   if (selectedIdx < 0 || !S.photos[selectedIdx]) return;
   const c = ensureCustomPlace(selectedIdx);
   c.rot = 0;
   applyCustomToPlace(selectedIdx);
-  needsDraw = true;
+  requestDraw();
 };
 $('#selFront').onclick = () => {
   if (selectedIdx < 0 || selectedIdx >= S.photos.length - 1) return;
@@ -5580,7 +5698,7 @@ $('#selCropBtn').onclick = async () => {
   showBusy(true);
   await applyItemCropState(item, selectedIdx, !item.useCrop);
   showBusy(false);
-  renderThumbs(); rebuildLayout(); rebuildTimeline(); syncSelectionUI(); needsDraw = true;
+  renderThumbs(); rebuildLayout(); rebuildTimeline(); syncSelectionUI(); requestDraw();
 };
 $('#selDel').onclick = () => {
   if (selectedIdx < 0 || !S.photos[selectedIdx]) return;
@@ -5620,7 +5738,7 @@ function pokeRopeAtClient(clientX, clientY){
       x: nx, vx: vx * .7, vy: clamp(vy * 1.15, -24, 24),
       ang: clamp(vx * .012, -0.32, 0.32), t0: nowSec
     });
-    needsDraw = true;
+    requestDraw();
   }
 }
 
@@ -5708,7 +5826,7 @@ cv.addEventListener('pointermove', e => {
       if (Math.abs(c.rot) < 0.04) c.rot = 0;
       c.x = clamp(editAction.origX + (midX - editAction.startMidX), -120, W + 120);
       c.y = clamp(editAction.origY + (midY - editAction.startMidY), -120, H + 120);
-      applyCustomToPlace(idx); syncSelectionUI(); needsDraw = true;
+      applyCustomToPlace(idx); syncSelectionUI(); requestDraw();
       return;
     }
     if (editAction.type === 'move'){
@@ -5719,13 +5837,13 @@ cv.addEventListener('pointermove', e => {
       if (snapGuides.x) nx = W / 2;
       if (snapGuides.y) ny = H / 2;
       c.x = nx; c.y = ny;
-      applyCustomToPlace(idx); needsDraw = true;
+      applyCustomToPlace(idx); requestDraw();
       return;
     }
     if (editAction.type === 'resize'){
       const dist = Math.max(20, Math.hypot(pt.x - c.x, pt.y - c.y));
       c.w = clamp(editAction.origW * (dist / editAction.startDist), 120, 1080);
-      applyCustomToPlace(idx); syncSelectionUI(); needsDraw = true;
+      applyCustomToPlace(idx); syncSelectionUI(); requestDraw();
       return;
     }
     if (editAction.type === 'rotate'){
@@ -5733,7 +5851,7 @@ cv.addEventListener('pointermove', e => {
       // 接近水平 0° 時輕微吸附擺正
       if (Math.abs(ang) < 0.045) ang = 0;
       c.rot = ang;
-      applyCustomToPlace(idx); needsDraw = true;
+      applyCustomToPlace(idx); requestDraw();
       return;
     }
   }
@@ -5743,7 +5861,7 @@ cv.addEventListener('pointermove', e => {
 function endPointerEdit(e){
   activePointers.delete(e.pointerId);
   if (activePointers.size < 2 && editAction && editAction.type === 'pinch') editAction = null;
-  if (activePointers.size === 0){ editAction = null; snapGuides.x = false; snapGuides.y = false; needsDraw = true; }
+  if (activePointers.size === 0){ editAction = null; snapGuides.x = false; snapGuides.y = false; requestDraw(); }
 }
 cv.addEventListener('pointerup', endPointerEdit);
 cv.addEventListener('pointercancel', endPointerEdit);
@@ -5754,7 +5872,7 @@ cv.addEventListener('wheel', e => {
   const c = ensureCustomPlace(selectedIdx);
   const factor = e.deltaY < 0 ? 1.05 : 0.95;
   c.w = clamp(c.w * factor, 120, 1080);
-  applyCustomToPlace(selectedIdx); syncSelectionUI(); needsDraw = true;
+  applyCustomToPlace(selectedIdx); syncSelectionUI(); requestDraw();
 }, { passive: false });
 
 document.addEventListener('keydown', e => {
@@ -5772,8 +5890,8 @@ setSegUI('camSeg', S.camMode);
 $('#fastener').value = S.fastener;
 syncBoothModeUI();
 updateStableBadge();
-vignette = makeVignette(); grainCanvas = makeFilmGrain(); buildFasteners(); setWall(); rebuildTimeline(); scheduleMix();
-requestAnimationFrame(tick);
+vignette = makeVignette(); grainCanvas = makeFilmGrain(); setWall(); rebuildTimeline();
+requestDraw();
 // dev hooks: ?demo=16&wall=molding&layout=string&frame=mixed&t=14
 (async () => {
   const q = new URLSearchParams(location.search);
@@ -5797,7 +5915,7 @@ requestAnimationFrame(tick);
   if (q.get('preset')){ applyDirectorPreset(q.get('preset')); }
   if (q.get('title')){ S.title = q.get('title'); $('#title').value = S.title; S.note = makeNote(S.title); }
   if (q.get('demo')){ await makeDemoPhotos(+q.get('demo') > 1 ? +q.get('demo') : 16); }
-  if (q.get('t')){ curT = +q.get('t'); needsDraw = true; render(curT); }
+  if (q.get('t')){ curT = +q.get('t'); requestDraw(); render(curT); }
 })();
 </script>
 </body>
