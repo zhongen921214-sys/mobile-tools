@@ -1982,13 +1982,13 @@ button[data-nav].active #navCountBadge {
     font-size: 13px;
   }
 
-  /* 右側直式工具欄頂部：精簡 3 欄單列分頁鍵 */
+  /* 右側直式工具欄頂部：精簡 5 欄單列分頁鍵（相框 / 調色 / 版型 / 文字 / 塗鴉） */
   #studioTabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     height: auto;
-    padding: 5px;
-    gap: 4px;
+    padding: 5px 4px;
+    gap: 3px;
     overflow: visible;
     flex-shrink: 0;
   }
@@ -1996,9 +1996,10 @@ button[data-nav].active #navCountBadge {
   #studioTabs button[data-tab] {
     flex: none;
     width: 100%;
-    min-height: 32px;
-    padding: 4px 2px;
-    font-size: 11px;
+    min-height: 30px;
+    padding: 4px 1px;
+    font-size: 10.5px;
+    letter-spacing: 0;
     text-align: center;
   }
 
@@ -3962,15 +3963,16 @@ body.doodle-fullscreen-active #topNav {
 
     <aside id="studioEditorPane">
       <div id="studioTabs" role="tablist">
-        <button type="button" class="active" data-tab="style" role="tab" aria-selected="true">風格相框</button>
-        <button type="button" data-tab="text" role="tab" aria-selected="false">標題文字</button>
-        <button type="button" data-tab="sticker" role="tab" aria-selected="false">貼圖塗鴉</button>
+        <button type="button" class="active" data-tab="style" role="tab" aria-selected="true">相框</button>
+        <button type="button" data-tab="filter" role="tab" aria-selected="false">調色</button>
+        <button type="button" data-tab="layout" role="tab" aria-selected="false">版型</button>
+        <button type="button" data-tab="text" role="tab" aria-selected="false">文字</button>
+        <button type="button" data-tab="sticker" role="tab" aria-selected="false">塗鴉</button>
       </div>
 
       <div id="studioTabContent">
-        <!-- Tab 1: 風格濾鏡、12 款聖誕相框一覽、一鍵換底色與四格版型 -->
+        <!-- Tab 1: 相框、燈飾與一鍵換底色 -->
         <section class="studio-tab-pane active" data-pane="style">
-          <!-- 12 款聖誕相框（可直接選＋隨機＋前景穿插雪花開關） -->
           <div class="studio-section">
             <div class="studio-section-title">
               <span>🎨 聖誕＆手繪相框（20 款）</span>
@@ -3980,10 +3982,10 @@ body.doodle-fullscreen-active #topNav {
               <button type="button" id="btnRandomFrame" class="v3-btn v3-btn-gold random-frame-btn">
                 🎲 隨機相框
               </button>
-              <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持目前配色，隨機換一種蠟筆燈串垂墜走勢與掛飾編排">
+              <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持目前配色，隨機換一種垂墜燈串走勢與掛飾編排">
                 ✨ 換個掛法
               </button>
-              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關橫跨照片邊角的蠟筆聖誕燈串、蝴蝶結鈴鐺與雪花">
+              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關橫跨照片邊角的聖誕燈串、蝴蝶結鈴鐺與雪花">
                 🎄 燈飾雪花
               </button>
               <button type="button" id="btnPlainPaper" class="v3-pill" title="切換為無聖誕裝飾的純色相紙">
@@ -4009,7 +4011,22 @@ body.doodle-fullscreen-active #topNav {
             <div id="framePickerGrid" class="frame-picker-grid"></div>
           </div>
 
-          <!-- 靈感風格／濾鏡套用 -->
+          <div class="studio-section">
+            <div class="studio-section-title">
+              <span>🎨 一鍵換底色</span>
+              <button type="button" id="btnResetBg" class="v3-pill">↺ 還原原配色</button>
+            </div>
+            <div id="paperSwatchRow">
+              <label class="custom-color-chip" title="自訂底色">
+                <input type="color" id="inputCustomBg" value="#F6F1E7">
+                <span>自訂</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: 風格濾鏡與微調光學 -->
+        <section class="studio-tab-pane" data-pane="filter">
           <div class="studio-section">
             <div class="studio-section-title">
               <span>🎞️ 風格濾鏡</span>
@@ -4024,21 +4041,10 @@ body.doodle-fullscreen-active #topNav {
               <label>暖光暈 <input type="range" id="tuneWarmGlow" min="0" max="1" step="0.05"></label>
             </div>
           </div>
+        </section>
 
-          <div class="studio-section">
-            <div class="studio-section-title">
-              <span>🎨 一鍵換底色</span>
-              <button type="button" id="btnResetBg" class="v3-pill">↺ 還原原配色</button>
-            </div>
-            <div id="paperSwatchRow">
-              <label class="custom-color-chip" title="自訂底色">
-                <input type="color" id="inputCustomBg" value="#F6F1E7">
-                <span>自訂</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- 版型切換與單格調序／補拍 -->
+        <!-- Tab 3: 版型切換與單格補拍換圖 -->
+        <section class="studio-tab-pane" data-pane="layout">
           <div class="studio-section">
             <div class="studio-section-title">
               <span id="contactSheetTitle">📐 四格版型與單格補拍</span>
@@ -4049,14 +4055,34 @@ body.doodle-fullscreen-active #topNav {
           </div>
         </section>
 
-        <!-- Tab 2: 拍貼底部大字標題 -->
+        <!-- Tab 4: 拍貼底部大字標題（自動記憶）＋頂部小字（預設隱藏） -->
         <section class="studio-tab-pane" data-pane="text">
           <div class="studio-section">
-            <div class="studio-section-title"><span>✍️ 底部文字與日期時間</span></div>
+            <div class="studio-section-title">
+              <span>✍️ 底部文字與日期時間</span>
+              <span style="font-size:11px;color:var(--noel-muted);font-weight:500;">自動記住上次文字</span>
+            </div>
             <div class="studio-text-bar">
               <input type="text" id="inputCaption" class="v3-input" maxlength="30" placeholder="輸入底部文字（點畫布底部可直接編輯）" value="想到就來拍一下">
               <button type="button" id="btnToggleDate" class="v3-pill active" aria-pressed="true">日期</button>
               <button type="button" id="btnToggleTime" class="v3-pill" aria-pressed="false">AM/PM</button>
+            </div>
+          </div>
+
+          <div class="studio-section">
+            <div class="studio-section-title">
+              <span>🏷️ 頂部小字</span>
+              <button type="button" id="btnToggleTopHeader" class="v3-pill" aria-pressed="false">已隱藏</button>
+            </div>
+            <div id="topHeaderOptionsWrap" hidden>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+                <div id="topHeaderPresetRow" style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button type="button" class="v3-pill top-header-preset" data-header-text="LITTLE MOMENTS  ·  2026">LITTLE MOMENTS · 2026</button>
+                  <button type="button" class="v3-pill top-header-preset" data-header-text="TODAY'S SNAP  ·  FILM ARCHIVE">TODAY'S SNAP · FILM ARCHIVE</button>
+                  <button type="button" class="v3-pill top-header-preset" data-header-text="ZN PHOTO BOOTH  ·  2026">ZN PHOTO BOOTH · 2026</button>
+                </div>
+                <input type="text" id="inputTopHeader" class="v3-input" maxlength="36" placeholder="或自訂頂部小字…" value="LITTLE MOMENTS  ·  2026">
+              </div>
             </div>
           </div>
 
@@ -4077,7 +4103,7 @@ body.doodle-fullscreen-active #topNav {
           </div>
         </section>
 
-        <!-- Tab 3: 手繪全螢幕入口置頂＋隨機貼圖雙主入口＋24 款蠟筆塗鴉 -->
+        <!-- Tab 5: 手繪全螢幕入口置頂＋隨機貼圖雙主入口＋24 款蠟筆塗鴉 -->
         <section class="studio-tab-pane" data-pane="sticker">
           <div class="studio-section">
             <div class="studio-section-title">
@@ -4476,13 +4502,20 @@ body.doodle-fullscreen-active #topNav {
     ctx.closePath();
   }
 
+  let _activeTopHeaderOpts = null;
+
   function drawTopHeaderText(ctx, text, w, padTop, color, font) {
+    if (!_activeTopHeaderOpts || !_activeTopHeaderOpts.showTopHeader) return;
+    const finalText = typeof _activeTopHeaderOpts.topHeaderText === 'string' && _activeTopHeaderOpts.topHeaderText.trim()
+      ? _activeTopHeaderOpts.topHeaderText.trim()
+      : String(text || '').trim();
+    if (!finalText) return;
     ctx.save();
     ctx.fillStyle = color;
     ctx.font = font || '600 20px "Cormorant Garamond", "Noto Serif TC", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, w / 2, Math.max(46, padTop * 0.56));
+    ctx.fillText(finalText, w / 2, Math.max(46, padTop * 0.56));
     ctx.restore();
   }
 
@@ -4912,6 +4945,7 @@ body.doodle-fullscreen-active #topNav {
   // ---------- 相框背景繪製 ----------
 
   function drawFrameBackground(ctx, layout, style, opts) {
+    _activeTopHeaderOpts = opts || null;
     const lay = layout && layout.totalW ? layout : getLayout(layout && layout.id);
     const st = style && style.id ? style : getStyle(style);
     const col = resolveStyleColors(st, opts && opts.customBg);
@@ -7037,27 +7071,35 @@ body.doodle-fullscreen-active #topNav {
       drawCrayonRibbonAlongPts(ctx, pts, rng, cfg.ribbonColor, cfg.ribbonHi, (cfg.ribbonWidth || 6.6) * sc, cfg.ribbonWave || 6.5);
     }
 
-    // 4. 沿著曲線垂掛暖光蠟筆粉彩燈珠
+    // 4. 沿著曲線自然重力垂掛暖光蠟筆粉彩燈珠（向下垂墜＋錯落高低＋細吊線）
     const totalLen = pts.reduce(function (acc, p, i) {
       return i === 0 ? 0 : acc + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
     }, 0);
-    const spacing = (cfg.bulbSpacing || 54) * sc;
+    const spacing = (cfg.bulbSpacing || 52) * sc;
     const bulbCount = Math.max(3, Math.round(totalLen / spacing));
     const bulbPal = cfg.bulbPalette;
     for (let i = 1; i < bulbCount; i++) {
       const idx = Math.min(pts.length - 1, Math.max(1, Math.round((i / bulbCount) * (pts.length - 1))));
       const p = pts[idx];
-      const side = (i % 2 === 0 ? 1 : -1);
-      const bx = p.x + p.nx * side * (6 + rng() * 5) * sc;
-      const by = p.y + p.ny * side * (5 + rng() * 4) * sc + 5 * sc;
-      // 細手繪小燈線
+      // 垂直向下的自然重力垂墜（長短錯落、微幅自然擺動，不再左右僵硬外凸）
+      const dropLen = (11 + (i % 3) * 4.5 + rng() * 5.5) * sc;
+      const swayX = ((i % 2 === 0 ? 1 : -1) * (1.5 + rng() * 2.4) + p.tx * 2.0) * sc;
+      const bx = p.x + swayX;
+      const by = p.y + dropLen;
+      // 細手繪垂墜小燈線（帶微弧度）
       ctx.save();
-      ctx.strokeStyle = cfg.wireColor || 'rgba(218, 182, 110, 0.72)';
-      ctx.lineWidth = 1.1 * sc;
+      ctx.strokeStyle = cfg.wireColor || 'rgba(218, 182, 110, 0.78)';
+      ctx.lineWidth = 1.2 * sc;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
-      ctx.lineTo(bx, by);
+      ctx.quadraticCurveTo(p.x + swayX * 0.35, p.y + dropLen * 0.55, bx, by - 3.5 * sc);
       ctx.stroke();
+      // 小燈頭固定環
+      ctx.fillStyle = cfg.wireColor || 'rgba(180, 145, 86, 0.85)';
+      ctx.beginPath();
+      ctx.arc(bx, by - 3.6 * sc, 1.8 * sc, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
       const c = bulbPal[(i + Math.floor(rng() * bulbPal.length)) % bulbPal.length];
       drawCrayonFairyBulb(ctx, bx, by, (6.4 + rng() * 2.0) * sc, c, rng, lightOpts, 0.96, i);
@@ -7202,108 +7244,144 @@ body.doodle-fullscreen-active #topNav {
         }, extra || {});
       };
 
+      // 自然重力垂墜弧線產生器：確保每段燈線中段自然往下垂（絕不往上拱或折出 90° 硬角）
+      const drapeSeg = function (x0, y0, x1, y1, sagPx, swayX) {
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const sag = typeof sagPx === 'number' ? sagPx : Math.max(36, dist * 0.22);
+        return {
+          x0: x0,
+          y0: y0,
+          cx: (x0 + x1) * 0.5 + (swayX || 0),
+          cy: (y0 + y1) * 0.5 + sag * 2,
+          x1: x1,
+          y1: y1
+        };
+      };
+
       if (lay.slots === 1) {
-        // 單張拍立得 / 明信片：3 種隨機蠟筆斜弧垂墜走勢
+        // 單張拍立得 / 明信片：3 種自然垂墜感燈串走勢
         const ph = first.h;
         const singleMode = forcedIdx % 3;
         if (singleMode === 0) {
-          // 左上斜掛＋右下呼應
+          // 頂部雙拱自然垂墜＋右下柔和呼應弧
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(8), y0: photoTop + ph * 0.34 + jit(16), cx: fx(w * 0.24), cy: photoTop + ph * 0.14, x1: fx(w * 0.48), y1: photoTop - 16 }
+            drapeSeg(fx(8), photoTop + ph * 0.20 + jit(12), fx(w * 0.52), photoTop - 8, 56),
+            drapeSeg(fx(w * 0.52), photoTop - 8, fx(w - 8), photoTop + ph * 0.16 + jit(12), 48)
           ], rng, lightOpts, mkCfg({
             ornaments: [
-              { t: 0.28, type: 'bow', scale: 1.15 },
-              { t: 0.54, type: 'bell', scale: 1.05 },
-              { t: 0.78, type: 'star' }
+              { t: 0.24, type: 'bow', scale: 1.15 },
+              { t: 0.52, type: 'bell', scale: 1.08 },
+              { t: 0.80, type: 'star' }
             ]
           }));
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w * 0.64), y0: photoTop - 12, cx: fx(w * 0.84), cy: photoTop + ph * 0.14, x1: fx(w - 6), y1: photoTop + ph * 0.28 + jit(14) }
+            drapeSeg(fx(w * 0.62), photoBottom + 10, fx(w - 8), photoBottom - ph * 0.18 + jit(10), 42)
           ], rng, lightOpts, mkCfg({
-            withPine: rng() < 0.7,
-            ornaments: [{ t: 0.55, type: 'bauble' }, { t: 0.82, type: 'holly' }]
+            withPine: false,
+            ornaments: [{ t: 0.52, type: 'bauble' }, { t: 0.80, type: 'holly' }]
           }));
         } else if (singleMode === 1) {
-          // 頂部優雅波浪垂掛＋左下角斜跨
+          // 頂部三段優雅垂墜花環＋左下角垂弧
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(10), y0: photoTop + ph * 0.16, cx: fx(w * 0.30), cy: photoTop - 8, x1: fx(w * 0.52), y1: photoTop + 6 },
-            { x0: fx(w * 0.52), y0: photoTop + 6, cx: fx(w * 0.76), cy: photoTop + 18, x1: fx(w - 10), y1: photoTop + ph * 0.12 }
+            drapeSeg(fx(10), photoTop + ph * 0.12, fx(w * 0.36), photoTop - 6, 46),
+            drapeSeg(fx(w * 0.36), photoTop - 6, fx(w * 0.70), photoTop + 2, 54),
+            drapeSeg(fx(w * 0.70), photoTop + 2, fx(w - 10), photoTop + ph * 0.10, 44)
           ], rng, lightOpts, mkCfg({
             withPine: false,
             ribbonWidth: 7.2,
             ornaments: [
               { t: 0.18, type: 'bow', scale: 1.12 },
-              { t: 0.52, type: 'bell' },
+              { t: 0.50, type: 'bell' },
               { t: 0.84, type: 'holly' }
             ]
           }));
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(8), y0: photoBottom - ph * 0.22, cx: fx(w * 0.18), cy: photoBottom - 4, x1: fx(w * 0.38), y1: photoBottom + 14 }
+            drapeSeg(fx(8), photoBottom - ph * 0.18, fx(w * 0.42), photoBottom + 14, 38)
           ], rng, lightOpts, mkCfg({
             ornaments: [{ t: 0.45, type: 'star' }, { t: 0.72, type: 'bauble' }]
           }));
         } else {
-          // 側邊瀑布垂墜（避開中央人臉）
+          // 左上大垂弧＋右側柔和懸墜（避開中央人臉）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w * 0.36), y0: photoTop - 14, cx: fx(w * 0.10), cy: photoTop + ph * 0.18, x1: fx(photoL + 28), y1: photoTop + ph * 0.44 },
-            { x0: fx(photoL + 28), y0: photoTop + ph * 0.44, cx: fx(photoL - 10), cy: photoTop + ph * 0.68, x1: fx(photoL + 58), y1: photoBottom + 12 }
+            drapeSeg(fx(8), photoTop + ph * 0.30, fx(w * 0.56), photoTop - 10, 68)
           ], rng, lightOpts, mkCfg({
             ornaments: [
-              { t: 0.18, type: 'bow', scale: 1.1 },
-              { t: 0.48, type: 'bell' },
-              { t: 0.74, type: 'bauble' },
-              { t: 0.90, type: 'star' }
+              { t: 0.22, type: 'bow', scale: 1.12 },
+              { t: 0.52, type: 'bell' },
+              { t: 0.82, type: 'star' }
             ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w * 0.66), photoTop - 8, fx(w - 8), photoTop + ph * 0.32, 58)
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ornaments: [{ t: 0.48, type: 'bauble' }, { t: 0.78, type: 'holly' }]
           }));
         }
       } else if (lay.cols === 2) {
-        // 2×2 方格版型：跨格斜弧與中縫垂墜（依 mode 變化）
+        // 2×2 方格版型：全面改用自然下垂雙拱＋跨中縫垂墜弧（徹底消除 90° 硬折角）
         const midX = w * 0.5;
         const midY = (rects[0].y + rects[0].h + rects[2].y) * 0.5;
         if (mode === 's-wave-ribbon' || mode === 'asymmetric-cascade') {
+          // 頂部自然雙拱垂墜（在中央釘點自然垂落兩段圓潤弧線）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 14), y0: photoTop + 36, cx: fx(w * 0.76), cy: photoTop - 16, x1: fx(midX), y1: photoTop + 26 },
-            { x0: fx(midX), y0: photoTop + 26, cx: fx(midX + 18), cy: midY - 60, x1: fx(midX), y1: midY },
-            { x0: fx(midX), y0: midY, cx: fx(w * 0.24), cy: midY + 34, x1: fx(14), y1: midY + 120 }
+            drapeSeg(fx(10), photoTop + 26 + jit(10), fx(midX), photoTop - 6, 54),
+            drapeSeg(fx(midX), photoTop - 6, fx(w - 10), photoTop + 34 + jit(10), 62)
           ], rng, lightOpts, mkCfg({
             withPine: mode === 'asymmetric-cascade',
+            bulbSpacing: 48,
             ornaments: [
-              { t: 0.16, type: 'bow', scale: 1.15 },
-              { t: 0.44, type: 'bell' },
-              { t: 0.68, type: 'holly' },
-              { t: 0.88, type: 'star' }
+              { t: 0.22, type: 'bell' },
+              { t: 0.50, type: 'bow', scale: 1.22 },
+              { t: 0.78, type: 'star' }
             ]
           }));
+          // 中縫跨兩欄優雅垂墜燈串（從左緣自然垂滑到右緣）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 14), y0: midY + 160, cx: fx(w * 0.82), cy: photoBottom - 20, x1: fx(w * 0.62), y1: photoBottom + 16 }
+            drapeSeg(fx(10), midY - 26 + jit(10), fx(midX + 20), midY + 6, 56),
+            drapeSeg(fx(midX + 20), midY + 6, fx(w - 10), midY - 12 + jit(10), 48)
           ], rng, lightOpts, mkCfg({
-            ornaments: [{ t: 0.45, type: 'bow' }, { t: 0.75, type: 'bauble' }]
+            withPine: false,
+            bulbSpacing: 50,
+            ornaments: [
+              { t: 0.26, type: 'holly' },
+              { t: 0.55, type: 'bow', scale: 1.12 },
+              { t: 0.82, type: 'bauble' }
+            ]
+          }));
+          // 底部一角輕巧垂弧呼應
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w * 0.58), photoBottom + 12, fx(w - 10), photoBottom - 95, 42)
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ornaments: [{ t: 0.45, type: 'bow' }, { t: 0.75, type: 'star' }]
           }));
         } else {
-          // 經典斜跨四格邊角＋中縫對角彩帶
+          // 經典柔和雙角垂墜＋中縫大垂弧
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(10), y0: photoTop + 150 + jit(18), cx: fx(w * 0.20), cy: photoTop + 28, x1: fx(w * 0.42), y1: photoTop - 16 }
+            drapeSeg(fx(10), photoTop + 120 + jit(14), fx(w * 0.46), photoTop - 12, 62)
           ], rng, lightOpts, mkCfg({
             ornaments: [{ t: 0.34, type: 'bow', scale: 1.12 }, { t: 0.66, type: 'bell' }]
           }));
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w * 0.62), y0: photoTop - 14, cx: fx(w * 0.84), cy: photoTop + 60, x1: fx(w - 10), y1: photoTop + 190 + jit(18) }
+            drapeSeg(fx(w * 0.56), photoTop - 12, fx(w - 10), photoTop + 135 + jit(14), 64)
           ], rng, lightOpts, mkCfg({
-            ornaments: [{ t: 0.45, type: 'holly' }, { t: 0.78, type: 'bauble' }]
+            ornaments: [{ t: 0.42, type: 'holly' }, { t: 0.76, type: 'bauble' }]
           }));
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 12), y0: midY - 60, cx: fx(w * 0.66), cy: midY + 18, x1: fx(midX - 40), y1: midY + 42 },
-            { x0: fx(midX - 40), y0: midY + 42, cx: fx(w * 0.22), cy: midY + 70, x1: fx(10), y1: photoBottom - 120 }
+            drapeSeg(fx(10), midY - 18, fx(midX), midY + 12, 58),
+            drapeSeg(fx(midX), midY + 12, fx(w - 10), midY - 24, 58)
           ], rng, lightOpts, mkCfg({
+            withPine: false,
             ornaments: [
-              { t: 0.20, type: 'bow', scale: 1.1 },
+              { t: 0.22, type: 'bow', scale: 1.1 },
               { t: 0.50, type: 'bell' },
               { t: 0.78, type: 'star' }
             ]
           }));
         }
       } else {
-        // 四格直條 1×4：5 種截然不同的跨畫面垂墜走勢！
+        // 四格直條 1×4：7 種全面具備自然重力垂墜弧度的燈串走勢
         const r0 = rects[0];
         const r1 = rects[1] || r0;
         const r2 = rects[2] || r1;
@@ -7313,10 +7391,9 @@ body.doodle-fullscreen-active #topNav {
         const s23 = (r2.y + r2.h + r3.y) * 0.5;
 
         if (mode === 'sketch-sweep') {
-          // 走勢 1（經典斜跨花環 — 完全對應使用者草圖與蠟筆版 A）
-          // (1) 左上斜弧掃過第一格左上
+          // 走勢 1（經典自然垂墜花環）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(8), y0: r0.y + r0.h * 0.34 + jit(16), cx: fx(w * 0.22), cy: r0.y + r0.h * 0.14 + jit(10), x1: fx(w * 0.46), y1: r0.y - 18 }
+            drapeSeg(fx(8), r0.y + r0.h * 0.28 + jit(12), fx(w * 0.52), r0.y - 12, 58)
           ], rng, lightOpts, mkCfg({
             ornaments: [
               { t: 0.26, type: 'bell', scale: 1.08 },
@@ -7324,9 +7401,8 @@ body.doodle-fullscreen-active #topNav {
               { t: 0.80, type: 'star' }
             ]
           }));
-          // (2) 右上優雅垂墜滑向第二格右緣
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w * 0.62), y0: r0.y - 12, cx: fx(w * 0.82), cy: r0.y + r0.h * 0.24, x1: fx(w - 10), y1: s01 + r1.h * 0.24 + jit(20) }
+            drapeSeg(fx(w * 0.54), r0.y - 10, fx(w - 8), s01 + r1.h * 0.14 + jit(14), 68)
           ], rng, lightOpts, mkCfg({
             ornaments: [
               { t: 0.36, type: 'bow', scale: 1.05 },
@@ -7334,93 +7410,102 @@ body.doodle-fullscreen-active #topNav {
               { t: 0.88, type: 'bell' }
             ]
           }));
-          // (3) 第三格左側輕巧斜弧
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(8), y0: r2.y + r2.h * 0.36 + jit(14), cx: fx(w * 0.20), cy: r2.y + r2.h * 0.22, x1: fx(w * 0.36), y1: s12 - 14 }
+            drapeSeg(fx(8), r2.y + r2.h * 0.22 + jit(12), fx(w * 0.44), s12 - 12, 52)
           ], rng, lightOpts, mkCfg({
             ornaments: [
               { t: 0.34, type: 'bell' },
               { t: 0.62, type: 'bow', scale: 1.06 }
             ]
           }));
-          // (4) 招牌跨三四格大斜線：從第三格右上流暢滑過格線直達第四格左下
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 8), y0: r2.y + r2.h * 0.08 + jit(14), cx: fx(w * 0.88), cy: r2.y + r2.h * 0.62, x1: fx(w * 0.60), y1: s23 + 4 },
-            { x0: fx(w * 0.60), y0: s23 + 4, cx: fx(w * 0.34), cy: r3.y + r3.h * 0.18, x1: fx(8), y1: r3.y + r3.h * 0.38 + jit(16) }
+            drapeSeg(fx(w - 8), r2.y + r2.h * 0.14 + jit(12), fx(w * 0.52), s23 + 12, 62),
+            drapeSeg(fx(w * 0.52), s23 + 12, fx(8), r3.y + r3.h * 0.26 + jit(12), 56)
           ], rng, lightOpts, mkCfg({
-            bulbSpacing: 52,
+            bulbSpacing: 50,
             ornaments: [
-              { t: 0.14, type: 'bow', scale: 1.12 },
-              { t: 0.36, type: 'star' },
+              { t: 0.16, type: 'bow', scale: 1.12 },
+              { t: 0.38, type: 'star' },
               { t: 0.54, type: 'bow', scale: 1.18 },
               { t: 0.74, type: 'bell', scale: 1.08 },
               { t: 0.88, type: 'bauble' }
             ]
           }));
         } else if (mode === 's-wave-ribbon') {
-          // 走勢 2（連續大 S 型波浪絲帶燈串 — 致敬蠟筆版 B，輕盈無厚松枝，絲帶與燈光當主角）
+          // 走勢 2（層層柔和垂墜的絲帶燈串 — 每段跨格皆自然下垂）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w * 0.72), y0: r0.y - 14, cx: fx(w - 16), cy: r0.y + r0.h * 0.42, x1: fx(w * 0.76), y1: s01 - 6 },
-            { x0: fx(w * 0.76), y0: s01 - 6, cx: fx(w * 0.42), cy: s01 + 18, x1: fx(w * 0.12), y1: r1.y + r1.h * 0.14 },
-            { x0: fx(w * 0.12), y0: r1.y + r1.h * 0.14, cx: fx(12), cy: r1.y + r1.h * 0.68, x1: fx(w * 0.24), y1: s12 + 4 },
-            { x0: fx(w * 0.24), y0: s12 + 4, cx: fx(w * 0.62), cy: s12 + 16, x1: fx(w * 0.88), y1: r2.y + r2.h * 0.20 },
-            { x0: fx(w * 0.88), y0: r2.y + r2.h * 0.20, cx: fx(w - 12), cy: r2.y + r2.h * 0.74, x1: fx(w * 0.76), y1: s23 + 2 },
-            { x0: fx(w * 0.76), y0: s23 + 2, cx: fx(w * 0.36), cy: s23 + 18, x1: fx(w * 0.10), y1: r3.y + r3.h * 0.24 },
-            { x0: fx(w * 0.10), y0: r3.y + r3.h * 0.24, cx: fx(14), cy: r3.y + r3.h * 0.72, x1: fx(w * 0.24), y1: r3.y + r3.h + 16 }
+            drapeSeg(fx(10), r0.y + r0.h * 0.12, fx(w - 10), s01 - 6, 68)
           ], rng, lightOpts, mkCfg({
             withPine: false,
-            ribbonWidth: 8.0,
+            ribbonWidth: 7.4,
             ribbonWave: 4.5,
-            bulbSpacing: 56,
-            ornaments: [
-              { t: 0.03, type: 'bow', scale: 1.25 },
-              { t: 0.16, type: 'bell' },
-              { t: 0.29, type: 'bow', scale: 1.15 },
-              { t: 0.43, type: 'bell' },
-              { t: 0.56, type: 'holly', scale: 1.2 },
-              { t: 0.70, type: 'holly', scale: 1.15 },
-              { t: 0.83, type: 'star' },
-              { t: 0.96, type: 'bow', scale: 1.22 }
-            ]
+            bulbSpacing: 52,
+            ornaments: [{ t: 0.16, type: 'bow', scale: 1.2 }, { t: 0.52, type: 'bell' }, { t: 0.86, type: 'star' }]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 10), s01 + 10, fx(10), s12 - 4, 72)
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ribbonWidth: 7.4,
+            ribbonWave: 4.5,
+            bulbSpacing: 52,
+            ornaments: [{ t: 0.20, type: 'holly', scale: 1.15 }, { t: 0.55, type: 'bow', scale: 1.15 }, { t: 0.84, type: 'bell' }]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), s12 + 12, fx(w - 10), s23 - 4, 72)
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ribbonWidth: 7.4,
+            ribbonWave: 4.5,
+            bulbSpacing: 52,
+            ornaments: [{ t: 0.22, type: 'bell' }, { t: 0.56, type: 'holly', scale: 1.15 }, { t: 0.84, type: 'bauble' }]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 10), s23 + 12, fx(10), r3.y + r3.h * 0.78, 66)
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            ribbonWidth: 7.4,
+            ribbonWave: 4.5,
+            bulbSpacing: 52,
+            ornaments: [{ t: 0.24, type: 'star' }, { t: 0.62, type: 'bow', scale: 1.18 }]
           }));
         } else if (mode === 'asymmetric-cascade') {
-          // 走勢 3（左右不對稱瀑布垂墜＋中段斜跨 — 致敬蠟筆版 C）
-          // (1) 左側雙格瀑布垂墜（第一格左上垂到第二格左下）
+          // 走勢 3（左右錯落雙拱垂墜）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w * 0.38), y0: r0.y - 16, cx: fx(w * 0.10), cy: r0.y + r0.h * 0.16, x1: fx(photoL + 26), y1: r0.y + r0.h * 0.62 },
-            { x0: fx(photoL + 26), y0: r0.y + r0.h * 0.62, cx: fx(photoL + 78), cy: s01 + 8, x1: fx(photoL + 16), y1: r1.y + r1.h * 0.48 },
-            { x0: fx(photoL + 16), y0: r1.y + r1.h * 0.48, cx: fx(photoL - 12), cy: r1.y + r1.h * 0.76, x1: fx(photoL + 24), y1: r1.y + r1.h - 18 }
+            drapeSeg(fx(10), r0.y + r0.h * 0.20, fx(w * 0.56), r0.y - 10, 60),
+            drapeSeg(fx(w * 0.56), r0.y - 10, fx(w - 10), r0.y + r0.h * 0.36, 62)
+          ], rng, lightOpts, mkCfg({
+            bulbSpacing: 48,
+            ornaments: [
+              { t: 0.18, type: 'bow', scale: 1.16 },
+              { t: 0.50, type: 'bell' },
+              { t: 0.82, type: 'star' }
+            ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), r1.y + r1.h * 0.76, fx(w * 0.62), s12 + 8, 56),
+            drapeSeg(fx(w * 0.62), s12 + 8, fx(w - 10), r2.y + r2.h * 0.24, 52)
           ], rng, lightOpts, mkCfg({
             bulbSpacing: 50,
             ornaments: [
-              { t: 0.16, type: 'bow', scale: 1.16 },
-              { t: 0.40, type: 'bell' },
-              { t: 0.68, type: 'bow', scale: 1.06 },
-              { t: 0.90, type: 'star' }
+              { t: 0.22, type: 'bell' },
+              { t: 0.52, type: 'bow', scale: 1.14 },
+              { t: 0.82, type: 'bauble' }
             ]
           }));
-          // (2) 中段跨二三格斜弧＋右側瀑布垂墜至第四格右下
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(10), y0: r2.y + r2.h * 0.22, cx: fx(w * 0.38), cy: s12 + 12, x1: fx(w * 0.86), y1: r1.y + r1.h * 0.78 },
-            { x0: fx(w * 0.86), y0: r1.y + r1.h * 0.78, cx: fx(w - 14), cy: r2.y + r2.h * 0.38, x1: fx(photoR - 22), y1: r2.y + r2.h * 0.86 },
-            { x0: fx(photoR - 22), y0: r2.y + r2.h * 0.86, cx: fx(w - 12), cy: r3.y + r3.h * 0.56, x1: fx(w * 0.68), y1: r3.y + r3.h + 14 }
+            drapeSeg(fx(10), s23 + 10, fx(w * 0.50), r3.y + r3.h * 0.12, 54),
+            drapeSeg(fx(w * 0.50), r3.y + r3.h * 0.12, fx(w - 10), r3.y + r3.h * 0.36, 56)
           ], rng, lightOpts, mkCfg({
-            bulbSpacing: 52,
-            ornaments: [
-              { t: 0.10, type: 'bell' },
-              { t: 0.26, type: 'bow', scale: 1.12 },
-              { t: 0.44, type: 'bow', scale: 1.15 },
-              { t: 0.60, type: 'bauble' },
-              { t: 0.76, type: 'bell' },
-              { t: 0.93, type: 'bow', scale: 1.12 }
-            ]
+            withPine: false,
+            bulbSpacing: 50,
+            ornaments: [{ t: 0.30, type: 'holly' }, { t: 0.72, type: 'bow', scale: 1.12 }]
           }));
         } else if (mode === 'diagonal-zigzag') {
-          // 走勢 4（雙重對角之字斜切彩帶）
-          // 上半：從第一格左上斜跨縫隙到第二格右下
+          // 走勢 4（柔和垂墜斜跨彩帶）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(8), y0: r0.y + r0.h * 0.18 + jit(14), cx: fx(w * 0.30), cy: r0.y + r0.h * 0.04, x1: fx(w * 0.60), y1: s01 - 12 },
-            { x0: fx(w * 0.60), y0: s01 - 12, cx: fx(w * 0.88), cy: r1.y + r1.h * 0.18, x1: fx(w - 8), y1: r1.y + r1.h * 0.46 + jit(16) }
+            drapeSeg(fx(8), r0.y + r0.h * 0.16 + jit(12), fx(w * 0.56), s01 - 12, 62),
+            drapeSeg(fx(w * 0.56), s01 - 12, fx(w - 8), r1.y + r1.h * 0.28 + jit(12), 58)
           ], rng, lightOpts, mkCfg({
             withPine: rng() < 0.65,
             ornaments: [
@@ -7429,10 +7514,9 @@ body.doodle-fullscreen-active #topNav {
               { t: 0.78, type: 'star' }
             ]
           }));
-          // 下半：從第三格右上反方向斜跨縫隙到第四格左下
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 8), y0: r2.y + r2.h * 0.16 + jit(14), cx: fx(w * 0.78), cy: r2.y + r2.h * 0.72, x1: fx(w * 0.50), y1: s23 + 6 },
-            { x0: fx(w * 0.50), y0: s23 + 6, cx: fx(w * 0.24), cy: r3.y + r3.h * 0.22, x1: fx(8), y1: r3.y + r3.h * 0.52 + jit(16) }
+            drapeSeg(fx(w - 8), r2.y + r2.h * 0.14 + jit(12), fx(w * 0.48), s23 + 4, 62),
+            drapeSeg(fx(w * 0.48), s23 + 4, fx(8), r3.y + r3.h * 0.34 + jit(12), 58)
           ], rng, lightOpts, mkCfg({
             withPine: true,
             ornaments: [
@@ -7442,18 +7526,17 @@ body.doodle-fullscreen-active #topNav {
               { t: 0.90, type: 'bauble' }
             ]
           }));
-          // 底部右下角輕巧小尾飾
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 10), y0: r3.y + r3.h * 0.74, cx: fx(w * 0.84), cy: r3.y + r3.h + 4, x1: fx(w * 0.66), y1: r3.y + r3.h + 18 }
+            drapeSeg(fx(w * 0.62), r3.y + r3.h + 12, fx(w - 10), r3.y + r3.h * 0.74, 42)
           ], rng, lightOpts, mkCfg({
             withPine: false,
             ornaments: [{ t: 0.52, type: 'star' }]
           }));
         } else if (mode === 'curtain-valance') {
-          // 走勢 6（頂部雙拱流蘇燈簾＋左右對稱垂墜，清爽不擋人臉）
+          // 走勢 6（頂部雙拱流蘇燈簾＋中段柔和雙弧，清爽不擋人臉）
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(10), y0: r0.y + 10, cx: fx(w * 0.26), cy: r0.y + 78, x1: fx(w * 0.50), y1: r0.y - 6 },
-            { x0: fx(w * 0.50), y0: r0.y - 6, cx: fx(w * 0.74), cy: r0.y + 78, x1: fx(w - 10), y1: r0.y + 10 }
+            drapeSeg(fx(10), r0.y + 8, fx(w * 0.50), r0.y - 8, 56),
+            drapeSeg(fx(w * 0.50), r0.y - 8, fx(w - 10), r0.y + 8, 56)
           ], rng, lightOpts, mkCfg({
             withPine: true,
             bulbSpacing: 46,
@@ -7463,62 +7546,49 @@ body.doodle-fullscreen-active #topNav {
               { t: 0.86, type: 'bow', scale: 1.1 }
             ]
           }));
-          // 兩側柔和垂墜燈帶
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(10), y0: s01 + 14, cx: fx(w * 0.18), cy: r1.y + r1.h * 0.55, x1: fx(10), y1: s12 - 12 }
+            drapeSeg(fx(10), s01 + 6, fx(w * 0.52), s01 - 2, 48),
+            drapeSeg(fx(w * 0.52), s01 - 2, fx(w - 10), s01 + 10, 48)
           ], rng, lightOpts, mkCfg({
             withPine: false,
             bulbSpacing: 52,
-            ornaments: [{ t: 0.5, type: 'bell' }]
+            ornaments: [{ t: 0.28, type: 'bell' }, { t: 0.72, type: 'star' }]
           }));
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 10), y0: s12 + 12, cx: fx(w * 0.82), cy: r2.y + r2.h * 0.55, x1: fx(w - 10), y1: s23 - 12 }
+            drapeSeg(fx(10), s23 + 8, fx(w * 0.48), s23 - 2, 48),
+            drapeSeg(fx(w * 0.48), s23 - 2, fx(w - 10), s23 + 6, 48)
           ], rng, lightOpts, mkCfg({
             withPine: false,
             bulbSpacing: 52,
-            ornaments: [{ t: 0.5, type: 'star' }]
+            ornaments: [{ t: 0.30, type: 'holly' }, { t: 0.74, type: 'bauble' }]
           }));
-          // 底部呼應雙弧
           drawCrayonDrapeGarland(ctx, [
-            { x0: fx(10), y0: r3.y + r3.h * 0.82, cx: fx(w * 0.28), cy: r3.y + r3.h + 18, x1: fx(w * 0.50), y1: r3.y + r3.h + 4 },
-            { x0: fx(w * 0.50), y0: r3.y + r3.h + 4, cx: fx(w * 0.72), cy: r3.y + r3.h + 18, x1: fx(w - 10), y1: r3.y + r3.h * 0.82 }
+            drapeSeg(fx(10), r3.y + r3.h * 0.84, fx(w * 0.50), r3.y + r3.h + 2, 42),
+            drapeSeg(fx(w * 0.50), r3.y + r3.h + 2, fx(w - 10), r3.y + r3.h * 0.84, 42)
           ], rng, lightOpts, mkCfg({
             withPine: false,
             bulbSpacing: 50,
             ornaments: [{ t: 0.25, type: 'holly' }, { t: 0.50, type: 'bauble' }, { t: 0.75, type: 'holly' }]
           }));
         } else if (mode === 'halo-border') {
-          // 走勢 7（全框輕盈環繞星光花框 — 沿著四格左右邊緣優雅起伏）
-          drawCrayonDrapeGarland(ctx, [
-            { x0: fx(16), y0: r0.y - 12, cx: fx(photoL + 22), cy: s01, x1: fx(12), y1: s12 },
-            { x0: fx(12), y0: s12, cx: fx(photoL + 26), cy: s23, x1: fx(20), y1: r3.y + r3.h + 14 }
-          ], rng, lightOpts, mkCfg({
-            withPine: false,
-            ribbonWidth: 5.2,
-            bulbSpacing: 54,
-            ornaments: [
-              { t: 0.12, type: 'bow', scale: 1.08 },
-              { t: 0.38, type: 'star' },
-              { t: 0.64, type: 'bell' },
-              { t: 0.88, type: 'holly' }
-            ]
-          }));
-          drawCrayonDrapeGarland(ctx, [
-            { x0: fx(w - 16), y0: r0.y - 12, cx: fx(photoR - 22), cy: s01, x1: fx(w - 12), y1: s12 },
-            { x0: fx(w - 12), y0: s12, cx: fx(photoR - 26), cy: s23, x1: fx(w - 20), y1: r3.y + r3.h + 14 }
-          ], rng, lightOpts, mkCfg({
-            withPine: false,
-            ribbonWidth: 5.2,
-            bulbSpacing: 54,
-            ornaments: [
-              { t: 0.16, type: 'holly' },
-              { t: 0.42, type: 'bauble' },
-              { t: 0.68, type: 'star' },
-              { t: 0.90, type: 'bow', scale: 1.08 }
-            ]
-          }));
+          // 走勢 7（三段分層溫柔星光垂墜簾 — 乾淨透氣、垂墜感十足）
+          [
+            { y: r0.y + 4, sag: 54, pine: false, orns: [{ t: 0.25, type: 'bow', scale: 1.08 }, { t: 0.75, type: 'star' }] },
+            { y: s12 + 4,  sag: 58, pine: false, orns: [{ t: 0.22, type: 'holly' }, { t: 0.52, type: 'bell' }, { t: 0.82, type: 'bauble' }] },
+            { y: r3.y + r3.h - 24, sag: 46, pine: false, orns: [{ t: 0.30, type: 'star' }, { t: 0.72, type: 'bow', scale: 1.06 }] }
+          ].forEach(function (band) {
+            drawCrayonDrapeGarland(ctx, [
+              drapeSeg(fx(10), band.y, fx(w * 0.50), band.y - 6, band.sag),
+              drapeSeg(fx(w * 0.50), band.y - 6, fx(w - 10), band.y, band.sag)
+            ], rng, lightOpts, mkCfg({
+              withPine: band.pine,
+              ribbonWidth: 5.2,
+              bulbSpacing: 50,
+              ornaments: band.orns
+            }));
+          });
         } else {
-          // 走勢 5（四角錯落環抱花環 — 每一格左右交替輕掛，節奏活潑又清透）
+          // 走勢 5（四角錯落柔和垂墜花環 — 每一格左右交替垂掛）
           const cornerSpecs = [
             { r: r0, side: 0, top: true,  ornA: 'bow',   ornB: 'bell' },
             { r: r1, side: 1, top: true,  ornA: 'holly', ornB: 'bauble' },
@@ -7529,16 +7599,14 @@ body.doodle-fullscreen-active #topNav {
             const r = sp.r;
             const onRight = sp.side === 1;
             const xEdge = onRight ? (w - 8) : 8;
-            const xIn = onRight ? (w * 0.56) : (w * 0.44);
-            const yEdge = sp.top ? (r.y + r.h * 0.40 + jit(16)) : (r.y + r.h * 0.62 + jit(16));
-            const yOut = sp.top ? (r.y - 16) : (r.y + r.h + 16);
-            const cx = onRight ? (w * 0.82) : (w * 0.18);
-            const cy = sp.top ? (r.y + r.h * 0.16) : (r.y + r.h * 0.84);
+            const xIn = onRight ? (w * 0.50) : (w * 0.50);
+            const yEdge = sp.top ? (r.y + r.h * 0.32 + jit(12)) : (r.y + r.h * 0.66 + jit(12));
+            const yOut = sp.top ? (r.y - 12) : (r.y + r.h + 10);
             drawCrayonDrapeGarland(ctx, [
-              { x0: fx(xEdge), y0: yEdge, cx: fx(cx), cy: cy, x1: fx(xIn), y1: yOut }
+              drapeSeg(fx(xEdge), yEdge, fx(xIn), yOut, 54)
             ], rng, lightOpts, mkCfg({
               withPine: idx % 2 === 0,
-              bulbSpacing: 52,
+              bulbSpacing: 50,
               ornaments: [
                 { t: 0.34, type: sp.ornA, scale: 1.1 },
                 { t: 0.68, type: sp.ornB, scale: 1.0 }
@@ -11411,15 +11479,53 @@ body.doodle-fullscreen-active #topNav {
     });
   }
 
+  function toLightWorkSummary(row) {
+    if (!row || typeof row !== 'object') return null;
+    var thumb = row.thumbDataUrl || '';
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      dataUrl: thumb ? '' : (row.dataUrl || ''),
+      thumbDataUrl: thumb || row.dataUrl || '',
+      title: row.title || '',
+      note: row.note || '',
+      layout: row.layout || '1x4',
+      frameId: row.frameId || 'nordic-pine',
+      frameName: row.frameName || '',
+      paperId: row.paperId || '',
+      recipeId: row.recipeId || 'natural',
+      starred: Boolean(row.starred),
+      frameCount: row.frameCount || 4,
+      sourceVersion: row.sourceVersion || 'v3',
+      v2MirrorId: row.v2MirrorId !== undefined ? row.v2MirrorId : null
+    };
+  }
+
   function listV3WorksRaw() {
-    return withStore('readonly', function (store, setResult) {
-      if (!store) {
-        setResult(memoryFallback.map(cloneRecord));
-        return null;
+    return openDB().then(function (db) {
+      if (!db) {
+        return memoryFallback.map(toLightWorkSummary).filter(Boolean);
       }
-      return store.getAll();
-    }).then(function (rows) {
-      return Array.isArray(rows) ? rows.map(cloneRecord) : [];
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE_NAME, 'readonly');
+        var store = tx.objectStore(STORE_NAME);
+        var items = [];
+        var req = store.openCursor();
+        req.onsuccess = function (e) {
+          var cursor = e.target.result;
+          if (cursor) {
+            var light = toLightWorkSummary(cursor.value);
+            if (light) items.push(light);
+            cursor.continue();
+          } else {
+            resolve(items);
+          }
+        };
+        req.onerror = function () {
+          reject(req.error || new Error('讀取收藏庫清單失敗'));
+        };
+      });
     });
   }
 
@@ -11879,10 +11985,32 @@ body.doodle-fullscreen-active #topNav {
      ========================================================================= */
   const FIXED_SHOT_COUNT = 4;
   const DOODLE_COLORS = ['#F6F1E7', '#D6B272', '#C84032', '#173228', '#7DD3FC', '#1F1B18'];
+  const LAST_CAPTION_KEY = 'zn_v3_last_caption';
+  const DEFAULT_CAPTION = '想到就來拍一下';
+
+  function loadSavedCaption() {
+    try {
+      const saved = window.localStorage && window.localStorage.getItem(LAST_CAPTION_KEY);
+      if (typeof saved === 'string' && saved.trim()) return saved;
+    } catch (_) {}
+    return DEFAULT_CAPTION;
+  }
+
+  function saveLastCaption(text) {
+    try {
+      if (!window.localStorage) return;
+      const cleaned = typeof text === 'string' ? text.trim() : '';
+      if (cleaned) {
+        window.localStorage.setItem(LAST_CAPTION_KEY, cleaned);
+      } else {
+        window.localStorage.removeItem(LAST_CAPTION_KEY);
+      }
+    } catch (_) {}
+  }
 
   const state = {
     stage: 'shoot',             // 'shoot' | 'studio' | 'vault'
-    studioTab: 'style',         // 'style' | 'text' | 'sticker'
+    studioTab: 'style',         // 'style' | 'filter' | 'layout' | 'text' | 'sticker'
     shootMode: '4',             // '4' (四格連拍) | '1' (只拍一張)
     layoutId: '1x4',            // '1x4' | '2x2' | '1x1' | '1x1-port'
     lastFourLayoutId: '1x4',
@@ -11892,11 +12020,13 @@ body.doodle-fullscreen-active #topNav {
     frameShuffleQueue: [],
     recipeId: 'candle-portra',
     tuning: { ...V3Optics.DEFAULT_TUNING },
-    caption: '想到就來拍一下',
+    caption: loadSavedCaption(),
     captionFont: 'ming',
     captionScale: 1,
     showDate: true,
     showTime: false,
+    showTopHeader: false,       // 頂部小字預設隱藏
+    topHeaderText: 'LITTLE MOMENTS  ·  2026',
 
     // 固定 4 張原比例底片池
     pool: [],
@@ -12068,6 +12198,10 @@ body.doodle-fullscreen-active #topNav {
     inputCaption: document.getElementById('inputCaption'),
     btnToggleDate: document.getElementById('btnToggleDate'),
     btnToggleTime: document.getElementById('btnToggleTime'),
+    btnToggleTopHeader: document.getElementById('btnToggleTopHeader'),
+    topHeaderOptionsWrap: document.getElementById('topHeaderOptionsWrap'),
+    topHeaderPresetBtns: Array.from(document.querySelectorAll('.top-header-preset')),
+    inputTopHeader: document.getElementById('inputTopHeader'),
     fontSelectRow: document.getElementById('fontSelectRow'),
     inputCaptionScale: document.getElementById('inputCaptionScale'),
     captionPresetRow: document.getElementById('captionPresetRow'),
@@ -12291,12 +12425,23 @@ body.doodle-fullscreen-active #topNav {
     const prevStage = state.stage;
     if (prevStage === 'studio' && nextStage !== 'studio') {
       if (state.doodleMode) setDoodleMode(false);
+      resetPreviewZoom();
+      if (typeof doodleBaseCache !== 'undefined' && doodleBaseCache) {
+        doodleBaseCache.width = 0;
+        doodleBaseCache.height = 0;
+        doodleBaseCache = null;
+        doodleBaseCacheValid = false;
+      }
       clearTimeout(state.printAnimTimer);
       state.isPrinting = false;
       if (el.printerSlotBar) el.printerSlotBar.classList.remove('vibrating');
       if (el.paperSheet) el.paperSheet.classList.remove('printing', 'cut-pop');
       if (el.resultDock) el.resultDock.classList.remove('dimmed');
       if (el.videoModal && el.videoModal.classList.contains('open')) closeVideoModal();
+    }
+    if (prevStage === 'vault' && nextStage !== 'vault') {
+      if (el.vaultGrid) el.vaultGrid.innerHTML = '';
+      if (el.vaultDetailImg) el.vaultDetailImg.removeAttribute('src');
     }
 
     state.stage = nextStage;
@@ -13329,6 +13474,22 @@ body.doodle-fullscreen-active #topNav {
       el.btnToggleTime.classList.toggle('active', state.showTime);
       el.btnToggleTime.setAttribute('aria-pressed', String(state.showTime));
     }
+    if (el.btnToggleTopHeader) {
+      el.btnToggleTopHeader.classList.toggle('active', Boolean(state.showTopHeader));
+      el.btnToggleTopHeader.setAttribute('aria-pressed', String(Boolean(state.showTopHeader)));
+      el.btnToggleTopHeader.textContent = state.showTopHeader ? '顯示中' : '已隱藏';
+    }
+    if (el.topHeaderOptionsWrap) {
+      el.topHeaderOptionsWrap.hidden = !state.showTopHeader;
+    }
+    if (el.inputTopHeader && el.inputTopHeader.value !== state.topHeaderText) {
+      el.inputTopHeader.value = state.topHeaderText;
+    }
+    if (el.topHeaderPresetBtns) {
+      el.topHeaderPresetBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.headerText === state.topHeaderText);
+      });
+    }
 
     if (el.fontSelectRow) {
       el.fontSelectRow.innerHTML = '';
@@ -13359,6 +13520,7 @@ body.doodle-fullscreen-active #topNav {
         btn.addEventListener('click', () => {
           V3Optics.sfx.click();
           state.caption = phrase;
+          saveLastCaption(phrase);
           if (el.inputCaption) el.inputCaption.value = phrase;
           renderTextControls();
           renderPreviewCanvas();
@@ -13860,7 +14022,11 @@ body.doodle-fullscreen-active #topNav {
     targetCtx.save();
     targetCtx.scale(scale, scale);
 
-    V3Frames.drawFrameBackground(targetCtx, lay, style, { customBg: state.customBg });
+    V3Frames.drawFrameBackground(targetCtx, lay, style, {
+      customBg: state.customBg,
+      showTopHeader: Boolean(state.showTopHeader),
+      topHeaderText: state.topHeaderText
+    });
 
     const cellRects = [];
     let idx = 0;
@@ -15033,6 +15199,9 @@ body.doodle-fullscreen-active #topNav {
         : { versionFilter: state.vaultFilter };
 
     const works = await V3Vault.listWorks(queryOpts);
+    if (state.vaultFilter === 'all' && el.navCountBadge) {
+      el.navCountBadge.textContent = String(works.length);
+    }
     el.vaultGrid.innerHTML = '';
 
     if (works.length === 0) {
@@ -15058,6 +15227,7 @@ body.doodle-fullscreen-active #topNav {
       return;
     }
 
+    const frag = document.createDocumentFragment();
     works.forEach((work) => {
       const card = document.createElement('article');
       card.className = 'vault-card';
@@ -15072,9 +15242,10 @@ body.doodle-fullscreen-active #topNav {
         hour12: false
       });
 
+      // 一律優先使用輕量縮圖（點開單張詳情時才載入高畫質原圖），徹底避免 iOS Safari 記憶體爆量閃退
       card.innerHTML = `
         <div class="vault-thumb-wrap">
-          <img class="vault-card-img" src="${work.dataUrl || work.thumbDataUrl}" alt="${escapeHtml(work.title || '拍貼收藏')}" loading="lazy">
+          <img class="vault-card-img" src="${work.thumbDataUrl || work.dataUrl}" alt="${escapeHtml(work.title || '拍貼收藏')}" loading="lazy" decoding="async">
           <span class="vault-ver-badge ver-${escapeHtml(ver)}">${escapeHtml(verLabel)}</span>
           <button type="button" class="vault-star-btn ${work.starred ? 'starred' : ''}" title="切換精選 ★" aria-label="切換精選">
             ${work.starred ? '★' : '☆'}
@@ -15082,16 +15253,6 @@ body.doodle-fullscreen-active #topNav {
         </div>
         <p class="vault-meta" style="text-align:center;">${escapeHtml(dateStr)}</p>
       `;
-
-      // V2 作品清單預設只帶小縮圖，於背景自動升級成完整高畫質原圖
-      if (ver === 'v2') {
-        const imgEl = card.querySelector('.vault-card-img');
-        V3Vault.getWork(work.id).then((fullWork) => {
-          if (fullWork && fullWork.dataUrl && imgEl && imgEl.isConnected) {
-            imgEl.src = fullWork.dataUrl;
-          }
-        }).catch(() => {});
-      }
 
       card.querySelector('.vault-star-btn').addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -15103,8 +15264,9 @@ body.doodle-fullscreen-active #topNav {
 
       card.addEventListener('click', () => openVaultDetailModal(work.id));
 
-      el.vaultGrid.appendChild(card);
+      frag.appendChild(card);
     });
+    el.vaultGrid.appendChild(frag);
   }
 
   async function openVaultDetailModal(workId) {
@@ -15475,6 +15637,7 @@ body.doodle-fullscreen-active #topNav {
 
     el.inputCaption?.addEventListener('input', () => {
       state.caption = el.inputCaption.value;
+      saveLastCaption(state.caption);
       renderPreviewCanvas();
       clearTimeout(_captionFontLoadTimer);
       _captionFontLoadTimer = setTimeout(() => {
@@ -15493,6 +15656,30 @@ body.doodle-fullscreen-active #topNav {
     el.btnToggleTime?.addEventListener('click', () => {
       state.showTime = !state.showTime;
       renderTextControls();
+      renderPreviewCanvas();
+    });
+    el.btnToggleTopHeader?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.showTopHeader = !state.showTopHeader;
+      renderTextControls();
+      renderPreviewCanvas();
+    });
+    el.topHeaderPresetBtns?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        V3Optics.sfx.click();
+        state.topHeaderText = btn.dataset.headerText || '';
+        state.showTopHeader = true;
+        renderTextControls();
+        renderPreviewCanvas();
+      });
+    });
+    el.inputTopHeader?.addEventListener('input', () => {
+      state.topHeaderText = el.inputTopHeader.value;
+      if (el.topHeaderPresetBtns) {
+        el.topHeaderPresetBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.headerText === state.topHeaderText);
+        });
+      }
       renderPreviewCanvas();
     });
 
