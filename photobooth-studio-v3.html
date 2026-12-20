@@ -1239,7 +1239,92 @@ button[data-nav].active #navCountBadge {
 .studio-tab-pane.active {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+.surprise-hero-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.picker-card {
+  background: rgba(255, 253, 248, 0.78);
+  border: 1px solid var(--noel-line);
+  border-radius: 14px;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.picker-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--noel-pine);
+}
+
+.picker-card-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--noel-muted);
+  background: rgba(23, 50, 40, 0.06);
+  padding: 2px 8px;
+  border-radius: 999px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(31, 27, 24, 0.28);
+  flex-shrink: 0;
+}
+
+.picker-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.picker-card-actions .v3-pill {
+  flex: 1 1 0;
+  justify-content: center;
+  text-align: center;
+  min-height: 32px;
+  font-size: 12px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.picker-drawer {
+  padding-top: 8px;
+  border-top: 1px dashed rgba(23, 50, 40, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.picker-drawer[hidden] {
+  display: none !important;
 }
 
 .studio-section {
@@ -3937,13 +4022,13 @@ body.doodle-fullscreen-active #topNav {
       <div id="doodleFloatToolbar" role="toolbar" aria-label="手繪筆刷工具列" hidden>
         <div class="doodle-tb-row">
           <div id="doodleSizeRow" class="doodle-tb-group" role="group" aria-label="筆畫粗細">
-            <button type="button" class="doodle-tb-btn size-dot-btn active" data-brush-size="6" title="細筆畫" aria-label="細筆畫"><span class="doodle-tb-size-dot" style="width:5px;height:5px;"></span></button>
-            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="14" title="中筆畫" aria-label="中筆畫"><span class="doodle-tb-size-dot" style="width:9px;height:9px;"></span></button>
-            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="24" title="粗筆畫" aria-label="粗筆畫"><span class="doodle-tb-size-dot" style="width:13px;height:13px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="10" title="細蠟筆" aria-label="細蠟筆"><span class="doodle-tb-size-dot" style="width:6px;height:6px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn active" data-brush-size="16" title="中蠟筆" aria-label="中蠟筆"><span class="doodle-tb-size-dot" style="width:9px;height:9px;"></span></button>
+            <button type="button" class="doodle-tb-btn size-dot-btn" data-brush-size="22" title="粗蠟筆" aria-label="粗蠟筆"><span class="doodle-tb-size-dot" style="width:13px;height:13px;"></span></button>
           </div>
           <span class="doodle-tb-sep" aria-hidden="true"></span>
           <div id="doodleStyleRow" class="doodle-tb-group" role="group" aria-label="筆刷質感">
-            <button type="button" class="doodle-tb-btn active" data-brush-glow="0">實心</button>
+            <button type="button" class="doodle-tb-btn active" data-brush-glow="0">蠟筆</button>
             <button type="button" class="doodle-tb-btn" data-brush-glow="1">螢光</button>
           </div>
           <span class="doodle-tb-sep" aria-hidden="true"></span>
@@ -3971,68 +4056,102 @@ body.doodle-fullscreen-active #topNav {
       </div>
 
       <div id="studioTabContent">
-        <!-- Tab 1: 相框、燈飾與一鍵換底色 -->
+        <!-- Tab 1: 極簡隨機驚喜優先，相框／底色／燈飾自選清單預設全收合 -->
         <section class="studio-tab-pane active" data-pane="style">
-          <div class="studio-section">
-            <div class="studio-section-title">
-              <span>🎨 聖誕＆手繪相框（20 款）</span>
-              <span id="currentFrameBadge" class="frame-current-badge">松枝郵票 · 1/20</span>
+          <button type="button" id="btnSurpriseCombo" class="v3-btn v3-btn-gold surprise-hero-btn" title="一次隨機搭配相框、底色、燈飾造型與濾鏡">
+            🎁 隨機驚喜全套
+          </button>
+
+          <!-- 1. 相框卡片 -->
+          <div class="picker-card">
+            <div class="picker-card-head">
+              <span>🖼️ 相框</span>
+              <span id="currentFrameBadge" class="picker-card-value">松枝郵票</span>
             </div>
-            <div class="random-frame-bar">
-              <button type="button" id="btnRandomFrame" class="v3-btn v3-btn-gold random-frame-btn">
-                🎲 隨機相框
-              </button>
-              <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持目前配色，隨機換一種垂墜燈串走勢與掛飾編排">
-                ✨ 換個掛法
-              </button>
-              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關橫跨照片邊角的聖誕燈串、蝴蝶結鈴鐺與雪花">
-                🎄 燈飾雪花
-              </button>
-              <button type="button" id="btnPlainPaper" class="v3-pill" title="切換為無聖誕裝飾的純色相紙">
-                純色
-              </button>
+            <div class="picker-card-actions">
+              <button type="button" id="btnRandomFrame" class="v3-pill">🎲 隨機相框</button>
+              <button type="button" id="btnToggleFrameDrawer" class="v3-pill" aria-expanded="false" aria-controls="frameDrawer">自選相框 ▾</button>
             </div>
-            <div class="light-style-wrap">
-              <button type="button" id="btnToggleLightStyles" class="light-style-toggle" aria-expanded="false" aria-controls="lightStyleRow">
-                <span>💡 燈飾造型</span>
-                <span class="light-style-toggle-right">
-                  <span id="currentLightStyleBadge">✨ 暖金微燈</span>
-                  <span class="light-style-chevron" aria-hidden="true">▾</span>
-                </span>
-              </button>
-              <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型" hidden></div>
+            <div id="frameDrawer" class="picker-drawer" hidden>
+              <div id="frameFilterRow" class="frame-filter-row" role="group" aria-label="篩選相框分類">
+                <button type="button" class="frame-filter-pill active" data-frame-filter="all">全部</button>
+                <button type="button" class="frame-filter-pill" data-frame-filter="classic">🎄 聖誕花紋</button>
+                <button type="button" class="frame-filter-pill" data-frame-filter="hand">🖍️ 手繪插畫</button>
+                <button type="button" class="frame-filter-pill" data-frame-filter="dark">🌙 暗房深色</button>
+                <button type="button" class="frame-filter-pill" data-frame-filter="plain">⬜ 純色相紙</button>
+              </div>
+              <div id="framePickerGrid" class="frame-picker-grid"></div>
             </div>
-            <div id="frameFilterRow" class="frame-filter-row" role="group" aria-label="篩選相框分類">
-              <button type="button" class="frame-filter-pill active" data-frame-filter="all">全部</button>
-              <button type="button" class="frame-filter-pill" data-frame-filter="classic">🎄 經典</button>
-              <button type="button" class="frame-filter-pill" data-frame-filter="hand">🎨 手繪</button>
-              <button type="button" class="frame-filter-pill" data-frame-filter="dark">🌙 暗房</button>
-            </div>
-            <div id="framePickerGrid" class="frame-picker-grid"></div>
           </div>
 
-          <div class="studio-section">
-            <div class="studio-section-title">
-              <span>🎨 一鍵換底色</span>
-              <button type="button" id="btnResetBg" class="v3-pill">↺ 還原原配色</button>
+          <!-- 2. 底色卡片 -->
+          <div class="picker-card">
+            <div class="picker-card-head">
+              <span>🎨 底色</span>
+              <span class="picker-card-value">
+                <span id="currentBgDot" class="picker-color-dot" style="background:#F6F1E7;"></span>
+                <span id="currentBgLabel">原框配色</span>
+              </span>
             </div>
-            <div id="paperSwatchRow">
-              <label class="custom-color-chip" title="自訂底色">
-                <input type="color" id="inputCustomBg" value="#F6F1E7">
-                <span>自訂</span>
-              </label>
+            <div class="picker-card-actions">
+              <button type="button" id="btnRandomBg" class="v3-pill">🎲 隨機底色</button>
+              <button type="button" id="btnToggleBgDrawer" class="v3-pill" aria-expanded="false" aria-controls="bgDrawer">自選底色 ▾</button>
+            </div>
+            <div id="bgDrawer" class="picker-drawer" hidden>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" id="btnResetBg" class="v3-pill">↺ 還原原配色</button>
+              </div>
+              <div id="paperSwatchRow">
+                <label class="custom-color-chip" title="自訂底色">
+                  <input type="color" id="inputCustomBg" value="#F6F1E7">
+                  <span>自訂</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 燈飾卡片 -->
+          <div class="picker-card">
+            <div class="picker-card-head">
+              <span>💡 燈飾</span>
+              <span id="currentLightStyleBadge" class="picker-card-value">✨ 暖金微燈</span>
+            </div>
+            <div class="picker-card-actions">
+              <button type="button" id="btnRandomLight" class="v3-pill">🎲 隨機燈飾</button>
+              <button type="button" id="btnToggleFgDecor" class="v3-pill active" aria-pressed="true" title="開關聖誕燈串與雪花">🎄 開</button>
+              <button type="button" id="btnToggleLightStyles" class="v3-pill" aria-expanded="false" aria-controls="lightDrawer">自選 ▾</button>
+            </div>
+            <div id="lightDrawer" class="picker-drawer" hidden>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:11px;color:var(--noel-muted);font-weight:600;">燈飾造型與垂墜掛法</span>
+                <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持造型，只換燈串垂墜掛法">✨ 換掛法</button>
+              </div>
+              <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型"></div>
             </div>
           </div>
         </section>
 
-        <!-- Tab 2: 風格濾鏡與微調光學 -->
+        <!-- Tab 2: 風格濾鏡（隨機優先＋自選收合）與微調光學 -->
         <section class="studio-tab-pane" data-pane="filter">
-          <div class="studio-section">
-            <div class="studio-section-title">
+          <div class="picker-card">
+            <div class="picker-card-head">
               <span>🎞️ 風格濾鏡</span>
-              <button type="button" id="btnToggleOpticsTune" class="v3-pill">微調光學 ▾</button>
+              <span id="currentFilterBadge" class="picker-card-value">暖燭 Portra</span>
             </div>
-            <div id="studioRecipeRow" class="studio-recipe-row"></div>
+            <div class="picker-card-actions">
+              <button type="button" id="btnRandomFilter" class="v3-btn v3-btn-gold" style="flex:1.2 1 0;min-height:36px;font-size:12.5px;">🎲 隨機濾鏡</button>
+              <button type="button" id="btnToggleFilterDrawer" class="v3-pill" aria-expanded="false" aria-controls="filterDrawer">自選濾鏡 ▾</button>
+            </div>
+            <div id="filterDrawer" class="picker-drawer" hidden>
+              <div id="studioRecipeRow" class="studio-recipe-row"></div>
+            </div>
+          </div>
+
+          <div class="picker-card">
+            <div class="picker-card-head">
+              <span>🎚️ 微調光學</span>
+              <button type="button" id="btnToggleOpticsTune" class="v3-pill" aria-expanded="false">展開微調 ▾</button>
+            </div>
             <div id="opticsTunePanel" class="optics-tune-panel" hidden>
               <label>美肌柔膚 <input type="range" id="tuneSkinSoft" min="0" max="1" step="0.05"></label>
               <label>曝光補償 <input type="range" id="tuneExposure" min="-0.3" max="0.3" step="0.02"></label>
@@ -12051,14 +12170,17 @@ body.doodle-fullscreen-active #topNav {
     foregroundDecor: true,
     lightStyle: 'classic',
     lightStylesOpen: false,
-    frameFilter: 'all',         // 'all' | 'classic' | 'hand' | 'dark'
+    frameDrawerOpen: false,
+    bgDrawerOpen: false,
+    filterDrawerOpen: false,
+    frameFilter: 'all',         // 'all' | 'classic' | 'hand' | 'dark' | 'plain'
     snowSeed: ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1,
     decorLayoutIdx: 0,
     stickers: [],
     lastAutoStickerPositions: [],
     selectedStickerId: null,
     doodleMode: false,
-    brushSize: 6,
+    brushSize: 16,
     brushGlow: false,
     brushColor: '#F6F1E7',
     doodleStrokes: [],
@@ -12170,12 +12292,22 @@ body.doodle-fullscreen-active #topNav {
     btnSidebarClearDoodle: document.getElementById('btnSidebarClearDoodle'),
     studioTabs: Array.from(document.querySelectorAll('#studioTabs button[data-tab]')),
     tabPanes: Array.from(document.querySelectorAll('.studio-tab-pane[data-pane]')),
+    btnSurpriseCombo: document.getElementById('btnSurpriseCombo'),
     currentFrameBadge: document.getElementById('currentFrameBadge'),
     btnRandomFrame: document.getElementById('btnRandomFrame'),
+    btnToggleFrameDrawer: document.getElementById('btnToggleFrameDrawer'),
+    frameDrawer: document.getElementById('frameDrawer'),
+    btnRandomBg: document.getElementById('btnRandomBg'),
+    btnToggleBgDrawer: document.getElementById('btnToggleBgDrawer'),
+    bgDrawer: document.getElementById('bgDrawer'),
+    currentBgDot: document.getElementById('currentBgDot'),
+    currentBgLabel: document.getElementById('currentBgLabel'),
+    btnRandomLight: document.getElementById('btnRandomLight'),
     btnShuffleDecor: document.getElementById('btnShuffleDecor'),
     btnToggleFgDecor: document.getElementById('btnToggleFgDecor'),
     btnPlainPaper: document.getElementById('btnPlainPaper'),
     btnToggleLightStyles: document.getElementById('btnToggleLightStyles'),
+    lightDrawer: document.getElementById('lightDrawer'),
     lightStyleRow: document.getElementById('lightStyleRow'),
     currentLightStyleBadge: document.getElementById('currentLightStyleBadge'),
     frameFilterBtns: Array.from(document.querySelectorAll('#frameFilterRow [data-frame-filter]')),
@@ -12183,6 +12315,10 @@ body.doodle-fullscreen-active #topNav {
     paperSwatchRow: document.getElementById('paperSwatchRow'),
     inputCustomBg: document.getElementById('inputCustomBg'),
     btnResetBg: document.getElementById('btnResetBg'),
+    btnRandomFilter: document.getElementById('btnRandomFilter'),
+    btnToggleFilterDrawer: document.getElementById('btnToggleFilterDrawer'),
+    filterDrawer: document.getElementById('filterDrawer'),
+    currentFilterBadge: document.getElementById('currentFilterBadge'),
     btnToggleOpticsTune: document.getElementById('btnToggleOpticsTune'),
     studioRecipeRow: document.getElementById('studioRecipeRow'),
     opticsTunePanel: document.getElementById('opticsTunePanel'),
@@ -13082,6 +13218,95 @@ body.doodle-fullscreen-active #topNav {
     renderPreviewCanvas();
   }
 
+  function pickRandomBg() {
+    const papers = V3Frames.PAPERS || [];
+    if (!papers.length) return;
+    const curStyle = V3Frames.getStyle(state.styleId);
+    const curBg = (state.customBg || curStyle.bg || '').toLowerCase();
+    const candidates = papers.filter((p) => p.bg.toLowerCase() !== curBg);
+    const pick = candidates[Math.floor(Math.random() * candidates.length)] || papers[0];
+    if (curStyle.isTheme) {
+      state.customBg = pick.bg;
+    } else {
+      state.styleId = pick.id;
+      state.customBg = null;
+    }
+    if (el.inputCustomBg) el.inputCustomBg.value = pick.bg;
+    V3Optics.sfx.click();
+    renderFrameAndBgControls();
+    renderPreviewCanvas();
+  }
+
+  function pickRandomLight() {
+    const lights = V3Frames.LIGHT_STYLES || [];
+    if (!lights.length) return;
+    const curStyle = V3Frames.getStyle(state.styleId);
+    if (!curStyle.isTheme) {
+      state.customBg = curStyle.bg;
+      state.styleId = 'eve-lights';
+    }
+    const candidates = lights.filter((ls) => ls.id !== state.lightStyle);
+    const pick = candidates[Math.floor(Math.random() * candidates.length)] || lights[0];
+    state.foregroundDecor = true;
+    state.lightStyle = pick.id;
+    rerollSnowSeed(true);
+    V3Optics.sfx.click();
+    renderFrameAndBgControls();
+    renderPreviewCanvas();
+  }
+
+  function pickRandomFilter() {
+    const recipes = V3Optics.RECIPES || [];
+    if (!recipes.length) return;
+    const candidates = recipes.filter((r) => r.id !== state.recipeId);
+    const pick = candidates[Math.floor(Math.random() * candidates.length)] || recipes[0];
+    applyRecipeTuning(pick.id);
+    V3Optics.sfx.click();
+    renderStudioRecipes();
+    renderPreviewCanvas();
+  }
+
+  function pickSurpriseCombo() {
+    // 一次隨機全套：相框＋底色＋燈飾造型＋垂墜掛法＋風格濾鏡
+    if (!state.frameShuffleQueue.length) {
+      refillFrameShuffleQueue(state.styleId);
+    }
+    let nextId = state.frameShuffleQueue.shift();
+    if (!nextId || nextId === state.styleId) {
+      refillFrameShuffleQueue(state.styleId);
+      nextId = state.frameShuffleQueue.shift() || V3Frames.FRAMES[0].id;
+    }
+    const fr = V3Frames.getStyle(nextId);
+    state.styleId = fr.id;
+    // 50% 保留相框原配色，50% 隨機搭一張相紙底色，增加驚喜變化
+    const papers = V3Frames.PAPERS || [];
+    if (papers.length && Math.random() < 0.5) {
+      const p = papers[Math.floor(Math.random() * papers.length)];
+      state.customBg = p.bg;
+      if (el.inputCustomBg) el.inputCustomBg.value = p.bg;
+    } else {
+      state.customBg = null;
+      if (el.inputCustomBg) el.inputCustomBg.value = fr.bg;
+    }
+    const lights = V3Frames.LIGHT_STYLES || [];
+    if (lights.length) {
+      const ls = lights[Math.floor(Math.random() * lights.length)];
+      state.lightStyle = ls.id;
+    }
+    state.foregroundDecor = true;
+    rerollSnowSeed(true);
+    const recipes = V3Optics.RECIPES || [];
+    if (recipes.length) {
+      const candidates = recipes.filter((r) => r.id !== state.recipeId);
+      const rp = candidates[Math.floor(Math.random() * candidates.length)] || recipes[0];
+      applyRecipeTuning(rp.id);
+    }
+    V3Optics.sfx.click();
+    renderFrameAndBgControls();
+    renderStudioRecipes();
+    renderPreviewCanvas();
+  }
+
   function playPaperCutPop() {
     if (!el.paperSheet) return;
     el.paperSheet.classList.remove('printing', 'cut-pop');
@@ -13195,10 +13420,30 @@ body.doodle-fullscreen-active #topNav {
     }
 
     if (el.currentFrameBadge) {
-      if (frameIdx >= 0) {
-        el.currentFrameBadge.textContent = `${curStyle.name} · ${frameIdx + 1}/${V3Frames.FRAMES.length}`;
+      el.currentFrameBadge.textContent = curStyle.name || '松枝郵票';
+    }
+
+    if (el.frameDrawer) el.frameDrawer.hidden = !state.frameDrawerOpen;
+    if (el.btnToggleFrameDrawer) {
+      el.btnToggleFrameDrawer.classList.toggle('active', Boolean(state.frameDrawerOpen));
+      el.btnToggleFrameDrawer.setAttribute('aria-expanded', String(Boolean(state.frameDrawerOpen)));
+      el.btnToggleFrameDrawer.textContent = state.frameDrawerOpen ? '收合 ▴' : '自選相框 ▾';
+    }
+
+    if (el.bgDrawer) el.bgDrawer.hidden = !state.bgDrawerOpen;
+    if (el.btnToggleBgDrawer) {
+      el.btnToggleBgDrawer.classList.toggle('active', Boolean(state.bgDrawerOpen));
+      el.btnToggleBgDrawer.setAttribute('aria-expanded', String(Boolean(state.bgDrawerOpen)));
+      el.btnToggleBgDrawer.textContent = state.bgDrawerOpen ? '收合 ▴' : '自選底色 ▾';
+    }
+    const activeBgHex = (state.customBg || curStyle.bg || '#F6F1E7');
+    if (el.currentBgDot) el.currentBgDot.style.background = activeBgHex;
+    if (el.currentBgLabel) {
+      if (!state.customBg) {
+        el.currentBgLabel.textContent = curStyle.isTheme ? '原框配色' : curStyle.name;
       } else {
-        el.currentFrameBadge.textContent = `${curStyle.name}（無裝飾）`;
+        const matchedPaper = (V3Frames.PAPERS || []).find((p) => p.bg.toLowerCase() === activeBgHex.toLowerCase());
+        el.currentBgLabel.textContent = matchedPaper ? matchedPaper.name : '自訂色';
       }
     }
 
@@ -13211,17 +13456,24 @@ body.doodle-fullscreen-active #topNav {
     if (el.btnToggleFgDecor) {
       el.btnToggleFgDecor.classList.toggle('active', state.foregroundDecor);
       el.btnToggleFgDecor.setAttribute('aria-pressed', String(state.foregroundDecor));
+      el.btnToggleFgDecor.textContent = state.foregroundDecor ? '🎄 開' : '🎄 關';
     }
 
     if (el.currentLightStyleBadge && Array.isArray(V3Frames.LIGHT_STYLES)) {
-      const curLight = V3Frames.LIGHT_STYLES.find((ls) => ls.id === state.lightStyle) || V3Frames.LIGHT_STYLES[0];
-      el.currentLightStyleBadge.textContent = curLight ? `${curLight.icon} ${curLight.name}` : '✨ 暖金微燈';
+      if (!state.foregroundDecor) {
+        el.currentLightStyleBadge.textContent = '已關閉';
+      } else {
+        const curLight = V3Frames.LIGHT_STYLES.find((ls) => ls.id === state.lightStyle) || V3Frames.LIGHT_STYLES[0];
+        el.currentLightStyleBadge.textContent = curLight ? `${curLight.icon} ${curLight.name}` : '✨ 暖金微燈';
+      }
     }
     if (el.btnToggleLightStyles) {
+      el.btnToggleLightStyles.classList.toggle('active', Boolean(state.lightStylesOpen));
       el.btnToggleLightStyles.setAttribute('aria-expanded', String(Boolean(state.lightStylesOpen)));
+      el.btnToggleLightStyles.textContent = state.lightStylesOpen ? '收合 ▴' : '自選 ▾';
     }
-    if (el.lightStyleRow) {
-      el.lightStyleRow.hidden = !state.lightStylesOpen;
+    if (el.lightDrawer) {
+      el.lightDrawer.hidden = !state.lightStylesOpen;
     }
 
     if (el.lightStyleRow && Array.isArray(V3Frames.LIGHT_STYLES)) {
@@ -13255,12 +13507,14 @@ body.doodle-fullscreen-active #topNav {
 
     if (el.framePickerGrid) {
       el.framePickerGrid.innerHTML = '';
-      const filteredFrames = V3Frames.FRAMES.filter((f) => {
-        if (state.frameFilter === 'hand') return Boolean(f.isHandDrawn);
-        if (state.frameFilter === 'dark') return Boolean(f.dark);
-        if (state.frameFilter === 'classic') return !f.isHandDrawn && !f.dark;
-        return true;
-      });
+      const filteredFrames = state.frameFilter === 'plain'
+        ? (V3Frames.PAPERS || [])
+        : V3Frames.FRAMES.filter((f) => {
+            if (state.frameFilter === 'hand') return Boolean(f.isHandDrawn);
+            if (state.frameFilter === 'dark') return Boolean(f.dark);
+            if (state.frameFilter === 'classic') return !f.isHandDrawn && !f.dark;
+            return true;
+          });
       filteredFrames.forEach((f) => {
         const chip = document.createElement('button');
         chip.type = 'button';
@@ -13320,6 +13574,16 @@ body.doodle-fullscreen-active #topNav {
   }
 
   function renderStudioRecipes() {
+    const curRecipe = (V3Optics.RECIPES || []).find((r) => r.id === state.recipeId) || V3Optics.RECIPES[0];
+    if (el.currentFilterBadge && curRecipe) {
+      el.currentFilterBadge.textContent = curRecipe.name;
+    }
+    if (el.filterDrawer) el.filterDrawer.hidden = !state.filterDrawerOpen;
+    if (el.btnToggleFilterDrawer) {
+      el.btnToggleFilterDrawer.classList.toggle('active', Boolean(state.filterDrawerOpen));
+      el.btnToggleFilterDrawer.setAttribute('aria-expanded', String(Boolean(state.filterDrawerOpen)));
+      el.btnToggleFilterDrawer.textContent = state.filterDrawerOpen ? '收合 ▴' : '自選濾鏡 ▾';
+    }
     if (!el.studioRecipeRow) return;
     el.studioRecipeRow.innerHTML = '';
     V3Optics.RECIPES.forEach((r) => {
@@ -13921,41 +14185,168 @@ body.doodle-fullscreen-active #topNav {
     doodleBaseCacheValid = true;
   }
 
+  const _crayonDabCache = new Map();
+
+  function _crayonHash(n) {
+    let x = (n | 0) ^ 0x9e3779b9;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function _parseHexRgb(hex) {
+    const clean = String(hex || '#F6F1E7').replace('#', '').trim();
+    if (clean.length === 3) {
+      return [
+        parseInt(clean[0] + clean[0], 16) || 246,
+        parseInt(clean[1] + clean[1], 16) || 241,
+        parseInt(clean[2] + clean[2], 16) || 231
+      ];
+    }
+    const num = parseInt(clean, 16);
+    if (Number.isNaN(num)) return [246, 241, 231];
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  }
+
+  function getCrayonDabCanvas(color) {
+    const key = String(color || '#F6F1E7').toLowerCase();
+    if (_crayonDabCache.has(key)) return _crayonDabCache.get(key);
+    const size = 48;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const [r, g, b] = _parseHexRgb(key);
+    const half = size * 0.5;
+    const maxR = half - 2;
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = x - half + 0.5;
+        const dy = y - half + 0.5;
+        const ang = Math.atan2(dy, dx);
+        // 微微不規則的手繪蠟筆頭輪廓
+        const wobble = 1 + 0.11 * Math.sin(ang * 3 + 0.7) + 0.08 * Math.cos(ang * 5 - 1.1);
+        const dist = Math.hypot(dx, dy) / (maxR * wobble);
+        if (dist >= 1) continue;
+
+        // 粗紙紋理＋乾蠟顆粒：邊緣多留白透氣、中心飽滿但仍有紙張顆粒感
+        const nFine = _crayonHash(x * 73856093 ^ y * 19349663);
+        const nCoarse = _crayonHash(((x >> 1) * 83492791) ^ ((y >> 1) * 297121507));
+        const tooth = nFine * 0.58 + nCoarse * 0.42;
+        const radial = Math.pow(1 - dist, 0.72);
+        const threshold = 0.22 + dist * 0.52;
+        if (tooth < threshold) continue;
+
+        const density = Math.min(1, ((tooth - threshold) / (1 - threshold)) * 1.35) * radial;
+        const alpha = Math.round(Math.max(0, Math.min(1, density * 0.92)) * 255);
+        const idx = (y * size + x) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = alpha;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    _crayonDabCache.set(key, c);
+    return c;
+  }
+
   function drawSmoothDoodleStroke(targetCtx, stroke, brushRatio) {
     if (!stroke || !stroke.points || stroke.points.length === 0) return;
     const pts = stroke.points;
-    const lw = Math.max(1.5, (stroke.size || 6) * (brushRatio || 1));
+    const lw = Math.max(4, (stroke.size || 16) * (brushRatio || 1));
+    const color = stroke.color || '#FFFDF8';
+    const dab = getCrayonDabCanvas(color);
+    const dabSize = lw * 1.24;
+    const halfDab = dabSize * 0.5;
+    const step = Math.max(1.8, lw * 0.23);
+    const baseSeed = ((Math.round(pts[0].x * 13) ^ Math.round(pts[0].y * 31) ^ (pts.length * 7)) >>> 0) || 19;
+
     targetCtx.save();
-    targetCtx.lineCap = 'round';
-    targetCtx.lineJoin = 'round';
-    targetCtx.strokeStyle = stroke.color || '#FFFDF8';
-    targetCtx.fillStyle = stroke.color || '#FFFDF8';
-    targetCtx.lineWidth = lw;
+
+    // 螢光模式：先鋪一層柔和暖光暈，再疊上蠟筆顆粒筆觸
     if (stroke.glow) {
-      targetCtx.shadowColor = stroke.color || '#FFFDF8';
-      targetCtx.shadowBlur = lw * 1.45;
-    }
-    if (pts.length === 1) {
-      targetCtx.beginPath();
-      targetCtx.arc(pts[0].x, pts[0].y, lw * 0.5, 0, Math.PI * 2);
-      targetCtx.fill();
-    } else if (pts.length === 2) {
-      targetCtx.beginPath();
-      targetCtx.moveTo(pts[0].x, pts[0].y);
-      targetCtx.lineTo(pts[1].x, pts[1].y);
-      targetCtx.stroke();
-    } else {
+      targetCtx.save();
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+      targetCtx.strokeStyle = color;
+      targetCtx.globalAlpha = 0.34;
+      targetCtx.lineWidth = lw * 0.95;
+      targetCtx.shadowColor = color;
+      targetCtx.shadowBlur = lw * 1.35;
       targetCtx.beginPath();
       targetCtx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+        const my = (pts[i].y + pts[i + 1].y) * 0.5;
+        targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      targetCtx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      targetCtx.stroke();
+      targetCtx.restore();
+    }
+
+    let stampIdx = 0;
+    const stampAt = (x, y) => {
+      const h1 = _crayonHash(baseSeed + stampIdx * 17);
+      const h2 = _crayonHash(baseSeed + stampIdx * 31 + 5);
+      const h3 = _crayonHash(baseSeed + stampIdx * 53 + 11);
+      const jx = (h1 - 0.5) * lw * 0.12;
+      const jy = (h2 - 0.5) * lw * 0.12;
+      const rot = h3 * Math.PI * 2;
+      targetCtx.save();
+      targetCtx.translate(x + jx, y + jy);
+      targetCtx.rotate(rot);
+      targetCtx.globalAlpha = stroke.glow ? 0.72 : 0.64;
+      targetCtx.drawImage(dab, -halfDab, -halfDab, dabSize, dabSize);
+      targetCtx.restore();
+      stampIdx++;
+    };
+
+    const stampLine = (x0, y0, x1, y1) => {
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const count = Math.max(1, Math.ceil(dist / step));
+      for (let s = 0; s <= count; s++) {
+        const t = s / count;
+        stampAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      }
+    };
+
+    const stampQuad = (x0, y0, cx, cy, x1, y1) => {
+      const approxLen = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
+      const count = Math.max(1, Math.ceil(approxLen / step));
+      for (let s = 1; s <= count; s++) {
+        const t = s / count;
+        const mt = 1 - t;
+        const x = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+        const y = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
+        stampAt(x, y);
+      }
+    };
+
+    if (pts.length === 1) {
+      stampAt(pts[0].x, pts[0].y);
+      stampAt(pts[0].x, pts[0].y);
+    } else if (pts.length === 2) {
+      stampLine(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
+    } else {
+      stampAt(pts[0].x, pts[0].y);
+      let prevX = pts[0].x;
+      let prevY = pts[0].y;
+      for (let i = 1; i < pts.length - 1; i++) {
         const midX = (pts[i].x + pts[i + 1].x) * 0.5;
         const midY = (pts[i].y + pts[i + 1].y) * 0.5;
-        targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        stampQuad(prevX, prevY, pts[i].x, pts[i].y, midX, midY);
+        prevX = midX;
+        prevY = midY;
       }
       const last = pts[pts.length - 1];
-      targetCtx.lineTo(last.x, last.y);
-      targetCtx.stroke();
+      stampLine(prevX, prevY, last.x, last.y);
     }
+
     targetCtx.restore();
   }
 
@@ -15541,6 +15932,25 @@ body.doodle-fullscreen-active #topNav {
       }
     });
 
+    el.btnSurpriseCombo?.addEventListener('click', pickSurpriseCombo);
+    el.btnToggleFrameDrawer?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.frameDrawerOpen = !state.frameDrawerOpen;
+      renderFrameAndBgControls();
+    });
+    el.btnRandomBg?.addEventListener('click', pickRandomBg);
+    el.btnToggleBgDrawer?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.bgDrawerOpen = !state.bgDrawerOpen;
+      renderFrameAndBgControls();
+    });
+    el.btnRandomLight?.addEventListener('click', pickRandomLight);
+    el.btnRandomFilter?.addEventListener('click', pickRandomFilter);
+    el.btnToggleFilterDrawer?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      state.filterDrawerOpen = !state.filterDrawerOpen;
+      renderStudioRecipes();
+    });
     el.btnToggleLightStyles?.addEventListener('click', () => {
       V3Optics.sfx.click();
       state.lightStylesOpen = !state.lightStylesOpen;
