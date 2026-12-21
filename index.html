@@ -3,307 +3,746 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0e1117">
+<meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="手機工具站">
-<title>📱 我的手機工具站</title>
+<meta name="apple-mobile-web-app-title" content="zhongen的手機工具站">
+<title>zhongen的手機工具站</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23161b26'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='60'>📱</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23162a23'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='48' font-family='system-ui,sans-serif' font-weight='800' fill='%23e8c888'>Z</text></svg>">
 <style>
   :root {
-    --bg: #0e1117;
-    --card: #161b24;
-    --card-hover: #1c2230;
-    --line: #273041;
-    --text: #edf1f8;
-    --muted: #98a4b8;
-    --accent: #ff865c;
-    --accent-2: #6ec3ff;
-    --ok: #5cd69a;
+    --bg: #0b0e14;
+    --surface: #131822;
+    --surface-2: #19202e;
+    --surface-hover: #1f2839;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f5fa;
+    --muted: #9aa5b8;
+    --subtle: #6e7a8f;
+    --gold: #e6c684;
+    --gold-deep: #b89146;
+    --pine: #19382d;
+    --coral: #ff8c66;
+    --sky: #7cc4ff;
+    --violet: #c19bff;
+    --mint: #63d8a3;
+    --radius-lg: 20px;
+    --radius-md: 16px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
     margin: 0;
     min-height: 100%;
-    background: radial-gradient(circle at top center, #182032 0%, var(--bg) 52%);
+    background:
+      radial-gradient(ellipse 90% 45% at 50% -10%, rgba(230, 198, 132, 0.16), transparent 60%),
+      radial-gradient(circle at 12% 20%, rgba(35, 92, 72, 0.28), transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(92, 128, 200, 0.14), transparent 36%),
+      var(--bg);
     color: var(--text);
-    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
-    line-height: 1.55;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
   }
+
   .wrap {
-    max-width: 680px;
+    max-width: 560px;
     margin: 0 auto;
-    padding: calc(28px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom));
+    padding:
+      calc(22px + env(safe-area-inset-top, 0px))
+      16px
+      calc(38px + env(safe-area-inset-bottom, 0px));
   }
-  header {
-    margin-bottom: 22px;
+
+  /* Cover Hero */
+  .cover {
+    position: relative;
+    padding: 20px 18px 18px;
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(24, 46, 38, 0.72) 0%, rgba(19, 24, 34, 0.88) 65%);
+    border: 1px solid rgba(230, 198, 132, 0.2);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+    margin-bottom: 16px;
+    overflow: hidden;
   }
-  .pill {
+
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 92% 18%, rgba(230, 198, 132, 0.18), transparent 44%);
+    pointer-events: none;
+  }
+
+  .cover-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .brand-mark {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     font-size: 12px;
-    color: var(--ok);
-    background: rgba(92, 214, 154, 0.12);
-    border: 1px solid rgba(92, 214, 154, 0.3);
-    padding: 4px 10px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
     border-radius: 999px;
-    margin-bottom: 10px;
+    background: var(--mint);
+    box-shadow: 0 0 0 4px rgba(99, 216, 163, 0.18);
   }
-  h1 {
-    margin: 0 0 6px;
-    font-size: 26px;
-    letter-spacing: 0.3px;
+
+  .cover-badge {
+    font-size: 11px;
+    color: #d7e0ef;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line-strong);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
-  header p {
+
+  .cover h1 {
+    position: relative;
+    z-index: 1;
     margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .cover h1 .brand-name {
+    color: var(--gold);
+  }
+
+  .cover p {
+    position: relative;
+    z-index: 1;
+    margin: 6px 0 0;
+    font-size: 13px;
     color: var(--muted);
-    font-size: 14px;
   }
-  .list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+
+  /* Featured V3 Launcher */
+  .featured-card {
+    background: linear-gradient(145deg, #163228 0%, #10231c 100%);
+    border: 1px solid rgba(230, 198, 132, 0.42);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+    overflow: hidden;
+    margin-bottom: 14px;
   }
-  .tool-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    text-decoration: none;
-    color: inherit;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 18px;
-    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-  }
-  .tool-card:hover, .tool-card:active {
-    background: var(--card-hover);
-    border-color: #3f4f6b;
-    transform: translateY(-1px);
-  }
-  .card-top {
+
+  .featured-main {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 13px;
+    padding: 15px 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s ease;
   }
-  .icon-box {
-    width: 54px;
-    height: 54px;
-    border-radius: 15px;
+
+  .featured-main:active,
+  .featured-main:hover {
+    background: rgba(230, 198, 132, 0.08);
+  }
+
+  .featured-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
     display: grid;
     place-items: center;
-    font-size: 28px;
+    font-size: 30px;
     flex: none;
+    background: linear-gradient(135deg, #214a3b, #142c23);
+    border: 1px solid rgba(230, 198, 132, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
-  .icon-photo { background: linear-gradient(135deg, #ff7a59, #ffb36b); }
-  .icon-booth { background: linear-gradient(135deg, #e04444, #ff8585); }
-  .icon-booth-v3 { background: linear-gradient(135deg, #173228, #2b5946); border: 1px solid rgba(214, 178, 114, 0.45); }
-  .icon-booth-v1 { background: linear-gradient(135deg, #c98a5b, #e8c39e); }
-  .icon-polish { background: linear-gradient(135deg, #252038, #ff865c); border: 1px solid rgba(255, 179, 107, 0.45); }
-  .card-head {
+
+  .featured-body {
     flex: 1;
     min-width: 0;
   }
-  .card-title {
-    font-size: 18px;
+
+  .featured-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
     font-weight: 700;
+    color: var(--gold);
+    background: rgba(230, 198, 132, 0.14);
+    border: 1px solid rgba(230, 198, 132, 0.28);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+
+  .tool-zh {
+    font-size: 17px;
+    font-weight: 800;
     color: #fff;
-    margin: 0 0 2px;
+    line-height: 1.25;
   }
-  .card-sub {
-    font-size: 12.5px;
-    color: var(--muted);
+
+  .tool-en {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(230, 198, 132, 0.9);
+    letter-spacing: 0.02em;
+    margin-top: 1px;
   }
-  .card-desc {
-    margin: 0;
-    font-size: 13.5px;
-    color: #cdd5e3;
+
+  .featured-cta {
+    flex: none;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #14221b;
+    background: linear-gradient(135deg, #f3dca4, #d6b272);
+    white-space: nowrap;
   }
-  .card-foot {
+
+  .card-info-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
-    padding-top: 4px;
+    padding: 0 14px 10px;
   }
-  .tags {
+
+  .mini-meta {
+    font-size: 11.5px;
+    color: rgba(232, 239, 235, 0.72);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .info-toggle {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e4eaf4;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .info-toggle:active {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .info-toggle[aria-expanded="true"] {
+    border-color: rgba(230, 198, 132, 0.45);
+    color: var(--gold);
+    background: rgba(230, 198, 132, 0.12);
+  }
+
+  .info-toggle .chev {
+    display: inline-block;
+    font-size: 10px;
+    transition: transform 0.18s ease;
+  }
+
+  .info-toggle[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+  }
+
+  /* Section header */
+  .section-label {
     display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .tag {
-    font-size: 11px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: #212938;
-    color: #bfd7f5;
-    border: 1px solid #2f3b50;
-  }
-  .open-btn {
-    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 18px 2px 10px;
+    font-size: 12px;
     font-weight: 700;
-    color: #11151d;
-    background: linear-gradient(90deg, var(--accent), #ffb36b);
-    padding: 7px 14px;
-    border-radius: 999px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
   }
-  .open-btn.blue {
-    background: linear-gradient(90deg, #6ec3ff, #9be0ff);
+
+  /* Compact Icon-like Launcher Grid */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
-  .open-btn.warm {
-    background: linear-gradient(90deg, #e7be8f, #f6d8b5);
-  }
-  .open-btn.christmas {
-    background: linear-gradient(90deg, #d6b272, #f0d79c);
-  }
-  .tip-box {
-    margin-top: 22px;
-    background: rgba(22, 27, 36, 0.72);
+
+  .tool-tile {
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 16px 18px;
-    font-size: 13px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .tool-tile:has(.tile-main:active),
+  .tool-tile:has(.tile-main:hover) {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+
+  .tile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+  }
+
+  .tile-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .tile-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex: none;
+  }
+
+  .icon-wall {
+    background: linear-gradient(135deg, #f27554, #ffb067);
+  }
+
+  .icon-polish {
+    background: linear-gradient(135deg, #3c2f66, #ff865c);
+    border: 1px solid rgba(255, 190, 130, 0.25);
+  }
+
+  .icon-v2 {
+    background: linear-gradient(135deg, #c94646, #ff8a8a);
+  }
+
+  .icon-v1 {
+    background: linear-gradient(135deg, #a77850, #dfb994);
+  }
+
+  .tile-names {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tile-zh {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tile-en {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tile-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+
+  .tile-go {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: #cfd8e8;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+  }
+
+  /* Expandable detail drawer */
+  .tile-detail {
+    border-top: 1px solid var(--line);
+    padding: 11px 14px 13px;
+    background: rgba(0, 0, 0, 0.18);
+    font-size: 12.5px;
+    color: #cfd7e5;
+  }
+
+  .tile-detail[hidden] {
+    display: none;
+  }
+
+  .tile-detail p {
+    margin: 0 0 8px;
+    line-height: 1.55;
+  }
+
+  .detail-list {
+    margin: 0 0 9px;
+    padding-left: 16px;
+    color: #b7c2d6;
+    font-size: 12px;
+  }
+
+  .detail-list li {
+    margin-bottom: 4px;
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .d-tag {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: #d3dff2;
+  }
+
+  .d-tag.new {
+    background: rgba(230, 198, 132, 0.14);
+    border-color: rgba(230, 198, 132, 0.34);
+    color: var(--gold);
+  }
+
+  /* Legacy V1 subtle row */
+  .legacy-tile {
+    margin-top: 10px;
+    background: rgba(19, 24, 34, 0.58);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .legacy-tile .tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    font-size: 20px;
+  }
+
+  .legacy-tile .tile-zh {
+    font-size: 14px;
+    color: #dde3ef;
+  }
+
+  /* Install tip collapsible */
+  details.tip-box {
+    margin-top: 18px;
+    background: rgba(19, 24, 34, 0.65);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 12.5px;
     color: var(--muted);
   }
-  .tip-box h2 {
-    margin: 0 0 8px;
-    font-size: 14px;
-    color: #e6ecf6;
+
+  details.tip-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #dde5f2;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-  .tip-box ul {
-    margin: 0;
+
+  details.tip-box summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.tip-box ul {
+    margin: 10px 0 2px;
     padding-left: 18px;
   }
-  .tip-box li {
-    margin-bottom: 6px;
+
+  details.tip-box li {
+    margin-bottom: 5px;
   }
+
+  details.tip-box code {
+    color: var(--gold);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
   footer {
-    margin-top: 24px;
+    margin-top: 20px;
     text-align: center;
-    font-size: 12px;
-    color: #6f7b90;
+    font-size: 11.5px;
+    color: var(--subtle);
+  }
+
+  @media (max-width: 375px) {
+    .cover h1 { font-size: 22px; }
+    .featured-icon { width: 52px; height: 52px; font-size: 27px; }
+    .featured-cta { padding: 8px 11px; font-size: 12px; }
+    .tile-zh { font-size: 14.5px; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div class="pill">● 純網頁獨立版・手機直接點開就能用</div>
-      <h1>📱 我的手機工具站</h1>
-      <p>點卡片即可直接使用，不需開啟電腦、不影響原本電腦上的 Antigravity 工具總覽。</p>
+    <header class="cover">
+      <div class="cover-top">
+        <span class="brand-mark"><span class="brand-dot"></span>PERSONAL MOBILE SUITE</span>
+        <span class="cover-badge">4 款主力工具</span>
+      </div>
+      <h1><span class="brand-name">zhongen</span>的手機工具站</h1>
+      <p>點圖示直接開啟，想看更新與詳細功能再點「介紹」展開。</p>
     </header>
 
-    <main class="list">
-      <a class="tool-card" href="./vocal-polish-studio.html">
-        <div class="card-top">
-          <div class="icon-box icon-polish">🎙️</div>
-          <div class="card-head">
-            <div class="card-title">Acoustic Polish｜手機彈唱美聲＋字幕</div>
-            <div class="card-sub">清音影片聲音救星・一鍵 Preset・頭尾裁切・拍點上字幕</div>
-          </div>
+    <!-- 置頂主力：V3 -->
+    <article class="featured-card">
+      <a class="featured-main" href="./photobooth-studio-v3.html">
+        <div class="featured-icon">🎄</div>
+        <div class="featured-body">
+          <div class="featured-eyebrow">★ 置頂推薦・最新 V3</div>
+          <div class="tool-zh">北歐聖誕四格拍貼機</div>
+          <div class="tool-en">ZN STUDIO v3 · Nordic Noël</div>
         </div>
-        <p class="card-desc">專為手機直錄木吉他與人聲影片打造：丟進錄好的影片即可一鍵套用 6 組美聲 Preset（自動補音量不爆音＋自然空間殘響）、4 條直覺微調拉桿與自訂 Preset 儲存、A/B 原音即時比對、頭尾快速裁切與歌詞拍點上字幕，直接匯出含字幕的美聲影片發 IG。</p>
-        <div class="card-foot">
-          <div class="tags">
-            <span class="tag">清音美聲 Preset</span>
-            <span class="tag">頭尾裁切</span>
-            <span class="tag">拍點上字幕</span>
-          </div>
-          <span class="open-btn">立即開啟 →</span>
-        </div>
+        <span class="featured-cta">開啟 →</span>
       </a>
+      <div class="card-info-bar">
+        <span class="mini-meta">20 款相框・7 種垂墜燈飾・蠟筆手繪</span>
+        <button type="button" class="info-toggle" aria-expanded="false" aria-controls="detail-v3">
+          介紹 <span class="chev">▾</span>
+        </button>
+      </div>
+      <div id="detail-v3" class="tile-detail" hidden>
+        <p>最新北歐聖誕工藝拍貼機，手機免安裝直接拍，也支援先「逛相框」免拍照預覽配色與燈飾。</p>
+        <ul class="detail-list">
+          <li><b>20 款主題相框</b>（含手繪插畫風）與 <b>4 種版型</b>（4:3 四格直條、6:7 2×2 方格、4:3 單張拍立得、4:5 直式拍貼）</li>
+          <li><b>7 款不對稱垂墜掛法＋13 款造型燈飾</b>（大顆圓球與聖誕鐵藝燈飾），支援一鍵隨機與關閉</li>
+          <li><b>極簡「隨機驚喜全套」＋自選收摺清單</b>：相框、底色、燈飾、濾鏡皆可秒換</li>
+          <li><b>8 款膠片濾鏡＋微調光學拉桿</b>（美肌柔膚、曝光、反差、顆粒、暖光暈）</li>
+          <li><b>全螢幕蠟筆手繪塗鴉＋24 款純手繪蠟筆貼圖</b>（兩指縮放平移）、底部文字自動記憶、頂部小字預設隱藏</li>
+          <li><b>黃金搶拍超亮補光燈、四格連拍暫停、單格補拍換圖</b>與本機收藏庫（高畫質相片＋MP4 輸出）</li>
+        </ul>
+        <div class="detail-tags">
+          <span class="d-tag new">20 款相框</span>
+          <span class="d-tag new">不對稱燈飾</span>
+          <span class="d-tag new">逛相框預覽</span>
+          <span class="d-tag">蠟筆手繪</span>
+          <span class="d-tag">MP4 動態匯出</span>
+        </div>
+      </div>
+    </article>
 
-      <a class="tool-card" href="./photobooth-studio-v3.html">
-        <div class="card-top">
-          <div class="icon-box icon-booth-v3">🎄</div>
-          <div class="card-head">
-            <div class="card-title">ZN STUDIO v3｜北歐聖誕四格拍貼機</div>
-            <div class="card-sub">全新 Nordic Noël 聖誕工藝・即時濾鏡・相簿典藏庫</div>
-          </div>
-        </div>
-        <p class="card-desc">全新北歐聖誕主題四格拍貼機：支援雙鏡頭切換與手勢／倒數快門、多款膠片濾鏡與柔膚美肌、精細相紙／花邊與手繪印章編輯、本機歷史相簿典藏庫，以及高畫質拍貼與動態影片匯出。</p>
-        <div class="card-foot">
-          <div class="tags">
-            <span class="tag">北歐聖誕 v3</span>
-            <span class="tag">即時美肌濾鏡</span>
-            <span class="tag">相簿典藏庫</span>
-          </div>
-          <span class="open-btn christmas">立即開啟 v3 →</span>
-        </div>
-      </a>
+    <div class="section-label">
+      <span>常用工具</span>
+      <span>點標題直接啟動</span>
+    </div>
 
-      <a class="tool-card" href="./photo-wall-story.html">
-        <div class="card-top">
-          <div class="icon-box icon-photo">📸</div>
-          <div class="card-head">
-            <div class="card-title">Photo Wall Story</div>
-            <div class="card-sub">擬真照片牆限動生成器（已優化手機直式介面）</div>
+    <main class="tool-grid">
+      <!-- 2. Photo Wall Story -->
+      <article class="tool-tile">
+        <div class="tile-row">
+          <a class="tile-main" href="./photo-wall-story.html">
+            <div class="tile-icon icon-wall">📸</div>
+            <div class="tile-names">
+              <div class="tile-zh">擬真照片牆限動剪輯</div>
+              <div class="tile-en">Photo Wall Story</div>
+            </div>
+          </a>
+          <div class="tile-actions">
+            <button type="button" class="info-toggle" aria-expanded="false" aria-controls="detail-wall">
+              介紹 <span class="chev">▾</span>
+            </button>
+            <a class="tile-go" href="./photo-wall-story.html" aria-label="開啟 Photo Wall Story">›</a>
           </div>
         </div>
-        <p class="card-desc">從手機相簿挑選照片，套用 7 款實體拍立得／底片／無邊框相紙、15 種微凹凸實拍背景、3D 實體固定配件、隨性畫布拼貼風與自動對拍配樂，直接輸出最高 4K 直式 IG 限動影片。</p>
-        <div class="card-foot">
-          <div class="tags">
-            <span class="tag">相簿選圖</span>
-            <span class="tag">IG 限動影片</span>
-            <span class="tag">離線本機運算</span>
+        <div id="detail-wall" class="tile-detail" hidden>
+          <p>挑選照片或拍貼動態影片，自動生成擬真牆面 IG 限動回顧影片。</p>
+          <ul class="detail-list">
+            <li><b>批量拍貼動動自由牆</b>：一次匯入多支拍貼影片自動裁切去邊、15 秒同步播放，支援畫面直接拖移縮放排版</li>
+            <li><b>導演剪輯腳本與零手震運鏡</b>：6 種照片進場動畫、5 種回顧排版形式、最長支援 <b>90 秒</b>片長</li>
+            <li><b>12 款實拍牆面材質</b>（紅磚、木紋、洞洞板、白磚、亞麻、軟木塞等）＋繩索物理搖曳效果</li>
+            <li><b>手機底部五分頁導覽</b>（素材／導演／風格／音樂／匯出），離線本機運算輸出高畫質影片</li>
+          </ul>
+          <div class="detail-tags">
+            <span class="d-tag new">批量自由牆</span>
+            <span class="d-tag new">MP4 拍貼匯入</span>
+            <span class="d-tag new">導演運鏡 90s</span>
+            <span class="d-tag">12 款實拍牆面</span>
           </div>
-          <span class="open-btn">立即開啟 →</span>
         </div>
-      </a>
+      </article>
 
-      <a class="tool-card" href="./photobooth-studio-v2.html">
-        <div class="card-top">
-          <div class="icon-box icon-booth">🎞️</div>
-          <div class="card-head">
-            <div class="card-title">ZN STUDIO 復古奶油拍貼機 v2</div>
-            <div class="card-sub">分屏即時預覽・精品聖誕相框・3D 貼飾・1080p IG 影片</div>
+      <!-- 3. Acoustic Polish -->
+      <article class="tool-tile">
+        <div class="tile-row">
+          <a class="tile-main" href="./vocal-polish-studio.html">
+            <div class="tile-icon icon-polish">🎙️</div>
+            <div class="tile-names">
+              <div class="tile-zh">手機彈唱美聲＋字幕</div>
+              <div class="tile-en">Acoustic Polish</div>
+            </div>
+          </a>
+          <div class="tile-actions">
+            <button type="button" class="info-toggle" aria-expanded="false" aria-controls="detail-vocal">
+              介紹 <span class="chev">▾</span>
+            </button>
+            <a class="tile-go" href="./vocal-polish-studio.html" aria-label="開啟 Acoustic Polish">›</a>
           </div>
         </div>
-        <p class="card-desc">像站在實體拍貼機前：預設自動連拍、雙態相機閃光燈與機械快門，印出後手機採上下分屏即時預覽，可一鍵切換 14 款純色色塊、8 款精品主題相框（含 3 款聖誕框）、即時濾鏡縮圖與 12 款 3D 立體質感貼飾，輸出高畫質相片或 8 秒 1080×1920 30fps 高畫質 IG 動態影片。</p>
-        <div class="card-foot">
-          <div class="tags">
-            <span class="tag">上下分屏預覽</span>
-            <span class="tag">3D 立體貼飾</span>
-            <span class="tag">1080p 高畫質 MP4</span>
+        <div id="detail-vocal" class="tile-detail" hidden>
+          <p>專為手機直錄木吉他與清音人聲打造的聲音救星，匯出含字幕的美聲影片發 IG。</p>
+          <ul class="detail-list">
+            <li><b>6 組一鍵美聲 Preset</b>＋4 條微調拉桿與自訂 Preset 儲存、A/B 原音即時比對</li>
+            <li><b>升級 Studio Reverb 空間殘響與 DSP 處理鏈</b>（壓穩副歌不爆音、修復匯出尾音截斷）</li>
+            <li><b>iOS Safari 純 JS MOV/MP4 AAC 解碼器</b>（解決手機影片匯入無聲或重播舊音訊問題）</li>
+            <li><b>頭尾快速裁切與歌詞拍點上字幕</b>，支援匯出美聲影片或純音檔</li>
+          </ul>
+          <div class="detail-tags">
+            <span class="d-tag new">iOS AAC 解碼</span>
+            <span class="d-tag new">DSP 殘響升級</span>
+            <span class="d-tag">6 組美聲 Preset</span>
+            <span class="d-tag">拍點上字幕</span>
           </div>
-          <span class="open-btn blue">立即開啟 v2 →</span>
         </div>
-      </a>
+      </article>
 
-      <a class="tool-card" href="./photobooth-studio.html">
-        <div class="card-top">
-          <div class="icon-box icon-booth-v1">📷</div>
-          <div class="card-head">
-            <div class="card-title">ZN STUDIO 復古奶油拍貼機 v1（經典原版）</div>
-            <div class="card-sub">輕量經典版介面・已同步升級 1080p IG 高畫質動態影片</div>
+      <!-- 4. ZN STUDIO v2 -->
+      <article class="tool-tile">
+        <div class="tile-row">
+          <a class="tile-main" href="./photobooth-studio-v2.html">
+            <div class="tile-icon icon-v2">🎞️</div>
+            <div class="tile-names">
+              <div class="tile-zh">復古奶油拍貼機 v2</div>
+              <div class="tile-en">ZN STUDIO v2</div>
+            </div>
+          </a>
+          <div class="tile-actions">
+            <button type="button" class="info-toggle" aria-expanded="false" aria-controls="detail-v2">
+              介紹 <span class="chev">▾</span>
+            </button>
+            <a class="tile-go" href="./photobooth-studio-v2.html" aria-label="開啟 ZN STUDIO v2">›</a>
           </div>
         </div>
-        <p class="card-desc">保留初代復古奶油拍貼機的簡潔經典操作手感，支援四格／2×2／三格版型、底片濾鏡、相紙選擇與自訂底部手寫字，並已同步升級為 1080×1920 30fps 高畫質 MP4 輸出，上傳 IG 不再模糊。</p>
-        <div class="card-foot">
-          <div class="tags">
-            <span class="tag">經典輕量版</span>
-            <span class="tag">四格／2×2／三格</span>
-            <span class="tag">1080p 高畫質 MP4</span>
+        <div id="detail-v2" class="tile-detail" hidden>
+          <p>分屏即時預覽的經典復古奶油拍貼機，自動連拍並輸出 1080p IG 動態影片。</p>
+          <ul class="detail-list">
+            <li><b>16 款主題相框＋獨立底色色票</b>（含蠟筆聖誕框與節慶裝飾覆蓋）</li>
+            <li><b>AM/PM 時間顯示切換</b>、即時主題切換與本機歷史拍貼相簿</li>
+            <li><b>12 款 3D 立體質感貼飾</b>、手機貼紙手勢優化與 iOS 重拍卡頓修復</li>
+            <li>支援 8 秒 1080×1920 30fps 高畫質 MP4 動態影片輸出</li>
+          </ul>
+          <div class="detail-tags">
+            <span class="d-tag new">16 款主題框</span>
+            <span class="d-tag new">歷史拍貼相簿</span>
+            <span class="d-tag new">AM/PM 切換</span>
+            <span class="d-tag">1080p MP4</span>
           </div>
-          <span class="open-btn warm">立即開啟 v1 →</span>
         </div>
-      </a>
+      </article>
     </main>
 
-    <section class="tip-box">
-      <h2>💡 把這個網站變成手機桌面 App</h2>
-      <ul>
-        <li><b>iPhone（Safari）</b>：點下方「分享」按鈕 → 選擇「<b>加入主畫面</b>」。</li>
-        <li><b>Android（Chrome）</b>：點右上角「⋮」→ 選擇「<b>加到主畫面</b>」或「安裝應用程式」。</li>
-        <li><b>拍照權限提醒</b>：拍貼機需要透過 <code>https://</code> 網址開啟（例如 GitHub Pages），手機才會允許啟用相機鏡頭。</li>
-      </ul>
-    </section>
+    <!-- 經典原版備用 -->
+    <div class="legacy-tile">
+      <div class="tile-row">
+        <a class="tile-main" href="./photobooth-studio.html">
+          <div class="tile-icon icon-v1">📷</div>
+          <div class="tile-names">
+            <div class="tile-zh">復古奶油拍貼機 v1（經典）</div>
+            <div class="tile-en">ZN STUDIO v1 · Classic</div>
+          </div>
+        </a>
+        <div class="tile-actions">
+          <button type="button" class="info-toggle" aria-expanded="false" aria-controls="detail-v1">
+            介紹 <span class="chev">▾</span>
+          </button>
+          <a class="tile-go" href="./photobooth-studio.html" aria-label="開啟 ZN STUDIO v1">›</a>
+        </div>
+      </div>
+      <div id="detail-v1" class="tile-detail" hidden>
+        <p>保留初代極簡操作手感，輕量順暢。</p>
+        <div class="detail-tags">
+          <span class="d-tag">經典輕量版</span>
+          <span class="d-tag">四格／2×2／三格</span>
+          <span class="d-tag">1080p MP4</span>
+        </div>
+      </div>
+    </div>
 
-    <footer>Antigravity 手機獨立工具站 · 2026-12-11</footer>
+    <details class="tip-box">
+      <summary>
+        <span>💡 加入手機桌面 App 與相機權限說明</span>
+        <span>▾</span>
+      </summary>
+      <ul>
+        <li><b>iPhone（Safari）</b>：點下方「分享」→ 選擇「<b>加入主畫面</b>」。</li>
+        <li><b>Android（Chrome）</b>：點右上角「⋮」→ 選擇「<b>加到主畫面</b>」。</li>
+        <li><b>相機提醒</b>：拍貼機需透過 <code>https://</code> 網址開啟才能啟用鏡頭。</li>
+      </ul>
+    </details>
+
+    <footer>zhongen的手機工具站 · 2026</footer>
   </div>
+
+  <script>
+    document.querySelectorAll('.info-toggle').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetId = btn.getAttribute('aria-controls');
+        const panel = document.getElementById(targetId);
+        if (!panel) return;
+        const nextOpen = panel.hasAttribute('hidden');
+        if (nextOpen) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', '');
+        }
+        btn.setAttribute('aria-expanded', String(nextOpen));
+      });
+    });
+  </script>
 </body>
 </html>
