@@ -2154,34 +2154,52 @@ button[data-nav].active #navCountBadge {
     grid-column: 1 / -1;
   }
 
+  .picker-card-head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .picker-card-head > span:first-child {
+    white-space: nowrap;
+  }
+
+  .picker-card-value {
+    max-width: 100%;
+  }
+
   .frame-picker-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 5px;
   }
 
   .frame-chip {
     min-height: 34px;
-    padding: 4px 6px;
-    font-size: 11px;
-    gap: 5px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
   }
 
   .frame-chip-dot {
     width: 9px;
     height: 9px;
+    flex: none;
   }
 
   .studio-recipe-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
   }
 
   .studio-recipe-row .recipe-chip {
-    min-height: 32px;
-    padding: 4px 5px;
-    font-size: 10.5px;
-    gap: 4px;
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
     justify-content: flex-start;
     overflow: hidden;
   }
@@ -2257,16 +2275,42 @@ button[data-nav].active #navCountBadge {
     font-size: 10.5px;
   }
 
+  #studioTabContent,
+  .studio-tab-pane {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .studio-layout-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 5px;
   }
 
+  .studio-layout-row .layout-pill,
   .studio-layout-row .v3-pill {
-    min-height: 30px;
-    padding: 4px 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    gap: 6px;
+    justify-content: flex-start;
+    white-space: normal;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+
+  .studio-layout-row .layout-pill .lay-code {
+    flex: none;
     font-size: 10.5px;
+  }
+
+  .studio-layout-row .layout-pill .lay-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   #contactSheetRow {
