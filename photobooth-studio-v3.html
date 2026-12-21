@@ -2622,21 +2622,25 @@ button[data-nav].active #navCountBadge {
 
 .v3-toast {
   position: fixed;
-  top: calc(var(--nav-h-mobile, 48px) + env(safe-area-inset-top, 0px) + 10px);
+  top: auto;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   left: 50%;
-  transform: translateX(-50%) translateY(-10px);
+  transform: translateX(-50%) translateY(8px);
   z-index: 120;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  background: rgba(23, 50, 40, 0.94);
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(23, 50, 40, 0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--noel-cream);
-  border: 1px solid var(--noel-gold);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  font-size: 12.5px;
+  border: 1px solid rgba(214, 178, 114, 0.78);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.35;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s var(--ease-atelier);
+  transition: opacity 0.18s, transform 0.18s var(--ease-atelier);
   max-width: calc(100vw - 24px);
   text-align: center;
 }
@@ -2646,18 +2650,16 @@ button[data-nav].active #navCountBadge {
 }
 @media (min-width: 640px) {
   .v3-toast {
-    top: auto;
     bottom: 78px;
-    transform: translateX(-50%) translateY(10px);
-  }
-  .v3-toast.show {
-    transform: translateX(-50%) translateY(0);
+    padding: 8px 16px;
+    font-size: 12.5px;
+    border-radius: var(--radius-pill);
   }
 }
 body.doodle-fullscreen-active .v3-toast {
-  top: calc(58px + env(safe-area-inset-top, 0px));
-  bottom: auto;
-  transform: translateX(-50%) translateY(-8px);
+  top: auto;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(8px);
 }
 body.doodle-fullscreen-active .v3-toast.show {
   transform: translateX(-50%) translateY(0);
@@ -3861,205 +3863,13 @@ body.doodle-fullscreen-active #topNav {
   font-size: 11.5px;
 }
 
-/* ==========================================================================
-   手機保護貼安全邊距 × 質感重複 ZN 字母紋邊框系統 (ZN Atelier Frame)
-   避開保護貼黑邊與圓角、確保所有文字與工具列絕不卡邊或裁切
-   ========================================================================== */
-:root {
-  --zn-frame-outer: 4px;   /* 最外側避開保護貼黑邊的安全留白 */
-  --zn-frame-band: 14px;   /* ZN 紋樣邊框寬度 */
-  --zn-frame-gap: 4px;     /* 邊框與 UI 內容之間的呼吸間距 */
-  --zn-safe-top: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer) + var(--zn-frame-band) + var(--zn-frame-gap));
-  --zn-safe-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer) + var(--zn-frame-band) + var(--zn-frame-gap));
-  --zn-safe-left: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer) + var(--zn-frame-band) + var(--zn-frame-gap));
-  --zn-safe-right: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer) + var(--zn-frame-band) + var(--zn-frame-gap));
-}
-
-@media (max-width: 899px) {
-  :root {
-    --zn-frame-outer: 4px;
-    --zn-frame-band: 12px;
-    --zn-frame-gap: 2px;
-  }
-}
-
-@media (max-width: 390px) {
-  :root {
-    --zn-frame-outer: 3px;
-    --zn-frame-band: 11px;
-    --zn-frame-gap: 2px;
-  }
-}
-
-/* 外層奶油色安全底襯：確保狀態列與底部安全區無縫銜接 */
-#znScreenFrame {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 80;
-  overflow: hidden;
-}
-
-/* 保護貼外圍暖奶油安全遮罩，讓捲動內容不貼到實體黑邊 */
-#znScreenFrame .zn-gutter-top,
-#znScreenFrame .zn-gutter-bottom,
-#znScreenFrame .zn-gutter-left,
-#znScreenFrame .zn-gutter-right {
-  position: absolute;
-  background: var(--noel-cream);
-}
-#znScreenFrame .zn-gutter-top {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer));
-}
-#znScreenFrame .zn-gutter-bottom {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer));
-}
-#znScreenFrame .zn-gutter-left {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer));
-}
-#znScreenFrame .zn-gutter-right {
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer));
-}
-
-/* 四邊重複 ZN 精裝邊框（香檳金外線 + 深松綠細內線 + 襯線 ZN ◆ 重複紋樣） */
-#znScreenFrame .zn-rail {
-  position: absolute;
-  background-color: rgba(247, 241, 229, 0.96);
-  background-position: center;
-  box-sizing: border-box;
-  box-shadow: 0 0 0 0.5px rgba(214, 178, 114, 0.28);
-}
-
-#znScreenFrame .zn-rail-top {
-  top: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer));
-  left: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  right: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  height: var(--zn-frame-band);
-  border-top: 1px solid rgba(182, 142, 74, 0.78);
-  border-bottom: 1px solid rgba(23, 50, 40, 0.26);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Ctext x='13' y='9' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='7.8' font-weight='700' letter-spacing='1.2' fill='%23173228' fill-opacity='0.76'%3EZN%3C/text%3E%3Crect x='29.2' y='4.2' width='3.2' height='3.2' transform='rotate(45 30.8 5.8)' fill='%23B88F4C' fill-opacity='0.82'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 36px 100%;
-}
-
-#znScreenFrame .zn-rail-bottom {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer));
-  left: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  right: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  height: var(--zn-frame-band);
-  border-bottom: 1px solid rgba(182, 142, 74, 0.78);
-  border-top: 1px solid rgba(23, 50, 40, 0.26);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Ctext x='13' y='9' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='7.8' font-weight='700' letter-spacing='1.2' fill='%23173228' fill-opacity='0.76'%3EZN%3C/text%3E%3Crect x='29.2' y='4.2' width='3.2' height='3.2' transform='rotate(45 30.8 5.8)' fill='%23B88F4C' fill-opacity='0.82'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 36px 100%;
-}
-
-#znScreenFrame .zn-rail-left {
-  top: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  left: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer));
-  width: var(--zn-frame-band);
-  border-left: 1px solid rgba(182, 142, 74, 0.78);
-  border-right: 1px solid rgba(23, 50, 40, 0.26);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36' viewBox='0 0 12 36'%3E%3Ctext x='6' y='13' text-anchor='middle' dominant-baseline='central' transform='rotate(-90 6 13)' font-family='Georgia,Times New Roman,serif' font-size='7.8' font-weight='700' letter-spacing='1.2' fill='%23173228' fill-opacity='0.76'%3EZN%3C/text%3E%3Crect x='4.4' y='28.2' width='3.2' height='3.2' transform='rotate(45 6 29.8)' fill='%23B88F4C' fill-opacity='0.82'/%3E%3C/svg%3E");
-  background-repeat: repeat-y;
-  background-size: 100% 36px;
-}
-
-#znScreenFrame .zn-rail-right {
-  top: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer) + var(--zn-frame-band));
-  right: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer));
-  width: var(--zn-frame-band);
-  border-right: 1px solid rgba(182, 142, 74, 0.78);
-  border-left: 1px solid rgba(23, 50, 40, 0.26);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36' viewBox='0 0 12 36'%3E%3Ctext x='6' y='13' text-anchor='middle' dominant-baseline='central' transform='rotate(90 6 13)' font-family='Georgia,Times New Roman,serif' font-size='7.8' font-weight='700' letter-spacing='1.2' fill='%23173228' fill-opacity='0.76'%3EZN%3C/text%3E%3Crect x='4.4' y='28.2' width='3.2' height='3.2' transform='rotate(45 6 29.8)' fill='%23B88F4C' fill-opacity='0.82'/%3E%3C/svg%3E");
-  background-repeat: repeat-y;
-  background-size: 100% 36px;
-}
-
-/* 四角精裝角花（深松綠方塊 + 香檳金外框 + 金色菱形徽記），讓轉角收邊乾淨俐落 */
-#znScreenFrame .zn-corner {
-  position: absolute;
-  width: var(--zn-frame-band);
-  height: var(--zn-frame-band);
-  background: var(--noel-pine);
-  border: 1px solid rgba(214, 178, 114, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-#znScreenFrame .zn-corner::after {
-  content: "";
-  width: 40%;
-  height: 40%;
-  background: var(--noel-gold);
-  transform: rotate(45deg);
-  border-radius: 0.5px;
-  box-shadow: 0 0 0 0.5px rgba(246, 241, 231, 0.45);
-}
-#znScreenFrame .zn-corner-tl {
-  top: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer));
-  left: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer));
-}
-#znScreenFrame .zn-corner-tr {
-  top: calc(env(safe-area-inset-top, 0px) + var(--zn-frame-outer));
-  right: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer));
-}
-#znScreenFrame .zn-corner-bl {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer));
-  left: calc(env(safe-area-inset-left, 0px) + var(--zn-frame-outer));
-}
-#znScreenFrame .zn-corner-br {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--zn-frame-outer));
-  right: calc(env(safe-area-inset-right, 0px) + var(--zn-frame-outer));
-}
-
-/* 主應用程式容器內縮至 ZN 安全邊框內 */
-#appRoot {
-  padding-top: var(--zn-safe-top);
-  padding-bottom: var(--zn-safe-bottom);
-  padding-left: var(--zn-safe-left);
-  padding-right: var(--zn-safe-right);
-  min-height: 100dvh;
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-#topNav {
-  height: var(--nav-h);
-  padding-top: 0;
-  top: var(--zn-safe-top);
-  border-radius: 6px 6px 0 0;
-}
-
-/* 防止任何預設短句 / 頂部小字膠囊按鈕爆版裁切（桌機＋手機通用） */
+/* 僅修正「頂部小字」長字串預設按鈕自動換行，避免右側被裁切，不影響其他介面排版 */
 #topHeaderOptionsWrap,
-#topHeaderPresetRow,
-#captionPresetRow,
-#fontSelectRow,
-#studioTabContent,
-.studio-tab-pane,
-.studio-section {
+#topHeaderPresetRow {
   min-width: 0;
   max-width: 100%;
 }
-
-#topHeaderPresetRow .top-header-preset,
-#studioTabContent .v3-pill.top-header-preset {
+#topHeaderPresetRow .top-header-preset {
   max-width: 100%;
   white-space: normal;
   word-break: break-word;
@@ -4067,204 +3877,24 @@ body.doodle-fullscreen-active #topNav {
   text-align: center;
   line-height: 1.28;
   height: auto;
-  min-height: 32px;
-  padding: 5px 10px;
+  min-height: 30px;
+  padding: 5px 9px;
 }
-
-/* 手機版全方位防裁切與安全排版修正 */
 @media (max-width: 899px) {
-  #topNav {
-    height: var(--nav-h-mobile);
-    padding-top: 0;
-    padding-left: 8px;
-    padding-right: 8px;
-    gap: 6px;
-  }
-
-  .nav-links {
-    gap: 4px;
-    min-width: 0;
-  }
-
-  button[data-nav] {
-    min-height: 34px;
-    padding: 5px 9px;
-    font-size: 12px;
-    min-width: 0;
-  }
-
-  #stageShoot.active {
-    height: calc(100dvh - var(--nav-h-mobile) - var(--zn-safe-top) - var(--zn-safe-bottom));
-    padding: 6px 6px 8px;
-  }
-
-  #stageStudio.active {
-    grid-template-columns: minmax(0, 48%) minmax(0, 52%);
-    height: calc(100dvh - var(--nav-h-mobile) - var(--zn-safe-top) - var(--zn-safe-bottom));
-    max-width: 100%;
-  }
-
-  #studioPreviewPane {
-    min-width: 0;
-    padding: 5px 4px 5px 2px;
-  }
-
-  #studioEditorPane {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  #studioTabs {
-    padding: 5px 4px;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  #studioTabs button[data-tab] {
-    min-width: 0;
-    font-size: 10.5px;
-    padding: 4px 1px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  #studioTabContent {
-    padding: 8px 6px 18px;
-    overflow-x: hidden;
-  }
-
-  /* 讓右側所有文字、短句、頂部小字、字體按鈕自動換行絕不溢出右側邊框 */
-  #studioTabContent .v3-pill,
-  #topHeaderPresetRow .v3-pill,
-  #captionPresetRow .v3-pill,
-  #fontSelectRow .v3-pill,
-  .studio-layout-row .v3-pill {
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    text-align: center;
-    line-height: 1.25;
-    max-width: 100%;
-    height: auto;
-    min-width: 0;
-  }
-
   #topHeaderPresetRow {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
   }
-
   #topHeaderPresetRow .top-header-preset {
     width: 100%;
     font-size: 11px;
-    padding: 5px 8px;
-    min-height: 30px;
-  }
-
-  .studio-section-title {
-    min-width: 0;
-    max-width: 100%;
-    gap: 4px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-
-  .studio-section-title > * {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .studio-text-bar .v3-pill {
-    padding: 4px 4px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-
-  .scale-slider-wrap {
-    min-width: 0;
-    max-width: 100%;
-    gap: 6px;
-  }
-
-  .scale-slider-wrap input[type="range"] {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  /* 底部匯出列：不再重複加 env(safe-area-inset-bottom)，避免留白過厚 */
-  #resultDock {
-    padding: 7px 4px 6px;
-    gap: 5px;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  #resultDock .btn-save-main,
-  #resultDock .btn-dock-sec,
-  #resultDock .btn-dock-ghost {
-    min-width: 0;
-    min-height: 42px;
-    padding: 6px 8px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
-  #stageVault {
-    padding: 12px 6px 24px;
-  }
-}
-
-@media (max-width: 390px) {
-  #topNav {
-    padding-left: 6px;
-    padding-right: 6px;
-    gap: 4px;
-  }
-
-  .nav-brand-mark {
-    width: 26px;
-    height: 26px;
-    font-size: 12px;
-  }
-
-  button[data-nav] {
-    padding: 4px 7px;
-    font-size: 11.5px;
-    gap: 4px;
-  }
-
-  #studioTabs button[data-tab] {
-    font-size: 10px;
-  }
-
-  #resultDock .btn-save-main,
-  #resultDock .btn-dock-sec,
-  #resultDock .btn-dock-ghost {
-    padding: 6px 6px;
-    font-size: 12px;
   }
 }
 </style>
 </head>
 <body>
-<!-- 質感重複 ZN 精裝安全邊框（避開手機保護貼黑邊與圓角） -->
-<div id="znScreenFrame" aria-hidden="true">
-  <div class="zn-gutter-top"></div>
-  <div class="zn-gutter-bottom"></div>
-  <div class="zn-gutter-left"></div>
-  <div class="zn-gutter-right"></div>
-  <div class="zn-rail zn-rail-top"></div>
-  <div class="zn-rail zn-rail-bottom"></div>
-  <div class="zn-rail zn-rail-left"></div>
-  <div class="zn-rail zn-rail-right"></div>
-  <div class="zn-corner zn-corner-tl"></div>
-  <div class="zn-corner zn-corner-tr"></div>
-  <div class="zn-corner zn-corner-bl"></div>
-  <div class="zn-corner zn-corner-br"></div>
-</div>
 <div id="appRoot" data-stage="shoot">
   <!-- 頂部極簡導覽列 -->
   <header id="topNav">
@@ -13337,7 +12967,7 @@ body.doodle-fullscreen-active #topNav {
   async function setStage(nextStage, opts = {}) {
     if (nextStage === 'studio' && !isReadyForStudio()) {
       ensureDemoPoolIfNeeded();
-      showToast('👀 預覽模式：可先逛所有相框與功能，想拍時點「← 重拍」即可！');
+      showToast('👀 預覽模式：可先逛相框，想拍點「← 重拍」');
     }
     if (nextStage === 'shoot' && state.isPreviewDemo) {
       state.pool = [];
