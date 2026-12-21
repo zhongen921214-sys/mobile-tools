@@ -4199,12 +4199,12 @@ body.doodle-fullscreen-active #topNav {
             </div>
             <div id="lightDrawer" class="picker-drawer" hidden>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span style="font-size:11px;color:var(--noel-muted);font-weight:600;">掛法走勢（7 款 · 全不對稱）</span>
+                <span style="font-size:11px;color:var(--noel-muted);font-weight:600;white-space:nowrap;">掛法（12 款）</span>
                 <button type="button" id="btnShuffleDecor" class="v3-pill" title="保持燈飾造型，隨機換一種掛法走勢">🎲 換掛法</button>
               </div>
               <div id="decorLayoutRow" class="light-style-row" aria-label="選擇燈串掛法走勢"></div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed rgba(23,50,40,0.12);">
-                <span style="font-size:11px;color:var(--noel-muted);font-weight:600;">燈飾造型（13 款 · 大顆＆鐵藝）</span>
+                <span style="font-size:11px;color:var(--noel-muted);font-weight:600;">燈飾＆枝條造型（16 款）</span>
               </div>
               <div id="lightStyleRow" class="light-style-row" aria-label="選擇燈飾造型"></div>
             </div>
@@ -4520,6 +4520,9 @@ body.doodle-fullscreen-active #topNav {
 
   const LIGHT_STYLES = [
     { id: 'globe',         name: '大圓球燈', icon: '🟡' },
+    { id: 'holly-garland', name: '紅果松枝條', icon: '🌿' },
+    { id: 'berry-ribbon',  name: '紅綠葉藤', icon: '🍒' },
+    { id: 'nordic-branch', name: '北歐杉果枝', icon: '🌲' },
     { id: 'mixed-shapes',  name: '幾何混搭', icon: '💠' },
     { id: 'wire-tree',     name: '鐵藝聖誕樹', icon: '🎄' },
     { id: 'wire-triangle', name: '鐵藝三角燈', icon: '△' },
@@ -4534,15 +4537,20 @@ body.doodle-fullscreen-active #topNav {
     { id: 'heart',         name: '暖心愛心', icon: '💗' }
   ];
 
-  // 7 種全不對稱燈串掛法走勢：3 款自然重力垂墜系 ＋ 4 款個性折角系
+  // 12 種全不對稱掛法走勢：自然垂墜系 ＋ 聖誕藤蔓枝條系 ＋ 個性折角系（皆避開怪異幾何圖形）
   const DECOR_LAYOUTS = [
-    { id: 'sketch-sweep',       name: '柔弧斜跨', icon: '〰️', group: 'drape' },
-    { id: 's-wave-ribbon',      name: '層層波浪', icon: '🌊', group: 'drape' },
-    { id: 'asymmetric-cascade', name: '錯落雙拱', icon: '🎀', group: 'drape' },
-    { id: 'classic-l-bend',     name: '經典直角', icon: '📐', group: 'sharp' },
-    { id: 'diagonal-zigzag',    name: '之字折切', icon: '⚡', group: 'sharp' },
-    { id: 'orig-corner-slash',  name: '原版斜掛', icon: '╱',  group: 'sharp' },
-    { id: 'step-stair',         name: '階梯折掛', icon: '🪜', group: 'sharp' }
+    { id: 'sketch-sweep',         name: '柔弧斜跨', icon: '〰️', group: 'drape' },
+    { id: 's-wave-ribbon',        name: '層層波浪', icon: '🌊', group: 'drape' },
+    { id: 'asymmetric-cascade',   name: '錯落雙拱', icon: '🎀', group: 'drape' },
+    { id: 'pine-frame-arch',      name: '門框松拱', icon: '🌲', group: 'botanical' },
+    { id: 'spiral-vine-weave',    name: '藤蔓繞邊', icon: '🌿', group: 'botanical' },
+    { id: 'corner-bouquet',       name: '斜角花束', icon: '💐', group: 'botanical' },
+    { id: 'floating-pendulum',    name: '垂直垂簾', icon: '🎐', group: 'drape' },
+    { id: 'ribbon-drape-curtain', name: '舞台幕簾', icon: '🧣', group: 'drape' },
+    { id: 'classic-l-bend',       name: '經典直角', icon: '📐', group: 'sharp' },
+    { id: 'diagonal-zigzag',      name: '之字折切', icon: '⚡', group: 'sharp' },
+    { id: 'orig-corner-slash',    name: '原版斜掛', icon: '╱',  group: 'sharp' },
+    { id: 'step-stair',           name: '階梯折掛', icon: '🪜', group: 'sharp' }
   ];
 
   const STICKERS = [
@@ -7616,11 +7624,255 @@ body.doodle-fullscreen-active #topNav {
     ctx.restore();
   }
 
-  // 組合一條完整的蠟筆手作垂墜花環／燈串
+  // 蠟筆手繪迷你松果（北歐杉果枝專用點綴）
+  function drawCrayonMiniPinecone(ctx, x, y, rot, scale) {
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#6B4226';
+    ctx.strokeStyle = '#3F2312';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 5.4, 7.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // 層疊鱗片高光
+    ctx.strokeStyle = '#C9986B';
+    ctx.lineWidth = 1.1;
+    [-3.5, 0, 3.5].forEach(function (yy) {
+      const rw = yy === 0 ? 4.2 : 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-rw, yy);
+      ctx.quadraticCurveTo(0, yy + 2.4, rw, yy);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // 蠟筆手繪聖誕樹葉枝條花環（綠紅相間冬青葉藤／紅果松枝／北歐杉果枝）
+  function drawCrayonBotanicalGarland(ctx, pts, rng, lightOpts, cfg, styleId) {
+    const sc = (cfg && cfg.scale) || 1;
+    const isBerryRibbon = styleId === 'berry-ribbon';
+    const isNordic = styleId === 'nordic-branch';
+    const leafShades = isNordic
+      ? ['#2F5243', '#496E5B', '#6A8F79']
+      : isBerryRibbon
+        ? ['#1F5134', '#2F6C46', '#428459']
+        : (cfg.pineColors || ['#224935', '#34664B', '#4A8060']);
+    const stemCol = isNordic ? '#5C4430' : '#2C4A33';
+    const berryReds = ['#C8323B', '#A9242D', '#E04B4F'];
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. 細手繪木質枝幹主線
+    drawCrayonStrokePts(ctx, pts, stemCol, (isBerryRibbon ? 2.8 : 3.1) * sc, rng, 0.88);
+    // 纏繞一圈極細暖金銅線（讓枝條融合進工具的溫暖聖誕質感）
+    const goldWirePts = pts.map(function (p) {
+      const wave = Math.sin(p.t * Math.PI * 6.5) * 4.2 * sc;
+      return { x: p.x + p.nx * wave, y: p.y + p.ny * wave, tx: p.tx, ty: p.ty, nx: p.nx, ny: p.ny, t: p.t };
+    });
+    drawCrayonStrokePts(ctx, goldWirePts, 'rgba(222, 186, 108, 0.72)', 1.5 * sc, rng, 0.78);
+
+    // 2. 沿著路徑生長層次葉片／松針
+    if (isBerryRibbon) {
+      // 綠紅相間冬青／橄欖葉藤
+      for (let i = 1; i < pts.length - 1; i++) {
+        if (i % 2 === 1) continue;
+        const p = pts[i];
+        const baseAng = Math.atan2(p.ty, p.tx);
+        const side = (Math.floor(i / 2) % 2 === 0) ? 1 : -1;
+        const leafAng = baseAng + side * (0.58 + rng() * 0.36);
+        const lLen = (16 + rng() * 8) * sc;
+        const lWid = (6.8 + rng() * 2.4) * sc;
+        const lCol = leafShades[Math.floor(rng() * leafShades.length)];
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(leafAng);
+        ctx.fillStyle = lCol;
+        ctx.strokeStyle = 'rgba(20, 46, 30, 0.78)';
+        ctx.lineWidth = 1.2 * sc;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(lLen * 0.45, -lWid, lLen, 0);
+        ctx.quadraticCurveTo(lLen * 0.45, lWid, 0, 0);
+        ctx.fill();
+        ctx.stroke();
+        // 葉脈亮線
+        ctx.strokeStyle = 'rgba(218, 240, 212, 0.45)';
+        ctx.lineWidth = 0.9 * sc;
+        ctx.beginPath();
+        ctx.moveTo(2 * sc, 0);
+        ctx.lineTo(lLen * 0.78, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // 另一側每隔一段補上小嫩芽葉，讓整條藤蔓更飽滿自然
+      for (let i = 2; i < pts.length - 2; i += 4) {
+        const p = pts[i];
+        const baseAng = Math.atan2(p.ty, p.tx);
+        const side = (Math.floor(i / 2) % 2 === 0) ? -1 : 1;
+        const leafAng = baseAng + side * (0.62 + rng() * 0.25);
+        const lLen = (12 + rng() * 5) * sc;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(leafAng);
+        ctx.fillStyle = leafShades[2];
+        ctx.beginPath();
+        ctx.ellipse(lLen * 0.5, 0, lLen * 0.5, 3.6 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      // 紅果松枝 / 北歐杉果枝：輕盈羽毛狀層次松針
+      drawCrayonPineAlongPts(ctx, pts, rng, sc * (isNordic ? 1.05 : 1.15), leafShades);
+    }
+
+    // 3. 沿線點綴紅果串／迷你松果／暖金露珠微燈
+    const totalLen = pts.reduce(function (acc, p, i) {
+      return i === 0 ? 0 : acc + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }, 0);
+    const stepPx = (isBerryRibbon ? 48 : isNordic ? 64 : 54) * sc;
+    const count = Math.max(4, Math.round(totalLen / stepPx));
+    for (let i = 1; i < count; i++) {
+      const idx = Math.min(pts.length - 1, Math.max(1, Math.round((i / count) * (pts.length - 1))));
+      const p = pts[idx];
+      const ang = Math.atan2(p.ty, p.tx);
+      const side = (i % 2 === 0) ? 1 : -1;
+      const off = (6 + rng() * 7) * sc * side;
+      const bx = p.x + p.nx * off;
+      const by = p.y + p.ny * off;
+
+      if (isNordic && i % 3 === 0) {
+        drawCrayonMiniPinecone(ctx, bx, by, ang + side * 0.55, 0.92 * sc);
+      } else if (isNordic && i % 3 === 1) {
+        // 北歐風溫潤小紅果＋雪霜點綴
+        const r = (4.2 + rng() * 1.4) * sc;
+        ctx.fillStyle = berryReds[i % berryReds.length];
+        ctx.beginPath();
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,244,235,0.72)';
+        ctx.beginPath();
+        ctx.arc(bx - r * 0.3, by - r * 0.3, r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 經典三顆一簇紅果串（紅綠鮮明對比）
+        const cluster = isBerryRibbon
+          ? [[0, 0], [5.8, -3.6], [4.6, 4.4]]
+          : [[0, 0], [5.2, -3.2]];
+        cluster.forEach(function (d, j) {
+          const rx = bx + d[0] * sc * side;
+          const ry = by + d[1] * sc;
+          const r = ((j === 0 ? 4.8 : 3.9) + rng() * 0.8) * sc;
+          ctx.fillStyle = berryReds[(i + j) % berryReds.length];
+          ctx.beginPath();
+          ctx.arc(rx, ry, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(98, 18, 22, 0.45)';
+          ctx.lineWidth = 0.9 * sc;
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 238, 236, 0.82)';
+          ctx.beginPath();
+          ctx.arc(rx - r * 0.32, ry - r * 0.32, r * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 穿插暖金色小露珠微燈（呼應整體聖誕氛圍，並同步支援動畫微閃）
+      if (i % 2 === 0 || isNordic) {
+        const lx = p.x - p.nx * (off * 0.85);
+        const ly = p.y - p.ny * (off * 0.85);
+        const lr = (4.6 + rng() * 1.4) * sc;
+        if (lightOpts && Array.isArray(lightOpts.bulbCollector)) {
+          lightOpts.bulbCollector.push({ x: lx, y: ly, r: lr * 1.45, color: 'rgba(255, 234, 168, 0.92)', phase: rng() * Math.PI * 2 });
+        }
+        const grad = ctx.createRadialGradient(lx, ly, lr * 0.1, lx, ly, lr * 2.5);
+        grad.addColorStop(0, '#FFFDF0');
+        grad.addColorStop(0.32, 'rgba(255, 224, 128, 0.88)');
+        grad.addColorStop(1, 'rgba(255, 210, 96, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // 垂直垂簾單條吊線＋燈飾／松果／紅果尾墜（用於 floating-pendulum 掛法）
+  function drawCrayonVerticalDrop(ctx, x, yTop, dropLen, rng, lightOpts, cfg, idx) {
+    const sc = (cfg && cfg.scale) || 1;
+    const styleId = (lightOpts && lightOpts.lightStyle) || 'globe';
+    const isBotanical = styleId === 'holly-garland' || styleId === 'berry-ribbon' || styleId === 'nordic-branch';
+    const swayX = (rng() - 0.5) * 8 * sc;
+    const xEnd = x + swayX;
+    const yEnd = yTop + dropLen;
+    ctx.save();
+    ctx.strokeStyle = cfg.wireColor || 'rgba(218, 182, 110, 0.84)';
+    ctx.lineWidth = 1.65 * sc;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, yTop);
+    ctx.quadraticCurveTo(x + swayX * 0.4, yTop + dropLen * 0.55, xEnd, yEnd);
+    ctx.stroke();
+
+    if (isBotanical) {
+      // 小枝葉簇＋紅果／蝴蝶結尾墜
+      const segPts = sampleMultiQuadCurve([
+        { x0: x, y0: yTop, cx: x + swayX * 0.4, cy: yTop + dropLen * 0.55, x1: xEnd, y1: yEnd }
+      ], 14);
+      drawCrayonBotanicalGarland(ctx, segPts, rng, lightOpts, Object.assign({}, cfg, { scale: sc * 0.78 }), styleId);
+      if (idx % 3 === 0) {
+        drawCrayonBow(ctx, xEnd, yEnd + 2 * sc, (rng() - 0.5) * 0.2, 0.86 * sc, cfg.bowColor, cfg.bowOutline, rng);
+      } else if (idx % 3 === 1) {
+        drawCrayonJingleBell(ctx, xEnd, yEnd + 10 * sc, (rng() - 0.5) * 0.2, 0.88 * sc, rng);
+      } else {
+        drawCrayonStarCharm(ctx, xEnd, yEnd + 10 * sc, 9.5 * sc, '#F5CB5C', false);
+      }
+    } else {
+      const bulbPal = cfg.bulbPalette;
+      const c = bulbPal[idx % bulbPal.length];
+      const bulbR = (13.2 + rng() * 3.0) * sc;
+      drawCrayonFairyBulb(ctx, xEnd, yEnd + bulbR * 0.55, bulbR, c, rng, lightOpts, 0.98, idx);
+    }
+    ctx.restore();
+  }
+
+  // 組合一條完整的蠟筆手作垂墜花環／燈串／聖誕樹葉枝條
   function drawCrayonDrapeGarland(ctx, segments, rng, lightOpts, cfg) {
     const pts = sampleMultiQuadCurve(segments, 26);
     if (pts.length < 4) return;
     const sc = (cfg && cfg.scale) || 1;
+    const styleId = (lightOpts && lightOpts.lightStyle) || 'globe';
+    const isBotanical = styleId === 'holly-garland' || styleId === 'berry-ribbon' || styleId === 'nordic-branch';
+
+    if (isBotanical) {
+      drawCrayonBotanicalGarland(ctx, pts, rng, lightOpts, cfg, styleId);
+      if (cfg.withRibbon && styleId !== 'berry-ribbon') {
+        drawCrayonRibbonAlongPts(ctx, pts, rng, cfg.ribbonColor, cfg.ribbonHi, (cfg.ribbonWidth || 5.2) * sc, cfg.ribbonWave || 5.8);
+      }
+      const bOrns = cfg.ornaments || [];
+      bOrns.forEach(function (orn) {
+        const idx = Math.min(pts.length - 1, Math.max(0, Math.round(orn.t * (pts.length - 1))));
+        const p = pts[idx];
+        const ang = Math.atan2(p.ty, p.tx);
+        const ox = p.x + (orn.dx || 0) * sc;
+        const oy = p.y + (orn.dy || 0) * sc;
+        if (orn.type === 'bow') {
+          drawCrayonBow(ctx, ox, oy, ang * 0.3 + (rng() - 0.5) * 0.2, (orn.scale || 1.0) * sc, cfg.bowColor, cfg.bowOutline, rng);
+        } else if (orn.type === 'bell') {
+          drawCrayonJingleBell(ctx, ox, oy + 14 * sc, (rng() - 0.5) * 0.25, (orn.scale || 0.94) * sc, rng);
+        } else if (orn.type === 'star') {
+          drawCrayonStarCharm(ctx, ox, oy + 13 * sc, (9.5 + rng() * 2) * sc, '#F5CB5C', true);
+        }
+      });
+      return;
+    }
 
     // 1. 可選松針底層
     if (cfg.withPine) {
@@ -7829,10 +8081,44 @@ body.doodle-fullscreen-active #topNav {
       };
 
       if (lay.slots === 1) {
-        // 單張拍立得 / 明信片：3 種全不對稱自然垂墜感燈串走勢
+        // 單張拍立得 / 明信片：支援 5 款新藤蔓／垂簾掛法＋3 種經典不對稱垂墜走勢
         const ph = first.h;
         const singleMode = forcedIdx % 3;
-        if (singleMode === 0) {
+        if (mode === 'pine-frame-arch') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), photoTop + ph * 0.28, fx(w * 0.50), photoTop - 10, 48),
+            drapeSeg(fx(w * 0.50), photoTop - 10, fx(w - 10), photoTop + ph * 0.16, 40)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 92, ornaments: [{ t: 0.22, type: 'bow', scale: 1.16 }, { t: 0.54, type: 'bell' }, { t: 0.84, type: 'holly' }] }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(12), photoTop + ph * 0.24, fx(18), photoBottom - ph * 0.20, 22, fx(28) - fx(12))
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 98, ornaments: [{ t: 0.55, type: 'star' }] }));
+        } else if (mode === 'spiral-vine-weave') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(12), photoTop + ph * 0.08, fx(18), photoBottom - ph * 0.24, 24, fx(32) - fx(12)),
+            drapeSeg(fx(18), photoBottom - ph * 0.24, fx(w * 0.62), photoBottom + 12, 28),
+            drapeSeg(fx(w * 0.62), photoBottom + 12, fx(w - 12), photoBottom - ph * 0.18, 22)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 94, ornaments: [{ t: 0.22, type: 'holly' }, { t: 0.56, type: 'bow', scale: 1.12 }, { t: 0.86, type: 'bell' }] }));
+        } else if (mode === 'corner-bouquet') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(8), photoTop + ph * 0.28, fx(w * 0.56), photoTop - 10, 44)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 90, ornaments: [{ t: 0.28, type: 'bow', scale: 1.18 }, { t: 0.66, type: 'holly' }] }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 8), photoBottom - ph * 0.26, fx(w * 0.44), photoBottom + 12, 42)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 90, ornaments: [{ t: 0.34, type: 'holly' }, { t: 0.72, type: 'star' }] }));
+        } else if (mode === 'floating-pendulum') {
+          const dCfg = mkCfg({ withPine: false, bulbSpacing: 94, scale: 0.9 });
+          [[0.16, ph * 0.16], [0.34, ph * 0.24], [0.54, ph * 0.11], [0.74, ph * 0.21], [0.88, ph * 0.14]].forEach(function (item, i) {
+            drawCrayonVerticalDrop(ctx, fx(w * item[0]), photoTop - 10, item[1] + jit(10), rng, lightOpts, dCfg, i);
+          });
+        } else if (mode === 'ribbon-drape-curtain') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), photoTop + ph * 0.16, fx(w * 0.38), photoTop - 10, 56),
+            drapeSeg(fx(w * 0.38), photoTop - 10, fx(w - 10), photoTop + ph * 0.10, 64)
+          ], rng, lightOpts, mkCfg({ withPine: true, ribbonWidth: 7.2, bulbSpacing: 94, ornaments: [{ t: 0.24, type: 'bow', scale: 1.18 }, { t: 0.56, type: 'bell' }, { t: 0.86, type: 'star' }] }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 10), photoBottom - ph * 0.16, fx(w * 0.56), photoBottom + 12, 34)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 92, ornaments: [{ t: 0.48, type: 'holly' }] }));
+        } else if (singleMode === 0) {
           // 頂部不對稱雙拱垂墜＋右下柔和呼應弧
           drawCrayonDrapeGarland(ctx, [
             drapeSeg(fx(8), photoTop + ph * 0.20 + jit(12), fx(w * 0.58), photoTop - 8, 56),
@@ -7964,6 +8250,44 @@ body.doodle-fullscreen-active #topNav {
             bulbSpacing: 92,
             ornaments: [{ t: 0.45, type: 'bow' }, { t: 0.75, type: 'star' }]
           }));
+        } else if (mode === 'pine-frame-arch') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), photoTop + 70, fx(w * 0.52), photoTop - 10, 48),
+            drapeSeg(fx(w * 0.52), photoTop - 10, fx(w - 12), photoTop + 42, 42)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 94, ornaments: [{ t: 0.22, type: 'bow', scale: 1.18 }, { t: 0.56, type: 'bell' }, { t: 0.85, type: 'holly' }] }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(14), photoTop + 66, fx(18), photoBottom - 36, 22, fx(28) - fx(14))
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 100, ornaments: [{ t: 0.35, type: 'holly' }, { t: 0.72, type: 'star' }] }));
+        } else if (mode === 'spiral-vine-weave') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(12), photoTop + 10, fx(w * 0.36), midY, 26),
+            drapeSeg(fx(w * 0.36), midY, fx(w * 0.88), midY + 18, 34),
+            drapeSeg(fx(w * 0.88), midY + 18, fx(w - 12), photoBottom - 20, 22)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 98, ornaments: [{ t: 0.16, type: 'holly' }, { t: 0.48, type: 'bow', scale: 1.16 }, { t: 0.84, type: 'bell' }] }));
+        } else if (mode === 'corner-bouquet') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), photoTop + 130, fx(w * 0.58), photoTop - 10, 44)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 90, ornaments: [{ t: 0.28, type: 'bow', scale: 1.2 }, { t: 0.66, type: 'holly' }] }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 10), photoBottom - 125, fx(w * 0.44), photoBottom + 12, 42)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 90, ornaments: [{ t: 0.34, type: 'holly' }, { t: 0.72, type: 'star' }] }));
+        } else if (mode === 'floating-pendulum') {
+          const dCfg = mkCfg({ withPine: false, bulbSpacing: 96, scale: 0.9 });
+          [[0.16, 86], [0.34, 128], [0.54, 62], [0.74, 114], [0.88, 76]].forEach(function (item, i) {
+            drawCrayonVerticalDrop(ctx, fx(w * item[0]), photoTop - 10, item[1] + jit(12), rng, lightOpts, dCfg, i);
+          });
+          [[0.14, 72], [0.86, 84]].forEach(function (item, i) {
+            drawCrayonVerticalDrop(ctx, fx(w * item[0]), midY - 6, item[1] + jit(10), rng, lightOpts, Object.assign({}, dCfg, { scale: 0.84 }), i + 5);
+          });
+        } else if (mode === 'ribbon-drape-curtain') {
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), photoTop + 42, fx(w * 0.38), photoTop - 10, 56),
+            drapeSeg(fx(w * 0.38), photoTop - 10, fx(w - 10), photoTop + 28, 66)
+          ], rng, lightOpts, mkCfg({ withPine: true, ribbonWidth: 7.2, bulbSpacing: 92, ornaments: [{ t: 0.22, type: 'bow', scale: 1.2 }, { t: 0.48, type: 'bell' }, { t: 0.82, type: 'star' }] }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(12), photoBottom - 16, fx(w * 0.56), photoBottom + 12, 34),
+            drapeSeg(fx(w * 0.56), photoBottom + 12, fx(w - 12), photoBottom - 44, 38)
+          ], rng, lightOpts, mkCfg({ withPine: true, bulbSpacing: 96, ornaments: [{ t: 0.44, type: 'bow' }, { t: 0.78, type: 'holly' }] }));
         } else {
           // sketch-sweep：柔弧斜跨不對稱構圖
           drawCrayonDrapeGarland(ctx, [
@@ -8144,6 +8468,158 @@ body.doodle-fullscreen-active #topNav {
             withPine: false,
             bulbSpacing: 108,
             ornaments: [{ t: 0.12, type: 'bow' }, { t: 0.32, type: 'bell' }, { t: 0.54, type: 'holly' }, { t: 0.76, type: 'star' }, { t: 0.92, type: 'bauble' }]
+          }));
+        } else if (mode === 'pine-frame-arch') {
+          // 門框松拱：頂部柔和拱弧跨過，順著單側邊緣優雅垂落，完全不擋人臉
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(12), r0.y + r0.h * 0.42, fx(w * 0.50), r0.y - 12, 48),
+            drapeSeg(fx(w * 0.50), r0.y - 12, fx(w - 14), r0.y + r0.h * 0.24, 42)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 92,
+            ornaments: [
+              { t: 0.18, type: 'bow', scale: 1.2 },
+              { t: 0.52, type: 'bell', scale: 1.05 },
+              { t: 0.84, type: 'holly', scale: 1.1 }
+            ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(14), r0.y + r0.h * 0.34, fx(22), r1.y + r1.h * 0.48, 22, fx(26) - fx(14)),
+            drapeSeg(fx(22), r1.y + r1.h * 0.48, fx(18), r2.y + r2.h * 0.36, 18, fx(32) - fx(18))
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 96,
+            ornaments: [
+              { t: 0.28, type: 'holly' },
+              { t: 0.62, type: 'bauble' },
+              { t: 0.90, type: 'star' }
+            ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 12), r3.y + r3.h * 0.72, fx(w * 0.56), r3.y + r3.h + 12, 36)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 90,
+            ornaments: [{ t: 0.46, type: 'bow', scale: 1.06 }, { t: 0.82, type: 'bell' }]
+          }));
+        } else if (mode === 'spiral-vine-weave') {
+          // 藤蔓繞邊：像真實聖誕樹藤條般沿邊緣輕柔蜿蜒，在照片格縫間自然探出
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(14), r0.y - 8, fx(w * 0.34), s01, 26, flip ? -28 : 28),
+            drapeSeg(fx(w * 0.34), s01, fx(16), r1.y + r1.h * 0.68, 28, flip ? 20 : -20),
+            drapeSeg(fx(16), r1.y + r1.h * 0.68, fx(w * 0.42), s12, 26, flip ? -26 : 26),
+            drapeSeg(fx(w * 0.42), s12, fx(w * 0.88), s23 - 6, 36),
+            drapeSeg(fx(w * 0.88), s23 - 6, fx(w - 14), r3.y + r3.h * 0.82, 24, flip ? 22 : -22)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            withRibbon: true,
+            ribbonWidth: 5.4,
+            bulbSpacing: 102,
+            ornaments: [
+              { t: 0.14, type: 'holly', scale: 1.15 },
+              { t: 0.34, type: 'bow', scale: 1.12 },
+              { t: 0.56, type: 'bell', scale: 1.02 },
+              { t: 0.78, type: 'holly', scale: 1.1 },
+              { t: 0.92, type: 'star' }
+            ]
+          }));
+        } else if (mode === 'corner-bouquet') {
+          // 斜角花束：對角兩端豐盈層次簇擁＋輕盈尾巴，中央畫面最乾淨
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), r0.y + r0.h * 0.52, fx(w * 0.66), r0.y - 12, 46)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 88,
+            ornaments: [
+              { t: 0.24, type: 'bow', scale: 1.24 },
+              { t: 0.54, type: 'holly', scale: 1.16 },
+              { t: 0.82, type: 'bell' }
+            ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(14), r0.y + r0.h * 0.20, fx(w * 0.36), r0.y + r0.h * 0.62, 26)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            withRibbon: false,
+            bulbSpacing: 92,
+            scale: 0.9,
+            ornaments: [{ t: 0.68, type: 'bauble' }]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 10), r3.y + r3.h * 0.42, fx(w * 0.34), r3.y + r3.h + 12, 42)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 88,
+            ornaments: [
+              { t: 0.28, type: 'holly', scale: 1.14 },
+              { t: 0.58, type: 'bow', scale: 1.18 },
+              { t: 0.86, type: 'star' }
+            ]
+          }));
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w * 0.88), s12 - 8, fx(w - 12), r2.y + r2.h * 0.28, 30)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            withRibbon: false,
+            bulbSpacing: 86,
+            scale: 0.86,
+            ornaments: [{ t: 0.5, type: 'bell' }]
+          }));
+        } else if (mode === 'floating-pendulum') {
+          // 垂直垂簾：頂部與各格縫錯落垂下長短不一的細線吊燈／聖誕小枝
+          const dropCfg = mkCfg({ withPine: false, bulbSpacing: 96, scale: 0.92 });
+          const topXs = [0.14, 0.28, 0.48, 0.68, 0.84];
+          const topLens = [82, 134, 58, 118, 72];
+          topXs.forEach(function (tx, i) {
+            drawCrayonVerticalDrop(ctx, fx(w * tx), r0.y - 10, topLens[i] + jit(14), rng, lightOpts, dropCfg, i);
+          });
+          // 中段格縫輕盈呼應吊墜（避開臉部中央）
+          const midAnchors = [
+            [0.14, s01, 68],
+            [0.86, s01, 88],
+            [0.12, s12, 92],
+            [0.86, s12, 64],
+            [0.16, s23, 74],
+            [0.82, s23, 98]
+          ];
+          midAnchors.forEach(function (a, i) {
+            drawCrayonVerticalDrop(ctx, fx(w * a[0]), a[1] - 4, a[2] + jit(12), rng, lightOpts, Object.assign({}, dropCfg, { scale: 0.84 }), i + 5);
+          });
+        } else if (mode === 'ribbon-drape-curtain') {
+          // 舞台幕簾：頂部優雅偏心雙重垂弧＋雙側輕柔垂尾
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), r0.y + r0.h * 0.24, fx(w * 0.36), r0.y - 10, 58),
+            drapeSeg(fx(w * 0.36), r0.y - 10, fx(w - 10), r0.y + r0.h * 0.14, 72)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            withRibbon: true,
+            ribbonWidth: 7.4,
+            bulbSpacing: 92,
+            ornaments: [
+              { t: 0.20, type: 'bow', scale: 1.24 },
+              { t: 0.42, type: 'bell', scale: 1.08 },
+              { t: 0.72, type: 'bauble' },
+              { t: 0.90, type: 'star' }
+            ]
+          }));
+          // 右側垂墜小幕尾
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(w - 10), r0.y + r0.h * 0.14, fx(w - 28), s12 + 24, 22, flip ? -18 : 18)
+          ], rng, lightOpts, mkCfg({
+            withPine: false,
+            withRibbon: true,
+            ribbonWidth: 5.8,
+            bulbSpacing: 104,
+            ornaments: [{ t: 0.46, type: 'holly' }, { t: 0.88, type: 'bow', scale: 1.04 }]
+          }));
+          // 底部一抹輕弧呼應
+          drawCrayonDrapeGarland(ctx, [
+            drapeSeg(fx(10), r3.y + r3.h * 0.82, fx(w * 0.46), r3.y + r3.h + 12, 34),
+            drapeSeg(fx(w * 0.46), r3.y + r3.h + 12, fx(w * 0.86), r3.y + r3.h * 0.74, 42)
+          ], rng, lightOpts, mkCfg({
+            withPine: true,
+            bulbSpacing: 96,
+            ornaments: [{ t: 0.28, type: 'star' }, { t: 0.62, type: 'bow', scale: 1.12 }]
           }));
         } else {
           // sketch-sweep（預設：經典不對稱柔弧斜跨花環）
