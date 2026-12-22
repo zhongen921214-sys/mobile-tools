@@ -2516,6 +2516,263 @@ button[data-nav].active #navCountBadge {
   padding: 2px;
 }
 
+.vault-sync-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--noel-pine);
+  background: rgba(23, 50, 40, 0.06);
+  border: 1px solid rgba(23, 50, 40, 0.14);
+}
+
+/* 一鍵備份 / 還原收藏庫大按鈕列 */
+.vault-backup-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(255, 251, 243, 0.96), rgba(244, 236, 219, 0.92));
+  border: 1px solid rgba(201, 162, 92, 0.45);
+  box-shadow: var(--shadow-card);
+}
+
+.vault-backup-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vault-backup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 50px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.25;
+  transition: transform 0.12s var(--ease-atelier), filter 0.16s ease, box-shadow 0.16s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vault-backup-btn:active {
+  transform: scale(0.98);
+}
+
+.vault-backup-btn[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.vault-backup-btn--export {
+  border: 1px solid rgba(19, 44, 34, 0.25);
+  color: #fffaf0;
+  background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+  box-shadow: 0 6px 16px rgba(27, 67, 50, 0.22);
+}
+
+.vault-backup-btn--import {
+  border: 1.5px solid rgba(180, 134, 58, 0.62);
+  color: #2c2418;
+  background: linear-gradient(135deg, #fff8e8 0%, #f1dfb5 100%);
+  box-shadow: 0 4px 12px rgba(180, 134, 58, 0.14);
+}
+
+.vault-backup-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.vault-backup-progress[hidden] {
+  display: none;
+}
+
+.vault-backup-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--noel-pine);
+}
+
+.vault-backup-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(23, 50, 40, 0.12);
+  overflow: hidden;
+}
+
+.vault-backup-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1b4332, #c9a25c);
+  transition: width 0.15s ease;
+}
+
+.vault-backup-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--noel-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .vault-backup-btns {
+    grid-template-columns: 1fr;
+  }
+  .vault-backup-btn {
+    min-height: 52px;
+    font-size: 15.5px;
+  }
+}
+
+/* 換網址提醒卡片（底部浮動、手機直向友善） */
+.migrate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12, 18, 16, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.migrate-backdrop.open {
+  display: flex;
+}
+
+.migrate-card {
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #fffdf7;
+  color: #1f2a24;
+  border: 1.5px solid #d4af66;
+  border-radius: 22px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: migrateSlideUp 0.22s ease-out;
+}
+
+@keyframes migrateSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.migrate-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #7c3f00;
+}
+
+.migrate-card-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #313d36;
+}
+
+.migrate-card-status {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1b4332;
+  background: rgba(27, 67, 50, 0.08);
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+
+.migrate-card-status[hidden] {
+  display: none;
+}
+
+.migrate-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.migrate-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.migrate-btn:active {
+  transform: scale(0.985);
+}
+
+.migrate-btn[disabled] {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.migrate-btn-primary {
+  background: linear-gradient(135deg, #1b4332, #2d6a4f);
+  color: #fffaf0;
+  box-shadow: 0 5px 14px rgba(27, 67, 50, 0.24);
+}
+
+.migrate-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.migrate-btn-done {
+  background: #f3e7ca;
+  color: #3a2d15;
+  border-color: rgba(180, 134, 58, 0.45);
+}
+
+.migrate-btn-later {
+  background: #f1f3f1;
+  color: #46544c;
+  border-color: rgba(31, 42, 36, 0.14);
+}
+
+@media (min-width: 640px) {
+  .migrate-backdrop {
+    align-items: center;
+  }
+}
+
 .v3-modal {
   position: fixed;
   inset: 0;
@@ -4368,6 +4625,27 @@ body.doodle-fullscreen-active #topNav {
       <p id="vaultSyncNote" class="vault-sync-note" hidden>
         💡 <strong>V2 ↔ V3 同源即時互通：</strong>在同一個瀏覽器與網址下，你在 V2 按「存入紀錄」或 V3 按「★ 一鍵儲存」，兩邊都會自動看到彼此的作品；若想把以前 V1 下載過的拍貼也收進來，點「📥 匯入」即可批次加入。
       </p>
+      <section class="vault-backup-bar" aria-label="收藏庫整包備份與還原">
+        <div class="vault-backup-btns">
+          <button type="button" id="btnExportBackup" class="vault-backup-btn vault-backup-btn--export">
+            ⬇️ 匯出全部收藏（備份）
+          </button>
+          <label class="vault-backup-btn vault-backup-btn--import" role="button" tabindex="0">
+            ⬆️ 匯入備份還原
+            <input type="file" id="inputRestoreBackup" accept=".json,application/json" hidden>
+          </label>
+        </div>
+        <div id="vaultBackupProgress" class="vault-backup-progress" hidden aria-live="polite">
+          <div class="vault-backup-progress-head">
+            <span id="vaultBackupStatusText">處理中…</span>
+            <span id="vaultBackupPctText">0%</span>
+          </div>
+          <div class="vault-backup-track">
+            <div id="vaultBackupFill" class="vault-backup-fill"></div>
+          </div>
+        </div>
+        <p class="vault-backup-hint">全部都在你的裝置本機打包與還原，不會上傳任何照片到伺服器。換網址前先匯出備份檔，到新網址再匯入就能完整帶走 V2／V3 收藏。</p>
+      </section>
       <div id="vaultGrid"></div>
     </div>
   </main>
@@ -4380,6 +4658,24 @@ body.doodle-fullscreen-active #topNav {
 
 <!-- 提示氣泡 -->
 <div id="toast" class="v3-toast" role="status" aria-live="polite"></div>
+
+<!-- 換網址備份提醒卡片 -->
+<div id="domainMigrateModal" class="migrate-backdrop" role="dialog" aria-modal="true" aria-labelledby="domainMigrateTitle">
+  <div class="migrate-card">
+    <h3 id="domainMigrateTitle" class="migrate-card-title">⚠️ 拍貼機即將換網址</h3>
+    <p class="migrate-card-body">
+      收藏存在這個網址的瀏覽器裡，換網址後舊收藏讀不到，請先按「匯出全部收藏」把備份檔存好，之後到新網址用「匯入備份還原」選那個檔就回來了。
+    </p>
+    <p id="domainMigrateStatus" class="migrate-card-status" hidden aria-live="polite"></p>
+    <div class="migrate-card-actions">
+      <button type="button" id="btnMigrateExport" class="migrate-btn migrate-btn-primary">現在匯出備份</button>
+      <div class="migrate-btn-row">
+        <button type="button" id="btnMigrateDone" class="migrate-btn migrate-btn-done">我已經備份了</button>
+        <button type="button" id="btnMigrateLater" class="migrate-btn migrate-btn-later">稍後提醒</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- v2 直覺 MP4 動態影片預覽彈窗（點 MP4 立即開始製作並預覽） -->
 <div class="video-modal-backdrop" id="videoModal">
@@ -12997,10 +13293,469 @@ body.doodle-fullscreen-active #topNav {
     }
   };
 
+  /* =========================================================================
+     整包備份匯出與匯入還原 (V3 + V2 IndexedDB 完整遷移、內容 hash 去重)
+     ========================================================================= */
+  var MIGRATE_DISMISSED_KEY = 'zn-photobooth-domain-migrate-dismissed';
+  var BACKUP_FORMAT = 'zn-studio-photobooth-backup';
+
+  function yieldToUI() {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, 0);
+    });
+  }
+
+  function formatBackupDate(date) {
+    var d = date instanceof Date ? date : new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return '' + y + m + day;
+  }
+
+  function computeDataHash(str) {
+    var input = String(str || '');
+    if (!input) return Promise.resolve('');
+    // 優先使用 Web Crypto SHA-256（https / localhost 皆可用）
+    if (global.crypto && global.crypto.subtle && typeof TextEncoder !== 'undefined') {
+      try {
+        var enc = new TextEncoder().encode(input);
+        return global.crypto.subtle.digest('SHA-256', enc).then(function (buf) {
+          var arr = new Uint8Array(buf);
+          var hex = '';
+          for (var i = 0; i < arr.length; i++) {
+            hex += arr[i].toString(16).padStart(2, '0');
+          }
+          return 'sha256-' + hex;
+        }).catch(function () {
+          return fallbackHash(input);
+        });
+      } catch (_) {
+        return Promise.resolve(fallbackHash(input));
+      }
+    }
+    return Promise.resolve(fallbackHash(input));
+  }
+
+  function fallbackHash(str) {
+    // 雙 32-bit FNV-1a 搭配長度，確保非 https 環境也能穩定去重
+    var h1 = 2166136261 >>> 0;
+    var h2 = 33554467 >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 16777619) >>> 0;
+      h2 ^= (c + i) & 0xff;
+      h2 = Math.imul(h2, 2246822507) >>> 0;
+    }
+    return 'fnv-' + str.length.toString(16) + '-' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  function listV3FullRecords() {
+    return init().then(function (db) {
+      if (!db) {
+        return memoryFallback.map(cloneRecord).filter(Boolean);
+      }
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE_NAME, 'readonly');
+        var store = tx.objectStore(STORE_NAME);
+        var items = [];
+        var req = store.openCursor();
+        req.onsuccess = function (e) {
+          var cursor = e.target.result;
+          if (cursor) {
+            if (cursor.value) items.push(cursor.value);
+            cursor.continue();
+          } else {
+            resolve(items);
+          }
+        };
+        req.onerror = function () {
+          reject(req.error || new Error('讀取 V3 收藏庫失敗'));
+        };
+      });
+    });
+  }
+
+  function writeToV2AlbumRaw(payload) {
+    var fullBlob = dataUrlToBlob(payload.dataUrl, 'image/png');
+    var thumbBlob = dataUrlToBlob(payload.thumbDataUrl || payload.dataUrl, 'image/jpeg') || fullBlob;
+    if (!fullBlob) return Promise.resolve(null);
+
+    return openV2Db(true).then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(['index', 'images'], 'readwrite');
+          var idxStore = tx.objectStore('index');
+          var imgStore = tx.objectStore('images');
+          var newKey = null;
+          var row = {
+            time: typeof payload.createdAt === 'number' ? payload.createdAt : Date.now(),
+            thumb: thumbBlob
+          };
+          if (payload.syncedFromV3Id) row.syncedFromV3Id = payload.syncedFromV3Id;
+          if (payload.sourceVersion) row.sourceVersion = payload.sourceVersion;
+          var addReq = idxStore.add(row);
+          addReq.onsuccess = function () {
+            newKey = addReq.result;
+            imgStore.put(fullBlob, newKey);
+          };
+          tx.oncomplete = function () {
+            db.close();
+            resolve(newKey);
+          };
+          tx.onerror = function () {
+            db.close();
+            resolve(null);
+          };
+          tx.onabort = function () {
+            db.close();
+            resolve(null);
+          };
+        } catch (_) {
+          db.close();
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  function getTotalCount() {
+    return listWorks({}).then(function (list) {
+      return Array.isArray(list) ? list.length : 0;
+    }).catch(function () {
+      return 0;
+    });
+  }
+
+  function exportAllBackup(opts) {
+    var options = opts || {};
+    var onProgress = typeof options.onProgress === 'function' ? options.onProgress : function () {};
+
+    return Promise.all([
+      listV3FullRecords(),
+      listV2RawItems().catch(function () { return []; })
+    ]).then(function (res) {
+      var v3Records = res[0] || [];
+      var v2Raw = res[1] || [];
+
+      var v3IdSet = Object.create(null);
+      v3Records.forEach(function (w) {
+        if (w && w.id) v3IdSet[w.id] = true;
+      });
+
+      var uniqueV2Rows = v2Raw.filter(function (row) {
+        if (!row) return false;
+        if (row.syncedFromV3Id && v3IdSet[row.syncedFromV3Id]) return false;
+        return true;
+      });
+
+      var total = v3Records.length + uniqueV2Rows.length;
+      if (total === 0) {
+        return { empty: true, count: 0, filename: '', blob: null };
+      }
+
+      var metaMap = readV2MetaMap();
+      var exportedItems = [];
+      var current = 0;
+
+      function stepV3(idx) {
+        if (idx >= v3Records.length) return Promise.resolve();
+        var rec = v3Records[idx];
+        return blobToDataUrl(rec.dataUrl).then(function (fullUrl) {
+          return blobToDataUrl(rec.thumbDataUrl || fullUrl).then(function (thumbUrl) {
+            return computeDataHash(fullUrl || thumbUrl).then(function (hash) {
+              exportedItems.push({
+                id: rec.id,
+                sourceStore: 'v3',
+                createdAt: typeof rec.createdAt === 'number' ? rec.createdAt : Date.now(),
+                updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : (rec.createdAt || Date.now()),
+                dataUrl: fullUrl || '',
+                thumbDataUrl: thumbUrl || fullUrl || '',
+                title: rec.title || '',
+                note: rec.note || '',
+                layout: rec.layout || '1x4',
+                frameId: rec.frameId || 'nordic-pine',
+                frameName: rec.frameName || '',
+                paperId: rec.paperId || '',
+                recipeId: rec.recipeId || 'natural',
+                starred: Boolean(rec.starred),
+                frameCount: Number(rec.frameCount) || 4,
+                sourceVersion: normalizeVersion(rec.sourceVersion || 'v3'),
+                v2Id: null,
+                sourcePhotos: Array.isArray(rec.sourcePhotos) ? rec.sourcePhotos.slice() : null,
+                editState: rec.editState ? Object.assign({}, rec.editState) : null,
+                contentHash: hash
+              });
+              current++;
+              onProgress({ current: current, total: total, phase: 'export' });
+              return yieldToUI().then(function () { return stepV3(idx + 1); });
+            });
+          });
+        });
+      }
+
+      function stepV2(idx) {
+        if (idx >= uniqueV2Rows.length) return Promise.resolve();
+        var row = uniqueV2Rows[idx];
+        var compositeId = 'v2-album-' + row.id;
+        var extra = metaMap[compositeId] || {};
+        return Promise.all([
+          getV2ImageBlob(row.id),
+          blobToDataUrl(row.thumb)
+        ]).then(function (pair) {
+          var fullBlob = pair[0];
+          var thumbUrl = pair[1] || '';
+          return blobToDataUrl(fullBlob).then(function (fullUrl) {
+            var bestUrl = fullUrl || thumbUrl;
+            return computeDataHash(bestUrl).then(function (hash) {
+              exportedItems.push({
+                id: compositeId,
+                sourceStore: 'v2',
+                createdAt: typeof row.time === 'number' ? row.time : Date.now(),
+                updatedAt: extra.updatedAt || row.time || Date.now(),
+                dataUrl: bestUrl,
+                thumbDataUrl: thumbUrl || bestUrl,
+                title: typeof extra.title === 'string' ? extra.title : 'V2 復古拍貼紀錄',
+                note: typeof extra.note === 'string' ? extra.note : '',
+                layout: 'V2',
+                frameId: 'v2-legacy',
+                frameName: 'ZN Studio V2',
+                paperId: '',
+                recipeId: '',
+                starred: Boolean(extra.starred),
+                frameCount: 4,
+                sourceVersion: 'v2',
+                v2Id: row.id,
+                sourcePhotos: null,
+                editState: null,
+                contentHash: hash
+              });
+              current++;
+              onProgress({ current: current, total: total, phase: 'export' });
+              return yieldToUI().then(function () { return stepV2(idx + 1); });
+            });
+          });
+        });
+      }
+
+      return stepV3(0).then(function () {
+        return stepV2(0);
+      }).then(function () {
+        var payload = {
+          format: BACKUP_FORMAT,
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          count: exportedItems.length,
+          items: exportedItems
+        };
+        var jsonStr = JSON.stringify(payload);
+        var blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        var filename = 'photobooth-backup-' + formatBackupDate(new Date()) + '.json';
+        try {
+          if (global.localStorage) {
+            global.localStorage.setItem(MIGRATE_DISMISSED_KEY, '1');
+          }
+        } catch (_) {}
+        return {
+          empty: false,
+          count: exportedItems.length,
+          filename: filename,
+          blob: blob
+        };
+      });
+    });
+  }
+
+  function importAllBackup(fileOrJson, opts) {
+    var options = opts || {};
+    var onProgress = typeof options.onProgress === 'function' ? options.onProgress : function () {};
+
+    var readPromise;
+    if (typeof fileOrJson === 'string') {
+      readPromise = Promise.resolve(fileOrJson);
+    } else if (fileOrJson && typeof fileOrJson.text === 'function') {
+      readPromise = fileOrJson.text();
+    } else if (fileOrJson && typeof fileOrJson === 'object' && Array.isArray(fileOrJson.items)) {
+      readPromise = Promise.resolve(JSON.stringify(fileOrJson));
+    } else {
+      return Promise.reject(new Error('不支援的備份檔格式'));
+    }
+
+    return readPromise.then(function (text) {
+      var parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (_) {
+        throw new Error('備份檔內容不是有效的 JSON');
+      }
+      var items = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
+      if (!items) {
+        throw new Error('找不到收藏資料（items），請確認選對備份檔');
+      }
+
+      return Promise.all([
+        listV3FullRecords(),
+        listV2RawItems().catch(function () { return []; })
+      ]).then(function (existingRes) {
+        var existingV3 = existingRes[0] || [];
+        var existingV2 = existingRes[1] || [];
+
+        var existingIds = Object.create(null);
+        var existingHashes = Object.create(null);
+        var hashTasks = [];
+
+        existingV3.forEach(function (w) {
+          if (w && w.id) existingIds[w.id] = true;
+          if (w && (w.dataUrl || w.thumbDataUrl)) {
+            hashTasks.push(computeDataHash(w.dataUrl || w.thumbDataUrl).then(function (h) {
+              if (h) existingHashes[h] = true;
+            }));
+          }
+        });
+
+        existingV2.forEach(function (row) {
+          if (!row) return;
+          existingIds['v2-album-' + row.id] = true;
+          if (row.syncedFromV3Id && existingIds[row.syncedFromV3Id]) return;
+          hashTasks.push(getV2ImageBlob(row.id).then(function (blob) {
+            return blob ? blobToDataUrl(blob) : blobToDataUrl(row.thumb);
+          }).then(function (url) {
+            return url ? computeDataHash(url) : '';
+          }).then(function (h) {
+            if (h) existingHashes[h] = true;
+          }));
+        });
+
+        return Promise.all(hashTasks).then(function () {
+          var metaMap = readV2MetaMap();
+          var metaDirty = false;
+          var total = items.length;
+          var restored = 0;
+          var skipped = 0;
+          var current = 0;
+
+          function stepImport(idx) {
+            if (idx >= total) {
+              if (metaDirty) writeV2MetaMap(metaMap);
+              return Promise.resolve({ restored: restored, skipped: skipped, total: total });
+            }
+            var item = items[idx];
+            if (!item || typeof item !== 'object' || (!item.dataUrl && !item.thumbDataUrl)) {
+              skipped++;
+              current++;
+              onProgress({ current: current, total: total, restored: restored, skipped: skipped, phase: 'import' });
+              return yieldToUI().then(function () { return stepImport(idx + 1); });
+            }
+
+            var dataUrl = item.dataUrl || item.thumbDataUrl || '';
+            var thumbUrl = item.thumbDataUrl || dataUrl;
+            var itemId = item.id || generateId(normalizeVersion(item.sourceVersion || 'v3'));
+
+            return computeDataHash(dataUrl).then(function (computedHash) {
+              var hashKey = computedHash || item.contentHash || '';
+              var dupById = Boolean(existingIds[itemId]);
+              var dupByHash = Boolean(hashKey && existingHashes[hashKey]);
+              var dupByBackupHash = Boolean(item.contentHash && existingHashes[item.contentHash]);
+
+              if (dupById || dupByHash || dupByBackupHash) {
+                skipped++;
+                current++;
+                onProgress({ current: current, total: total, restored: restored, skipped: skipped, phase: 'import' });
+                return yieldToUI().then(function () { return stepImport(idx + 1); });
+              }
+
+              var isV2Only = item.sourceStore === 'v2' || (isV2Id(itemId) && !item.editState && !item.sourcePhotos);
+              var writePromise;
+
+              if (isV2Only) {
+                writePromise = writeToV2AlbumRaw({
+                  dataUrl: dataUrl,
+                  thumbDataUrl: thumbUrl,
+                  createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
+                  sourceVersion: 'v2'
+                }).then(function (newV2Key) {
+                  if (newV2Key !== null && newV2Key !== undefined) {
+                    var newCompositeId = 'v2-album-' + newV2Key;
+                    existingIds[newCompositeId] = true;
+                    existingIds[itemId] = true;
+                    if (item.title || item.note || item.starred) {
+                      metaMap[newCompositeId] = {
+                        title: item.title || '',
+                        note: item.note || '',
+                        starred: Boolean(item.starred),
+                        updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : Date.now()
+                      };
+                      metaDirty = true;
+                    }
+                  }
+                });
+              } else {
+                var recToSave = {
+                  id: itemId,
+                  createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
+                  updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : Date.now(),
+                  dataUrl: dataUrl,
+                  thumbDataUrl: thumbUrl,
+                  title: typeof item.title === 'string' ? item.title : '',
+                  note: typeof item.note === 'string' ? item.note : '',
+                  layout: item.layout || '1x4',
+                  frameId: item.frameId || 'nordic-pine',
+                  frameName: item.frameName || '',
+                  paperId: item.paperId || '',
+                  recipeId: item.recipeId || 'natural',
+                  starred: Boolean(item.starred),
+                  frameCount: Number(item.frameCount) || 4,
+                  sourceVersion: normalizeVersion(item.sourceVersion || 'v3'),
+                  v2MirrorId: null,
+                  sourcePhotos: Array.isArray(item.sourcePhotos) ? item.sourcePhotos.slice() : null,
+                  editState: item.editState ? Object.assign({}, item.editState) : null
+                };
+                writePromise = writeToV2AlbumRaw({
+                  dataUrl: recToSave.dataUrl,
+                  thumbDataUrl: recToSave.thumbDataUrl,
+                  createdAt: recToSave.createdAt,
+                  syncedFromV3Id: recToSave.id,
+                  sourceVersion: recToSave.sourceVersion
+                }).catch(function () { return null; }).then(function (mirrorId) {
+                  if (mirrorId !== null && mirrorId !== undefined) {
+                    recToSave.v2MirrorId = mirrorId;
+                  }
+                  return withStore('readwrite', function (store) {
+                    if (!store) {
+                      memoryFallback.push(cloneRecord(recToSave));
+                      return null;
+                    }
+                    return store.put(recToSave);
+                  });
+                }).then(function () {
+                  existingIds[recToSave.id] = true;
+                });
+              }
+
+              return writePromise.then(function () {
+                if (hashKey) existingHashes[hashKey] = true;
+                if (item.contentHash) existingHashes[item.contentHash] = true;
+                restored++;
+                current++;
+                onProgress({ current: current, total: total, restored: restored, skipped: skipped, phase: 'import' });
+                return yieldToUI().then(function () { return stepImport(idx + 1); });
+              });
+            });
+          }
+
+          return stepImport(0);
+        });
+      });
+    });
+  }
+
   global.V3Vault = {
     DB_NAME: DB_NAME,
     V2_DB_NAME: V2_DB_NAME,
     STORE_NAME: STORE_NAME,
+    MIGRATE_DISMISSED_KEY: MIGRATE_DISMISSED_KEY,
     DEMO_PRESETS: DEMO_PRESETS,
     CAPTION_PRESETS: CAPTION_PRESETS,
     WINTER_QUOTES: WINTER_QUOTES,
@@ -13012,6 +13767,9 @@ body.doodle-fullscreen-active #topNav {
     updateMeta: updateMeta,
     deleteWork: deleteWork,
     importLegacyFiles: importLegacyFiles,
+    getTotalCount: getTotalCount,
+    exportAllBackup: exportAllBackup,
+    importAllBackup: importAllBackup,
     getHomeShowcase: getHomeShowcase,
     getCountdownInfo: getCountdownInfo,
     getRandomWinterQuote: getRandomWinterQuote,
@@ -13295,8 +14053,21 @@ body.doodle-fullscreen-active #topNav {
     // Vault
     vaultFilterBtns: Array.from(document.querySelectorAll('button[data-vfilter]')),
     inputImportVault: document.getElementById('inputImportVault'),
+    btnExportBackup: document.getElementById('btnExportBackup'),
+    inputRestoreBackup: document.getElementById('inputRestoreBackup'),
+    vaultBackupProgress: document.getElementById('vaultBackupProgress'),
+    vaultBackupStatusText: document.getElementById('vaultBackupStatusText'),
+    vaultBackupPctText: document.getElementById('vaultBackupPctText'),
+    vaultBackupFill: document.getElementById('vaultBackupFill'),
     btnVaultNewShoot: document.getElementById('btnVaultNewShoot'),
     vaultGrid: document.getElementById('vaultGrid'),
+
+    // Domain migration reminder modal
+    domainMigrateModal: document.getElementById('domainMigrateModal'),
+    domainMigrateStatus: document.getElementById('domainMigrateStatus'),
+    btnMigrateExport: document.getElementById('btnMigrateExport'),
+    btnMigrateDone: document.getElementById('btnMigrateDone'),
+    btnMigrateLater: document.getElementById('btnMigrateLater'),
 
     // Modals & Toast (v2 direct video modal)
     toast: document.getElementById('toast'),
@@ -17182,6 +17953,127 @@ body.doodle-fullscreen-active #topNav {
         showToast(`已成功匯入 ${imported.length} 張舊作至我的收藏庫！`);
       }
     });
+
+    // 整包備份匯出與匯入還原
+    const setBackupProgress = (visible, label, pct) => {
+      if (!el.vaultBackupProgress) return;
+      el.vaultBackupProgress.hidden = !visible;
+      if (label && el.vaultBackupStatusText) el.vaultBackupStatusText.textContent = label;
+      const safePct = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      if (el.vaultBackupPctText) el.vaultBackupPctText.textContent = `${safePct}%`;
+      if (el.vaultBackupFill) el.vaultBackupFill.style.width = `${safePct}%`;
+    };
+
+    const triggerBlobDownload = (blob, filename) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    };
+
+    const closeDomainMigrateModal = () => {
+      el.domainMigrateModal?.classList.remove('open');
+    };
+
+    const markMigrateDismissed = () => {
+      try {
+        localStorage.setItem(V3Vault.MIGRATE_DISMISSED_KEY, '1');
+      } catch (_) {}
+      closeDomainMigrateModal();
+    };
+
+    const runExportAllBackup = async (fromModal) => {
+      if (el.btnExportBackup) el.btnExportBackup.disabled = true;
+      if (el.btnMigrateExport) el.btnMigrateExport.disabled = true;
+      setBackupProgress(true, '正在整理收藏庫作品…', 5);
+      if (fromModal && el.domainMigrateStatus) {
+        el.domainMigrateStatus.hidden = false;
+        el.domainMigrateStatus.textContent = '正在整理備份檔，請稍候…';
+      }
+      try {
+        const res = await V3Vault.exportAllBackup({
+          onProgress: ({ current, total }) => {
+            const pct = total > 0 ? Math.round((current / total) * 100) : 100;
+            const msg = `正在打包備份 ${current} / ${total} 張…`;
+            setBackupProgress(true, msg, pct);
+            if (fromModal && el.domainMigrateStatus) {
+              el.domainMigrateStatus.textContent = msg;
+            }
+          }
+        });
+        if (res.empty) {
+          setBackupProgress(false, '', 0);
+          if (fromModal && el.domainMigrateStatus) {
+            el.domainMigrateStatus.textContent = '目前收藏庫是空的，沒有需要備份的作品。';
+          }
+          showToast('收藏庫目前是空的，無需匯出備份');
+          return;
+        }
+        triggerBlobDownload(res.blob, res.filename);
+        setBackupProgress(true, `已完成備份，共 ${res.count} 張（${res.filename}）`, 100);
+        markMigrateDismissed();
+        showToast(`已匯出 ${res.count} 張收藏備份：${res.filename}`);
+        setTimeout(() => setBackupProgress(false, '', 0), 4000);
+      } catch (err) {
+        console.error('[VaultBackup] export failed:', err);
+        setBackupProgress(false, '', 0);
+        if (fromModal && el.domainMigrateStatus) {
+          el.domainMigrateStatus.textContent = '匯出失敗，請重試一次。';
+        }
+        showToast('匯出備份失敗：' + (err && err.message ? err.message : '未知錯誤'));
+      } finally {
+        if (el.btnExportBackup) el.btnExportBackup.disabled = false;
+        if (el.btnMigrateExport) el.btnMigrateExport.disabled = false;
+      }
+    };
+
+    el.btnExportBackup?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      runExportAllBackup(false);
+    });
+
+    el.inputRestoreBackup?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      setBackupProgress(true, '正在讀取備份檔…', 5);
+      try {
+        const res = await V3Vault.importAllBackup(file, {
+          onProgress: ({ current, total, restored, skipped }) => {
+            const pct = total > 0 ? Math.round((current / total) * 100) : 100;
+            setBackupProgress(true, `正在還原 ${current} / ${total} 張（已還原 ${restored}、跳過 ${skipped}）`, pct);
+          }
+        });
+        await updateNavBadgeCount();
+        await renderVaultView();
+        const summary = `還原 ${res.restored} 張，跳過 ${res.skipped} 張`;
+        setBackupProgress(true, summary, 100);
+        showToast(summary);
+        setTimeout(() => setBackupProgress(false, '', 0), 5000);
+      } catch (err) {
+        console.error('[VaultBackup] import failed:', err);
+        setBackupProgress(false, '', 0);
+        showToast('匯入還原失敗：' + (err && err.message ? err.message : '檔案格式錯誤'));
+      }
+    });
+
+    el.btnMigrateExport?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      runExportAllBackup(true);
+    });
+    el.btnMigrateDone?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      markMigrateDismissed();
+      showToast('已記住你已完成備份，之後不會再提醒。');
+    });
+    el.btnMigrateLater?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      closeDomainMigrateModal();
+    });
     el.btnVaultNewShoot?.addEventListener('click', () => setStage('shoot'));
 
     el.btnCloseVaultModal?.addEventListener('click', closeVaultDetailModal);
@@ -17347,11 +18239,23 @@ body.doodle-fullscreen-active #topNav {
     });
   }
 
+  async function maybeShowDomainMigrateCard() {
+    if (!el.domainMigrateModal) return;
+    try {
+      if (localStorage.getItem(V3Vault.MIGRATE_DISMISSED_KEY) === '1') return;
+    } catch (_) {}
+    const total = await V3Vault.getTotalCount();
+    if (total > 0) {
+      el.domainMigrateModal.classList.add('open');
+    }
+  }
+
   async function boot() {
     await V3Vault.init().catch((err) => console.warn('[V3Vault] init warning:', err));
     refillFrameShuffleQueue(state.styleId);
     bindEvents();
     await setStage('shoot');
+    maybeShowDomainMigrateCard();
 
     // 提供只讀除錯快照供自動化驗收檢查
     window.V3App = {
