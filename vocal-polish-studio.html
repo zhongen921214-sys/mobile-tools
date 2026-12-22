@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0c1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,17 +35,24 @@
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
     min-height: 100%;
     background: radial-gradient(circle at top center, #182136 0%, var(--bg) 52%);
     color: var(--text);
     font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
     line-height: 1.5;
     overflow-x: hidden;
+    overflow-x: clip;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   button, input, textarea, select {
     font-family: inherit;
     color: inherit;
+    touch-action: manipulation;
   }
 
   /* Top Navigation Bar */
@@ -118,6 +125,30 @@
     align-items: center;
     gap: 8px;
     flex: none;
+  }
+
+  @media (max-width: 420px) {
+    .topbar {
+      padding: calc(10px + env(safe-area-inset-top)) 10px 10px;
+      gap: 6px;
+    }
+    .topbar-left {
+      gap: 7px;
+    }
+    .back-btn {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .brand h1 {
+      font-size: 14px;
+    }
+    .brand span {
+      font-size: 10.5px;
+    }
+    .topbar-actions .btn-sm {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
   }
 
   .btn {
@@ -412,47 +443,144 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-width: 0;
   }
 
   .seek-row {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
   }
 
   .time-label {
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
-    min-width: 40px;
+    min-width: 38px;
+    flex: none;
     text-align: center;
   }
 
   .seek-wrap {
     position: relative;
     flex: 1;
+    min-width: 0;
+    height: 36px;
     display: flex;
     align-items: center;
   }
 
-  .seek-range {
+  .seek-track-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    border-radius: 999px;
+    background: #222d42;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .seek-trim-range {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0%;
     width: 100%;
-    accent-color: var(--accent);
+    background: rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+  }
+
+  .seek-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 999px;
+  }
+
+  .seek-range {
+    position: relative;
+    z-index: 2;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 36px;
+    background: transparent;
     cursor: pointer;
     margin: 0;
+    touch-action: none;
+  }
+
+  .seek-range:focus {
+    outline: none;
+  }
+
+  .seek-range::-webkit-slider-runnable-track {
+    height: 8px;
+    background: transparent;
+    border-radius: 999px;
+  }
+
+  .seek-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--accent);
+    margin-top: -8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transition: transform 0.1s ease;
+  }
+
+  .seek-range:active::-webkit-slider-thumb {
+    transform: scale(1.16);
+  }
+
+  .seek-range::-moz-range-track {
+    height: 8px;
+    background: transparent;
+    border-radius: 999px;
+  }
+
+  .seek-range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .seek-range:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .transport-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 10px;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .transport-btns {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex: none;
   }
 
   .meter-box {
     flex: 1;
-    min-width: 130px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -461,8 +589,17 @@
   .meter-head {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 6px;
     font-size: 11px;
     color: var(--muted);
+    min-width: 0;
+  }
+
+  .meter-head span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .meter-track {
@@ -489,12 +626,20 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-width: 0;
   }
 
   .export-btns {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
+    min-width: 0;
+  }
+
+  .export-btns .btn {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .export-progress {
@@ -707,10 +852,11 @@
 
   input[type="range"].big-slider {
     width: 100%;
-    height: 26px;
+    height: 30px;
     accent-color: var(--accent);
     cursor: pointer;
     margin: 0;
+    touch-action: none;
   }
 
   /* Custom Preset Save Row */
@@ -726,12 +872,13 @@
 
   .text-input {
     flex: 1;
-    min-width: 150px;
+    min-width: 0;
+    width: 100%;
     background: #0d121c;
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 9px 12px;
+    font-size: 16px;
     outline: none;
   }
 
@@ -808,8 +955,8 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 10px 12px;
-    font-size: 13.5px;
-    line-height: 1.55;
+    font-size: 16px;
+    line-height: 1.5;
     outline: none;
   }
 
@@ -901,13 +1048,28 @@
 
   .cue-item {
     display: grid;
-    grid-template-columns: 64px 64px minmax(0, 1fr) 30px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
     gap: 6px;
     align-items: center;
     background: #0d121d;
     border: 1px solid var(--line);
     border-radius: 11px;
-    padding: 7px 8px;
+    padding: 8px;
+  }
+
+  .cue-item .cue-text {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  @media (min-width: 560px) {
+    .cue-item {
+      grid-template-columns: 76px 76px minmax(0, 1fr) 30px;
+    }
+    .cue-item .cue-text {
+      grid-column: auto;
+      order: 0;
+    }
   }
 
   .cue-item.active-cue {
@@ -917,22 +1079,24 @@
 
   .cue-time {
     width: 100%;
+    min-width: 0;
     background: #151d2d;
     border: 1px solid var(--line);
     border-radius: 7px;
-    padding: 5px 4px;
-    font-size: 11.5px;
+    padding: 6px 4px;
+    font-size: 16px;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
 
   .cue-text {
     width: 100%;
-    background: transparent;
-    border: 1px solid transparent;
+    min-width: 0;
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 7px;
-    padding: 5px 6px;
-    font-size: 13px;
+    padding: 7px 8px;
+    font-size: 16px;
   }
 
   .cue-text:focus {
@@ -1062,13 +1226,17 @@
           <div class="seek-row">
             <span class="time-label" id="curTimeLabel">0:00</span>
             <div class="seek-wrap">
-              <input type="range" id="seekBar" class="seek-range" min="0" max="100" step="0.05" value="0" disabled>
+              <div class="seek-track-bg" aria-hidden="true">
+                <div class="seek-trim-range" id="seekTrimRange"></div>
+                <div class="seek-fill" id="seekFill"></div>
+              </div>
+              <input type="range" id="seekBar" class="seek-range" min="0" max="100" step="0.05" value="0" aria-label="播放進度條" disabled>
             </div>
             <span class="time-label" id="durTimeLabel">0:00</span>
           </div>
 
           <div class="transport-controls">
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div class="transport-btns">
               <button class="btn btn-primary" id="btnPlay" disabled>▶ 播放</button>
               <button class="btn btn-sm" id="btnJumpStart" disabled title="回到裁切起點">⏮ 起點</button>
             </div>
@@ -1389,7 +1557,12 @@
     subStyle: 'clean',
     subSize: 20,
     subPos: 18,
-    isExporting: false
+    isExporting: false,
+    isSeeking: false,
+    resumeAfterSeek: false,
+    seekSeq: 0,
+    seekRaf: 0,
+    lastSeekTarget: 0
   };
 
   // =========================================================
@@ -1409,6 +1582,8 @@
     curTimeLabel: document.getElementById('curTimeLabel'),
     durTimeLabel: document.getElementById('durTimeLabel'),
     seekBar: document.getElementById('seekBar'),
+    seekTrimRange: document.getElementById('seekTrimRange'),
+    seekFill: document.getElementById('seekFill'),
     btnPlay: document.getElementById('btnPlay'),
     btnJumpStart: document.getElementById('btnJumpStart'),
     meterFill: document.getElementById('meterFill'),
@@ -1567,9 +1742,22 @@
     return buffer;
   }
 
+  async function resumeAudioContextIfNeeded() {
+    if (!audio.ctx) return;
+    if (audio.ctx.state !== 'running') {
+      try {
+        await audio.ctx.resume();
+      } catch (e) {
+        console.warn('AudioContext resume failed:', e);
+      }
+    }
+  }
+
   function ensureAudioGraph() {
     if (audio.ctx) {
-      if (audio.ctx.state === 'suspended') audio.ctx.resume();
+      if (audio.ctx.state !== 'running') {
+        audio.ctx.resume().catch(() => {});
+      }
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -1683,6 +1871,7 @@
   }
 
   function stopAudioPlayback(flushTail = false) {
+    clearTimeout(audio.gateTimer);
     if (audio.activeSource) {
       try { audio.activeSource.onended = null; } catch {}
       try { audio.activeSource.stop(); } catch {}
@@ -1696,19 +1885,31 @@
   function startAudioAt(offsetSec, maxDurSec) {
     if (!audio.ctx || !audio.buffer) return;
     stopAudioPlayback(false);
+    if (audio.ctx.state !== 'running') {
+      audio.ctx.resume().catch(() => {});
+    }
+    setGate(1, true);
     const shifted = offsetSec + (audio.bufferOffset || 0);
     const safeOffset = Math.max(0, Math.min(shifted, Math.max(0, audio.buffer.duration - 0.02)));
+    const remaining = Math.max(0.02, audio.buffer.duration - safeOffset);
+    const playDur = (typeof maxDurSec === 'number' && maxDurSec > 0)
+      ? Math.min(maxDurSec, remaining)
+      : remaining;
     const src = audio.ctx.createBufferSource();
     src.buffer = audio.buffer;
     src.connect(audio.inputNode);
     audio.activeSource = src;
     audio.playOffsetSec = safeOffset;
+    audio.playTimelineStartSec = Math.max(0, offsetSec);
     audio.playStartedAtCtx = audio.ctx.currentTime;
     audio.isPlayingAudio = true;
-    if (typeof maxDurSec === 'number' && maxDurSec > 0) {
-      src.start(0, safeOffset, maxDurSec);
-    } else {
-      src.start(0, safeOffset);
+    try {
+      src.start(0, safeOffset, playDur);
+    } catch (e) {
+      console.warn('AudioBufferSource start failed:', e);
+      audio.activeSource = null;
+      audio.isPlayingAudio = false;
+      return;
     }
     src.onended = () => {
       if (audio.activeSource === src) {
@@ -2014,8 +2215,20 @@
     if (audio.meterRaf) cancelAnimationFrame(audio.meterRaf);
     const data = new Uint8Array(audio.analyser.fftSize);
     let lastPct = -1;
+    let lastStatus = '';
+    let lastColor = '';
+    const setStatus = (text, color) => {
+      if (text !== lastStatus) {
+        el.meterStatus.textContent = text;
+        lastStatus = text;
+      }
+      if (color !== lastColor) {
+        el.meterStatus.style.color = color;
+        lastColor = color;
+      }
+    };
     const tick = () => {
-      if (audio.analyser && !el.video.paused) {
+      if (audio.analyser && !el.video.paused && !state.isSeeking) {
         audio.analyser.getByteTimeDomainData(data);
         let peak = 0;
         let sumSq = 0;
@@ -2032,18 +2245,20 @@
           lastPct = pct;
         }
         if (peak > 0.94) {
-          el.meterStatus.textContent = '限幅保護中';
-          el.meterStatus.style.color = '#ffd166';
+          setStatus('限幅保護', '#ffd166');
         } else if (pct > 12) {
-          el.meterStatus.textContent = state.bypass ? '原音輸出' : '飽滿正常';
-          el.meterStatus.style.color = state.bypass ? '#ffd09b' : '#5cd69a';
+          setStatus(state.bypass ? '原音輸出' : '飽滿正常', state.bypass ? '#ffd09b' : '#5cd69a');
         } else {
-          el.meterStatus.textContent = '輕聲段';
-          el.meterStatus.style.color = '#95a3ba';
+          setStatus('輕聲段', '#95a3ba');
         }
-      } else if (lastPct !== 0) {
-        el.meterFill.style.width = '0%';
-        lastPct = 0;
+      } else {
+        if (lastPct !== 0) {
+          el.meterFill.style.width = '0%';
+          lastPct = 0;
+        }
+        if (state.file && !state.isExporting) {
+          setStatus('待命', '#95a3ba');
+        }
       }
       audio.meterRaf = requestAnimationFrame(tick);
     };
@@ -2185,20 +2400,65 @@
     return audio.buffer;
   }
 
-  function seekVideoTo(sec) {
+  function updateSeekVisuals(curTime) {
+    const dur = Math.max(0, state.duration || 0);
+    const t = typeof curTime === 'number' ? curTime : (parseFloat(el.seekBar.value) || 0);
+    if (el.seekFill) {
+      const pct = dur > 0 ? Math.max(0, Math.min(100, (t / dur) * 100)) : 0;
+      el.seekFill.style.width = `${pct}%`;
+    }
+    if (el.seekTrimRange) {
+      if (dur > 0) {
+        const sPct = Math.max(0, Math.min(100, (state.trimStart / dur) * 100));
+        const ePct = Math.max(sPct, Math.min(100, (state.trimEnd / dur) * 100));
+        el.seekTrimRange.style.left = `${sPct}%`;
+        el.seekTrimRange.style.width = `${Math.max(0, ePct - sPct)}%`;
+      } else {
+        el.seekTrimRange.style.left = '0%';
+        el.seekTrimRange.style.width = '100%';
+      }
+    }
+  }
+
+  function seekVideoTo(sec, timeoutMs = 700) {
     return new Promise((resolve) => {
       const target = Math.max(0, Math.min(sec, state.duration || sec));
-      if (Math.abs(el.video.currentTime - target) < 0.01) {
+      if (Math.abs(el.video.currentTime - target) < 0.01 && !el.video.seeking) {
         resolve();
         return;
       }
-      const onSeeked = () => {
-        el.video.removeEventListener('seeked', onSeeked);
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        el.video.removeEventListener('seeked', finish);
         resolve();
       };
-      el.video.addEventListener('seeked', onSeeked);
-      el.video.currentTime = target;
+      const timer = setTimeout(finish, timeoutMs);
+      el.video.addEventListener('seeked', finish);
+      try {
+        el.video.currentTime = target;
+      } catch {
+        finish();
+      }
     });
+  }
+
+  async function resumePlaybackAt(pos) {
+    await resumeAudioContextIfNeeded();
+    if (audio.mode === 'element') {
+      await playElementFrom(pos);
+    } else {
+      const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
+      const maxDur = Math.max(0.05, endLimit - pos);
+      el.video.muted = true;
+      setGate(1, true);
+      await el.video.play();
+      const actualPos = Math.max(0, el.video.currentTime || pos);
+      startAudioAt(actualPos, Math.max(0.05, endLimit - actualPos));
+    }
+    el.btnPlay.textContent = '⏸ 暫停';
   }
 
   el.video.addEventListener('loadedmetadata', () => {
@@ -2228,33 +2488,79 @@
     el.durTimeLabel.textContent = formatTime(dur);
     el.curTimeLabel.textContent = '0:00';
     updateTrimDisplay();
+    updateSeekVisuals(0);
     updateAiButtonState();
   });
 
   el.video.addEventListener('timeupdate', () => {
+    // Never fight the user's thumb while dragging the seekBar or during export!
+    if (state.isSeeking || state.isExporting) return;
+
     const t = el.video.currentTime;
     el.curTimeLabel.textContent = formatTime(t);
     el.seekBar.value = t;
+    updateSeekVisuals(t);
 
-    // Enforce trim end during preview playback
-    if (!state.isExporting && !el.video.paused && state.trimEnd > 0 && t >= state.trimEnd) {
+    // Enforce trim end during normal forward preview playback
+    if (!el.video.paused && state.trimEnd > 0 && t >= state.trimEnd - 0.04) {
       el.video.pause();
-      stopAudioPlayback(true);
+      stopAudioPlayback(false);
       el.video.currentTime = state.trimStart;
+      el.curTimeLabel.textContent = formatTime(state.trimStart);
+      el.seekBar.value = state.trimStart;
+      updateSeekVisuals(state.trimStart);
+      updateLiveSubtitle(state.trimStart);
       el.btnPlay.textContent = '▶ 播放';
+      return;
     }
+
+    // Keep independent Web Audio buffer tightly synced if video buffered or skipped
+    if (!el.video.paused && audio.mode === 'buffer' && audio.buffer && audio.ctx) {
+      if (audio.ctx.state !== 'running') {
+        audio.ctx.resume().catch(() => {});
+      }
+      if (!audio.isPlayingAudio && t < (state.trimEnd || state.duration) - 0.08) {
+        const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
+        startAudioAt(t, Math.max(0.05, endLimit - t));
+      } else if (audio.isPlayingAudio) {
+        const expectedAudioPos = (audio.playTimelineStartSec || 0) + (audio.ctx.currentTime - audio.playStartedAtCtx);
+        if (Math.abs(t - expectedAudioPos) > 0.28) {
+          const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
+          startAudioAt(t, Math.max(0.05, endLimit - t));
+        }
+      }
+    }
+
     updateLiveSubtitle(t);
   });
 
+  el.video.addEventListener('waiting', () => {
+    if (audio.mode === 'buffer' && !state.isExporting && !el.video.paused) {
+      stopAudioPlayback(false);
+    }
+  });
+
+  el.video.addEventListener('playing', () => {
+    if (state.isSeeking || state.isExporting) return;
+    if (audio.mode === 'buffer' && audio.buffer && !audio.isPlayingAudio) {
+      const t = el.video.currentTime;
+      const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
+      if (t < endLimit - 0.08) {
+        startAudioAt(t, Math.max(0.05, endLimit - t));
+      }
+    }
+  });
+
   el.video.addEventListener('ended', () => {
+    if (state.isSeeking) return;
     stopAudioPlayback(false);
     el.btnPlay.textContent = '▶ 播放';
   });
 
   async function togglePlay() {
-    if (!state.file) return;
+    if (!state.file || state.isExporting) return;
     ensureAudioGraph();
-    if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+    await resumeAudioContextIfNeeded();
 
     if (el.video.paused) {
       el.btnPlay.disabled = true;
@@ -2263,24 +2569,20 @@
       if (!audio.buffer && audio.mode !== 'element') return;
 
       let startPos = el.video.currentTime;
-      if (startPos < state.trimStart || startPos >= state.trimEnd - 0.05) {
+      if (startPos < state.trimStart - 0.05 || startPos >= (state.trimEnd || state.duration) - 0.08) {
         startPos = state.trimStart;
         await seekVideoTo(startPos);
+        el.curTimeLabel.textContent = formatTime(startPos);
+        el.seekBar.value = startPos;
+        updateSeekVisuals(startPos);
+        updateLiveSubtitle(startPos);
       }
-      flushReverbTail();
       el.btnPlay.textContent = '⏸ 暫停';
-      if (audio.mode === 'element') {
-        await playElementFrom(startPos);
-      } else {
-        const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - startPos);
-        el.video.muted = true;
-        setGate(1, true);
-        await el.video.play();
-        startAudioAt(el.video.currentTime, maxDur);
-      }
+      await resumePlaybackAt(startPos);
     } else {
+      state.resumeAfterSeek = false;
       el.video.pause();
-      stopAudioPlayback(true);
+      stopAudioPlayback(false);
       if (audio.mode === 'element') setGate(0, true);
       el.btnPlay.textContent = '▶ 播放';
     }
@@ -2290,6 +2592,7 @@
     el.trimStartDisp.textContent = formatTimePrecise(state.trimStart);
     el.trimEndDisp.textContent = formatTimePrecise(state.trimEnd);
     el.trimLenDisp.textContent = formatTimePrecise(Math.max(0, state.trimEnd - state.trimStart));
+    updateSeekVisuals();
   }
 
   // =========================================================
@@ -2598,12 +2901,18 @@
     }
 
     ensureAudioGraph();
-    if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+    await resumeAudioContextIfNeeded();
 
     state.isExporting = true;
+    state.isSeeking = false;
+    state.resumeAfterSeek = false;
     el.btnExportVideo.disabled = true;
     el.btnExportWav.disabled = true;
     el.btnPlay.disabled = true;
+    el.btnJumpStart.disabled = true;
+    el.seekBar.disabled = true;
+    el.slTrimStart.disabled = true;
+    el.slTrimEnd.disabled = true;
     el.exportProgress.classList.add('active');
     el.exportStatusText.textContent = '正在渲染美聲與字幕...（請保持螢幕開啟）';
     el.exportPctText.textContent = '0%';
@@ -2638,6 +2947,10 @@
       el.btnExportVideo.disabled = false;
       el.btnExportWav.disabled = false;
       el.btnPlay.disabled = false;
+      el.btnJumpStart.disabled = false;
+      el.seekBar.disabled = false;
+      el.slTrimStart.disabled = false;
+      el.slTrimEnd.disabled = false;
       el.exportProgress.classList.remove('active');
       return;
     }
@@ -2751,6 +3064,10 @@
       el.btnExportVideo.disabled = false;
       el.btnExportWav.disabled = false;
       el.btnPlay.disabled = false;
+      el.btnJumpStart.disabled = false;
+      el.seekBar.disabled = false;
+      el.slTrimStart.disabled = false;
+      el.slTrimEnd.disabled = false;
       el.btnPlay.textContent = '▶ 播放';
       setTimeout(() => el.exportProgress.classList.remove('active'), 2500);
     }
@@ -2981,40 +3298,124 @@
     e.target.value = '';
   });
 
-  // Playback & Seek
+  // Playback & Seek (Decoupled scrub lifecycle: zero jumping, zero audio loss)
   el.btnPlay.addEventListener('click', togglePlay);
   el.btnJumpStart.addEventListener('click', async () => {
-    if (!state.file) return;
-    const wasPlaying = !el.video.paused;
+    if (!state.file || state.isExporting) return;
+    ensureAudioGraph();
+    await resumeAudioContextIfNeeded();
+    const seq = ++state.seekSeq;
+    const wasPlaying = !el.video.paused || state.resumeAfterSeek;
+    state.isSeeking = false;
+    state.resumeAfterSeek = false;
     el.video.pause();
-    stopAudioPlayback(true);
+    stopAudioPlayback(false);
     await seekVideoTo(state.trimStart);
+    if (seq !== state.seekSeq) return;
     el.curTimeLabel.textContent = formatTime(state.trimStart);
     el.seekBar.value = state.trimStart;
+    updateSeekVisuals(state.trimStart);
     updateLiveSubtitle(state.trimStart);
-    if (wasPlaying && audio.mode === 'element') {
-      await playElementFrom(state.trimStart);
-    } else if (wasPlaying && audio.buffer) {
-      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - state.trimStart);
-      await el.video.play();
-      startAudioAt(state.trimStart, maxDur);
+    if (wasPlaying) {
+      await resumePlaybackAt(state.trimStart);
     } else {
       el.btnPlay.textContent = '▶ 播放';
     }
   });
-  el.seekBar.addEventListener('input', () => {
-    const t = parseFloat(el.seekBar.value) || 0;
-    const wasPlaying = !el.video.paused;
-    if (wasPlaying) stopAudioPlayback(true);
-    if (wasPlaying && audio.mode === 'element') gateBriefly();
-    el.video.currentTime = t;
-    el.curTimeLabel.textContent = formatTime(t);
-    updateLiveSubtitle(t);
-    if (wasPlaying && audio.buffer) {
-      const maxDur = Math.max(0.05, (state.trimEnd || state.duration) - t);
-      startAudioAt(t, maxDur);
+
+  function beginSeek() {
+    if (!state.file || state.isExporting || state.isSeeking) return;
+    state.isSeeking = true;
+    state.resumeAfterSeek = !el.video.paused;
+    state.seekSeq++;
+    // Pause video & stop audio cleanly without recreating ConvolverNode
+    el.video.pause();
+    stopAudioPlayback(false);
+  }
+
+  function schedulePreviewFrameSeek(targetSec) {
+    state.lastSeekTarget = targetSec;
+    if (state.seekRaf) return;
+    state.seekRaf = requestAnimationFrame(() => {
+      state.seekRaf = 0;
+      if (!state.file || state.isExporting) return;
+      if (!el.video.seeking) {
+        try {
+          el.video.currentTime = state.lastSeekTarget;
+        } catch {}
+      }
+    });
+  }
+
+  async function commitSeek() {
+    if (!state.file || state.isExporting) return;
+    if (!state.isSeeking && state.seekRaf === 0) {
+      // Handle click-to-jump or keyboard arrow change without pointerdown
+      const target = Math.max(0, Math.min(state.duration || 0, parseFloat(el.seekBar.value) || 0));
+      const seq = ++state.seekSeq;
+      const wasPlaying = !el.video.paused;
+      el.video.pause();
+      stopAudioPlayback(false);
+      await seekVideoTo(target);
+      if (seq !== state.seekSeq) return;
+      el.curTimeLabel.textContent = formatTime(target);
+      el.seekBar.value = target;
+      updateSeekVisuals(target);
+      updateLiveSubtitle(target);
+      if (wasPlaying && target < (state.trimEnd || state.duration) - 0.08) {
+        await resumePlaybackAt(target);
+      } else if (wasPlaying) {
+        el.btnPlay.textContent = '▶ 播放';
+      }
+      return;
     }
+
+    if (state.seekRaf) {
+      cancelAnimationFrame(state.seekRaf);
+      state.seekRaf = 0;
+    }
+    const target = Math.max(0, Math.min(state.duration || 0, parseFloat(el.seekBar.value) || 0));
+    const shouldResume = state.resumeAfterSeek;
+    const seq = ++state.seekSeq;
+    state.isSeeking = false;
+    state.resumeAfterSeek = false;
+
+    el.curTimeLabel.textContent = formatTime(target);
+    el.seekBar.value = target;
+    updateSeekVisuals(target);
+    updateLiveSubtitle(target);
+
+    await seekVideoTo(target);
+    if (seq !== state.seekSeq || state.isSeeking || state.isExporting) return;
+
+    const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
+    if (shouldResume && target < endLimit - 0.08) {
+      await resumePlaybackAt(target);
+    } else {
+      el.btnPlay.textContent = '▶ 播放';
+    }
+  }
+
+  el.seekBar.addEventListener('pointerdown', beginSeek);
+  el.seekBar.addEventListener('touchstart', beginSeek, { passive: true });
+  el.seekBar.addEventListener('mousedown', beginSeek);
+
+  el.seekBar.addEventListener('input', () => {
+    if (!state.file || state.isExporting) return;
+    if (!state.isSeeking) beginSeek();
+    const t = Math.max(0, Math.min(state.duration || 0, parseFloat(el.seekBar.value) || 0));
+    el.curTimeLabel.textContent = formatTime(t);
+    updateSeekVisuals(t);
+    updateLiveSubtitle(t);
+    schedulePreviewFrameSeek(t);
   });
+
+  el.seekBar.addEventListener('change', commitSeek);
+  el.seekBar.addEventListener('pointerup', () => { if (state.isSeeking) commitSeek(); });
+  el.seekBar.addEventListener('pointercancel', () => { if (state.isSeeking) commitSeek(); });
+  el.seekBar.addEventListener('touchend', () => { if (state.isSeeking) commitSeek(); }, { passive: true });
+  window.addEventListener('pointerup', () => { if (state.isSeeking) commitSeek(); });
+  window.addEventListener('touchend', () => { if (state.isSeeking) commitSeek(); }, { passive: true });
 
   // A/B Bypass Toggle
   el.btnAB.addEventListener('click', () => {
@@ -3063,15 +3464,25 @@
 
   // Trim Controls
   el.slTrimStart.addEventListener('input', () => {
+    if (!state.file || state.isExporting) return;
     let v = parseFloat(el.slTrimStart.value) || 0;
     if (v >= state.trimEnd - 0.3) v = Math.max(0, state.trimEnd - 0.3);
+    if (!el.video.paused) {
+      el.video.pause();
+      stopAudioPlayback(false);
+      el.btnPlay.textContent = '▶ 播放';
+    }
     state.trimStart = v;
     el.slTrimStart.value = v;
-    el.video.currentTime = v;
+    el.seekBar.value = v;
+    el.curTimeLabel.textContent = formatTime(v);
+    updateLiveSubtitle(v);
+    schedulePreviewFrameSeek(v);
     updateTrimDisplay();
   });
 
   el.slTrimEnd.addEventListener('input', () => {
+    if (!state.file || state.isExporting) return;
     let v = parseFloat(el.slTrimEnd.value) || state.duration;
     if (v <= state.trimStart + 0.3) v = Math.min(state.duration, state.trimStart + 0.3);
     state.trimEnd = v;
@@ -3216,11 +3627,23 @@
   el.btnExportVideo.addEventListener('click', exportProcessedVideo);
   el.btnExportWav.addEventListener('click', exportWavOnly);
 
+  // Prevent accidental pinch-zoom gestures on mobile editing UI (iOS Safari)
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
+  // Recover iOS Safari AudioContext if interrupted when switching apps/locking screen
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && audio.ctx && audio.ctx.state !== 'running') {
+      audio.ctx.resume().catch(() => {});
+    }
+  });
+
   // Init
   renderPresets();
   syncSlidersToUI();
   loadGeminiKey();
   updateTapSyncUI();
+  updateSeekVisuals(0);
 })();
 </script>
 <script src="../_gdrive_sync.js" data-gdrive-tool="mobile-tools" async></script>
