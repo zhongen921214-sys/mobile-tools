@@ -1742,7 +1742,14 @@
     return buffer;
   }
 
+  function configureAudioSession() {
+    if (navigator.audioSession) {
+      try { navigator.audioSession.type = 'playback'; } catch {}
+    }
+  }
+
   async function resumeAudioContextIfNeeded() {
+    configureAudioSession();
     if (!audio.ctx) return;
     if (audio.ctx.state !== 'running') {
       try {
@@ -1754,6 +1761,7 @@
   }
 
   function ensureAudioGraph() {
+    configureAudioSession();
     if (audio.ctx) {
       if (audio.ctx.state !== 'running') {
         audio.ctx.resume().catch(() => {});
@@ -1801,10 +1809,10 @@
     audio.comp.attack.value = 0.022;
     audio.comp.release.value = 0.22;
 
-    // Very subtle analog warmth (never distorts strumming)
+    // Very subtle analog warmth (oversample 'none' avoids mobile WebKit FIR CPU spikes)
     audio.sat = ctx.createWaveShaper();
     audio.sat.curve = createSoftClipCurve(1.08);
-    audio.sat.oversample = '2x';
+    audio.sat.oversample = 'none';
 
     // Makeup gain BEFORE parallel reverb so boosting volume NEVER over-amplifies reverb!
     audio.makeup = ctx.createGain();
@@ -1831,7 +1839,9 @@
     audio.masterOut = ctx.createGain();
     audio.analyser = ctx.createAnalyser();
     audio.analyser.fftSize = 512;
-    audio.exportDest = ctx.createMediaStreamDestination();
+    // NOTE: exportDest (createMediaStreamDestination) is created on-demand during export ONLY!
+    // Keeping it permanently attached on iOS Safari forces MediaStream routing and causes stuttering/clicks.
+    audio.exportDest = null;
 
     // Routing
     audio.inputNode.connect(audio.dryGain);
@@ -1858,12 +1868,11 @@
     audio.limiter.connect(audio.wetGain);
     audio.wetGain.connect(audio.masterOut);
 
-    // Output gate (used to mute iOS stale-buffer replay in compatibility mode)
+    // Output gate (used for smooth fade-in and iOS compatibility-mode gating)
     audio.gate = ctx.createGain();
     audio.masterOut.connect(audio.gate);
     audio.gate.connect(audio.analyser);
     audio.gate.connect(ctx.destination);
-    audio.gate.connect(audio.exportDest);
 
     applyReverbType(state.reverbType);
     applyAudioParams();
@@ -1903,16 +1912,26 @@
     audio.playTimelineStartSec = Math.max(0, offsetSec);
     audio.playStartedAtCtx = audio.ctx.currentTime;
     audio.isPlayingAudio = true;
+    // Gentle 8ms fade-in prevents abrupt waveform step clicks on iOS CoreAudio
+    const now = audio.ctx.currentTime;
+    if (audio.gate) {
+      audio.gate.gain.cancelScheduledValues(now);
+      audio.gate.gain.setValueAtTime(0.0001, now);
+      audio.gate.gain.linearRampToValueAtTime(1.0, now + 0.008);
+    }
+
     try {
       src.start(0, safeOffset, playDur);
     } catch (e) {
       console.warn('AudioBufferSource start failed:', e);
+      try { src.disconnect(); } catch {}
       audio.activeSource = null;
       audio.isPlayingAudio = false;
       return;
     }
     src.onended = () => {
       if (audio.activeSource === src) {
+        try { src.disconnect(); } catch {}
         audio.activeSource = null;
         audio.isPlayingAudio = false;
       }
@@ -1930,9 +1949,29 @@
     });
   }
 
-  // Pure-JS MOV/MP4 demuxer: pulls the AAC track out of an iPhone video and wraps it as ADTS,
-  // which iOS Safari's decodeAudioData accepts (it refuses whole .mov video containers).
-  function extractAacAsAdts(ab) {
+  // Validate decoded AudioBuffer so corrupted/silent/NaN decodes fall through safely
+  function isValidAudioBuffer(buf, expectedDur = 0) {
+    if (!buf || !buf.length || !isFinite(buf.duration) || buf.duration < 0.05) return false;
+    if (expectedDur > 1.5 && buf.duration < expectedDur * 0.45) return false;
+    const ch = buf.getChannelData(0);
+    const slices = Math.min(16, Math.max(1, Math.floor(ch.length / 1024)));
+    let peak = 0;
+    for (let s = 0; s < slices; s++) {
+      const start = Math.floor((s * (ch.length - Math.min(1024, ch.length))) / Math.max(1, slices - 1));
+      const end = Math.min(ch.length, start + 1024);
+      for (let i = start; i < end; i++) {
+        const v = ch[i];
+        if (!isFinite(v)) return false;
+        const a = Math.abs(v);
+        if (a > peak) peak = a;
+      }
+    }
+    if (buf.duration > 1.0 && peak < 1e-6) return false;
+    return true;
+  }
+
+  // Shared MOV/MP4 AAC track parser supporting QuickTime v0/v1/v2 mp4a, wave/esds, and multi-track files (e.g. iPhone Spatial Audio apac + mp4a)
+  function parseMp4AacTrack(ab) {
     const dv = new DataView(ab);
     const u8 = new Uint8Array(ab);
     const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
@@ -1944,10 +1983,15 @@
         let size = dv.getUint32(p);
         const type = fourcc(p + 4);
         let header = 8;
-        if (size === 1) { size = dv.getUint32(p + 8) * 4294967296 + dv.getUint32(p + 12); header = 16; }
-        else if (size === 0) size = end - p;
+        if (size === 1) {
+          if (p + 16 > end) break;
+          size = dv.getUint32(p + 8) * 4294967296 + dv.getUint32(p + 12);
+          header = 16;
+        } else if (size === 0) {
+          size = end - p;
+        }
         if (size < header || p + size > end) break;
-        boxes.push({ type, dataStart: p + header, end: p + size });
+        boxes.push({ type, start: p, dataStart: p + header, end: p + size });
         p += size;
       }
       return boxes;
@@ -1955,7 +1999,10 @@
     const find = (boxes, t) => boxes.find(b => b.type === t);
     const kids = (b) => readBoxes(b.dataStart, b.end);
 
-    const moov = find(readBoxes(0, u8.length), 'moov');
+    const topBoxes = readBoxes(0, u8.length);
+    const ftyp = find(topBoxes, 'ftyp');
+    const isQuickTime = !!(ftyp && ftyp.end - ftyp.dataStart >= 4 && fourcc(ftyp.dataStart) === 'qt  ');
+    const moov = find(topBoxes, 'moov');
     if (!moov) throw new Error('找不到 moov');
 
     for (const trak of kids(moov).filter(b => b.type === 'trak')) {
@@ -1974,37 +2021,99 @@
       if (!stbl) continue;
       const sc = kids(stbl);
       const stsd = find(sc, 'stsd'), stsz = find(sc, 'stsz'), stsc = find(sc, 'stsc');
+      const stts = find(sc, 'stts');
       const stco = find(sc, 'stco') || find(sc, 'co64');
       if (!stsd || !stsz || !stsc || !stco) continue;
 
       const entry = stsd.dataStart + 8;
-      if (fourcc(entry + 4) !== 'mp4a') throw new Error('非 AAC 音軌：' + fourcc(entry + 4));
-      const entryChannels = dv.getUint16(entry + 24);
-      let sampleRate = dv.getUint16(entry + 32);
-      let objType = 2, freqIdx = -1, chanCfg = entryChannels;
+      if (entry + 36 > stsd.end) continue;
+      const codec = fourcc(entry + 4);
+      if (codec !== 'mp4a') continue; // Skip non-AAC tracks (e.g. iPhone Spatial Audio 'apac') and keep looking for 'mp4a'
 
-      // Parse esds -> AudioSpecificConfig
-      let esds = -1;
-      for (let i = entry + 8; i < stsd.end - 4; i++) {
-        if (u8[i] === 0x65 && u8[i + 1] === 0x73 && u8[i + 2] === 0x64 && u8[i + 3] === 0x73) { esds = i; break; }
+      const entrySize = dv.getUint32(entry);
+      const entryEnd = Math.min(stsd.end, entry + (entrySize >= 36 ? entrySize : (stsd.end - entry)));
+      const qtVersion = dv.getUint16(entry + 16);
+      let entryChannels = dv.getUint16(entry + 24);
+      let sampleRate = dv.getUint16(entry + 32);
+      let childOffset = 36;
+      if (qtVersion === 1) {
+        childOffset = 52;
+      } else if (qtVersion === 2 && entry + 72 <= entryEnd) {
+        childOffset = 72;
+        const srFloat = dv.getFloat64(entry + 40);
+        if (srFloat >= 7000 && srFloat <= 192000) sampleRate = Math.round(srFloat);
+        const ch32 = dv.getUint32(entry + 48);
+        if (ch32 >= 1 && ch32 <= 8) entryChannels = ch32;
       }
-      if (esds > 0) {
-        let p = esds + 8;
-        const limit = Math.min(stsd.end, esds + 256);
-        const readLen = () => { let len = 0; for (let k = 0; k < 4; k++) { const b = u8[p++]; len = (len << 7) | (b & 0x7f); if (!(b & 0x80)) break; } return len; };
+
+      // Locate exact esds box by walking child boxes (supports both ISO mp4a->esds and QuickTime mp4a->wave->esds)
+      let esdsBox = null;
+      const mp4aKids = readBoxes(entry + childOffset, entryEnd);
+      esdsBox = find(mp4aKids, 'esds');
+      if (!esdsBox) {
+        const wave = find(mp4aKids, 'wave');
+        if (wave) esdsBox = find(kids(wave), 'esds');
+      }
+      if (!esdsBox) {
+        // Safe byte-scan fallback with box size validation
+        for (let i = entry + 12; i < entryEnd - 8; i++) {
+          if (u8[i] === 0x65 && u8[i + 1] === 0x73 && u8[i + 2] === 0x64 && u8[i + 3] === 0x73) {
+            const bSize = dv.getUint32(i - 4);
+            if (bSize >= 12 && (i - 4) + bSize <= entryEnd) {
+              esdsBox = { type: 'esds', start: i - 4, dataStart: i + 4, end: (i - 4) + bSize };
+              break;
+            }
+          }
+        }
+      }
+
+      let objType = 2, freqIdx = -1, chanCfg = entryChannels;
+      if (esdsBox && esdsBox.dataStart + 4 < esdsBox.end) {
+        let p = esdsBox.dataStart + 4; // skip version(1) + flags(3)
+        const limit = esdsBox.end;
+        const readLen = () => {
+          let len = 0;
+          for (let k = 0; k < 4 && p < limit; k++) {
+            const b = u8[p++];
+            len = (len << 7) | (b & 0x7f);
+            if (!(b & 0x80)) break;
+          }
+          return len;
+        };
         while (p < limit) {
           const tag = u8[p++];
           const len = readLen();
-          if (tag === 0x03) { p += 2; const f = u8[p++]; if (f & 0x80) p += 2; if (f & 0x40) p += u8[p] + 1; if (f & 0x20) p += 2; continue; }
+          if (tag === 0x03) {
+            p += 2;
+            const f = u8[p++];
+            if (f & 0x80) p += 2;
+            if (f & 0x40) p += u8[p] + 1;
+            if (f & 0x20) p += 2;
+            continue;
+          }
           if (tag === 0x04) { p += 13; continue; }
           if (tag === 0x05) {
             const base = p;
             let bp = 0;
-            const bits = (n) => { let v = 0; for (let k = 0; k < n; k++) { v = (v << 1) | ((u8[base + (bp >> 3)] >> (7 - (bp & 7))) & 1); bp++; } return v; };
+            const bits = (n) => {
+              let v = 0;
+              for (let k = 0; k < n; k++) {
+                v = (v << 1) | ((u8[base + (bp >> 3)] >> (7 - (bp & 7))) & 1);
+                bp++;
+              }
+              return v;
+            };
             objType = bits(5); if (objType === 31) objType = 32 + bits(6);
-            freqIdx = bits(4); if (freqIdx === 15) { sampleRate = bits(24); freqIdx = -1; }
-            const cc = bits(4); if (cc) chanCfg = cc;
-            if (objType === 5 || objType === 29) { const ext = bits(4); if (ext === 15) bits(24); objType = bits(5); }
+            freqIdx = bits(4);
+            if (freqIdx === 15) { sampleRate = bits(24); freqIdx = -1; }
+            else if (RATES[freqIdx]) { sampleRate = RATES[freqIdx]; }
+            const cc = bits(4);
+            if (cc) chanCfg = cc;
+            if (objType === 5 || objType === 29) {
+              const ext = bits(4);
+              if (ext === 15) bits(24);
+              objType = bits(5);
+            }
             break;
           }
           p += len;
@@ -2014,11 +2123,12 @@
         let best = 4, diff = Infinity;
         RATES.forEach((r, i) => { const d = Math.abs(r - (sampleRate || 44100)); if (d < diff) { diff = d; best = i; } });
         freqIdx = best;
+        if (!sampleRate || sampleRate < 7000) sampleRate = RATES[best];
       }
-      if (!chanCfg || chanCfg > 7) chanCfg = Math.min(2, entryChannels || 2);
+      if (!chanCfg || chanCfg > 7) chanCfg = Math.min(2, (entryChannels >= 1 && entryChannels <= 2) ? entryChannels : 2);
       const profile = Math.max(0, Math.min(3, objType - 1));
 
-      // Sample table
+      // Sample tables
       const fixedSize = dv.getUint32(stsz.dataStart + 4);
       const count = dv.getUint32(stsz.dataStart + 8);
       const sizes = new Uint32Array(count);
@@ -2031,35 +2141,20 @@
         const b = stsc.dataStart + 8 + i * 12;
         stscEntries.push([dv.getUint32(b), dv.getUint32(b + 4)]);
       }
-      if (!count || !chunkCount || !stscEntries.length) throw new Error('音軌為空');
+      if (!count || !chunkCount || !stscEntries.length) continue;
 
-      let total = 0;
-      for (let i = 0; i < count; i++) total += sizes[i] + 7;
-      const out = new Uint8Array(total);
-      let w = 0, si = 0, ei = 0;
-      for (let c = 0; c < chunkCount && si < count; c++) {
-        const chunkNo = c + 1;
-        while (ei + 1 < stscEntries.length && stscEntries[ei + 1][0] <= chunkNo) ei++;
-        const spc = stscEntries[ei][1];
-        let off = is64
-          ? dv.getUint32(stco.dataStart + 8 + c * 8) * 4294967296 + dv.getUint32(stco.dataStart + 12 + c * 8)
-          : dv.getUint32(stco.dataStart + 8 + c * 4);
-        for (let s = 0; s < spc && si < count; s++) {
-          const size = sizes[si++];
-          if (off + size > u8.length) break;
-          const fl = size + 7;
-          out[w] = 0xFF; out[w + 1] = 0xF1;
-          out[w + 2] = (profile << 6) | (freqIdx << 2) | ((chanCfg >> 2) & 1);
-          out[w + 3] = ((chanCfg & 3) << 6) | ((fl >> 11) & 3);
-          out[w + 4] = (fl >> 3) & 0xFF;
-          out[w + 5] = ((fl & 7) << 5) | 0x1F;
-          out[w + 6] = 0xFC;
-          out.set(u8.subarray(off, off + size), w + 7);
-          w += fl; off += size;
+      // Parse stts entries for accurate timeline reconstruction
+      const sttsEntries = [];
+      if (stts && stts.dataStart + 8 <= stts.end) {
+        const sttsCount = dv.getUint32(stts.dataStart + 4);
+        for (let i = 0; i < sttsCount; i++) {
+          const b = stts.dataStart + 8 + i * 8;
+          if (b + 8 > stts.end) break;
+          sttsEntries.push([dv.getUint32(b), dv.getUint32(b + 4)]);
         }
       }
 
-      // AAC encoder priming (edit list), so picture & sound stay lip-synced
+      // AAC encoder priming (edit list) for lip-sync
       let primingSec = 0;
       const edts = find(tc, 'edts');
       if (edts && timescale) {
@@ -2074,12 +2169,221 @@
           }
         }
       }
-      if (!primingSec) primingSec = 2112 / (RATES[freqIdx] || 44100);
+      if (!primingSec) primingSec = 2112 / (sampleRate || 44100);
       if (primingSec > 0.5) primingSec = 0;
 
-      return { adts: out.slice(0, w), primingSec };
+      // Collect sample byte ranges in playback order
+      const sampleOffsets = new Float64Array(count);
+      const sampleSizes = new Uint32Array(count);
+      let extractedCount = 0, totalPayload = 0, si = 0, ei = 0;
+      for (let c = 0; c < chunkCount && si < count; c++) {
+        const chunkNo = c + 1;
+        while (ei + 1 < stscEntries.length && stscEntries[ei + 1][0] <= chunkNo) ei++;
+        const spc = stscEntries[ei][1];
+        let off = is64
+          ? dv.getUint32(stco.dataStart + 8 + c * 8) * 4294967296 + dv.getUint32(stco.dataStart + 12 + c * 8)
+          : dv.getUint32(stco.dataStart + 8 + c * 4);
+        for (let s = 0; s < spc && si < count; s++) {
+          const size = sizes[si++];
+          if (off + size > u8.length) break;
+          sampleOffsets[extractedCount] = off;
+          sampleSizes[extractedCount] = size;
+          extractedCount++;
+          totalPayload += size;
+          off += size;
+        }
+      }
+      if (!extractedCount) continue;
+
+      const rawEsds = esdsBox ? u8.subarray(esdsBox.start, esdsBox.end) : null;
+      return {
+        u8,
+        isQuickTime,
+        timescale: timescale || sampleRate || 44100,
+        sampleRate: sampleRate || 44100,
+        channels: chanCfg,
+        profile,
+        freqIdx,
+        chanCfg,
+        rawEsds,
+        sttsEntries,
+        sampleOffsets,
+        sampleSizes,
+        extractedCount,
+        totalPayload,
+        primingSec
+      };
     }
-    throw new Error('影片裡找不到音軌');
+    throw new Error('影片裡找不到 AAC 音軌');
+  }
+
+  // Pure-JS MOV/MP4 -> Clean ISO M4A remuxer (version 0 mp4a + verbatim esds + contiguous mdat).
+  // iOS Safari's CoreAudio decodeAudioData rejects QuickTime v1/v2 .mov containers and can glitch on raw ADTS,
+  // but natively and cleanly decodes standard M4A containers!
+  function buildM4aFromTrack(track) {
+    const concat = (...arrs) => {
+      let total = 0;
+      for (const a of arrs) total += a.length;
+      const out = new Uint8Array(total);
+      let p = 0;
+      for (const a of arrs) { out.set(a, p); p += a.length; }
+      return out;
+    };
+    const u16 = (n) => new Uint8Array([(n >>> 8) & 0xFF, n & 0xFF]);
+    const u32 = (n) => new Uint8Array([(n >>> 24) & 0xFF, (n >>> 16) & 0xFF, (n >>> 8) & 0xFF, n & 0xFF]);
+    const str = (s) => Uint8Array.from(s, c => c.charCodeAt(0));
+    const zeros = (n) => new Uint8Array(n);
+    const box = (type, ...parts) => {
+      const body = concat(...parts);
+      return concat(u32(8 + body.length), str(type), body);
+    };
+    const fullBox = (type, ver, flags, ...parts) =>
+      box(type, new Uint8Array([ver & 0xFF, (flags >>> 16) & 0xFF, (flags >>> 8) & 0xFF, flags & 0xFF]), ...parts);
+
+    const ts = track.timescale || track.sampleRate || 44100;
+    const n = track.extractedCount;
+
+    // Build stts (clamped to extractedCount) and compute exact duration
+    const clampedStts = [];
+    let remaining = n;
+    let totalDur = 0;
+    for (const [cnt, delta] of track.sttsEntries) {
+      if (remaining <= 0) break;
+      const take = Math.min(cnt, remaining);
+      if (take > 0) {
+        clampedStts.push([take, delta]);
+        totalDur += take * delta;
+        remaining -= take;
+      }
+    }
+    if (remaining > 0) {
+      clampedStts.push([remaining, 1024]);
+      totalDur += remaining * 1024;
+    }
+    const sttsBuf = new Uint8Array(4 + clampedStts.length * 8);
+    const sttsDv = new DataView(sttsBuf.buffer);
+    sttsDv.setUint32(0, clampedStts.length);
+    clampedStts.forEach(([cnt, delta], i) => {
+      sttsDv.setUint32(4 + i * 8, cnt);
+      sttsDv.setUint32(8 + i * 8, delta);
+    });
+    const sttsBox = fullBox('stts', 0, 0, sttsBuf);
+
+    // Build esds (verbatim from source, or synthesized clean AAC-LC esds if absent)
+    let esdsBox = track.rawEsds;
+    if (!esdsBox) {
+      const asc0 = ((track.profile + 1) << 3) | ((track.freqIdx >> 1) & 0x07);
+      const asc1 = ((track.freqIdx & 1) << 7) | ((track.chanCfg & 0x0F) << 3);
+      esdsBox = fullBox('esds', 0, 0, new Uint8Array([
+        0x03, 0x19, 0x00, 0x01, 0x00,
+        0x04, 0x11, 0x40, 0x15, 0x00, 0x00, 0x00, 0x00, 0x01, 0xF4, 0x00, 0x00, 0x01, 0xF4, 0x00,
+        0x05, 0x02, asc0, asc1,
+        0x06, 0x01, 0x02
+      ]));
+    }
+
+    // Standard ISO version-0 mp4a AudioSampleEntry (no QuickTime v1/v2 or wave wrapper!)
+    const mp4aBox = box(
+      'mp4a',
+      zeros(6), u16(1),          // reserved(6) + data_reference_index(1)
+      zeros(8),                  // version=0, revision=0, vendor=0
+      u16(track.channels || 2),  // channelcount
+      u16(16),                   // samplesize
+      u16(0), u16(0),            // pre_defined + reserved
+      u32(((track.sampleRate & 0xFFFF) << 16) >>> 0), // 16.16 fixed-point sample rate
+      esdsBox
+    );
+    const stsdBox = fullBox('stsd', 0, 0, u32(1), mp4aBox);
+
+    // Single contiguous chunk in mdat
+    const stscBox = fullBox('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1));
+
+    const stszBuf = new Uint8Array(8 + n * 4);
+    const stszDv = new DataView(stszBuf.buffer);
+    stszDv.setUint32(0, 0);
+    stszDv.setUint32(4, n);
+    for (let i = 0; i < n; i++) stszDv.setUint32(8 + i * 4, track.sampleSizes[i]);
+    const stszBox = fullBox('stsz', 0, 0, stszBuf);
+
+    const matrix = concat(
+      u32(0x00010000), u32(0), u32(0),
+      u32(0), u32(0x00010000), u32(0),
+      u32(0), u32(0), u32(0x40000000)
+    );
+    const ftypBox = box('ftyp', str('M4A '), u32(0), str('M4A '), str('mp42'), str('isom'));
+
+    const buildMoov = (mdatPayloadOffset) => {
+      const stcoBox = fullBox('stco', 0, 0, u32(1), u32(mdatPayloadOffset));
+      const stblBox = box('stbl', stsdBox, sttsBox, stscBox, stszBox, stcoBox);
+      const smhdBox = fullBox('smhd', 0, 0, zeros(4));
+      const urlBox = fullBox('url ', 0, 1);
+      const drefBox = fullBox('dref', 0, 0, u32(1), urlBox);
+      const dinfBox = box('dinf', drefBox);
+      const minfBox = box('minf', smhdBox, dinfBox, stblBox);
+      const mdhdBox = fullBox('mdhd', 0, 0, u32(0), u32(0), u32(ts), u32(totalDur), u16(0x55C4), u16(0));
+      const hdlrBox = fullBox('hdlr', 0, 0, u32(0), str('soun'), zeros(12), str('SoundHandler\0'));
+      const mdiaBox = box('mdia', mdhdBox, hdlrBox, minfBox);
+      const tkhdBox = fullBox('tkhd', 0, 3, u32(0), u32(0), u32(1), u32(0), u32(totalDur), zeros(8), u16(0), u16(0), u16(0x0100), u16(0), matrix, u32(0), u32(0));
+      const trakBox = box('trak', tkhdBox, mdiaBox);
+      const mvhdBox = fullBox('mvhd', 0, 0, u32(0), u32(0), u32(ts), u32(totalDur), u32(0x00010000), u16(0x0100), zeros(10), matrix, zeros(24), u32(2));
+      return box('moov', mvhdBox, trakBox);
+    };
+
+    // Pass 1 computes exact moov byte size, Pass 2 writes exact stco offset to mdat payload
+    const dummyMoov = buildMoov(0);
+    const mdatHeaderOffset = ftypBox.length + dummyMoov.length;
+    const mdatPayloadOffset = mdatHeaderOffset + 8;
+    const moovBox = buildMoov(mdatPayloadOffset);
+
+    const out = new Uint8Array(mdatPayloadOffset + track.totalPayload);
+    out.set(ftypBox, 0);
+    out.set(moovBox, ftypBox.length);
+    const outDv = new DataView(out.buffer);
+    outDv.setUint32(mdatHeaderOffset, 8 + track.totalPayload);
+    out[mdatHeaderOffset + 4] = 0x6D; // m
+    out[mdatHeaderOffset + 5] = 0x64; // d
+    out[mdatHeaderOffset + 6] = 0x61; // a
+    out[mdatHeaderOffset + 7] = 0x74; // t
+
+    let w = mdatPayloadOffset;
+    for (let i = 0; i < n; i++) {
+      const off = track.sampleOffsets[i];
+      const sz = track.sampleSizes[i];
+      out.set(track.u8.subarray(off, off + sz), w);
+      w += sz;
+    }
+
+    return {
+      m4a: out,
+      primingSec: track.primingSec,
+      expectedDur: ts ? totalDur / ts : 0
+    };
+  }
+
+  // Secondary fallback: wrap parsed AAC track as ADTS frames
+  function buildAdtsFromTrack(track) {
+    const n = track.extractedCount;
+    const out = new Uint8Array(track.totalPayload + n * 7);
+    let w = 0;
+    const { profile, freqIdx, chanCfg } = track;
+    for (let i = 0; i < n; i++) {
+      const off = track.sampleOffsets[i];
+      const size = track.sampleSizes[i];
+      const fl = size + 7;
+      out[w] = 0xFF; out[w + 1] = 0xF1;
+      out[w + 2] = (profile << 6) | (freqIdx << 2) | ((chanCfg >> 2) & 1);
+      out[w + 3] = ((chanCfg & 3) << 6) | ((fl >> 11) & 3);
+      out[w + 4] = (fl >> 3) & 0xFF;
+      out[w + 5] = ((fl & 7) << 5) | 0x1F;
+      out[w + 6] = 0xFC;
+      out.set(track.u8.subarray(off, off + size), w + 7);
+      w += fl;
+    }
+    return {
+      adts: out.subarray(0, w),
+      primingSec: track.primingSec,
+      expectedDur: track.sampleRate ? (n * 1024) / track.sampleRate : 0
+    };
   }
 
   function setGate(v, instant) {
@@ -2119,38 +2423,88 @@
   async function decodeVideoAudio(file) {
     ensureAudioGraph();
     audio.bufferOffset = 0;
-    const ab = await file.arrayBuffer();
 
-    // 1) Direct decode (desktop Chrome / some mp4)
+    // 1) Fast, low-memory path for .mov & .mp4: extract ONLY the tiny AAC audio track (~2–5 MB)
+    // into a clean ISO M4A container (v0 mp4a + verbatim esds) and immediately release the huge video ArrayBuffer
+    // BEFORE invoking iOS Safari's decodeAudioData (saves hundreds of MB of RAM and fixes QuickTime v1/v2 & ADTS bugs).
+    let m4aRes = null;
+    let adtsRes = null;
     try {
-      audio.buffer = await decodeAudio(audio.ctx, ab.slice(0));
+      let ab = await file.arrayBuffer();
+      let parsedTrack = null;
+      try {
+        parsedTrack = parseMp4AacTrack(ab);
+      } catch (e) {
+        console.warn('MP4/MOV AAC parse skipped:', e);
+      }
+      if (parsedTrack) {
+        m4aRes = buildM4aFromTrack(parsedTrack);
+        adtsRes = buildAdtsFromTrack(parsedTrack);
+      }
+      // Release multi-hundred-MB video buffer immediately before decoding
+      parsedTrack = null;
+      ab = null;
+    } catch (e) {
+      console.warn('File read/demux error:', e);
+    }
+
+    if (m4aRes) {
+      try {
+        const buf = await decodeAudio(audio.ctx, m4aRes.m4a.buffer);
+        if (!isValidAudioBuffer(buf, m4aRes.expectedDur || state.duration)) {
+          throw new Error('M4A decoded buffer invalid or silent');
+        }
+        audio.buffer = buf;
+        audio.bufferOffset = m4aRes.primingSec;
+        audio.mode = 'buffer';
+        audio.decodeMethod = 'm4a';
+        return buf;
+      } catch (e) {
+        console.warn('M4A remux decode failed, trying fallback:', e);
+      }
+    }
+
+    // 2) Secondary fallback: raw ADTS (already extracted, small buffer)
+    if (adtsRes) {
+      try {
+        const buf = await decodeAudio(audio.ctx, adtsRes.adts.buffer.slice(adtsRes.adts.byteOffset, adtsRes.adts.byteOffset + adtsRes.adts.byteLength));
+        if (!isValidAudioBuffer(buf, adtsRes.expectedDur || state.duration)) {
+          throw new Error('ADTS decoded buffer invalid or silent');
+        }
+        audio.buffer = buf;
+        audio.bufferOffset = adtsRes.primingSec;
+        audio.mode = 'buffer';
+        audio.decodeMethod = 'adts';
+        return buf;
+      } catch (e) {
+        console.warn('ADTS decode failed, trying direct decode:', e);
+      }
+    }
+
+    // 3) Direct decode fallback (for WebM / Opus / audio-only files)
+    try {
+      const ab = await file.arrayBuffer();
+      const buf = await decodeAudio(audio.ctx, ab);
+      if (!isValidAudioBuffer(buf, state.duration)) {
+        throw new Error('Direct decoded buffer invalid or silent');
+      }
+      audio.buffer = buf;
+      audio.bufferOffset = 0;
       audio.mode = 'buffer';
       audio.decodeMethod = 'direct';
-      return audio.buffer;
+      return buf;
     } catch (e) {
-      console.warn('Direct decode failed, trying MOV/MP4 demux:', e);
+      console.warn('Direct decode failed, using compatibility mode:', e);
     }
 
-    // 2) Demux AAC out of iPhone .mov/.mp4 -> ADTS -> decode
-    try {
-      const r = extractAacAsAdts(ab);
-      audio.buffer = await decodeAudio(audio.ctx, r.adts.buffer);
-      audio.bufferOffset = r.primingSec;
-      audio.mode = 'buffer';
-      audio.decodeMethod = 'demux';
-      return audio.buffer;
-    } catch (e) {
-      console.warn('Demux decode failed, using compatibility mode:', e);
-    }
-
-    // 3) Compatibility mode
+    // 4) Last-resort compatibility mode
     audio.buffer = null;
     enableElementFallback();
     audio.decodeMethod = 'element';
     return null;
   }
 
-  // Recreate ConvolverNode to flush any lingering reverb tail before export starts
+  // Recreate ConvolverNode to flush any lingering reverb tail (used on stop/export, NOT right before play start)
   function flushReverbTail() {
     if (!audio.ctx || !audio.reverbLPF || !audio.reverbReturn) return;
     try {
@@ -2256,8 +2610,8 @@
           el.meterFill.style.width = '0%';
           lastPct = 0;
         }
-        if (state.file && !state.isExporting) {
-          setStatus('待命', '#95a3ba');
+        if (state.file && !state.isExporting && (audio.buffer || audio.mode === 'element')) {
+          setStatus(audio.mode === 'element' ? '相容模式' : '待命', '#95a3ba');
         }
       }
       audio.meterRaf = requestAnimationFrame(tick);
@@ -2381,7 +2735,8 @@
           showToast('✅ 已載入（相容模式，純音檔匯出不支援）');
         } else {
           el.meterStatus.textContent = '待命';
-          showToast(`✅ 已載入並就緒：${file.name}`);
+          const tag = audio.decodeMethod === 'm4a' ? 'M4A 音軌' : (audio.decodeMethod === 'adts' ? 'ADTS' : '直解');
+          showToast(`✅ 已載入並就緒（${tag}）：${file.name}`);
         }
       })
       .catch((err) => {
@@ -2451,10 +2806,13 @@
       await playElementFrom(pos);
     } else {
       const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
-      const maxDur = Math.max(0.05, endLimit - pos);
       el.video.muted = true;
-      setGate(1, true);
-      await el.video.play();
+      audio.startingFromResume = true;
+      try {
+        await el.video.play();
+      } finally {
+        audio.startingFromResume = false;
+      }
       const actualPos = Math.max(0, el.video.currentTime || pos);
       startAudioAt(actualPos, Math.max(0.05, endLimit - actualPos));
     }
@@ -2514,19 +2872,21 @@
       return;
     }
 
-    // Keep independent Web Audio buffer tightly synced if video buffered or skipped
-    if (!el.video.paused && audio.mode === 'buffer' && audio.buffer && audio.ctx) {
+    // Keep independent Web Audio buffer synced ONLY when AudioContext clock is actively running
+    if (!el.video.paused && !audio.startingFromResume && audio.mode === 'buffer' && audio.buffer && audio.ctx) {
       if (audio.ctx.state !== 'running') {
         audio.ctx.resume().catch(() => {});
-      }
-      if (!audio.isPlayingAudio && t < (state.trimEnd || state.duration) - 0.08) {
+      } else if (!audio.isPlayingAudio && t < (state.trimEnd || state.duration) - 0.08) {
         const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
         startAudioAt(t, Math.max(0.05, endLimit - t));
       } else if (audio.isPlayingAudio) {
-        const expectedAudioPos = (audio.playTimelineStartSec || 0) + (audio.ctx.currentTime - audio.playStartedAtCtx);
-        if (Math.abs(t - expectedAudioPos) > 0.28) {
-          const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
-          startAudioAt(t, Math.max(0.05, endLimit - t));
+        const elapsedAudio = audio.ctx.currentTime - audio.playStartedAtCtx;
+        if (elapsedAudio > 0.5) {
+          const expectedAudioPos = (audio.playTimelineStartSec || 0) + elapsedAudio;
+          if (Math.abs(t - expectedAudioPos) > 0.55) {
+            const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
+            startAudioAt(t, Math.max(0.05, endLimit - t));
+          }
         }
       }
     }
@@ -2535,13 +2895,13 @@
   });
 
   el.video.addEventListener('waiting', () => {
-    if (audio.mode === 'buffer' && !state.isExporting && !el.video.paused) {
+    if (audio.mode === 'buffer' && !state.isExporting && !el.video.paused && !audio.startingFromResume) {
       stopAudioPlayback(false);
     }
   });
 
   el.video.addEventListener('playing', () => {
-    if (state.isSeeking || state.isExporting) return;
+    if (state.isSeeking || state.isExporting || audio.startingFromResume) return;
     if (audio.mode === 'buffer' && audio.buffer && !audio.isPlayingAudio) {
       const t = el.video.currentTime;
       const endLimit = state.trimEnd > 0 ? state.trimEnd : state.duration;
@@ -2555,6 +2915,14 @@
     if (state.isSeeking) return;
     stopAudioPlayback(false);
     el.btnPlay.textContent = '▶ 播放';
+  });
+
+  // Stop Web Audio automatically if iOS pauses <video> (e.g. Control Center / backgrounding)
+  el.video.addEventListener('pause', () => {
+    if (!state.isExporting && audio.isPlayingAudio) {
+      stopAudioPlayback(false);
+      el.btnPlay.textContent = '▶ 播放';
+    }
   });
 
   async function togglePlay() {
@@ -2962,9 +3330,13 @@
     if (initSub) drawSubtitleOnCanvas(ctx, cw, ch, initSub.cue.text);
 
     const canvasStream = canvas.captureStream(30);
+    // Create & attach MediaStreamDestination strictly for the duration of video export
+    const exportDest = audio.ctx.createMediaStreamDestination();
+    audio.exportDest = exportDest;
+    audio.gate.connect(exportDest);
     const mixedStream = new MediaStream([
       ...canvasStream.getVideoTracks(),
-      ...audio.exportDest.stream.getAudioTracks()
+      ...exportDest.stream.getAudioTracks()
     ]);
 
     const mimeType = pickRecorderMime();
@@ -3060,6 +3432,11 @@
       try {
         canvasStream.getTracks().forEach((t) => t.stop());
       } catch {}
+      if (audio.exportDest) {
+        try { audio.gate.disconnect(audio.exportDest); } catch {}
+        try { audio.exportDest.stream.getTracks().forEach((t) => t.stop()); } catch {}
+        audio.exportDest = null;
+      }
       state.isExporting = false;
       el.btnExportVideo.disabled = false;
       el.btnExportWav.disabled = false;
@@ -3476,6 +3853,7 @@
     el.slTrimStart.value = v;
     el.seekBar.value = v;
     el.curTimeLabel.textContent = formatTime(v);
+    updateSeekVisuals(v);
     updateLiveSubtitle(v);
     schedulePreviewFrameSeek(v);
     updateTrimDisplay();
