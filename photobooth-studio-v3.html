@@ -4886,6 +4886,7 @@ body.doodle-fullscreen-active #topNav {
   ];
 
   const LIGHT_STYLES = [
+    { id: 'crayon-curly',  name: '蠟筆彩燈', icon: '🖍️' },
     { id: 'globe',         name: '大圓球燈', icon: '🟡' },
     { id: 'holly-garland', name: '紅果松枝條', icon: '🌿' },
     { id: 'berry-ribbon',  name: '紅綠葉藤', icon: '🍒' },
@@ -6975,25 +6976,306 @@ body.doodle-fullscreen-active #topNav {
     ctx.restore();
   }
 
-  // MP4 動態影片專用：依時間繪製一閃一閃的聖誕燈串發光與星芒（30fps 輕量絲滑）
+  // 蠟筆彩燈專用：經典暖彩蠟筆調色盤（紅／黃／綠為主，搭配粉藍與暖橘做動態變色循環）
+  const CRAYON_CURLY_PALETTE = [
+    { fill: '#EE685A', hi: '#FFC4BA', edge: '#B63A2E', core: '#FFE2DC', mid: 'rgba(244, 96, 82, 0.44)',  glow: 'rgba(255, 132, 116, 0.92)' },
+    { fill: '#FBE08A', hi: '#FFF8D6', edge: '#C6952E', core: '#FFFCE6', mid: 'rgba(252, 208, 90, 0.46)',  glow: 'rgba(255, 236, 148, 0.94)' },
+    { fill: '#54BC82', hi: '#C2F4D6', edge: '#237A4B', core: '#D8FCE6', mid: 'rgba(68, 192, 122, 0.42)',  glow: 'rgba(116, 232, 164, 0.90)' },
+    { fill: '#7AC2EE', hi: '#D6F0FF', edge: '#347DB0', core: '#E4F5FF', mid: 'rgba(98, 184, 240, 0.42)',  glow: 'rgba(146, 214, 255, 0.90)' },
+    { fill: '#F6A062', hi: '#FFE0C4', edge: '#C0662A', core: '#FFECD8', mid: 'rgba(246, 148, 82, 0.44)',  glow: 'rgba(255, 184, 124, 0.92)' }
+  ];
+
+  // 繪製單顆「蠟筆尖頭小燈泡」（含深綠手繪燈座、水滴燈泡、蠟筆斜線紙紋與外框）
+  function drawCrayonCurlyMiniBulb(ctx, baseX, baseY, angle, r, col, rng, opts) {
+    const dimStatic = Boolean(opts && opts.dimStatic);
+    const drawSocket = !(opts && opts.skipSocket);
+    const twinkle = opts && typeof opts.twinkle === 'number' ? opts.twinkle : 1;
+    const wireCol = (opts && opts.wireColor) || '#1B5A41';
+    const sockW = r * 0.68;
+    const sockH = r * 0.44;
+    const bulbLen = r * 1.65;
+    const bulbWid = r * 0.56;
+
+    ctx.save();
+    ctx.translate(baseX, baseY);
+    ctx.rotate(angle);
+
+    // 1. 深綠手繪蠟筆燈座（接在捲捲燈線上）
+    if (drawSocket) {
+      ctx.fillStyle = wireCol;
+      ctx.strokeStyle = 'rgba(12, 42, 29, 0.72)';
+      ctx.lineWidth = Math.max(1.0, r * 0.10);
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-sockW * 0.52, -sockH * 0.12);
+      ctx.lineTo(sockW * 0.52, -sockH * 0.12);
+      ctx.lineTo(sockW * 0.44, sockH);
+      ctx.lineTo(-sockW * 0.44, sockH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 2. 尖頭水滴小燈泡路徑
+    const y0 = sockH * 0.92;
+    const yTip = y0 + bulbLen;
+    const traceBulb = () => {
+      ctx.beginPath();
+      ctx.moveTo(-bulbWid * 0.62, y0);
+      ctx.bezierCurveTo(-bulbWid * 1.18, y0 + bulbLen * 0.34, -bulbWid * 0.95, y0 + bulbLen * 0.80, 0, yTip);
+      ctx.bezierCurveTo(bulbWid * 0.95, y0 + bulbLen * 0.80, bulbWid * 1.18, y0 + bulbLen * 0.34, bulbWid * 0.62, y0);
+      ctx.closePath();
+    };
+
+    if (dimStatic) {
+      // 影片／GIF 靜態底層：只留柔和微暗輪廓，讓動態變色層疊上去完全乾淨不混色
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = col.fill;
+      traceBulb();
+      ctx.fill();
+      ctx.globalAlpha = 0.42;
+      ctx.strokeStyle = wireCol;
+      ctx.lineWidth = Math.max(1.0, r * 0.11);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // 3. 燈泡本體蠟筆填充（帶微微手繪粗顆粒感）
+    ctx.globalAlpha = Math.min(1, 0.42 + 0.58 * twinkle);
+    ctx.fillStyle = col.fill;
+    traceBulb();
+    ctx.fill();
+
+    // 蠟筆筆觸質感疊加（斜線乾蠟筆劃痕＋紙紋點點）
+    ctx.save();
+    traceBulb();
+    ctx.clip();
+    ctx.strokeStyle = col.hi;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = (0.34 + 0.38 * twinkle);
+    ctx.lineWidth = Math.max(1.4, r * 0.20);
+    ctx.beginPath();
+    ctx.moveTo(-bulbWid * 0.36, y0 + bulbLen * 0.18);
+    ctx.quadraticCurveTo(-bulbWid * 0.42, y0 + bulbLen * 0.52, -bulbWid * 0.10, y0 + bulbLen * 0.78);
+    ctx.stroke();
+
+    // 乾蠟紙紋點綴
+    const jitter = rng || (() => 0.5);
+    ctx.fillStyle = col.edge;
+    ctx.globalAlpha = 0.22;
+    for (let d = 0; d < 5; d++) {
+      const dx = (jitter() - 0.5) * bulbWid * 1.35;
+      const dy = y0 + bulbLen * (0.18 + jitter() * 0.65);
+      ctx.beginPath();
+      ctx.arc(dx, dy, Math.max(0.8, r * (0.09 + jitter() * 0.08)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 手繪蠟筆外框線（微抖雙層，讓彩色小燈泡在淺底或深底都清晰立體）
+    ctx.globalAlpha = Math.min(1, 0.52 + 0.36 * twinkle);
+    ctx.strokeStyle = col.edge;
+    ctx.lineWidth = Math.max(1.2, r * 0.13);
+    ctx.lineJoin = 'round';
+    traceBulb();
+    ctx.stroke();
+
+    // 亮起時中心微微發亮白芯
+    if (twinkle > 0.55) {
+      ctx.globalAlpha = Math.min(0.92, (twinkle - 0.45) * 1.55);
+      ctx.fillStyle = '#FFFDF6';
+      ctx.beginPath();
+      ctx.ellipse(-bulbWid * 0.14, y0 + bulbLen * 0.46, bulbWid * 0.24, bulbLen * 0.20, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 繪製參考圖同款「金粉蠟筆星星」（含手繪金箔顆粒閃點）
+  function drawCrayonGlitterStar(ctx, x, y, r, rng, lightOpts) {
+    const dimStatic = Boolean(lightOpts && lightOpts.dimStaticLights);
+    const collector = lightOpts && Array.isArray(lightOpts.bulbCollector) ? lightOpts.bulbCollector : null;
+    if (collector) {
+      collector.push({
+        kind: 'crayon-glitter-star',
+        x: x,
+        y: y,
+        bulbR: r,
+        phase: rng() * Math.PI * 2,
+        speed: 4.2
+      });
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((rng() - 0.5) * 0.22);
+
+    // 柔和金光暈
+    if (!dimStatic) {
+      const hg = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.9);
+      hg.addColorStop(0, 'rgba(255, 232, 128, 0.72)');
+      hg.addColorStop(0.5, 'rgba(242, 186, 60, 0.26)');
+      hg.addColorStop(1, 'rgba(242, 186, 60, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const traceStar = () => {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = (i % 2 === 0 ? r : r * 0.43) * (0.94 + (rng() - 0.5) * 0.08);
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    };
+
+    const sg = ctx.createLinearGradient(-r, -r, r, r);
+    sg.addColorStop(0, '#FFE784');
+    sg.addColorStop(0.52, '#E8B532');
+    sg.addColorStop(1, '#B88116');
+    ctx.fillStyle = sg;
+    traceStar();
+    ctx.fill();
+
+    // 金粉閃爍顆粒質感
+    ctx.save();
+    traceStar();
+    ctx.clip();
+    const glitterColors = ['#FFF8D4', '#FFD95C', '#B67B12', '#FFFFFF', '#E6A828'];
+    for (let g = 0; g < 36; g++) {
+      const gx = (rng() - 0.5) * r * 1.9;
+      const gy = (rng() - 0.5) * r * 1.9;
+      ctx.fillStyle = glitterColors[g % glitterColors.length];
+      ctx.globalAlpha = 0.48 + rng() * 0.48;
+      ctx.beginPath();
+      ctx.arc(gx, gy, Math.max(0.9, r * (0.045 + rng() * 0.055)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = '#9E6E14';
+    ctx.lineWidth = Math.max(1.3, r * 0.08);
+    ctx.lineJoin = 'round';
+    traceStar();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // MP4 動態影片與 GIF 共用：依時間繪製一閃一閃的聖誕燈串發光、蠟筆彩燈變色閃爍與星芒
   function drawTwinklingLights(ctx, bulbs, timeSec) {
     if (!Array.isArray(bulbs) || !bulbs.length) return;
     ctx.save();
     for (let i = 0; i < bulbs.length; i++) {
       const b = bulbs[i];
+
+      // 🖍️ 蠟筆彩燈專用：變換顏色＋俏皮閃爍＋手繪光芒線條
+      if (b.kind === 'crayon-curly') {
+        const palLen = CRAYON_CURLY_PALETTE.length;
+        const colorStep = Math.floor(timeSec * (b.colorStepHz || 1.75) + (b.paletteIdx || 0));
+        const curCol = CRAYON_CURLY_PALETTE[((colorStep % palLen) + palLen) % palLen];
+        const rawWave = 0.5 + 0.5 * Math.sin(timeSec * (b.speed || 5.2) + (b.phase || 0));
+        // 明顯的亮暗跳閃節奏（暗 0.24 ↔ 亮 1.0）
+        const twinkle = 0.24 + 0.76 * Math.pow(rawWave, 1.35);
+        const curGlowR = (b.glowR || (b.bulbR * 3.0)) * (0.65 + 0.65 * twinkle);
+
+        // 1. 彩色蠟筆柔光暈
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.92, twinkle * 0.86);
+        const halo = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, curGlowR);
+        halo.addColorStop(0, curCol.glow);
+        halo.addColorStop(0.45, curCol.mid);
+        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, curGlowR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. 變色後的尖頭蠟筆小燈泡本體（覆蓋在燈座上，同步切換顏色與亮度）
+        drawCrayonCurlyMiniBulb(ctx, b.baseX, b.baseY, b.angle, b.bulbR, curCol, null, {
+          skipSocket: true,
+          twinkle: twinkle,
+          wireColor: b.wireColor
+        });
+
+        // 3. 亮到高峰時彈出手繪蠟筆閃爍光芒小短線（俏皮手作感）
+        if (twinkle > 0.66) {
+          const rayAlpha = Math.min(1, (twinkle - 0.66) / 0.34);
+          const rayCount = 5;
+          const jitterRot = ((colorStep & 1) ? 0.16 : -0.12) + (b.angle || 0);
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(jitterRot);
+          ctx.strokeStyle = curCol.hi;
+          ctx.lineCap = 'round';
+          ctx.lineWidth = Math.max(1.5, b.bulbR * 0.17);
+          ctx.globalAlpha = rayAlpha * 0.92;
+          for (let k = 0; k < rayCount; k++) {
+            const a = (k / rayCount) * Math.PI * 2;
+            const r0 = b.bulbR * 1.18;
+            const r1 = b.bulbR * (1.68 + rayAlpha * 0.55);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+            ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+            ctx.stroke();
+          }
+          // 頂端加一點微星芒
+          drawFourPointStar(ctx, 0, 0, b.bulbR * (1.25 + rayAlpha * 0.65), '#FFFDF4', rayAlpha * 0.82);
+          ctx.restore();
+        }
+        continue;
+      }
+
+      // ✨ 金粉蠟筆星星微閃特效
+      if (b.kind === 'crayon-glitter-star') {
+        const tw = 0.5 + 0.5 * Math.sin(timeSec * (b.speed || 4.2) + (b.phase || 0));
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.25 + 0.65 * tw;
+        const sg = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.bulbR * (1.7 + tw * 0.7));
+        sg.addColorStop(0, 'rgba(255, 245, 190, 0.92)');
+        sg.addColorStop(0.5, 'rgba(255, 210, 96, 0.34)');
+        sg.addColorStop(1, 'rgba(255, 210, 96, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.bulbR * (1.7 + tw * 0.7), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (tw > 0.52) {
+          const sa = (tw - 0.52) / 0.48;
+          drawFourPointStar(ctx, b.x - b.bulbR * 0.28, b.y - b.bulbR * 0.24, b.bulbR * (0.55 + sa * 0.35), '#FFFFFF', sa * 0.92);
+          drawFourPointStar(ctx, b.x + b.bulbR * 0.32, b.y + b.bulbR * 0.18, b.bulbR * (0.42 + sa * 0.28), '#FFF5B8', sa * 0.82);
+        }
+        continue;
+      }
+
+      // 既有標準光學燈泡閃爍邏輯（並相容枝條微燈物件格式）
+      const colObj = (b.color && typeof b.color === 'object')
+        ? b.color
+        : { core: '#FFFDF0', mid: 'rgba(255, 224, 128, 0.44)', glow: typeof b.color === 'string' ? b.color : 'rgba(255, 234, 168, 0.92)' };
+      const baseBulbR = b.bulbR || b.r || 8;
+      const baseGlowR = b.glowR || (baseBulbR * 2.5);
+      const speed = b.speed || 2.8;
       // 每顆燈泡交替亮滅的柔和閃爍波（暗 0.08 → 亮 1.0）
-      const raw = 0.5 + 0.5 * Math.sin(timeSec * b.speed + b.phase);
+      const raw = 0.5 + 0.5 * Math.sin(timeSec * speed + (b.phase || 0));
       const twinkle = 0.08 + 0.92 * Math.pow(raw, 1.8);
-      const curGlowR = b.glowR * (0.62 + 0.68 * twinkle);
-      const curBulbR = b.bulbR * (0.86 + 0.28 * twinkle);
+      const curGlowR = baseGlowR * (0.62 + 0.68 * twinkle);
+      const curBulbR = baseBulbR * (0.86 + 0.28 * twinkle);
 
       // 柔和外光暈（使用 lighter 疊加出真實燈泡發光感）
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(1, twinkle * 0.95);
       const halo = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, curGlowR);
-      halo.addColorStop(0, b.color.glow);
-      halo.addColorStop(0.42, b.color.mid);
+      halo.addColorStop(0, colObj.glow);
+      halo.addColorStop(0.42, colObj.mid);
       halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = halo;
       ctx.beginPath();
@@ -7004,7 +7286,7 @@ body.doodle-fullscreen-active #topNav {
       // 燈泡本體亮度變化
       ctx.save();
       ctx.globalAlpha = 0.25 + 0.75 * twinkle;
-      ctx.fillStyle = b.color.core;
+      ctx.fillStyle = colObj.core;
       ctx.beginPath();
       ctx.arc(b.x, b.y, curBulbR, 0, Math.PI * 2);
       ctx.fill();
@@ -8171,6 +8453,188 @@ body.doodle-fullscreen-active #topNav {
     ctx.restore();
   }
 
+  // 🖍️ 蠟筆捲捲彩燈（手繪深綠捲捲迴圈線＋尖頭水滴蠟筆小燈泡＋金粉蠟筆星＋影片／GIF 變色閃爍）
+  function buildCurlyLoopWirePts(pts, rng, sc) {
+    if (!pts || pts.length < 4) return pts || [];
+    // 計算沿曲線累積弧長
+    const cumLen = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cumLen.push(cumLen[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    }
+    const totalLen = cumLen[cumLen.length - 1];
+    if (totalLen < 60 * sc) return pts;
+
+    // 均勻重採樣（約每 5px 一點）讓小迴圈順滑圓潤不生硬
+    const stepPx = Math.max(4, 5.2 * sc);
+    const nSamples = Math.max(16, Math.round(totalLen / stepPx));
+    const dense = [];
+    let segIdx = 0;
+    for (let s = 0; s <= nSamples; s++) {
+      const targetD = (s / nSamples) * totalLen;
+      while (segIdx < cumLen.length - 2 && cumLen[segIdx + 1] < targetD) segIdx++;
+      const d0 = cumLen[segIdx];
+      const d1 = cumLen[segIdx + 1];
+      const f = d1 > d0 ? (targetD - d0) / (d1 - d0) : 0;
+      const p0 = pts[segIdx];
+      const p1 = pts[segIdx + 1];
+      const tx = p0.tx + (p1.tx - p0.tx) * f;
+      const ty = p0.ty + (p1.ty - p0.ty) * f;
+      const tLen = Math.hypot(tx, ty) || 1;
+      const utx = tx / tLen;
+      const uty = ty / tLen;
+      dense.push({
+        x: p0.x + (p1.x - p0.x) * f,
+        y: p0.y + (p1.y - p0.y) * f,
+        tx: utx,
+        ty: uty,
+        nx: -uty,
+        ny: utx,
+        d: targetD,
+        t: targetD / totalLen
+      });
+    }
+
+    // 規劃沿線可愛的手繪小捲圈（每 ~92px 一個小迴圈，方向交錯）
+    const loopSpacing = 92 * sc;
+    const loopCount = Math.max(2, Math.floor(totalLen / loopSpacing));
+    const loops = [];
+    for (let k = 0; k < loopCount; k++) {
+      const centerD = ((k + 0.55 + (rng() - 0.5) * 0.22) / loopCount) * totalLen;
+      if (centerD < 28 * sc || centerD > totalLen - 28 * sc) continue;
+      loops.push({
+        centerD: centerD,
+        halfSpan: (11 + rng() * 3) * sc,
+        radius: (11.5 + rng() * 4.0) * sc,
+        side: (k % 2 === 0 ? 1 : -1)
+      });
+    }
+
+    // 套用平滑連續的小迴圈變形（端點零斷裂）
+    return dense.map(function (p) {
+      let offT = 0;
+      let offN = 0;
+      for (let l = 0; l < loops.length; l++) {
+        const lp = loops[l];
+        const diff = p.d - lp.centerD;
+        if (Math.abs(diff) <= lp.halfSpan) {
+          const u = diff / lp.halfSpan; // [-1, 1]
+          const theta = (u + 1) * Math.PI; // [0, 2π]
+          offT += -lp.radius * 1.18 * Math.sin(theta);
+          offN += lp.side * lp.radius * (1 - Math.cos(theta));
+        }
+      }
+      return {
+        x: p.x + p.tx * offT + p.nx * offN,
+        y: p.y + p.ty * offT + p.ny * offN,
+        tx: p.tx,
+        ty: p.ty,
+        nx: p.nx,
+        ny: p.ny,
+        d: p.d,
+        t: p.t
+      };
+    });
+  }
+
+  function drawCrayonCurlyGarland(ctx, pts, rng, lightOpts, cfg) {
+    const sc = (cfg && cfg.scale) || 1;
+    const isDarkBg = Boolean(lightOpts && lightOpts.isDarkBg);
+    const dimStatic = Boolean(lightOpts && lightOpts.dimStaticLights);
+    const collector = lightOpts && Array.isArray(lightOpts.bulbCollector) ? lightOpts.bulbCollector : null;
+    // 深色相紙提高一點松綠明度，淺色奶油相紙用經典墨松綠，確保捲捲蠟筆線超清晰
+    const wireCol = isDarkBg ? '#368C66' : '#1B5A41';
+    const wireHiCol = isDarkBg ? 'rgba(138, 224, 182, 0.55)' : 'rgba(54, 126, 92, 0.42)';
+
+    const curlyPts = buildCurlyLoopWirePts(pts, rng, sc);
+    if (curlyPts.length < 4) return;
+
+    ctx.save();
+    // 1. 手繪深綠捲捲蠟筆主線（帶微亮綠蠟筆邊緣）
+    drawCrayonStrokePts(ctx, curlyPts, wireCol, 3.0 * sc, rng, 0.94);
+    drawCrayonStrokePts(ctx, curlyPts, wireHiCol, 1.3 * sc, rng, 0.52);
+
+    // 2. 沿主曲線密集交錯掛上尖頭蠟筆小燈泡（上／下俏皮錯落，紅黃綠為主）
+    const totalLen = pts.reduce(function (acc, p, i) {
+      return i === 0 ? 0 : acc + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }, 0);
+    const spacing = Math.max(40, (cfg.bulbSpacing || 96) * 0.52) * sc;
+    const bulbCount = Math.max(5, Math.round(totalLen / spacing));
+    // 靜態呈現優先紅／黃／綠經典三色穿插，偶爾點綴粉藍／暖橘，對齊參考圖清新可愛感
+    const staticOrder = [0, 1, 2, 0, 2, 1, 3, 0, 2, 4, 1];
+    const bulbR = 11.4 * sc;
+
+    for (let i = 1; i < bulbCount; i++) {
+      const idx = Math.min(pts.length - 1, Math.max(1, Math.round((i / bulbCount) * (pts.length - 1))));
+      const p = pts[idx];
+      const side = (i % 2 === 0) ? 1 : -1;
+      const baseAng = Math.atan2(p.ny * side, p.nx * side) - Math.PI / 2;
+      const tilt = (rng() - 0.5) * 0.46;
+      const angle = baseAng + tilt;
+      const bx = p.x + p.nx * side * (1.8 * sc);
+      const by = p.y + p.ny * side * (1.8 * sc);
+      const palIdx = staticOrder[(i + Math.floor(rng() * 2)) % staticOrder.length];
+      const col = CRAYON_CURLY_PALETTE[palIdx];
+      const curR = bulbR * (0.90 + rng() * 0.22);
+
+      // 算出燈泡中心點座標（供動態變色閃爍光暈與光芒對齊）
+      const centerDist = curR * 1.24;
+      const cx = bx - Math.sin(angle) * centerDist;
+      const cy = by + Math.cos(angle) * centerDist;
+
+      if (collector) {
+        collector.push({
+          kind: 'crayon-curly',
+          x: cx,
+          y: cy,
+          baseX: bx,
+          baseY: by,
+          angle: angle,
+          bulbR: curR,
+          glowR: curR * 3.05,
+          paletteIdx: palIdx + i,
+          wireColor: wireCol,
+          phase: i * 1.05 + rng() * 0.9,
+          speed: 5.0 + (i % 3) * 0.95,
+          colorStepHz: 1.7 + (i % 2) * 0.35
+        });
+      }
+
+      // 靜態預覽／PNG 時加上微柔彩光暈；影片／GIF 匯出由動態層繪製彩色發光與變色
+      if (!dimStatic) {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        const glow = ctx.createRadialGradient(cx, cy, curR * 0.1, cx, cy, curR * 2.2);
+        glow.addColorStop(0, col.glow);
+        glow.addColorStop(0.5, col.mid);
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, curR * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawCrayonCurlyMiniBulb(ctx, bx, by, angle, curR, col, rng, {
+        dimStatic: dimStatic,
+        wireColor: wireCol,
+        twinkle: 0.95
+      });
+    }
+
+    // 3. 在主燈串頂端或較高端點點綴一顆參考圖同款「金粉蠟筆星星」
+    if (cfg && cfg.withStarAccent !== false && pts.length >= 6) {
+      const pStart = pts[0];
+      const pEnd = pts[pts.length - 1];
+      const starPt = (pStart.y <= pEnd.y) ? pStart : pEnd;
+      // 稍微往內縮一點避免裁切在畫面邊緣外
+      const insetIdx = (starPt === pStart) ? Math.min(3, pts.length - 1) : Math.max(0, pts.length - 4);
+      const sp = pts[insetIdx];
+      drawCrayonGlitterStar(ctx, sp.x, sp.y - 4 * sc, 21 * sc, rng, lightOpts);
+    }
+
+    ctx.restore();
+  }
+
   // 垂直垂簾單條吊線＋燈飾／松果／紅果尾墜（用於 floating-pendulum 掛法）
   function drawCrayonVerticalDrop(ctx, x, yTop, dropLen, rng, lightOpts, cfg, idx) {
     const sc = (cfg && cfg.scale) || 1;
@@ -8180,6 +8644,14 @@ body.doodle-fullscreen-active #topNav {
     const xEnd = x + swayX;
     const yEnd = yTop + dropLen;
     ctx.save();
+    if (styleId === 'crayon-curly') {
+      const segPts = sampleMultiQuadCurve([
+        { x0: x, y0: yTop, cx: x + swayX * 0.45, cy: yTop + dropLen * 0.52, x1: xEnd, y1: yEnd }
+      ], 16);
+      drawCrayonCurlyGarland(ctx, segPts, rng, lightOpts, Object.assign({}, cfg, { scale: sc * 0.86, bulbSpacing: 78, withStarAccent: idx % 3 === 1 }));
+      ctx.restore();
+      return;
+    }
     ctx.strokeStyle = cfg.wireColor || 'rgba(218, 182, 110, 0.84)';
     ctx.lineWidth = 1.65 * sc;
     ctx.lineCap = 'round';
@@ -8217,6 +8689,11 @@ body.doodle-fullscreen-active #topNav {
     const sc = (cfg && cfg.scale) || 1;
     const styleId = (lightOpts && lightOpts.lightStyle) || 'globe';
     const isBotanical = styleId === 'holly-garland' || styleId === 'berry-ribbon' || styleId === 'nordic-branch';
+
+    if (styleId === 'crayon-curly') {
+      drawCrayonCurlyGarland(ctx, pts, rng, lightOpts, cfg);
+      return;
+    }
 
     if (isBotanical) {
       drawCrayonBotanicalGarland(ctx, pts, rng, lightOpts, cfg, styleId);
@@ -8393,7 +8870,8 @@ body.doodle-fullscreen-active #topNav {
         dimStaticLights: Boolean(opts && opts.dimStaticLights),
         bulbCollector: opts && opts.bulbCollector,
         wireColor: paletteCfg.wireColor,
-        lightStyle: (opts && opts.lightStyle) || 'globe'
+        lightStyle: (opts && opts.lightStyle) || 'globe',
+        isDarkBg: Boolean(col.dark)
       };
 
       // 決定本次燈串編排模式（7 種全不對稱走勢：3 款自然垂墜 ＋ 4 款個性折角，外加左右鏡像）
@@ -12500,23 +12978,23 @@ body.doodle-fullscreen-active #topNav {
           plan.push({ photos: uniqueFrames[i], delayCs: 15, timeSec: i * 0.15 });
         }
       } else if (totalSlots === 1) {
-        plan.push({ photos: uniqueFrames[0], delayCs: 42, timeSec: 0 });
-        const twinkleCount = typeof renderDynamicOverlay === 'function' ? 4 : 1;
+        plan.push({ photos: uniqueFrames[0], delayCs: 38, timeSec: 0 });
+        const twinkleCount = typeof renderDynamicOverlay === 'function' ? 6 : 1;
         for (let t = 0; t < twinkleCount; t++) {
-          plan.push({ photos: uniqueFrames[1], delayCs: twinkleCount > 1 ? 45 : 180, timeSec: 0.45 + t * 0.45 });
+          plan.push({ photos: uniqueFrames[1], delayCs: twinkleCount > 1 ? 28 : 180, timeSec: 0.38 + t * 0.28 });
         }
       } else {
         for (let step = 0; step < uniqueFrames.length; step++) {
           const isLast = step === uniqueFrames.length - 1;
           if (!isLast) {
-            plan.push({ photos: uniqueFrames[step], delayCs: 42, timeSec: step * 0.42 });
+            plan.push({ photos: uniqueFrames[step], delayCs: 36, timeSec: step * 0.36 });
           } else if (typeof renderDynamicOverlay === 'function') {
-            const baseSec = step * 0.42;
-            for (let t = 0; t < 3; t++) {
-              plan.push({ photos: uniqueFrames[step], delayCs: 45, timeSec: baseSec + t * 0.45 });
+            const baseSec = step * 0.36;
+            for (let t = 0; t < 6; t++) {
+              plan.push({ photos: uniqueFrames[step], delayCs: 28, timeSec: baseSec + t * 0.28 });
             }
           } else {
-            plan.push({ photos: uniqueFrames[step], delayCs: 135, timeSec: step * 0.42 });
+            plan.push({ photos: uniqueFrames[step], delayCs: 135, timeSec: step * 0.36 });
           }
         }
       }
