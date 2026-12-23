@@ -3851,16 +3851,48 @@ body.doodle-fullscreen-active #topNav {
 }
 .video-modal-card {
   width: min(440px, 100%);
-  max-height: 90dvh;
+  max-height: 92dvh;
   background: var(--noel-cream);
   border: 1.5px solid var(--noel-line);
   border-radius: 18px;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   box-shadow: 0 24px 54px rgba(14, 12, 10, 0.42);
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.video-preview-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(23, 50, 40, 0.08);
+  border: 1px solid var(--noel-line);
+}
+.video-preview-tab {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--noel-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+.video-preview-tab.active {
+  background: var(--noel-pine);
+  color: var(--noel-cream);
+  box-shadow: 0 2px 8px rgba(23, 50, 40, 0.22);
+}
+.video-preview-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .video-modal-head {
   display: flex;
@@ -3893,9 +3925,10 @@ body.doodle-fullscreen-active #topNav {
   padding: 12px;
   overflow: hidden;
 }
-.video-preview-stage video {
+.video-preview-stage video,
+.video-preview-stage img {
   max-width: 100%;
-  max-height: 50dvh;
+  max-height: 46dvh;
   width: auto;
   height: auto;
   border-radius: 6px;
@@ -3998,6 +4031,34 @@ body.doodle-fullscreen-active #topNav {
   cursor: pointer;
 }
 .video-modal-actions .btn-save-main:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.video-bundle-subactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.video-sub-btn {
+  flex: 1 1 92px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--noel-line);
+  background: var(--noel-surface);
+  color: var(--noel-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.video-sub-btn:hover {
+  border-color: var(--noel-gold);
+}
+.video-sub-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -4587,10 +4648,10 @@ body.doodle-fullscreen-active #topNav {
       </div>
     </aside>
 
-    <!-- v2 直覺底部匯出列：單擊直接存收藏 / 下載 PNG / 一鍵錄製預覽 MP4 -->
+    <!-- v2 直覺底部匯出列：一鍵存收藏＋照片＋影片＋GIF / 下載 PNG / 預覽 MP4 -->
     <div class="result-dock" id="resultDock">
       <button type="button" class="btn-dock-ghost" id="btnBackToShoot" title="回到拍攝頁重拍">← 重拍</button>
-      <button type="button" class="btn-save-main" id="btnSaveVault" title="一鍵存入收藏庫並打包高畫質照片與動態影片">★ 一鍵儲存</button>
+      <button type="button" class="btn-save-main" id="btnSaveVault" title="一鍵存入收藏庫並打包高畫質照片、8 秒影片與 GIF 動圖">★ 一鍵儲存</button>
       <button type="button" class="btn-dock-sec" id="btnDownloadPng">下載</button>
       <button type="button" class="btn-dock-sec" id="btnExportVideo">MP4</button>
     </div>
@@ -4677,12 +4738,16 @@ body.doodle-fullscreen-active #topNav {
   </div>
 </div>
 
-<!-- v2 直覺 MP4 動態影片預覽彈窗（點 MP4 立即開始製作並預覽） -->
+<!-- v2 直覺 MP4 + GIF 動態預覽彈窗 -->
 <div class="video-modal-backdrop" id="videoModal">
   <div class="video-modal-card" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
     <div class="video-modal-head">
       <span class="video-modal-title" id="videoModalTitle">動態影片預覽</span>
       <span class="video-meta-tag" id="videoMetaTag">MP4 · 8s · 1080×1920</span>
+    </div>
+    <div class="video-preview-tabs" id="videoPreviewTabs" hidden>
+      <button type="button" class="video-preview-tab active" id="btnPreviewTabVideo">🎬 8 秒影片</button>
+      <button type="button" class="video-preview-tab" id="btnPreviewTabGif">🎞️ GIF 動圖</button>
     </div>
     <div class="video-preview-stage">
       <div class="video-loading" id="videoLoading">
@@ -4690,6 +4755,7 @@ body.doodle-fullscreen-active #topNav {
         <div class="video-progress-track"><div class="video-progress-fill" id="videoProgressFill"></div></div>
       </div>
       <video id="videoPreviewPlayer" autoplay loop muted playsinline controls></video>
+      <img id="gifPreviewImg" alt="高畫質 GIF 動圖預覽">
       <div class="video-fallback-box" id="videoFallbackBox" aria-live="polite">
         <span class="video-fallback-badge">PNG 序列保底模式</span>
         <p class="video-fallback-title">目前瀏覽器無法直接錄製動態影片</p>
@@ -4708,6 +4774,11 @@ body.doodle-fullscreen-active #topNav {
     <div class="video-modal-actions">
       <button class="btn-dock-sec" id="btnCloseVideoModal" type="button">關閉</button>
       <button class="btn-save-main" id="btnDownloadPreviewVideo" type="button" disabled>儲存／分享影片</button>
+    </div>
+    <div class="video-bundle-subactions" id="videoBundleSubactions" hidden>
+      <button class="video-sub-btn" id="btnSaveSinglePng" type="button">🖼️ 單存照片</button>
+      <button class="video-sub-btn" id="btnSaveSingleVideo" type="button">🎬 單存影片</button>
+      <button class="video-sub-btn" id="btnSaveSingleGif" type="button">🎞️ 單存 GIF</button>
     </div>
   </div>
 </div>
@@ -11839,7 +11910,7 @@ body.doodle-fullscreen-active #topNav {
       }));
     };
 
-    return { cues, uniqueFrames, totalMs, activePhotos, cleanupImages };
+    return { cues, uniqueFrames, totalMs, activePhotos, hasRealMotion, totalSlots, cleanupImages };
   }
 
   async function exportAnimatedVideo(opts = {}) {
@@ -12062,6 +12133,494 @@ body.doodle-fullscreen-active #topNav {
     }
   }
 
+  /* --------------------------------------------------------------------------
+     8B. 純前端高畫質 GIF89a 動圖編碼器（Median-Cut 256 色自適應調色盤＋柔順微抖動＋快速 LZW）
+     -------------------------------------------------------------------------- */
+  const GIF_BAYER4_DITHER = new Float32Array([
+    -5.0,  1.67, -3.33,  3.33,
+     5.0, -1.67,  3.33, -3.33,
+    -2.5,  4.17, -4.17,  2.5,
+     2.5, -4.17,  4.17, -2.5
+  ]);
+
+  function createGifByteWriter(initialCap = 262144) {
+    let buf = new Uint8Array(initialCap);
+    let pos = 0;
+    const ensure = (extra) => {
+      if (pos + extra <= buf.length) return;
+      let nextCap = buf.length;
+      while (nextCap < pos + extra) nextCap *= 2;
+      const next = new Uint8Array(nextCap);
+      next.set(buf.subarray(0, pos), 0);
+      buf = next;
+    };
+    return {
+      pushByte(b) {
+        ensure(1);
+        buf[pos++] = b & 0xFF;
+      },
+      pushUint16LE(v) {
+        ensure(2);
+        buf[pos++] = v & 0xFF;
+        buf[pos++] = (v >>> 8) & 0xFF;
+      },
+      pushBytes(arr, len) {
+        const n = len !== undefined ? len : arr.length;
+        ensure(n);
+        buf.set(n === arr.length ? arr : arr.subarray(0, n), pos);
+        pos += n;
+      },
+      pushAscii(str) {
+        ensure(str.length);
+        for (let i = 0; i < str.length; i++) buf[pos++] = str.charCodeAt(i) & 0xFF;
+      },
+      toUint8Array() {
+        return buf.subarray(0, pos);
+      }
+    };
+  }
+
+  function buildMedianCutPalette(frameRgbaList, maxColors = 256) {
+    const targetSamples = 30000;
+    const frameCount = frameRgbaList.length;
+    const perFrameTarget = Math.max(1200, Math.floor(targetSamples / Math.max(1, frameCount)));
+    const sampleBuf = [];
+
+    for (let f = 0; f < frameCount; f++) {
+      const rgba = frameRgbaList[f];
+      const pixelCount = rgba.length >>> 2;
+      const step = Math.max(1, Math.floor(pixelCount / perFrameTarget));
+      for (let p = 0; p < pixelCount; p += step) {
+        const off = p << 2;
+        sampleBuf.push(rgba[off], rgba[off + 1], rgba[off + 2]);
+      }
+    }
+
+    const nSamples = Math.floor(sampleBuf.length / 3);
+    const palette = new Uint8Array(256 * 3);
+    if (nSamples === 0) return palette;
+
+    const rgb = new Uint8Array(sampleBuf);
+    const indices = new Int32Array(nSamples);
+    for (let i = 0; i < nSamples; i++) indices[i] = i;
+
+    const makeBucket = (start, end) => {
+      let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+      for (let i = start; i < end; i++) {
+        const off = indices[i] * 3;
+        const r = rgb[off], g = rgb[off + 1], b = rgb[off + 2];
+        if (r < rMin) rMin = r;
+        if (r > rMax) rMax = r;
+        if (g < gMin) gMin = g;
+        if (g > gMax) gMax = g;
+        if (b < bMin) bMin = b;
+        if (b > bMax) bMax = b;
+      }
+      const rRange = (rMax - rMin) * 0.85;
+      const gRange = (gMax - gMin) * 1.0;
+      const bRange = (bMax - bMin) * 0.75;
+      const maxRange = Math.max(rRange, gRange, bRange);
+      const count = end - start;
+      const channel = (gRange >= rRange && gRange >= bRange) ? 1 : (rRange >= bRange ? 0 : 2);
+      return {
+        start,
+        end,
+        channel,
+        score: (count > 1 && maxRange > 0) ? maxRange * Math.pow(count, 0.35) : 0
+      };
+    };
+
+    const buckets = [makeBucket(0, nSamples)];
+    const sortTmp = new Int32Array(256);
+
+    while (buckets.length < maxColors) {
+      let bestIdx = -1;
+      let bestScore = 0;
+      for (let i = 0; i < buckets.length; i++) {
+        if (buckets[i].score > bestScore) {
+          bestScore = buckets[i].score;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx === -1) break;
+
+      const b = buckets[bestIdx];
+      const ch = b.channel;
+      const count = b.end - b.start;
+
+      // 計數排序（O(n) 超快，零比較器開銷）
+      sortTmp.fill(0);
+      for (let i = b.start; i < b.end; i++) {
+        sortTmp[rgb[indices[i] * 3 + ch]]++;
+      }
+      let acc = 0;
+      let splitVal = 0;
+      const half = count >>> 1;
+      for (let v = 0; v < 256; v++) {
+        acc += sortTmp[v];
+        if (acc >= half) {
+          splitVal = v;
+          break;
+        }
+      }
+
+      // 原地雙指標分割
+      let lo = b.start;
+      let hi = b.end - 1;
+      while (lo <= hi) {
+        while (lo <= hi && rgb[indices[lo] * 3 + ch] <= splitVal) lo++;
+        while (lo <= hi && rgb[indices[hi] * 3 + ch] > splitVal) hi--;
+        if (lo < hi) {
+          const t = indices[lo];
+          indices[lo] = indices[hi];
+          indices[hi] = t;
+          lo++;
+          hi--;
+        }
+      }
+
+      let mid = lo;
+      if (mid <= b.start || mid >= b.end) {
+        // 若重複值過多導致偏斜，改以 <= splitVal - 1 再分一次，或直接切半
+        lo = b.start;
+        hi = b.end - 1;
+        while (lo <= hi) {
+          while (lo <= hi && rgb[indices[lo] * 3 + ch] < splitVal) lo++;
+          while (lo <= hi && rgb[indices[hi] * 3 + ch] >= splitVal) hi--;
+          if (lo < hi) {
+            const t = indices[lo];
+            indices[lo] = indices[hi];
+            indices[hi] = t;
+            lo++;
+            hi--;
+          }
+        }
+        mid = (lo > b.start && lo < b.end) ? lo : ((b.start + b.end) >>> 1);
+      }
+
+      buckets[bestIdx] = makeBucket(b.start, mid);
+      buckets.push(makeBucket(mid, b.end));
+    }
+
+    const usedColors = Math.min(256, buckets.length);
+    for (let i = 0; i < usedColors; i++) {
+      const b = buckets[i];
+      const count = Math.max(1, b.end - b.start);
+      let sr = 0, sg = 0, sb = 0;
+      for (let j = b.start; j < b.end; j++) {
+        const off = indices[j] * 3;
+        sr += rgb[off];
+        sg += rgb[off + 1];
+        sb += rgb[off + 2];
+      }
+      palette[i * 3] = Math.round(sr / count);
+      palette[i * 3 + 1] = Math.round(sg / count);
+      palette[i * 3 + 2] = Math.round(sb / count);
+    }
+    return { palette, usedColors };
+  }
+
+  function quantizeFrameToIndices(rgba, width, height, palette, usedColors, lut6) {
+    const out = new Uint8Array(width * height);
+    let p = 0;
+    let off = 0;
+    for (let y = 0; y < height; y++) {
+      const rowB = (y & 3) << 2;
+      for (let x = 0; x < width; x++) {
+        const d = GIF_BAYER4_DITHER[rowB | (x & 3)];
+        let r = rgba[off] + d;
+        let g = rgba[off + 1] + d;
+        let b = rgba[off + 2] + d;
+        if (r < 0) r = 0; else if (r > 255) r = 255;
+        if (g < 0) g = 0; else if (g > 255) g = 255;
+        if (b < 0) b = 0; else if (b > 255) b = 255;
+        const r6 = r >>> 2;
+        const g6 = g >>> 2;
+        const b6 = b >>> 2;
+        const key = (r6 << 12) | (g6 << 6) | b6;
+        let ci = lut6[key];
+        if (ci < 0) {
+          const cr = (r6 << 2) | 2;
+          const cg = (g6 << 2) | 2;
+          const cb = (b6 << 2) | 2;
+          let bestDist = 0x7FFFFFFF;
+          let bestIdx = 0;
+          for (let i = 0; i < usedColors; i++) {
+            const poff = i * 3;
+            const dr = cr - palette[poff];
+            const dg = cg - palette[poff + 1];
+            const db = cb - palette[poff + 2];
+            const dist = (dr * dr << 1) + (dg * dg << 2) + (db * db * 3);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+              if (dist === 0) break;
+            }
+          }
+          ci = bestIdx;
+          lut6[key] = ci;
+        }
+        out[p++] = ci;
+        off += 4;
+      }
+    }
+    return out;
+  }
+
+  function writeGifLzwBlock(writer, indexedPixels) {
+    const minCodeSize = 8;
+    const clearCode = 256;
+    const eoiCode = 257;
+    writer.pushByte(minCodeSize);
+
+    const subBlock = new Uint8Array(255);
+    let subLen = 0;
+    let bitBuf = 0;
+    let bitCount = 0;
+
+    const emit = (code, bits) => {
+      bitBuf |= (code << bitCount);
+      bitCount += bits;
+      while (bitCount >= 8) {
+        subBlock[subLen++] = bitBuf & 0xFF;
+        bitBuf >>>= 8;
+        bitCount -= 8;
+        if (subLen === 255) {
+          writer.pushByte(255);
+          writer.pushBytes(subBlock, 255);
+          subLen = 0;
+        }
+      }
+    };
+
+    const HSIZE = 8192;
+    const HMASK = HSIZE - 1;
+    const htabKeys = new Int32Array(HSIZE);
+    const htabVals = new Int16Array(HSIZE);
+    htabKeys.fill(-1);
+
+    let codeSize = 9;
+    let nextCode = 258;
+
+    emit(clearCode, codeSize);
+    if (indexedPixels.length === 0) {
+      emit(eoiCode, codeSize);
+    } else {
+      let prefix = indexedPixels[0];
+      for (let i = 1; i < indexedPixels.length; i++) {
+        const k = indexedPixels[i];
+        const key = (prefix << 8) | k;
+        let h = ((prefix << 5) ^ k ^ (prefix >>> 3)) & HMASK;
+        let found = false;
+        while (htabKeys[h] !== -1) {
+          if (htabKeys[h] === key) {
+            prefix = htabVals[h];
+            found = true;
+            break;
+          }
+          h = (h + 1) & HMASK;
+        }
+        if (!found) {
+          emit(prefix, codeSize);
+          if (nextCode < 4096) {
+            htabKeys[h] = key;
+            htabVals[h] = nextCode;
+            if (nextCode === (1 << codeSize) && codeSize < 12) {
+              codeSize++;
+            }
+            nextCode++;
+          } else {
+            emit(clearCode, codeSize);
+            htabKeys.fill(-1);
+            nextCode = 258;
+            codeSize = 9;
+          }
+          prefix = k;
+        }
+      }
+      emit(prefix, codeSize);
+      if (nextCode === (1 << codeSize) && codeSize < 12) {
+        codeSize++;
+      }
+      emit(eoiCode, codeSize);
+    }
+
+    if (bitCount > 0) {
+      subBlock[subLen++] = bitBuf & 0xFF;
+      bitBuf = 0;
+      bitCount = 0;
+    }
+    if (subLen > 0) {
+      writer.pushByte(subLen);
+      writer.pushBytes(subBlock, subLen);
+    }
+    writer.pushByte(0x00); // Block Terminator
+  }
+
+  async function exportAnimatedGif(opts = {}) {
+    const {
+      layout,
+      renderStripAt,
+      renderDynamicOverlay,
+      onProgress
+    } = opts || {};
+
+    if (typeof renderStripAt !== 'function' || !layout) {
+      throw new Error('缺少相紙渲染器或版型設定');
+    }
+
+    const fullW = layout.totalW || (layout.padX * 2 + layout.cols * layout.cellW + (layout.cols - 1) * layout.gap);
+    const fullH = layout.totalH || (layout.padTop + layout.padBottom + layout.rows * layout.cellH + (layout.rows - 1) * layout.gap);
+
+    // 高畫質原比例相紙尺寸（對齊韓式拍貼 GIF 銳利清晰質感，同時兼顧手機相簿檔案體積）
+    const targetMaxW = (layout.cols === 1 && layout.rows >= 4)
+      ? 520
+      : (layout.id === '1x1-port' ? 600 : 640);
+    const scale = Math.min(1, targetMaxW / fullW);
+    const gifW = Math.max(240, Math.round(fullW * scale));
+    const gifH = Math.max(240, Math.round(fullH * scale));
+    const exactScale = gifW / fullW;
+
+    const frameCanvas = document.createElement('canvas');
+    frameCanvas.width = gifW;
+    frameCanvas.height = gifH;
+    const fctx = frameCanvas.getContext('2d', { willReadFrequently: true });
+    fctx.imageSmoothingEnabled = true;
+    fctx.imageSmoothingQuality = 'high';
+
+    let anim = null;
+    try {
+      anim = await buildAnimationSequence(opts);
+      const { uniqueFrames, hasRealMotion, totalSlots } = anim;
+
+      // 規劃 GIF 循環影格：真連拍採 150ms 絲滑循環；靜態照採逐格顯影＋閃爍燈串點綴
+      const plan = [];
+      if (hasRealMotion) {
+        for (let i = 0; i < uniqueFrames.length; i++) {
+          plan.push({ photos: uniqueFrames[i], delayCs: 15, timeSec: i * 0.15 });
+        }
+      } else if (totalSlots === 1) {
+        plan.push({ photos: uniqueFrames[0], delayCs: 42, timeSec: 0 });
+        const twinkleCount = typeof renderDynamicOverlay === 'function' ? 4 : 1;
+        for (let t = 0; t < twinkleCount; t++) {
+          plan.push({ photos: uniqueFrames[1], delayCs: twinkleCount > 1 ? 45 : 180, timeSec: 0.45 + t * 0.45 });
+        }
+      } else {
+        for (let step = 0; step < uniqueFrames.length; step++) {
+          const isLast = step === uniqueFrames.length - 1;
+          if (!isLast) {
+            plan.push({ photos: uniqueFrames[step], delayCs: 42, timeSec: step * 0.42 });
+          } else if (typeof renderDynamicOverlay === 'function') {
+            const baseSec = step * 0.42;
+            for (let t = 0; t < 3; t++) {
+              plan.push({ photos: uniqueFrames[step], delayCs: 45, timeSec: baseSec + t * 0.45 });
+            }
+          } else {
+            plan.push({ photos: uniqueFrames[step], delayCs: 135, timeSec: step * 0.42 });
+          }
+        }
+      }
+
+      const rgbaFrames = [];
+      for (let i = 0; i < plan.length; i++) {
+        fctx.clearRect(0, 0, gifW, gifH);
+        renderStripAt(fctx, plan[i].photos, exactScale);
+        if (typeof renderDynamicOverlay === 'function') {
+          fctx.save();
+          fctx.scale(exactScale, exactScale);
+          renderDynamicOverlay(fctx, plan[i].timeSec);
+          fctx.restore();
+        }
+        const imgData = fctx.getImageData(0, 0, gifW, gifH);
+        rgbaFrames.push(imgData.data);
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round(8 + ((i + 1) / plan.length) * 32));
+        }
+        await sleep(0);
+      }
+
+      // 建立全影格共用 256 色 Median-Cut 調色盤（零閃爍、膚色細膩）
+      const { palette, usedColors } = buildMedianCutPalette(rgbaFrames, 256);
+      if (typeof onProgress === 'function') onProgress(48);
+      await sleep(0);
+
+      const writer = createGifByteWriter(Math.max(262144, gifW * gifH * 2));
+      // GIF89a Header
+      writer.pushAscii('GIF89a');
+      // Logical Screen Descriptor (Global Color Table Flag=1, ColorRes=7, Sort=0, Size=7 => 256 colors)
+      writer.pushUint16LE(gifW);
+      writer.pushUint16LE(gifH);
+      writer.pushByte(0xF7);
+      writer.pushByte(0x00); // Background Color Index
+      writer.pushByte(0x00); // Pixel Aspect Ratio
+      // Global Color Table (256 * 3 = 768 bytes)
+      writer.pushBytes(palette, 768);
+      // NETSCAPE2.0 Application Extension (Infinite Loop)
+      writer.pushByte(0x21);
+      writer.pushByte(0xFF);
+      writer.pushByte(0x0B);
+      writer.pushAscii('NETSCAPE2.0');
+      writer.pushByte(0x03);
+      writer.pushByte(0x01);
+      writer.pushUint16LE(0); // Loop forever
+      writer.pushByte(0x00);
+
+      const lut6 = new Int16Array(64 * 64 * 64);
+      lut6.fill(-1);
+
+      for (let i = 0; i < rgbaFrames.length; i++) {
+        const delayCs = Math.max(2, Math.round(plan[i].delayCs || 15));
+        // Graphic Control Extension (Disposal=1 Do Not Dispose, No Transparency)
+        writer.pushByte(0x21);
+        writer.pushByte(0xF9);
+        writer.pushByte(0x04);
+        writer.pushByte(0x04);
+        writer.pushUint16LE(delayCs);
+        writer.pushByte(0x00);
+        writer.pushByte(0x00);
+
+        // Image Descriptor
+        writer.pushByte(0x2C);
+        writer.pushUint16LE(0);
+        writer.pushUint16LE(0);
+        writer.pushUint16LE(gifW);
+        writer.pushUint16LE(gifH);
+        writer.pushByte(0x00); // Use Global Color Table, Non-interlaced
+
+        const indexed = quantizeFrameToIndices(rgbaFrames[i], gifW, gifH, palette, usedColors, lut6);
+        writeGifLzwBlock(writer, indexed);
+
+        // 釋放已編碼的原始 RGBA 參考，減輕手機記憶體壓力
+        rgbaFrames[i] = null;
+
+        if (typeof onProgress === 'function') {
+          onProgress(Math.min(98, Math.round(48 + ((i + 1) / plan.length) * 50)));
+        }
+        await sleep(0);
+      }
+
+      // GIF Trailer
+      writer.pushByte(0x3B);
+
+      const bytes = writer.toUint8Array();
+      const blob = new Blob([bytes], { type: 'image/gif' });
+      const url = URL.createObjectURL(blob);
+      if (typeof onProgress === 'function') onProgress(100);
+      return {
+        blob,
+        url,
+        ext: 'gif',
+        mimeType: 'image/gif',
+        width: gifW,
+        height: gifH,
+        frameCount: plan.length
+      };
+    } finally {
+      if (anim) anim.cleanupImages();
+      disposeCanvas(frameCanvas);
+    }
+  }
+
   function triggerBlobDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -12165,6 +12724,7 @@ body.doodle-fullscreen-active #topNav {
 
     sfx,
     exportAnimatedVideo,
+    exportAnimatedGif,
     exportPngSequence,
     disposeCanvas
   };
@@ -13882,6 +14442,8 @@ body.doodle-fullscreen-active #topNav {
     lastCaptionRect: null,
     lastSavedWorkId: null,
     lastVideoResult: null,
+    lastGifResult: null,
+    activePreviewMedia: 'video',
     vaultFilter: 'all',         // 'all' | 'starred' | 'v3' | 'v2' | 'v1'
     activeVaultWorkId: null,
     toastTimer: null,
@@ -14074,16 +14636,24 @@ body.doodle-fullscreen-active #topNav {
     videoModal: document.getElementById('videoModal'),
     videoModalTitle: document.getElementById('videoModalTitle'),
     videoMetaTag: document.getElementById('videoMetaTag'),
+    videoPreviewTabs: document.getElementById('videoPreviewTabs'),
+    btnPreviewTabVideo: document.getElementById('btnPreviewTabVideo'),
+    btnPreviewTabGif: document.getElementById('btnPreviewTabGif'),
     videoLoading: document.getElementById('videoLoading'),
     videoLoadingText: document.getElementById('videoLoadingText'),
     videoProgressFill: document.getElementById('videoProgressFill'),
     videoPreviewPlayer: document.getElementById('videoPreviewPlayer'),
+    gifPreviewImg: document.getElementById('gifPreviewImg'),
     videoFallbackBox: document.getElementById('videoFallbackBox'),
     videoFallbackReason: document.getElementById('videoFallbackReason'),
     btnVideoPngFallback: document.getElementById('btnVideoPngFallback'),
     videoFallbackStatus: document.getElementById('videoFallbackStatus'),
     btnCloseVideoModal: document.getElementById('btnCloseVideoModal'),
     btnDownloadPreviewVideo: document.getElementById('btnDownloadPreviewVideo'),
+    videoBundleSubactions: document.getElementById('videoBundleSubactions'),
+    btnSaveSinglePng: document.getElementById('btnSaveSinglePng'),
+    btnSaveSingleVideo: document.getElementById('btnSaveSingleVideo'),
+    btnSaveSingleGif: document.getElementById('btnSaveSingleGif'),
 
     vaultModal: document.getElementById('vaultModal'),
     btnCloseVaultModal: document.getElementById('btnCloseVaultModal'),
@@ -16947,8 +17517,9 @@ body.doodle-fullscreen-active #topNav {
 
   async function saveBlobToDevice(blob, filename, shareTitle, isVideo = false) {
     if (!blob) return;
+    const isGif = (blob.type === 'image/gif') || /\.gif$/i.test(filename || '');
     if (isMobileDevice()) {
-      const file = new File([blob], filename, { type: blob.type || (isVideo ? 'video/mp4' : 'image/png') });
+      const file = new File([blob], filename, { type: blob.type || (isVideo ? 'video/mp4' : (isGif ? 'image/gif' : 'image/png')) });
       const res = await tryMobileShare(file, shareTitle);
       if (res === true) {
         showToast(isVideo ? '已開啟分享選單（點「儲存影片」存入 iPhone 相簿）' : '已開啟分享選單（點「儲存影像」存入 iPhone 相簿）');
@@ -16959,7 +17530,7 @@ body.doodle-fullscreen-active #topNav {
     const objUrl = URL.createObjectURL(blob);
     triggerDownload(objUrl, filename);
     setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 4000);
-    showToast(isVideo ? '已下載高畫質動態影片！' : '已下載高畫質 PNG 成品圖！');
+    showToast(isVideo ? '已下載高畫質動態影片！' : (isGif ? '已下載高畫質 GIF 動圖！' : '已下載高畫質 PNG 成品圖！'));
   }
 
   async function saveDataUrlToDevice(dataUrl, filename, shareTitle) {
@@ -17057,7 +17628,7 @@ body.doodle-fullscreen-active #topNav {
     }
   }
 
-  // 一鍵全套儲存：按一次完成「存入收藏庫 + 產出高畫質 PNG 照片 + 產出閃爍燈串 MP4 並存進相簿」
+  // 一鍵全套儲存：按一次完成「存入收藏庫 + 高畫質 PNG 照片 + 8 秒閃爍燈串 MP4 + 高畫質 GIF 動圖」
   async function saveAllOneClick() {
     if (state.isPrinting) return;
     if (!isReadyForStudio()) {
@@ -17072,6 +17643,139 @@ body.doodle-fullscreen-active #topNav {
     state.pendingBundlePngUrl = pngDataUrl;
     state.isBundleSaveMode = true;
     await openVideoPreview({ bundleMode: true });
+  }
+
+  function formatFileSizeStr(bytes) {
+    if (!bytes || bytes <= 0) return '0 KB';
+    return bytes >= 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  function revokeLastGifResult() {
+    if (state.lastGifResult?.url) {
+      try { URL.revokeObjectURL(state.lastGifResult.url); } catch (_) {}
+    }
+    state.lastGifResult = null;
+  }
+
+  function buildStripRendererForExport() {
+    const lay = V3Frames.getLayout(state.layoutId);
+    const style = V3Frames.getStyle(state.styleId);
+    const colors = V3Frames.resolveStyleColors(style, state.customBg);
+    const timelapseBySlot = state.pool.map((p) => (Array.isArray(p.timelapseFrames) ? p.timelapseFrames : []));
+    const collectedBulbs = [];
+    let bulbsCollected = false;
+
+    return {
+      layout: lay,
+      colors,
+      timelapseBySlot,
+      renderStripAt: (targetCtx, photosSubset, scale) => {
+        const mappedPool = [];
+        state.activeIndices.forEach((pIdx, slotPos) => {
+          mappedPool[pIdx] = photosSubset[slotPos];
+        });
+        const collector = !bulbsCollected ? collectedBulbs : null;
+        renderComposite(targetCtx, scale, mappedPool, {
+          isExport: true,
+          dimStaticLights: true,
+          bulbCollector: collector
+        });
+        bulbsCollected = true;
+      },
+      renderDynamicOverlay: (targetCtx, timeSec) => {
+        if (collectedBulbs.length > 0 && typeof V3Frames.drawTwinklingLights === 'function') {
+          V3Frames.drawTwinklingLights(targetCtx, collectedBulbs, timeSec);
+        }
+      }
+    };
+  }
+
+  function updateModalPreviewTab(mediaType) {
+    state.activePreviewMedia = mediaType === 'gif' ? 'gif' : 'video';
+    const isGifTab = state.activePreviewMedia === 'gif';
+    if (el.btnPreviewTabVideo) el.btnPreviewTabVideo.classList.toggle('active', !isGifTab);
+    if (el.btnPreviewTabGif) el.btnPreviewTabGif.classList.toggle('active', isGifTab);
+
+    if (isGifTab) {
+      if (el.videoPreviewPlayer) {
+        el.videoPreviewPlayer.pause();
+        el.videoPreviewPlayer.style.display = 'none';
+      }
+      if (el.videoFallbackBox) el.videoFallbackBox.classList.remove('show');
+      if (el.gifPreviewImg && state.lastGifResult?.url) {
+        el.gifPreviewImg.src = state.lastGifResult.url;
+        el.gifPreviewImg.style.display = 'block';
+      }
+    } else {
+      if (el.gifPreviewImg) el.gifPreviewImg.style.display = 'none';
+      if (state.lastVideoResult?.url && el.videoPreviewPlayer) {
+        if (el.videoFallbackBox) el.videoFallbackBox.classList.remove('show');
+        el.videoPreviewPlayer.style.display = 'block';
+        try { el.videoPreviewPlayer.play(); } catch (_) {}
+      } else if (el.videoFallbackBox) {
+        el.videoFallbackBox.classList.add('show');
+      }
+    }
+
+    if (!state.isBundleSaveMode && el.btnDownloadPreviewVideo) {
+      if (isGifTab && state.lastGifResult?.blob) {
+        el.btnDownloadPreviewVideo.textContent = '儲存／分享 GIF 動圖';
+        el.btnDownloadPreviewVideo.disabled = false;
+      } else if (!isGifTab && state.lastVideoResult?.blob) {
+        el.btnDownloadPreviewVideo.textContent = '儲存／分享影片';
+        el.btnDownloadPreviewVideo.disabled = false;
+      }
+    }
+  }
+
+  async function ensureGifGeneratedOnDemand() {
+    if (state.lastGifResult?.blob) return state.lastGifResult;
+    if (!isReadyForStudio()) return null;
+    if (el.btnPreviewTabGif) el.btnPreviewTabGif.disabled = true;
+    if (el.videoPreviewPlayer) {
+      el.videoPreviewPlayer.pause();
+      el.videoPreviewPlayer.style.display = 'none';
+    }
+    if (el.gifPreviewImg) el.gifPreviewImg.style.display = 'none';
+    if (el.videoLoading) el.videoLoading.style.display = 'flex';
+    if (el.videoLoadingText) el.videoLoadingText.textContent = '正在壓製高畫質收藏 GIF 動圖…';
+    if (el.videoProgressFill) el.videoProgressFill.style.width = '10%';
+    try {
+      const ctxInfo = buildStripRendererForExport();
+      const gifRes = await V3Optics.exportAnimatedGif({
+        layout: ctxInfo.layout,
+        pool: state.pool,
+        activeIndices: state.activeIndices,
+        timelapseBySlot: ctxInfo.timelapseBySlot,
+        renderStripAt: ctxInfo.renderStripAt,
+        renderDynamicOverlay: ctxInfo.renderDynamicOverlay,
+        onProgress: (pct) => {
+          if (el.videoProgressFill) {
+            el.videoProgressFill.style.width = `${Math.max(10, Math.min(98, Math.round(pct)))}%`;
+          }
+        }
+      });
+      revokeLastGifResult();
+      state.lastGifResult = gifRes;
+      if (el.videoProgressFill) el.videoProgressFill.style.width = '100%';
+      if (el.videoLoading) el.videoLoading.style.display = 'none';
+      if (el.videoMetaTag) {
+        const parts = [];
+        if (state.lastVideoResult?.blob) parts.push(`${(state.lastVideoResult.ext || 'mp4').toUpperCase()} 8s`);
+        parts.push(`GIF ${gifRes.width}×${gifRes.height} · ${formatFileSizeStr(gifRes.blob.size)}`);
+        el.videoMetaTag.textContent = parts.join(' + ');
+      }
+      if (el.btnSaveSingleGif) el.btnSaveSingleGif.disabled = false;
+      return gifRes;
+    } catch (err) {
+      if (el.videoLoading) el.videoLoading.style.display = 'none';
+      showToast(`GIF 產出失敗：${err?.message || '請稍後再試'}`);
+      return null;
+    } finally {
+      if (el.btnPreviewTabGif) el.btnPreviewTabGif.disabled = false;
+    }
   }
 
   function resetVideoFallbackUI() {
@@ -17089,6 +17793,7 @@ body.doodle-fullscreen-active #topNav {
       el.videoPreviewPlayer.pause();
       el.videoPreviewPlayer.style.display = 'none';
     }
+    if (el.gifPreviewImg) el.gifPreviewImg.style.display = 'none';
     if (el.videoFallbackReason && reasonText) {
       el.videoFallbackReason.textContent = reasonText;
     }
@@ -17103,48 +17808,104 @@ body.doodle-fullscreen-active #topNav {
     if (el.videoPreviewPlayer) el.videoPreviewPlayer.pause();
   }
 
+  async function saveSingleExportFile(kind) {
+    V3Optics.sfx.click();
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (kind === 'png') {
+      const pngBlob = state.pendingBundlePngBlob || dataUrlToBlobSync(buildExportDataUrl('image/png'), 'image/png');
+      if (!pngBlob) return;
+      await saveBlobToDevice(pngBlob, `zn-noel-v3-${state.layoutId}-${stamp}.png`, 'ZN STUDIO v3 拍貼成品照', false);
+      return;
+    }
+    if (kind === 'video') {
+      const res = state.lastVideoResult;
+      if (!res?.blob) {
+        showToast('目前沒有可儲存的影片');
+        return;
+      }
+      await saveBlobToDevice(res.blob, `zn-noel-v3-${state.layoutId}-${stamp}.${res.ext || 'mp4'}`, 'ZN STUDIO v3 8 秒動態拍貼影片', true);
+      return;
+    }
+    if (kind === 'gif') {
+      const gifRes = state.lastGifResult?.blob ? state.lastGifResult : await ensureGifGeneratedOnDemand();
+      if (!gifRes?.blob) return;
+      await saveBlobToDevice(gifRes.blob, `zn-noel-v3-${state.layoutId}-${stamp}.gif`, 'ZN STUDIO v3 動態拍貼 GIF', false);
+    }
+  }
+
   async function downloadPreviewedVideo() {
     V3Optics.sfx.click();
     const res = state.lastVideoResult;
-    if (!res) return;
+    const gifRes = state.lastGifResult;
     const stamp = new Date().toISOString().slice(0, 10);
-    const videoFilename = `zn-noel-v3-${state.layoutId}-${stamp}.${res.ext || 'mp4'}`;
     const pngFilename = `zn-noel-v3-${state.layoutId}-${stamp}.png`;
+    const videoFilename = `zn-noel-v3-${state.layoutId}-${stamp}.${(res && res.ext) || 'mp4'}`;
+    const gifFilename = `zn-noel-v3-${state.layoutId}-${stamp}.gif`;
 
-    // 一鍵全套儲存模式：一次把 PNG 照片 + MP4 影片一起存進相簿或下載
+    // 一鍵全套儲存模式：一次把 PNG 照片 + 8 秒 MP4 影片 + 高畫質 GIF 動圖一起存進相簿或下載
     if (state.isBundleSaveMode && state.pendingBundlePngBlob) {
       const pngBlob = state.pendingBundlePngBlob;
-      if (isMobileDevice() && res.blob) {
-        const pngFile = new File([pngBlob], pngFilename, { type: 'image/png' });
-        const vidFile = new File([res.blob], videoFilename, { type: res.blob.type || 'video/mp4' });
-        const multiRes = await tryMobileShareFiles([pngFile, vidFile], 'ZN STUDIO v3 拍貼照片＋動態影片');
+      const items = [];
+      items.push({ blob: pngBlob, filename: pngFilename, type: 'image/png', isVideo: false, title: 'ZN STUDIO v3 拍貼成品照' });
+      if (res?.blob) {
+        items.push({ blob: res.blob, filename: videoFilename, type: res.blob.type || 'video/mp4', isVideo: true, title: 'ZN STUDIO v3 8 秒動態拍貼影片' });
+      }
+      if (gifRes?.blob) {
+        items.push({ blob: gifRes.blob, filename: gifFilename, type: 'image/gif', isVideo: false, title: 'ZN STUDIO v3 動態拍貼 GIF' });
+      }
+
+      if (isMobileDevice()) {
+        const shareFiles = items.map((it) => new File([it.blob], it.filename, { type: it.type }));
+        const multiRes = await tryMobileShareFiles(shareFiles, 'ZN STUDIO v3 拍貼照片＋影片＋GIF');
         if (multiRes === true) {
-          showToast('已開啟相簿分享（選「儲存 2 個項目」即可一次存入照片＋影片）');
+          showToast(`已開啟相簿分享（選「儲存 ${shareFiles.length} 個項目」即可一次存入全部）`);
           return;
         }
         if (multiRes === 'aborted') return;
-        // 若裝置不支援一次分享 2 檔，先存照片再存影片
-        await saveBlobToDevice(pngBlob, pngFilename, 'ZN STUDIO v3 拍貼成品照', false);
-        await saveBlobToDevice(res.blob, videoFilename, 'ZN STUDIO v3 動態拍貼影片', true);
+
+        // 若裝置瀏覽器不支援混搭 3 檔一次分享，優先合併圖片類（PNG+GIF）再提示點單存影片
+        if (shareFiles.length >= 3) {
+          const imgFiles = [shareFiles[0], shareFiles[2]];
+          const imgRes = await tryMobileShareFiles(imgFiles, 'ZN STUDIO v3 拍貼照片＋GIF');
+          if (imgRes === true) {
+            showToast('已先儲存照片＋GIF！再點下方「🎬 單存影片」即可收入 8 秒影片');
+            return;
+          }
+          if (imgRes === 'aborted') return;
+        }
+        for (const it of items) {
+          await saveBlobToDevice(it.blob, it.filename, it.title, it.isVideo);
+        }
         return;
       }
-      // 電腦端：直接自動下載 PNG 照片 + MP4 影片
-      if (state.pendingBundlePngUrl) {
-        triggerDownload(state.pendingBundlePngUrl, pngFilename);
-      }
-      setTimeout(() => {
-        if (res.blob) {
-          const objUrl = URL.createObjectURL(res.blob);
-          triggerDownload(objUrl, videoFilename);
-          setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 4000);
-        } else if (res.url) {
-          triggerDownload(res.url, videoFilename);
-        }
-      }, 320);
-      showToast('已存入收藏庫，並下載高畫質 PNG 照片＋動態 MP4 影片 ★');
+
+      // 電腦端：依序自動下載 PNG 照片 + 8 秒 MP4 影片 + GIF 動圖（間隔 380ms 避免瀏覽器攔截）
+      items.forEach((it, idx) => {
+        setTimeout(() => {
+          if (idx === 0 && state.pendingBundlePngUrl) {
+            triggerDownload(state.pendingBundlePngUrl, it.filename);
+          } else {
+            const objUrl = URL.createObjectURL(it.blob);
+            triggerDownload(objUrl, it.filename);
+            setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 5000);
+          }
+        }, idx * 380);
+      });
+      const label = (res?.blob && gifRes?.blob)
+        ? '已存入收藏庫，並下載高畫質 PNG 照片＋8 秒影片＋GIF 動圖 ★'
+        : (gifRes?.blob
+          ? '已存入收藏庫，並下載高畫質 PNG 照片＋GIF 動圖 ★'
+          : '已存入收藏庫，並下載高畫質 PNG 照片＋動態影片 ★');
+      showToast(label);
       return;
     }
 
+    // 單獨預覽模式：依目前分頁下載影片或 GIF
+    if (state.activePreviewMedia === 'gif' && gifRes?.blob) {
+      await saveBlobToDevice(gifRes.blob, gifFilename, 'ZN STUDIO v3 動態拍貼 GIF', false);
+      return;
+    }
+    if (!res) return;
     if (res.blob) {
       await saveBlobToDevice(res.blob, videoFilename, 'ZN STUDIO v3 動態拍貼影片', true);
     } else if (res.url) {
@@ -17171,9 +17932,18 @@ body.doodle-fullscreen-active #topNav {
     }
 
     resetVideoFallbackUI();
+    revokeLastGifResult();
+    if (state.lastVideoResult?.url) {
+      try { URL.revokeObjectURL(state.lastVideoResult.url); } catch (_) {}
+    }
+    state.lastVideoResult = null;
+    state.activePreviewMedia = 'video';
+
     if (el.videoModal) el.videoModal.classList.add('open');
+    if (el.videoPreviewTabs) el.videoPreviewTabs.hidden = true;
+    if (el.videoBundleSubactions) el.videoBundleSubactions.hidden = true;
     if (el.videoModalTitle) {
-      el.videoModalTitle.textContent = bundleMode ? '★ 已存入收藏 · 打包照片與影片' : '動態影片預覽';
+      el.videoModalTitle.textContent = bundleMode ? '★ 已存入收藏 · 打包照片、影片與 GIF' : '動態影片預覽';
     }
     if (el.videoLoading) el.videoLoading.style.display = 'flex';
     if (el.videoLoadingText) {
@@ -17186,86 +17956,143 @@ body.doodle-fullscreen-active #topNav {
       el.videoPreviewPlayer.pause();
       el.videoPreviewPlayer.style.display = 'none';
     }
-    if (el.videoMetaTag) el.videoMetaTag.textContent = 'MP4 · 8s · 1080×1920';
+    if (el.gifPreviewImg) {
+      el.gifPreviewImg.style.display = 'none';
+      el.gifPreviewImg.removeAttribute('src');
+    }
+    if (el.videoMetaTag) {
+      el.videoMetaTag.textContent = bundleMode ? 'PNG + MP4(8s) + GIF' : 'MP4 · 8s · 1080×1920';
+    }
     if (el.btnDownloadPreviewVideo) {
       el.btnDownloadPreviewVideo.disabled = true;
       el.btnDownloadPreviewVideo.textContent = bundleMode
-        ? '📥 存照片＋影片進相簿（2 個檔案）'
+        ? (isMobileDevice() ? '📥 存照片＋影片＋GIF 進相簿（3 個檔案）' : '⬇ 下載照片＋影片＋GIF（3 個檔案）')
         : '儲存／分享影片';
     }
     if (el.btnExportVideo) el.btnExportVideo.disabled = true;
 
     try {
-      const lay = V3Frames.getLayout(state.layoutId);
-      const style = V3Frames.getStyle(state.styleId);
-      const colors = V3Frames.resolveStyleColors(style, state.customBg);
-      const timelapseBySlot = state.pool.map((p) => (Array.isArray(p.timelapseFrames) ? p.timelapseFrames : []));
+      const ctxInfo = buildStripRendererForExport();
+      let videoErr = null;
+      let res = null;
 
-      const collectedBulbs = [];
-      let bulbsCollected = false;
-
-      const res = await V3Optics.exportAnimatedVideo({
-        mode: 'ig916',
-        layout: lay,
-        pool: state.pool,
-        activeIndices: state.activeIndices,
-        timelapseBySlot,
-        audioTheme: 'mute',
-        darkBackdrop: Boolean(colors.dark),
-        renderStripAt: (targetCtx, photosSubset, scale) => {
-          const mappedPool = [];
-          state.activeIndices.forEach((pIdx, slotPos) => {
-            mappedPool[pIdx] = photosSubset[slotPos];
-          });
-          const collector = !bulbsCollected ? collectedBulbs : null;
-          renderComposite(targetCtx, scale, mappedPool, {
-            isExport: true,
-            dimStaticLights: true,
-            bulbCollector: collector
-          });
-          bulbsCollected = true;
-        },
-        renderDynamicOverlay: (targetCtx, timeSec) => {
-          if (collectedBulbs.length > 0 && typeof V3Frames.drawTwinklingLights === 'function') {
-            V3Frames.drawTwinklingLights(targetCtx, collectedBulbs, timeSec);
+      try {
+        res = await V3Optics.exportAnimatedVideo({
+          mode: 'ig916',
+          layout: ctxInfo.layout,
+          pool: state.pool,
+          activeIndices: state.activeIndices,
+          timelapseBySlot: ctxInfo.timelapseBySlot,
+          audioTheme: 'mute',
+          darkBackdrop: Boolean(ctxInfo.colors.dark),
+          renderStripAt: ctxInfo.renderStripAt,
+          renderDynamicOverlay: ctxInfo.renderDynamicOverlay,
+          onProgress: (pct) => {
+            const safePct = pct <= 1 && pct > 0 ? Math.round(pct * 100) : Math.round(pct);
+            const scaled = bundleMode ? Math.round(6 + safePct * 0.6) : safePct;
+            if (el.videoProgressFill) {
+              el.videoProgressFill.style.width = `${Math.max(6, Math.min(bundleMode ? 66 : 98, scaled))}%`;
+            }
           }
-        },
-        onProgress: (pct) => {
-          const safePct = pct <= 1 && pct > 0 ? Math.round(pct * 100) : Math.round(pct);
-          if (el.videoProgressFill) {
-            el.videoProgressFill.style.width = `${Math.max(6, Math.min(98, safePct))}%`;
-          }
-        }
-      });
-
-      if (state.lastVideoResult?.url) {
-        try { URL.revokeObjectURL(state.lastVideoResult.url); } catch (_) {}
+        });
+        state.lastVideoResult = res;
+      } catch (err) {
+        videoErr = err;
       }
-      state.lastVideoResult = res;
+
+      // 一鍵全套儲存模式：緊接著壓製高畫質收藏 GIF（即使 MP4 失敗仍產出 GIF！）
+      let gifRes = null;
+      if (bundleMode) {
+        if (el.videoLoadingText) {
+          el.videoLoadingText.textContent = res
+            ? '8 秒影片完成！正在壓製高畫質收藏 GIF 動圖…'
+            : '瀏覽器不支援錄影，改為壓製高畫質收藏 GIF 動圖…';
+        }
+        try {
+          const gifCtxInfo = buildStripRendererForExport();
+          gifRes = await V3Optics.exportAnimatedGif({
+            layout: gifCtxInfo.layout,
+            pool: state.pool,
+            activeIndices: state.activeIndices,
+            timelapseBySlot: gifCtxInfo.timelapseBySlot,
+            renderStripAt: gifCtxInfo.renderStripAt,
+            renderDynamicOverlay: gifCtxInfo.renderDynamicOverlay,
+            onProgress: (pct) => {
+              const scaled = Math.round(66 + pct * 0.32);
+              if (el.videoProgressFill) {
+                el.videoProgressFill.style.width = `${Math.max(66, Math.min(99, scaled))}%`;
+              }
+            }
+          });
+          state.lastGifResult = gifRes;
+        } catch (gifErr) {
+          console.warn('[V3 GIF] encode warning:', gifErr);
+        }
+      }
+
+      if (!res && !gifRes) {
+        const msg = videoErr && videoErr.message ? videoErr.message : '瀏覽器不支援此編碼格式';
+        showVideoFallbackUI(`動態影片錄製失敗（${msg}），已切換為高畫質 PNG 序列保底模式。`);
+        return;
+      }
 
       if (el.videoProgressFill) el.videoProgressFill.style.width = '100%';
       if (el.videoLoading) el.videoLoading.style.display = 'none';
-      if (el.videoPreviewPlayer) {
+
+      if (res && el.videoPreviewPlayer) {
         el.videoPreviewPlayer.src = res.url;
-        el.videoPreviewPlayer.style.display = 'block';
         el.videoPreviewPlayer.load();
-        try { await el.videoPreviewPlayer.play(); } catch (_) {}
       }
-      const sizeBytes = res.blob?.size || 0;
-      const sizeStr = sizeBytes >= 1024 * 1024
-        ? `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.max(1, Math.round(sizeBytes / 1024))} KB`;
-      if (el.videoMetaTag) {
-        el.videoMetaTag.textContent = bundleMode
-          ? `PNG + ${(res.ext || 'mp4').toUpperCase()} · 8s · ${sizeStr}`
-          : `${(res.ext || 'mp4').toUpperCase()} · 8s · 1080p · ${sizeStr}`;
+      if (gifRes && el.gifPreviewImg) {
+        el.gifPreviewImg.src = gifRes.url;
       }
-      if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = false;
-      // 電腦端一鍵全套儲存完成後自動下載 PNG + MP4；手機端按鈕亮起一鍵分享 2 個檔案進相簿
-      if (bundleMode && !isMobileDevice()) {
-        await downloadPreviewedVideo();
-      } else if (bundleMode) {
-        showToast('★ 已存入收藏！點下方按鈕即可一次存照片＋影片進相簿');
+
+      // 顯示影片 / GIF 預覽切換分頁
+      if (el.videoPreviewTabs) {
+        el.videoPreviewTabs.hidden = false;
+      }
+      if (el.btnPreviewTabVideo) el.btnPreviewTabVideo.disabled = !res;
+      if (el.btnPreviewTabGif) el.btnPreviewTabGif.disabled = false;
+
+      if (bundleMode) {
+        const count = 1 + (res ? 1 : 0) + (gifRes ? 1 : 0);
+        if (el.btnDownloadPreviewVideo) {
+          const labelCore = (res && gifRes)
+            ? '照片＋影片＋GIF'
+            : (gifRes ? '照片＋GIF' : '照片＋影片');
+          el.btnDownloadPreviewVideo.textContent = isMobileDevice()
+            ? `📥 存${labelCore}進相簿（${count} 個檔案）`
+            : `⬇ 下載${labelCore}（${count} 個檔案）`;
+          el.btnDownloadPreviewVideo.disabled = false;
+        }
+        if (el.videoBundleSubactions) el.videoBundleSubactions.hidden = false;
+        if (el.btnSaveSinglePng) el.btnSaveSinglePng.disabled = false;
+        if (el.btnSaveSingleVideo) el.btnSaveSingleVideo.disabled = !res;
+        if (el.btnSaveSingleGif) el.btnSaveSingleGif.disabled = !gifRes;
+
+        const metaParts = ['PNG'];
+        if (res) metaParts.push(`${(res.ext || 'mp4').toUpperCase()} ${formatFileSizeStr(res.blob?.size)}`);
+        if (gifRes) metaParts.push(`GIF ${formatFileSizeStr(gifRes.blob?.size)}`);
+        if (el.videoMetaTag) el.videoMetaTag.textContent = metaParts.join(' + ');
+
+        updateModalPreviewTab(res ? 'video' : 'gif');
+
+        // 電腦端一鍵全套儲存完成後自動下載 PNG + MP4 + GIF；手機端按鈕亮起一鍵分享 3 個檔案進相簿
+        if (!isMobileDevice()) {
+          await downloadPreviewedVideo();
+        } else {
+          showToast(
+            (res && gifRes)
+              ? '★ 已存入收藏！點下方按鈕一次存照片＋影片＋GIF 進相簿'
+              : '★ 已存入收藏！點下方按鈕即可存入相簿'
+          );
+        }
+      } else {
+        if (el.videoMetaTag && res) {
+          el.videoMetaTag.textContent = `${(res.ext || 'mp4').toUpperCase()} · 8s · 1080p · ${formatFileSizeStr(res.blob?.size)}`;
+        }
+        if (el.btnDownloadPreviewVideo) el.btnDownloadPreviewVideo.disabled = false;
+        updateModalPreviewTab('video');
       }
     } catch (err) {
       const msg = err && err.message ? err.message : '瀏覽器不支援此編碼格式';
@@ -17926,6 +18753,24 @@ body.doodle-fullscreen-active #topNav {
       if (e.target === el.videoModal) closeVideoModal();
     });
     el.btnDownloadPreviewVideo?.addEventListener('click', downloadPreviewedVideo);
+    el.btnPreviewTabVideo?.addEventListener('click', () => {
+      V3Optics.sfx.click();
+      updateModalPreviewTab('video');
+    });
+    el.btnPreviewTabGif?.addEventListener('click', async () => {
+      V3Optics.sfx.click();
+      if (!state.lastGifResult?.blob) {
+        const gifRes = await ensureGifGeneratedOnDemand();
+        if (!gifRes) {
+          updateModalPreviewTab('video');
+          return;
+        }
+      }
+      updateModalPreviewTab('gif');
+    });
+    el.btnSaveSinglePng?.addEventListener('click', () => saveSingleExportFile('png'));
+    el.btnSaveSingleVideo?.addEventListener('click', () => saveSingleExportFile('video'));
+    el.btnSaveSingleGif?.addEventListener('click', () => saveSingleExportFile('gif'));
     el.btnVideoPngFallback?.addEventListener('click', exportFallbackPngSequence);
 
     document.addEventListener('keydown', (e) => {
