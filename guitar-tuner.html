@@ -322,111 +322,179 @@
     background: var(--danger);
   }
 
-  /* SVG Dial */
-  .dial-box {
-    position: relative;
-    width: 100%;
-    max-width: 390px;
-    margin: 0 auto;
-    user-select: none;
+  /* MyRig-style 60 FPS Scope Tuner */
+  .tuner-header-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px 10px;
   }
 
-  .dial-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    overflow: visible;
-  }
-
-  .dial-needle {
-    transform-origin: 180px 176px;
-    transition: transform 0.08s linear;
-  }
-
-  .readout {
-    text-align: center;
-    margin-top: -12px;
-  }
-
-  .note-row {
+  .tuner-note-box {
     display: flex;
     align-items: baseline;
-    justify-content: center;
-    gap: 6px;
+    gap: 3px;
+    min-width: 78px;
   }
 
   .note-name {
-    font-size: clamp(54px, 12vw, 72px);
+    font-size: clamp(44px, 11vw, 62px);
     font-weight: 900;
     line-height: 1;
     letter-spacing: -0.02em;
-    color: #fff;
-    transition: color 0.15s ease;
+    color: var(--subtle);
+    transition: color 0.12s ease;
     font-variant-numeric: tabular-nums;
   }
 
   .note-octave {
-    font-size: clamp(22px, 5vw, 28px);
-    font-weight: 700;
-    color: var(--gold);
-  }
-
-  .readout.in-tune .note-name,
-  .readout.in-tune .cents-val {
-    color: var(--mint);
-    text-shadow: 0 0 22px rgba(92, 224, 160, 0.35);
-  }
-
-  .metrics-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-top: 4px;
-    font-size: 13.5px;
-    font-variant-numeric: tabular-nums;
+    font-size: clamp(19px, 4.5vw, 25px);
+    font-weight: 800;
     color: var(--muted);
+    transition: color 0.12s ease;
+  }
+
+  .tuner-mid-box {
+    text-align: center;
+    min-width: 0;
+  }
+
+  .tuner-direction {
+    font-size: clamp(13.5px, 3.6vw, 16px);
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tuner-subhint {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .tuner-right-box {
+    text-align: right;
+    min-width: 88px;
+    font-variant-numeric: tabular-nums;
   }
 
   .cents-val {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--gold);
-    min-width: 72px;
+    font-size: clamp(20px, 5vw, 25px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--subtle);
+    white-space: nowrap;
   }
 
-  .hint-pill {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 12px;
+  .freq-val {
+    margin-top: 3px;
+    font-size: 11.5px;
     font-weight: 700;
-    color: #dde5e2;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--line);
-    min-height: 26px;
+    color: var(--muted);
+    white-space: nowrap;
   }
 
-  .hint-pill.locked {
-    color: #0e241b;
-    background: var(--mint);
-    border-color: var(--mint);
+  .tuner-string-tag {
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
   }
 
-  .hint-pill.flat, .hint-pill.sharp {
-    color: var(--gold-strong);
-    border-color: rgba(230, 198, 132, 0.38);
-    background: rgba(230, 198, 132, 0.12);
+  .readout-tone-ok .note-name,
+  .readout-tone-ok .note-octave,
+  .readout-tone-ok .tuner-direction,
+  .readout-tone-ok .cents-val {
+    color: var(--mint);
+    text-shadow: 0 0 18px rgba(92, 224, 160, 0.35);
   }
 
-  /* Level Meter & Trace Canvas */
+  .readout-tone-warn .note-name,
+  .readout-tone-warn .note-octave,
+  .readout-tone-warn .tuner-direction,
+  .readout-tone-warn .cents-val {
+    color: var(--amber);
+  }
+
+  .readout-tone-far .note-name,
+  .readout-tone-far .note-octave,
+  .readout-tone-far .tuner-direction,
+  .readout-tone-far .cents-val {
+    color: var(--danger);
+  }
+
+  .scope-wrap {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: #070a0f;
+    position: relative;
+  }
+
+  .scope-canvas {
+    display: block;
+    width: 100%;
+    height: clamp(168px, 28dvh, 232px);
+  }
+
+  .cent-wrap {
+    margin-top: 8px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: #070a0f;
+  }
+
+  .cent-canvas {
+    display: block;
+    width: 100%;
+    height: 44px;
+  }
+
+  /* Compact / narrow screen adaptation */
+  @media (max-width: 440px) {
+    .tuner-header-row {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 4px 10px;
+    }
+    .tuner-note-box {
+      grid-row: 1 / 3;
+      min-width: 68px;
+    }
+    .tuner-mid-box {
+      text-align: left;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .tuner-right-box {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-align: left;
+      grid-column: 2;
+      grid-row: 2;
+      flex-wrap: wrap;
+    }
+    .tuner-subhint {
+      display: none;
+    }
+    .tuner-string-tag {
+      margin-top: 0;
+    }
+  }
+
+  /* Level Meter */
   .meter-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 11px;
     color: var(--muted);
   }
@@ -445,22 +513,7 @@
     width: 0%;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--pine-bright), var(--gold), var(--mint));
-    transition: width 0.06s linear;
-  }
-
-  .trace-wrap {
-    margin-top: 10px;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    border: 1px solid var(--line);
-    background: rgba(9, 12, 17, 0.8);
-    position: relative;
-  }
-
-  .trace-canvas {
-    display: block;
-    width: 100%;
-    height: 82px;
+    will-change: width;
   }
 
   /* Primary Action Button */
@@ -1004,67 +1057,41 @@
       <div id="tunerError" class="error-banner" role="alert"></div>
 
       <div class="tuner-layout">
-        <!-- Left: Dial & Pitch Display -->
+        <!-- Left: MyRig-style 60 FPS Strobe Waveform Tuner -->
         <div id="dialCard" class="card">
           <div class="card-title-row">
             <span class="card-label" id="targetLabel">自動偵測</span>
             <span id="tunerStatus" class="status-badge"><span class="dot"></span><span id="tunerStatusText">待機中</span></span>
           </div>
 
-          <div class="dial-box">
-            <svg class="dial-svg" viewBox="0 0 360 198" aria-label="音準指針錶盤">
-              <defs>
-                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#e07b6b"/>
-                  <stop offset="35%" stop-color="#e6c684"/>
-                  <stop offset="50%" stop-color="#5ce0a0"/>
-                  <stop offset="65%" stop-color="#e6c684"/>
-                  <stop offset="100%" stop-color="#e07b6b"/>
-                </linearGradient>
-              </defs>
-              <!-- Outer faint track -->
-              <path d="M 30 176 A 150 150 0 0 1 330 176" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="10" stroke-linecap="round"/>
-              <!-- Colored arc -->
-              <path d="M 30 176 A 150 150 0 0 1 330 176" fill="none" stroke="url(#arcGrad)" stroke-width="5" stroke-linecap="round" opacity="0.88"/>
-              <!-- ±5 cent sweet zone -->
-              <path d="M 160.4 27.3 A 150 150 0 0 1 199.6 27.3" fill="none" stroke="#5ce0a0" stroke-width="11" stroke-linecap="round" opacity="0.9"/>
-              <!-- Ticks generated by JS -->
-              <g id="dialTicks"></g>
-              <!-- Labels -->
-              <text x="26" y="194" fill="#98a6a1" font-size="11" font-weight="700" text-anchor="middle">-50¢</text>
-              <text x="180" y="13" fill="#5ce0a0" font-size="11" font-weight="800" text-anchor="middle">0¢</text>
-              <text x="334" y="194" fill="#98a6a1" font-size="11" font-weight="700" text-anchor="middle">+50¢</text>
-              <!-- Needle -->
-              <g id="dialNeedle" class="dial-needle" style="transform: rotate(0deg);">
-                <line x1="180" y1="176" x2="180" y2="34" stroke="#f3dca4" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="180" cy="34" r="3.2" fill="#f3dca4"/>
-              </g>
-              <circle cx="180" cy="176" r="11" fill="#19382d" stroke="#e6c684" stroke-width="3"/>
-              <circle cx="180" cy="176" r="4" fill="#e6c684"/>
-            </svg>
-          </div>
-
-          <div id="readoutBox" class="readout">
-            <div class="note-row">
+          <div id="readoutBox" class="tuner-header-row">
+            <div class="tuner-note-box">
               <span id="noteName" class="note-name">--</span>
               <span id="noteOctave" class="note-octave"></span>
             </div>
-            <div class="metrics-row">
-              <span id="freqVal">--.- Hz</span>
-              <span id="centsVal" class="cents-val">0 ¢</span>
-              <span id="targetFreqVal">目標 --.- Hz</span>
+            <div class="tuner-mid-box">
+              <div id="directionLabel" class="tuner-direction">撥響琴弦即可顯示音名與準度</div>
+              <div id="subHintLabel" class="tuner-subhint">偏低：波形向左流（轉緊） · 偏高：波形向右流（放鬆）</div>
             </div>
-            <div id="hintPill" class="hint-pill">按下下方開始收音，或點擊右側弦鈕試聽參考音</div>
+            <div class="tuner-right-box">
+              <div id="centsVal" class="cents-val">0.0 ¢</div>
+              <div id="freqVal" class="freq-val">---.- Hz</div>
+              <div id="targetFreqVal" class="tuner-string-tag"></div>
+            </div>
+          </div>
+
+          <div class="scope-wrap">
+            <canvas id="scopeCanvas" class="scope-canvas" aria-label="60 FPS 鎖相波形與頻閃調音器"></canvas>
+          </div>
+
+          <div class="cent-wrap">
+            <canvas id="centCanvas" class="cent-canvas" aria-label="精密音分微調刻度尺"></canvas>
           </div>
 
           <div class="meter-wrap">
-            <span>輸入</span>
+            <span>訊號</span>
             <div class="meter-track"><div id="rmsBar" class="meter-fill"></div></div>
             <span id="bufLabel">4096</span>
-          </div>
-
-          <div class="trace-wrap">
-            <canvas id="traceCanvas" class="trace-canvas" aria-label="滾動音準軌跡帶"></canvas>
           </div>
 
           <div class="mic-actions">
@@ -1139,7 +1166,7 @@
             </div>
           </div>
 
-          <p class="helper-note">收音已關閉回音消除、降噪與自動增益，以保留琴弦基頻與低音泛音。±5¢ 持續 650ms 將自動變綠鎖定並震動提醒。</p>
+          <p class="helper-note">已升級為與 MyRig Studio 同步的 FFT 加速 YIN 演算法與 60 FPS 鎖相頻閃波形；±4¢ 持續 600ms 將自動變綠鎖定並震動提醒。</p>
         </div>
       </div>
     </section>
@@ -1314,45 +1341,156 @@
   }
 
   /**
-   * YIN pitch detector (CMND + parabolic interpolation).
-   * Pure function for easy testing in Node.js.
+   * Reusable iterative Radix-2 Cooley-Tukey FFT (zero per-frame allocations).
+   */
+  const _fftCache = new Map();
+  function getFftScratch(size) {
+    let sc = _fftCache.get(size);
+    if (sc) return sc;
+    const rev = new Uint32Array(size);
+    const bits = Math.round(Math.log2(size));
+    for (let i = 0; i < size; i++) {
+      let x = i, y = 0;
+      for (let b = 0; b < bits; b++) {
+        y = (y << 1) | (x & 1);
+        x >>>= 1;
+      }
+      rev[i] = y;
+    }
+    sc = {
+      size,
+      rev,
+      aRe: new Float64Array(size),
+      aIm: new Float64Array(size),
+      bRe: new Float64Array(size),
+      bIm: new Float64Array(size),
+      cumSq: new Float64Array(size),
+      cmnd: new Float64Array(size),
+    };
+    _fftCache.set(size, sc);
+    return sc;
+  }
+
+  function fftInPlace(re, im, size, rev, inverse) {
+    for (let i = 0; i < size; i++) {
+      const j = rev[i];
+      if (i < j) {
+        const tr = re[i]; re[i] = re[j]; re[j] = tr;
+        const ti = im[i]; im[i] = im[j]; im[j] = ti;
+      }
+    }
+    const dir = inverse ? 2 : -2;
+    for (let len = 2; len <= size; len <<= 1) {
+      const half = len >>> 1;
+      const ang = (dir * Math.PI) / len;
+      const wMulRe = Math.cos(ang);
+      const wMulIm = Math.sin(ang);
+      for (let i = 0; i < size; i += len) {
+        let wRe = 1.0, wIm = 0.0;
+        for (let j = 0; j < half; j++) {
+          const u = i + j;
+          const v = u + half;
+          const vr = re[v] * wRe - im[v] * wIm;
+          const vi = re[v] * wIm + im[v] * wRe;
+          re[v] = re[u] - vr;
+          im[v] = im[u] - vi;
+          re[u] += vr;
+          im[u] += vi;
+          const nextRe = wRe * wMulRe - wIm * wMulIm;
+          wIm = wRe * wMulIm + wIm * wMulRe;
+          wRe = nextRe;
+        }
+      }
+    }
+    if (inverse) {
+      const invN = 1.0 / size;
+      for (let i = 0; i < size; i++) {
+        re[i] *= invN;
+        im[i] *= invN;
+      }
+    }
+  }
+
+  /**
+   * FFT-accelerated YIN pitch detector (matches MyRig Studio algorithm:
+   * DC removal + O(N log N) cross-correlation + CMNDF + first-dip anti-octave + parabolic interpolation).
    */
   function detectPitchYIN(buffer, sampleRate, opts = {}) {
     const minFreq = opts.minFreq ?? 27;
     const maxFreq = opts.maxFreq ?? 1400;
     const rmsThreshold = opts.rmsThreshold ?? 0.008;
-    const yinThreshold = opts.yinThreshold ?? 0.14;
+    const yinThreshold = opts.yinThreshold ?? 0.16;
 
-    const rms = computeRms(buffer);
+    const n = buffer.length;
+    if (n < 512) return { freq: null, confidence: 0, rms: 0, levelDb: -96 };
+
+    // Remove DC offset and compute RMS
+    let mean = 0;
+    for (let i = 0; i < n; i++) mean += buffer[i];
+    mean /= n;
+
+    let sumSq = 0;
+    for (let i = 0; i < n; i++) {
+      const v = buffer[i] - mean;
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / n);
+    const levelDb = rms <= 1e-6 ? -96 : Math.max(-96, 20 * Math.log10(rms));
     if (!Number.isFinite(rms) || rms < rmsThreshold) {
-      return { freq: null, confidence: 0, rms };
+      return { freq: null, confidence: 0, rms, levelDb };
     }
 
-    const maxTau = Math.min(Math.floor(sampleRate / minFreq), Math.floor(buffer.length / 2) - 2);
     const minTau = Math.max(2, Math.floor(sampleRate / maxFreq));
+    const maxTau = Math.min(Math.floor(n / 2) - 2, Math.floor(sampleRate / minFreq));
     if (maxTau <= minTau + 2) {
-      return { freq: null, confidence: 0, rms };
+      return { freq: null, confidence: 0, rms, levelDb };
     }
 
-    const winLen = Math.min(buffer.length - maxTau - 2, Math.max(maxTau + 1, Math.floor(buffer.length / 2)));
-    const diff = new Float32Array(maxTau + 2);
-    const cmnd = new Float32Array(maxTau + 2);
-    cmnd[0] = 1;
+    const w = n - maxTau;
+    if (w < 256) {
+      return { freq: null, confidence: 0, rms, levelDb };
+    }
 
-    // Difference function d(tau)
+    // Power-of-2 FFT size >= n + w
+    let fftSize = 1;
+    while (fftSize < n + w - 1) fftSize <<= 1;
+    const sc = getFftScratch(fftSize);
+    const { rev, aRe, aIm, bRe, bIm, cumSq, cmnd } = sc;
+
+    aRe.fill(0); aIm.fill(0);
+    bRe.fill(0); bIm.fill(0);
+    cumSq[0] = 0;
+    for (let i = 0; i < n; i++) {
+      const v = buffer[i] - mean;
+      aRe[i] = v;
+      if (i < w) bRe[i] = v;
+      cumSq[i + 1] = cumSq[i] + v * v;
+    }
+    const energy0 = cumSq[w];
+
+    // Cross-correlation r(tau) = sum_{j=0}^{w-1} x[j] * x[j+tau] = IFFT(FFT(x) * conj(FFT(x_w)))
+    fftInPlace(aRe, aIm, fftSize, rev, false);
+    fftInPlace(bRe, bIm, fftSize, rev, false);
+    for (let i = 0; i < fftSize; i++) {
+      const ar = aRe[i], ai = aIm[i];
+      const br = bRe[i], bi = bIm[i];
+      aRe[i] = ar * br + ai * bi;
+      aIm[i] = ai * br - ar * bi;
+    }
+    fftInPlace(aRe, aIm, fftSize, rev, true);
+
+    // CMNDF
+    cmnd[0] = 1;
     let runningSum = 0;
     for (let tau = 1; tau <= maxTau + 1; tau++) {
-      let sum = 0;
-      for (let i = 0; i < winLen; i++) {
-        const delta = buffer[i] - buffer[i + tau];
-        sum += delta * delta;
-      }
-      diff[tau] = sum;
-      runningSum += sum;
-      cmnd[tau] = runningSum > 0 ? (sum * tau) / runningSum : 1;
+      const eTau = cumSq[tau + w] - cumSq[tau];
+      let d = energy0 + eTau - 2 * aRe[tau];
+      if (d < 0) d = 0;
+      runningSum += d;
+      cmnd[tau] = runningSum > 1e-12 ? (d * tau) / runningSum : 1;
     }
 
-    // Search for the first dip below yinThreshold
+    // First dip below yinThreshold (prevents locking onto 2x harmonic octave)
     let tauEstimate = -1;
     for (let tau = minTau; tau <= maxTau; tau++) {
       if (cmnd[tau] < yinThreshold) {
@@ -1374,10 +1512,10 @@
           minIdx = tau;
         }
       }
-      if (minIdx !== -1 && minVal < 0.28) {
+      if (minIdx !== -1 && minVal < 0.32) {
         tauEstimate = minIdx;
       } else {
-        return { freq: null, confidence: 0, rms };
+        return { freq: null, confidence: 0, rms, levelDb };
       }
     }
 
@@ -1387,10 +1525,10 @@
       const s0 = cmnd[tauEstimate - 1];
       const s1 = cmnd[tauEstimate];
       const s2 = cmnd[tauEstimate + 1];
-      const denom = 2 * (s0 - 2 * s1 + s2);
+      const denom = 2 * (2 * s1 - s2 - s0);
       if (Math.abs(denom) > 1e-12) {
-        const shift = (s0 - s2) / denom;
-        if (Math.abs(shift) <= 1) {
+        const shift = (s2 - s0) / denom;
+        if (Math.abs(shift) < 1) {
           betterTau = tauEstimate + shift;
         }
       }
@@ -1398,11 +1536,76 @@
 
     const freq = sampleRate / betterTau;
     if (!Number.isFinite(freq) || freq < minFreq * 0.96 || freq > maxFreq * 1.04) {
-      return { freq: null, confidence: 0, rms };
+      return { freq: null, confidence: 0, rms, levelDb };
     }
 
     const confidence = Math.max(0, Math.min(1, 1 - cmnd[tauEstimate]));
-    return { freq, confidence, rms };
+    return { freq, confidence, rms, levelDb };
+  }
+
+  /**
+   * Rising zero-crossing phase-locked waveform extractor (AGC normalized to [-1, 1]),
+   * identical in logic to MyRig Studio's extract_phase_locked_waveform.
+   */
+  const WAVE_POINTS = 140;
+  const WAVE_CYCLES = 2.5;
+  const STROBE_BLOCKS = 12;
+
+  function extractPhaseLockedWaveform(buffer, freqHz, sampleRate, outWave) {
+    const n = buffer.length;
+    const pts = outWave.length;
+    if (n < 64 || !freqHz || freqHz <= 0) {
+      outWave.fill(0);
+      return outWave;
+    }
+
+    let mean = 0;
+    for (let i = 0; i < n; i++) mean += buffer[i];
+    mean /= n;
+
+    const period = sampleRate / freqHz;
+    let winLen = Math.max(16, period * WAVE_CYCLES);
+    let startPos = 0;
+
+    if (winLen >= n - 2) {
+      winLen = n - 1;
+    } else {
+      const maxStart = Math.floor(n - Math.ceil(winLen) - 2);
+      startPos = Math.max(0, maxStart);
+      const searchFloor = Math.max(0, maxStart - Math.ceil(period * 1.5));
+      for (let i = maxStart; i >= searchFloor; i--) {
+        const a = buffer[i] - mean;
+        const b = buffer[i + 1] - mean;
+        if (a <= 0 && b > 0) {
+          const denom = b - a;
+          const frac = denom > 1e-12 ? -a / denom : 0;
+          startPos = i + frac;
+          break;
+        }
+      }
+    }
+
+    let peak = 0;
+    const step = winLen / (pts - 1);
+    const maxIdx = n - 1;
+    for (let i = 0; i < pts; i++) {
+      const pos = Math.min(maxIdx, startPos + i * step);
+      const i0 = Math.floor(pos);
+      const i1 = Math.min(maxIdx, i0 + 1);
+      const t = pos - i0;
+      const v = (buffer[i0] - mean) * (1 - t) + (buffer[i1] - mean) * t;
+      outWave[i] = v;
+      const av = Math.abs(v);
+      if (av > peak) peak = av;
+    }
+
+    if (peak < 1e-4) {
+      outWave.fill(0);
+    } else {
+      const inv = 1 / peak;
+      for (let i = 0; i < pts; i++) outWave[i] *= inv;
+    }
+    return outWave;
   }
 
   /* =========================================================
@@ -1425,16 +1628,31 @@
     micSource: null,
     sampleBuffer: null,
     rafId: null,
-    // Smoothing & lock
-    pitchHistory: [], // 5-frame median window
+    // Smoothing, strobe & lock (60 FPS dt-driven like MyRig Studio)
+    pitchHistory: [], // 3-frame median anti-glitch window
     smoothedFreq: null,
-    smoothedCents: 0,
+    targetCents: 0,
+    displayCents: 0,
+    displayLevel: 0,
+    displayAmp: 0,
+    displayWave: new Float64Array(WAVE_POINTS),
+    rawWave: new Float64Array(WAVE_POINTS),
+    strobePhase: 0,
+    lastFrameTime: 0,
+    lastTextUpdateAt: 0,
     lastValidAt: 0,
+    lastNoteLabel: '',
+    lastRenderedNote: '',
+    lastRenderedTone: '',
+    lastRenderedInTune: null,
     inTuneSince: 0,
     isLocked: false,
     lastLockedNote: '',
     tunedStrings: new Set(),
-    tracePoints: [], // { cents, valid, locked }
+    labelCache: Object.create(null),
+    lastRmsPct: -1,
+    scopeSize: { w: 0, h: 0, dpr: 1 },
+    centSize: { w: 0, h: 0, dpr: 1 },
     // Metronome
     bpm: 120,
     timeSig: '4/4',
@@ -1467,19 +1685,19 @@
     targetLabel: $('targetLabel'),
     tunerStatus: $('tunerStatus'),
     tunerStatusText: $('tunerStatusText'),
-    dialTicks: $('dialTicks'),
-    dialNeedle: $('dialNeedle'),
     readoutBox: $('readoutBox'),
     noteName: $('noteName'),
     noteOctave: $('noteOctave'),
+    directionLabel: $('directionLabel'),
+    subHintLabel: $('subHintLabel'),
     freqVal: $('freqVal'),
     centsVal: $('centsVal'),
     targetFreqVal: $('targetFreqVal'),
-    hintPill: $('hintPill'),
     rmsBar: $('rmsBar'),
     bufLabel: $('bufLabel'),
     bufferInfo: $('bufferInfo'),
-    traceCanvas: $('traceCanvas'),
+    scopeCanvas: $('scopeCanvas'),
+    centCanvas: $('centCanvas'),
     btnMicToggle: $('btnMicToggle'),
     btnChimeToggle: $('btnChimeToggle'),
     instrumentChips: $('instrumentChips'),
@@ -1619,111 +1837,318 @@
   }
 
   /* =========================================================
-   * 6. Dial Ticks & Scrolling Pitch Trace Canvas
+   * 6. MyRig-Style 60 FPS Scope, Strobe Strip & Cent Ruler
    * ========================================================= */
-  function buildDialTicks() {
-    const cx = 180;
-    const cy = 176;
-    const rOuter = 150;
-    const frag = document.createDocumentFragment();
-    for (let c = -50; c <= 50; c += 5) {
-      const deg = (c / 50) * 78;
-      const rad = (deg - 90) * Math.PI / 180;
-      const isMajor = c % 25 === 0 || c === 0;
-      const isTen = c % 10 === 0;
-      const len = isMajor ? 18 : isTen ? 12 : 7;
-      const x1 = cx + Math.cos(rad) * (rOuter - len);
-      const y1 = cy + Math.sin(rad) * (rOuter - len);
-      const x2 = cx + Math.cos(rad) * rOuter;
-      const y2 = cy + Math.sin(rad) * rOuter;
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', x1.toFixed(1));
-      line.setAttribute('y1', y1.toFixed(1));
-      line.setAttribute('x2', x2.toFixed(1));
-      line.setAttribute('y2', y2.toFixed(1));
-      line.setAttribute('stroke', c === 0 ? '#5ce0a0' : Math.abs(c) <= 5 ? '#7fe8b6' : isMajor ? '#e6c684' : 'rgba(255,255,255,0.38)');
-      line.setAttribute('stroke-width', isMajor ? '3' : '1.6');
-      line.setAttribute('stroke-linecap', 'round');
-      frag.appendChild(line);
-    }
-    el.dialTicks.appendChild(frag);
-  }
-
-  function resizeTraceCanvas() {
+  function resizeTunerCanvases() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = el.traceCanvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const targetW = Math.round(rect.width * dpr);
-    const targetH = Math.round(rect.height * dpr);
-    if (el.traceCanvas.width !== targetW || el.traceCanvas.height !== targetH) {
-      el.traceCanvas.width = targetW;
-      el.traceCanvas.height = targetH;
+
+    const sRect = el.scopeCanvas.getBoundingClientRect();
+    if (sRect.width > 0 && sRect.height > 0) {
+      const tw = Math.round(sRect.width * dpr);
+      const th = Math.round(sRect.height * dpr);
+      if (el.scopeCanvas.width !== tw || el.scopeCanvas.height !== th) {
+        el.scopeCanvas.width = tw;
+        el.scopeCanvas.height = th;
+      }
+      state.scopeSize = { w: sRect.width, h: sRect.height, dpr };
+    }
+
+    const cRect = el.centCanvas.getBoundingClientRect();
+    if (cRect.width > 0 && cRect.height > 0) {
+      const tw = Math.round(cRect.width * dpr);
+      const th = Math.round(cRect.height * dpr);
+      if (el.centCanvas.width !== tw || el.centCanvas.height !== th) {
+        el.centCanvas.width = tw;
+        el.centCanvas.height = th;
+      }
+      state.centSize = { w: cRect.width, h: cRect.height, dpr };
     }
   }
 
-  function drawTraceCanvas() {
-    resizeTraceCanvas();
-    const c = el.traceCanvas;
-    const ctx = c.getContext('2d');
-    const w = c.width;
-    const h = c.height;
+  function getStatusColors(cents) {
+    const ac = Math.abs(cents);
+    if (ac <= 4.0) return { line: '#5ce0a0', glow: 'rgba(92, 224, 160, 0.30)', tone: 'ok' };
+    if (ac <= 15.0) return { line: '#f3b868', glow: 'rgba(243, 184, 104, 0.24)', tone: 'warn' };
+    return { line: '#f06e7a', glow: 'rgba(240, 110, 122, 0.24)', tone: 'far' };
+  }
+
+  function setLabelText(key, node, text) {
+    if (state.labelCache[key] === text) return;
+    state.labelCache[key] = text;
+    node.textContent = text;
+  }
+
+  function drawScopeCanvas(active) {
+    const { w, h, dpr } = state.scopeSize;
     if (!w || !h) return;
+    const ctx = el.scopeCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.clearRect(0, 0, w, h);
+    const strobeH = 28;
+    const scopeH = h - strobeH;
+    const cy = scopeH * 0.5;
+    const cx = w * 0.5;
 
-    // Center sweet-spot band (±5 cents)
-    const midY = h / 2;
-    const pxPerCent = (h * 0.44) / 50;
-    const bandHalf = 5 * pxPerCent;
+    // Background
+    ctx.fillStyle = '#070a0f';
+    ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(92, 224, 160, 0.12)';
-    ctx.fillRect(0, midY - bandHalf, w, bandHalf * 2);
-
-    // Center line
-    ctx.strokeStyle = 'rgba(92, 224, 160, 0.55)';
-    ctx.lineWidth = Math.max(1, h / 82);
-    ctx.setLineDash([6, 6]);
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, midY);
-    ctx.lineTo(w, midY);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // ±25 cent guide lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.beginPath();
-    ctx.moveTo(0, midY - 25 * pxPerCent);
-    ctx.lineTo(w, midY - 25 * pxPerCent);
-    ctx.moveTo(0, midY + 25 * pxPerCent);
-    ctx.lineTo(w, midY + 25 * pxPerCent);
+    for (const frac of [0.2, 0.4, 0.6, 0.8]) {
+      const gx = w * frac;
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, scopeH);
+    }
+    for (const frac of [0.25, 0.75]) {
+      const gy = scopeH * frac;
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+    }
     ctx.stroke();
 
-    // Draw history curve
-    const pts = state.tracePoints;
-    const maxPts = 140;
-    if (pts.length < 2) return;
+    // Major center axes
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(w, cy);
+    ctx.stroke();
 
-    const stepX = w / (maxPts - 1);
-    const startOffset = Math.max(0, maxPts - pts.length);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, scopeH);
+    ctx.stroke();
+    ctx.restore();
 
-    ctx.lineWidth = Math.max(2, h / 32);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    // Reference sine ghost curve
+    const amp = Math.max(18, scopeH * 0.34);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    const steps = 84;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = t * w;
+      const y = cy - Math.sin(2 * Math.PI * WAVE_CYCLES * t) * amp;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
 
-    for (let i = 1; i < pts.length; i++) {
-      const p0 = pts[i - 1];
-      const p1 = pts[i];
-      if (!p0.valid || !p1.valid) continue;
-      const x0 = (startOffset + i - 1) * stepX;
-      const x1 = (startOffset + i) * stepX;
-      const y0 = midY - Math.max(-50, Math.min(50, p0.cents)) * pxPerCent;
-      const y1 = midY - Math.max(-50, Math.min(50, p1.cents)) * pxPerCent;
-      ctx.strokeStyle = p1.locked || Math.abs(p1.cents) <= 5 ? '#5ce0a0' : '#e6c684';
+    // Corner direction labels
+    ctx.font = '700 10.5px "PingFang TC", "Noto Sans TC", system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(152, 166, 161, 0.78)';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.fillText('◀ ♭ 偏低左流', 10, 8);
+    ctx.textAlign = 'right';
+    ctx.fillText('偏高右流 ♯ ▶', w - 10, 8);
+
+    const cents = state.displayCents;
+    const inTune = active && Math.abs(cents) <= 4.0;
+    const cols = getStatusColors(cents);
+
+    // Locked border & badge
+    if (inTune) {
+      ctx.strokeStyle = cols.line;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, scopeH - 2);
+      ctx.font = '800 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = cols.line;
+      ctx.textAlign = 'center';
+      ctx.fillText('● LOCKED', cx, 8);
+    }
+
+    // Live phase-locked waveform (shifted smoothly by strobePhase)
+    const showWave = active || state.displayAmp > 0.015;
+    const wave = state.displayWave;
+    const n = WAVE_POINTS;
+    const shiftPx = ((state.strobePhase % 1) + 1) % 1 * n;
+
+    if (showWave) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const traceWavePath = () => {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          let srcIdx = i - shiftPx;
+          while (srcIdx < 0) srcIdx += n;
+          while (srcIdx >= n) srcIdx -= n;
+          const i0 = Math.floor(srcIdx);
+          const i1 = (i0 + 1) % n;
+          const frac = srcIdx - i0;
+          const sample = wave[i0] * (1 - frac) + wave[i1] * frac;
+          const x = (i / (n - 1)) * w;
+          const y = cy - sample * amp * state.displayAmp;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+      };
+
+      if (active) {
+        traceWavePath();
+        ctx.strokeStyle = cols.glow;
+        ctx.lineWidth = 7;
+        ctx.stroke();
+
+        traceWavePath();
+        ctx.strokeStyle = cols.line;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      } else {
+        traceWavePath();
+        ctx.strokeStyle = 'rgba(230, 198, 132, 0.55)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = 'rgba(230, 198, 132, 0.45)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
       ctx.stroke();
     }
+
+    // Bottom Strobe Strip
+    const stripY0 = scopeH;
+    ctx.fillStyle = '#0d131c';
+    ctx.fillRect(0, stripY0, w, strobeH);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, stripY0);
+    ctx.lineTo(w, stripY0);
+    ctx.stroke();
+
+    const blockSpan = w / STROBE_BLOCKS;
+    const blockW = blockSpan * 0.48;
+    const phasePos = ((state.strobePhase % 1) + 1) % 1;
+    const phasePx = phasePos * blockSpan;
+
+    if (active) {
+      ctx.fillStyle = cols.line;
+      for (let k = -1; k <= STROBE_BLOCKS + 1; k++) {
+        const bx0 = k * blockSpan + phasePx;
+        const bx1 = bx0 + blockW;
+        if (bx1 < 0 || bx0 > w) continue;
+        const left = Math.max(0, bx0);
+        const rw = Math.min(w, bx1) - left;
+        if (rw > 0.5) {
+          ctx.fillRect(left, stripY0 + 5, rw, strobeH - 10);
+        }
+      }
+    } else {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      for (let k = 0; k < STROBE_BLOCKS; k++) {
+        const bx0 = k * blockSpan + 6;
+        ctx.fillRect(bx0, stripY0 + 9, blockW * 0.7, strobeH - 18);
+      }
+    }
+
+    // Center strobe gate line
+    ctx.strokeStyle = inTune ? cols.line : 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, stripY0);
+    ctx.lineTo(cx, h);
+    ctx.stroke();
+  }
+
+  function drawCentCanvas(active) {
+    const { w, h, dpr } = state.centSize;
+    if (!w || !h) return;
+    const ctx = el.centCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.fillStyle = '#070a0f';
+    ctx.fillRect(0, 0, w, h);
+
+    const padX = 22;
+    const usableW = Math.max(40, w - padX * 2);
+    const halfW = usableW * 0.5;
+    const cx = w * 0.5;
+
+    // ±4 cent green zone
+    const greenHalf = usableW * (4 / 100);
+    ctx.fillStyle = 'rgba(92, 224, 160, 0.14)';
+    ctx.fillRect(cx - greenHalf, 4, greenHalf * 2, h - 18);
+    ctx.strokeStyle = 'rgba(92, 224, 160, 0.75)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - greenHalf, 4, greenHalf * 2, h - 18);
+
+    // Ticks
+    const ticks = [-50, -40, -30, -25, -20, -10, 0, 10, 20, 25, 30, 40, 50];
+    ctx.font = '700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+
+    for (const cent of ticks) {
+      const x = cx + (cent / 50) * halfW;
+      const isCenter = cent === 0;
+      const isMajor = cent === -50 || cent === -25 || cent === 0 || cent === 25 || cent === 50;
+      const y0 = isCenter ? 4 : isMajor ? 7 : 11;
+      const y1 = h - 15;
+      ctx.strokeStyle = isCenter ? '#5ce0a0' : isMajor ? 'rgba(230, 198, 132, 0.75)' : 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = isCenter ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y1);
+      ctx.stroke();
+
+      if (isMajor) {
+        ctx.fillStyle = isCenter ? '#5ce0a0' : 'rgba(152, 166, 161, 0.85)';
+        ctx.fillText(isCenter ? '0' : (cent > 0 ? `+${cent}` : `${cent}`), x, h - 2);
+      }
+    }
+
+    // Active pointer
+    if (!active) return;
+    const clamped = Math.max(-50, Math.min(50, state.displayCents));
+    const px = cx + (clamped / 50) * halfW;
+    const cols = getStatusColors(clamped);
+
+    ctx.strokeStyle = cols.line;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, 15);
+    ctx.lineTo(px, 15);
+    ctx.stroke();
+
+    ctx.fillStyle = cols.line;
+    ctx.beginPath();
+    ctx.moveTo(px - 6, 2);
+    ctx.lineTo(px + 6, 2);
+    ctx.lineTo(px, 11);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(px, 15, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function advanceStrobePhase(cents, dt) {
+    if (Math.abs(cents) <= 2.2) return;
+    const norm = Math.min(1, Math.abs(cents) / 50);
+    const speedCyclesPerSec = 2.4 * Math.pow(norm, 0.72);
+    const direction = cents > 0 ? 1 : -1;
+    state.strobePhase = ((state.strobePhase + direction * speedCyclesPerSec * dt) % 1 + 1) % 1;
+  }
+
+  function renderTunerVisuals(active) {
+    drawScopeCanvas(active);
+    drawCentCanvas(active);
   }
 
   /* =========================================================
@@ -1873,6 +2298,17 @@
       state.micRunning = true;
       state.pitchHistory = [];
       state.smoothedFreq = null;
+      state.targetCents = 0;
+      state.displayCents = 0;
+      state.displayAmp = 0;
+      state.displayWave.fill(0);
+      state.strobePhase = 0;
+      state.lastFrameTime = performance.now();
+      state.lastTextUpdateAt = 0;
+      state.lastNoteLabel = '';
+      state.lastRenderedNote = '';
+      state.lastRenderedTone = '';
+      state.lastRenderedInTune = null;
       state.inTuneSince = 0;
       state.isLocked = false;
       state.lastValidAt = 0;
@@ -1881,6 +2317,7 @@
       el.btnMicToggle.classList.add('running');
       setTunerStatus('listening', '收音中');
       updateWakeLock();
+      resizeTunerCanvases();
       tickTuner();
     } catch (err) {
       const msg = err && err.name === 'NotAllowedError'
@@ -1912,8 +2349,13 @@
     el.btnMicToggle.textContent = '🎙 開始調音';
     el.btnMicToggle.classList.remove('running');
     el.rmsBar.style.width = '0%';
+    state.lastRmsPct = 0;
+    state.displayAmp = 0;
+    state.displayLevel = 0;
     el.dialCard.classList.remove('locked');
+    el.readoutBox.classList.remove('readout-tone-ok', 'readout-tone-warn', 'readout-tone-far');
     setTunerStatus('', '待機中');
+    renderTunerVisuals(false);
     updateWakeLock();
   }
 
@@ -1967,6 +2409,10 @@
   function tickTuner() {
     if (!state.micRunning || !state.analyser) return;
 
+    const now = performance.now();
+    const dt = Math.max(0.004, Math.min(0.050, (now - (state.lastFrameTime || now)) * 0.001));
+    state.lastFrameTime = now;
+
     state.analyser.getFloatTimeDomainData(state.sampleBuffer);
     const inst = INSTRUMENTS[state.inst];
     const rmsCfg = SENSITIVITY_RMS[state.sensitivity];
@@ -1975,108 +2421,155 @@
       minFreq: inst.minFreq,
       maxFreq: inst.maxFreq,
       rmsThreshold: rmsCfg.threshold,
-      yinThreshold: 0.14,
+      yinThreshold: 0.16,
     });
 
-    // RMS visual meter
-    const levelPct = Math.min(100, Math.round(Math.pow(res.rms * 6.5, 0.72) * 100));
-    el.rmsBar.style.width = levelPct + '%';
+    // Smooth signal level bar (MyRig dB mapping)
+    const targetLvl = Math.max(0, Math.min(1, (res.levelDb + 60) / 54));
+    state.displayLevel += (targetLvl - state.displayLevel) * (1 - Math.exp(-dt * 20));
+    const levelPct = Math.round(state.displayLevel * 100);
+    if (levelPct !== state.lastRmsPct) {
+      state.lastRmsPct = levelPct;
+      el.rmsBar.style.width = levelPct + '%';
+    }
 
-    const now = performance.now();
-
+    let lastTarget = state.lastTarget || null;
     if (res.freq !== null) {
       state.pitchHistory.push(res.freq);
-      if (state.pitchHistory.length > 5) state.pitchHistory.shift();
+      if (state.pitchHistory.length > 3) state.pitchHistory.shift();
       const medFreq = median(state.pitchHistory);
 
-      // EMA smoothing (faster on big jumps, smoother on subtle wobble)
-      if (state.smoothedFreq === null || Math.abs(Math.log2(medFreq / state.smoothedFreq)) > 0.08) {
+      // Fast response on big note jumps, smooth tracking inside a note
+      if (state.smoothedFreq === null || Math.abs(Math.log2(medFreq / state.smoothedFreq)) > 0.06) {
         state.smoothedFreq = medFreq;
       } else {
-        state.smoothedFreq = state.smoothedFreq * 0.65 + medFreq * 0.35;
+        const fAlpha = 1 - Math.exp(-dt * 22);
+        state.smoothedFreq += (medFreq - state.smoothedFreq) * fAlpha;
       }
       state.lastValidAt = now;
 
       const target = pickTargetForFreq(state.smoothedFreq);
       if (target) {
-        const clampedCents = Math.max(-50, Math.min(50, target.cents));
-        state.smoothedCents = state.smoothedCents * 0.55 + clampedCents * 0.45;
-        const absCents = Math.abs(target.cents);
-
-        // Update dial needle
-        const angle = (Math.max(-50, Math.min(50, state.smoothedCents)) / 50) * 78;
-        el.dialNeedle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
-
-        // Update readout
-        el.noteName.textContent = target.name;
-        el.noteOctave.textContent = String(target.octave);
-        el.freqVal.textContent = `${state.smoothedFreq.toFixed(1)} Hz`;
-        el.centsVal.textContent = `${target.cents >= 0 ? '+' : ''}${target.cents.toFixed(0)} ¢`;
-        el.targetFreqVal.textContent = `目標 ${target.targetFreq.toFixed(1)} Hz`;
-
-        // Check ±5 cents lock for 650ms
-        if (absCents <= 5) {
-          if (state.inTuneSince === 0) state.inTuneSince = now;
-          const held = now - state.inTuneSince;
-          el.readoutBox.classList.add('in-tune');
-          if (held >= 650) {
-            if (!state.isLocked || state.lastLockedNote !== target.label) {
-              state.isLocked = true;
-              state.lastLockedNote = target.label;
-              if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
-              playLockChime();
-              if (target.stringIdx !== null) {
-                state.tunedStrings.add(target.stringIdx);
-                renderStringsGrid();
-              }
-            }
-            el.dialCard.classList.add('locked');
-            el.hintPill.className = 'hint-pill locked';
-            el.hintPill.textContent = `✓ ${target.label} 音準已鎖定`;
-            setTunerStatus('in-tune', '已鎖定');
-          } else {
-            el.dialCard.classList.remove('locked');
-            el.hintPill.className = 'hint-pill flat';
-            el.hintPill.textContent = `穩住… ${Math.round((held / 650) * 100)}%`;
-            setTunerStatus('in-tune', '準確');
-          }
+        if (state.lastNoteLabel === target.label) {
+          state.targetCents = target.cents;
         } else {
-          state.inTuneSince = 0;
-          state.isLocked = false;
-          el.dialCard.classList.remove('locked');
-          el.readoutBox.classList.remove('in-tune');
-          setTunerStatus('listening', '收音中');
-          if (target.cents < 0) {
-            el.hintPill.className = 'hint-pill flat';
-            el.hintPill.textContent = '♭ 偏低 · 請稍微轉緊弦鈕';
-          } else {
-            el.hintPill.className = 'hint-pill sharp';
-            el.hintPill.textContent = '♯ 偏高 · 請稍微放鬆弦鈕';
-          }
+          state.lastNoteLabel = target.label;
+          state.targetCents = target.cents;
+          state.displayCents = target.cents;
+          state.strobePhase = 0;
         }
+        lastTarget = target;
+        state.lastTarget = target;
 
-        state.tracePoints.push({ cents: target.cents, valid: true, locked: state.isLocked });
-        if (state.tracePoints.length > 140) state.tracePoints.shift();
+        // Extract and smoothly blend phase-locked waveform
+        extractPhaseLockedWaveform(state.sampleBuffer, state.smoothedFreq, state.audioCtx.sampleRate, state.rawWave);
+        const wAlpha = 1 - Math.exp(-dt * 26);
+        const dw = state.displayWave;
+        const rw = state.rawWave;
+        for (let i = 0; i < WAVE_POINTS; i++) {
+          dw[i] += (rw[i] - dw[i]) * wAlpha;
+        }
       }
-    } else {
-      // Decay hold for 900ms so reading doesn't blink instantly
-      const age = now - state.lastValidAt;
-      if (state.lastValidAt > 0 && age < 900) {
-        state.tracePoints.push({ cents: state.smoothedCents, valid: false, locked: false });
+    }
+
+    // Hold reading for 450ms (matches MyRig Studio) so brief decay never flickers
+    const active = lastTarget !== null && state.lastValidAt > 0 && (now - state.lastValidAt) <= 450;
+
+    if (active) {
+      const cAlpha = 1 - Math.exp(-dt * 18);
+      state.displayCents += (state.targetCents - state.displayCents) * cAlpha;
+      const aAlpha = 1 - Math.exp(-dt * 22);
+      state.displayAmp += (1 - state.displayAmp) * aAlpha;
+      advanceStrobePhase(state.displayCents, dt);
+
+      const dc = state.displayCents;
+      const inTune = Math.abs(dc) <= 4.0;
+      const cols = getStatusColors(dc);
+
+      // Lock check (±4 cents sustained for 600ms -> vibrate + chime + mark tuned string)
+      if (inTune) {
+        if (state.inTuneSince === 0) state.inTuneSince = now;
+        const held = now - state.inTuneSince;
+        if (held >= 600) {
+          if (!state.isLocked || state.lastLockedNote !== lastTarget.label) {
+            state.isLocked = true;
+            state.lastLockedNote = lastTarget.label;
+            if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
+            playLockChime();
+            if (lastTarget.stringIdx !== null && !state.tunedStrings.has(lastTarget.stringIdx)) {
+              state.tunedStrings.add(lastTarget.stringIdx);
+              renderStringsGrid();
+            }
+          }
+          el.dialCard.classList.add('locked');
+          setTunerStatus('in-tune', '已鎖定');
+        } else {
+          el.dialCard.classList.remove('locked');
+          setTunerStatus('in-tune', '準確');
+        }
       } else {
         state.inTuneSince = 0;
         state.isLocked = false;
         el.dialCard.classList.remove('locked');
-        el.readoutBox.classList.remove('in-tune');
-        setTunerStatus('listening', '等待撥弦');
-        el.hintPill.className = 'hint-pill';
-        el.hintPill.textContent = '請撥響琴弦，靠近麥克風收音';
-        state.tracePoints.push({ cents: 0, valid: false, locked: false });
+        setTunerStatus('listening', '收音中');
       }
-      if (state.tracePoints.length > 140) state.tracePoints.shift();
+
+      // Throttle DOM text updates to ~13 Hz (immediate on note or in-tune transition)
+      const stateChanged = lastTarget.label !== state.lastRenderedNote || inTune !== state.lastRenderedInTune || cols.tone !== state.lastRenderedTone;
+      if (stateChanged || (now - state.lastTextUpdateAt) >= 75) {
+        state.lastTextUpdateAt = now;
+        state.lastRenderedNote = lastTarget.label;
+        state.lastRenderedInTune = inTune;
+        state.lastRenderedTone = cols.tone;
+
+        el.readoutBox.classList.remove('readout-tone-ok', 'readout-tone-warn', 'readout-tone-far');
+        el.readoutBox.classList.add(`readout-tone-${cols.tone}`);
+
+        setLabelText('note', el.noteName, lastTarget.name);
+        setLabelText('oct', el.noteOctave, String(lastTarget.octave));
+        const sign = dc >= 0 ? '+' : '';
+        setLabelText('cents', el.centsVal, `${sign}${dc.toFixed(1)} ¢`);
+        setLabelText('freq', el.freqVal, `${state.smoothedFreq.toFixed(2)} Hz`);
+
+        const targetStr = lastTarget.stringIdx !== null ? `目標 ${lastTarget.targetFreq.toFixed(1)} Hz` : `目標 ${lastTarget.targetFreq.toFixed(1)} Hz`;
+        setLabelText('target', el.targetFreqVal, targetStr);
+
+        if (inTune) {
+          setLabelText('dir', el.directionLabel, state.isLocked ? '✓ 準音鎖定！' : '● 穩住音準…');
+          setLabelText('sub', el.subHintLabel, `已對齊標準音高 ${lastTarget.targetFreq.toFixed(1)} Hz`);
+        } else if (dc < -4.0) {
+          setLabelText('dir', el.directionLabel, '◀ 偏低，請轉緊');
+          setLabelText('sub', el.subHintLabel, '波形向左流動 → 轉緊直到靜止');
+        } else {
+          setLabelText('dir', el.directionLabel, '偏高，請放鬆 ▶');
+          setLabelText('sub', el.subHintLabel, '波形向右流動 → 放鬆直到靜止');
+        }
+      }
+
+      renderTunerVisuals(true);
+    } else {
+      state.displayAmp *= Math.exp(-dt * 12);
+      if (state.lastRenderedNote !== '--') {
+        state.inTuneSince = 0;
+        state.isLocked = false;
+        state.lastNoteLabel = '';
+        state.lastRenderedNote = '--';
+        state.lastRenderedInTune = null;
+        state.lastRenderedTone = '';
+        el.dialCard.classList.remove('locked');
+        el.readoutBox.classList.remove('readout-tone-ok', 'readout-tone-warn', 'readout-tone-far');
+        setTunerStatus('listening', '等待撥弦');
+        setLabelText('note', el.noteName, '--');
+        setLabelText('oct', el.noteOctave, '');
+        setLabelText('cents', el.centsVal, '0.0 ¢');
+        setLabelText('freq', el.freqVal, '---.- Hz');
+        setLabelText('target', el.targetFreqVal, '');
+        setLabelText('dir', el.directionLabel, '撥響琴弦即可顯示音名與準度');
+        setLabelText('sub', el.subHintLabel, '偏低：波形向左流（轉緊） · 偏高：波形向右流（放鬆）');
+      }
+      renderTunerVisuals(false);
     }
 
-    drawTraceCanvas();
     state.rafId = requestAnimationFrame(tickTuner);
   }
 
@@ -2288,7 +2781,10 @@
     el.tabMetro.setAttribute('aria-selected', String(!isTuner));
     el.panelTuner.classList.toggle('active', isTuner);
     el.panelMetro.classList.toggle('active', !isTuner);
-    if (isTuner) drawTraceCanvas();
+    if (isTuner) {
+      resizeTunerCanvases();
+      renderTunerVisuals(false);
+    }
   }
 
   el.tabTuner.addEventListener('click', () => switchTab('tuner'));
@@ -2435,7 +2931,16 @@
     el.btnFlashToggle.setAttribute('aria-checked', String(state.visualFlash));
   });
 
-  window.addEventListener('resize', drawTraceCanvas);
+  const handleCanvasResize = () => {
+    resizeTunerCanvases();
+    if (!state.micRunning) renderTunerVisuals(false);
+  };
+  window.addEventListener('resize', handleCanvasResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleCanvasResize);
+    ro.observe(el.scopeCanvas);
+    ro.observe(el.centCanvas);
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') updateWakeLock();
   });
@@ -2450,12 +2955,12 @@
   });
 
   // Init
-  buildDialTicks();
   buildCapoGrid();
   renderInstrumentUI();
   initBeatsForSig('4/4');
   setBpm(120);
-  drawTraceCanvas();
+  resizeTunerCanvases();
+  renderTunerVisuals(false);
 })();
 </script>
 </body>
