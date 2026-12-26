@@ -347,6 +347,11 @@
     border: 1px solid rgba(255, 190, 130, 0.25);
   }
 
+  .icon-tuner {
+    background: linear-gradient(135deg, #1d4c3b, #c9a45c);
+    border: 1px solid rgba(230, 198, 132, 0.35);
+  }
+
   .icon-v2 {
     background: linear-gradient(135deg, #c94646, #ff8a8a);
   }
@@ -642,7 +647,7 @@
     <header class="cover">
       <div class="cover-top">
         <span class="brand-mark"><span class="brand-dot"></span>PERSONAL MOBILE SUITE</span>
-        <span class="cover-badge">4 款主力工具</span>
+        <span class="cover-badge">5 款主力工具</span>
       </div>
       <h1><span class="brand-name">zhongen</span>的手機工具站</h1>
       <p>點圖示直接開啟，想看更新與詳細功能再點「介紹」展開。</p>
@@ -755,6 +760,40 @@
             <span class="d-tag new">DSP 殘響升級</span>
             <span class="d-tag">6 組美聲 Preset</span>
             <span class="d-tag">拍點上字幕</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Pocket Tuner & Metronome -->
+      <article class="tool-tile">
+        <div class="tile-row">
+          <a class="tile-main" href="./guitar-tuner.html">
+            <div class="tile-icon icon-tuner">🎸</div>
+            <div class="tile-names">
+              <div class="tile-zh">調音器・節拍器</div>
+              <div class="tile-en">Pocket Tuner &amp; Metronome</div>
+            </div>
+          </a>
+          <div class="tile-actions">
+            <button type="button" class="info-toggle" aria-expanded="false" aria-controls="detail-tuner">
+              介紹 <span class="chev">▾</span>
+            </button>
+            <a class="tile-go" href="./guitar-tuner.html" aria-label="開啟 Pocket Tuner & Metronome">›</a>
+          </div>
+        </div>
+        <div id="detail-tuner" class="tile-detail" hidden>
+          <p>免安裝、零外掛的隨身樂器調音器與 Web Audio 精準節拍器，專為手機練習與登台前快速校音設計。</p>
+          <ul class="detail-list">
+            <li><b>通用 YIN 基頻偵測調音器</b>：支援吉他（Standard / Drop D / Eb / DADGAD / Open G）、烏克麗麗（High-G / Low-G / Baritone）、貝斯（4 弦標準 / Drop D / 5 弦標準）與通用半音模式</li>
+            <li><b>±5¢ 鎖定與 Karplus-Strong 撥弦參考音</b>：附 SVG 半圓指針錶盤、滾動音準軌跡帶、A4 校正（415–466 Hz）與 Capo（0–7 格）</li>
+            <li><b>120ms Lookahead 精準節拍器</b>：30–240 BPM、Tap Tempo、5 種拍號、可點擊切換強弱／靜音拍點與視覺邊框閃爍</li>
+            <li><b>Screen Wake Lock 防休眠</b>與離頁自動釋放麥克風、停止節拍器</li>
+          </ul>
+          <div class="detail-tags">
+            <span class="d-tag new">YIN 調音引擎</span>
+            <span class="d-tag new">撥弦參考音</span>
+            <span class="d-tag new">精準節拍器</span>
+            <span class="d-tag">離線單檔</span>
           </div>
         </div>
       </article>

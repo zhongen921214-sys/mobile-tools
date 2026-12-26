@@ -1,7 +1,7 @@
 {
   "name": "zhongen的手機工具站",
   "short_name": "zhongen工具站",
-  "description": "zhongen 專屬手機網頁工具站：北歐聖誕四格拍貼機、照片牆限動剪輯與彈唱美聲工作站",
+  "description": "zhongen 專屬手機網頁工具站：北歐聖誕四格拍貼機、照片牆限動剪輯、彈唱美聲工作站與調音器・節拍器",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b0e14",

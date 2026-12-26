@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="調音器・節拍器">
+<title>Pocket Tuner &amp; Metronome｜調音器・節拍器</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2319382d'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='54'>🎸</text></svg>">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-deep: #090c11;
+    --surface: #121822;
+    --surface-2: #17202c;
+    --pine: #19382d;
+    --pine-mid: #1f4739;
+    --pine-bright: #2a5d4b;
+    --gold: #e6c684;
+    --gold-strong: #f2d89f;
+    --gold-deep: #b89146;
+    --mint: #5ce0a0;
+    --mint-soft: rgba(92, 224, 160, 0.16);
+    --amber: #f3b868;
+    --danger: #f06e7a;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(230, 198, 132, 0.34);
+    --text: #f3f6f4;
+    --muted: #98a6a1;
+    --subtle: #667570;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background:
+      radial-gradient(ellipse 85% 42% at 50% -12%, rgba(230, 198, 132, 0.16), transparent 62%),
+      radial-gradient(circle at 12% 18%, rgba(25, 56, 45, 0.65), transparent 48%),
+      radial-gradient(circle at 88% 82%, rgba(25, 56, 45, 0.38), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.4;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body.flash-normal {
+    box-shadow: inset 0 0 0 5px rgba(230, 198, 132, 0.6);
+  }
+  body.flash-accent {
+    box-shadow: inset 0 0 0 7px rgba(92, 224, 160, 0.85), inset 0 0 42px rgba(230, 198, 132, 0.25);
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+    touch-action: manipulation;
+  }
+
+  /* Topbar */
+  .topbar {
+    flex: none;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+    background: rgba(11, 14, 20, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--gold);
+    background: rgba(25, 56, 45, 0.72);
+    border: 1px solid rgba(230, 198, 132, 0.28);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .back-btn:hover, .back-btn:active {
+    background: var(--pine-mid);
+    color: #fff;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand span {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wake-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .wake-pill.active {
+    color: var(--gold);
+    border-color: rgba(230, 198, 132, 0.35);
+    background: rgba(230, 198, 132, 0.1);
+  }
+
+  /* Dual tab switcher */
+  .tabs-wrap {
+    flex: none;
+    padding: 10px 12px 6px;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 4px;
+    background: rgba(18, 24, 34, 0.85);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .mode-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .mode-tab.active {
+    color: #13221c;
+    background: linear-gradient(135deg, #f3dca4, #d5af6d);
+    box-shadow: 0 4px 14px rgba(230, 198, 132, 0.22);
+  }
+
+  /* Scrollable main workspace */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 12px calc(22px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel.active {
+    display: flex;
+  }
+
+  .tuner-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 780px) {
+    .tuner-layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: linear-gradient(160deg, rgba(25, 56, 45, 0.34) 0%, rgba(18, 24, 34, 0.92) 56%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .card.locked {
+    border-color: rgba(92, 224, 160, 0.72);
+    box-shadow: 0 0 0 1px rgba(92, 224, 160, 0.25), 0 14px 36px rgba(92, 224, 160, 0.14);
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .status-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--subtle);
+  }
+
+  .status-badge.listening {
+    color: var(--gold);
+    border-color: rgba(230, 198, 132, 0.36);
+    background: rgba(230, 198, 132, 0.12);
+  }
+
+  .status-badge.listening .dot {
+    background: var(--gold);
+    box-shadow: 0 0 0 3px rgba(230, 198, 132, 0.22);
+  }
+
+  .status-badge.in-tune {
+    color: var(--mint);
+    border-color: rgba(92, 224, 160, 0.45);
+    background: var(--mint-soft);
+  }
+
+  .status-badge.in-tune .dot {
+    background: var(--mint);
+    box-shadow: 0 0 0 3px rgba(92, 224, 160, 0.24);
+  }
+
+  .status-badge.error {
+    color: var(--danger);
+    border-color: rgba(240, 110, 122, 0.45);
+    background: rgba(240, 110, 122, 0.12);
+  }
+
+  .status-badge.error .dot {
+    background: var(--danger);
+  }
+
+  /* SVG Dial */
+  .dial-box {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto;
+    user-select: none;
+  }
+
+  .dial-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .dial-needle {
+    transform-origin: 180px 176px;
+    transition: transform 0.08s linear;
+  }
+
+  .readout {
+    text-align: center;
+    margin-top: -12px;
+  }
+
+  .note-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .note-name {
+    font-size: clamp(54px, 12vw, 72px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #fff;
+    transition: color 0.15s ease;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note-octave {
+    font-size: clamp(22px, 5vw, 28px);
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .readout.in-tune .note-name,
+  .readout.in-tune .cents-val {
+    color: var(--mint);
+    text-shadow: 0 0 22px rgba(92, 224, 160, 0.35);
+  }
+
+  .metrics-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .cents-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--gold);
+    min-width: 72px;
+  }
+
+  .hint-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #dde5e2;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    min-height: 26px;
+  }
+
+  .hint-pill.locked {
+    color: #0e241b;
+    background: var(--mint);
+    border-color: var(--mint);
+  }
+
+  .hint-pill.flat, .hint-pill.sharp {
+    color: var(--gold-strong);
+    border-color: rgba(230, 198, 132, 0.38);
+    background: rgba(230, 198, 132, 0.12);
+  }
+
+  /* Level Meter & Trace Canvas */
+  .meter-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .meter-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pine-bright), var(--gold), var(--mint));
+    transition: width 0.06s linear;
+  }
+
+  .trace-wrap {
+    margin-top: 10px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: rgba(9, 12, 17, 0.8);
+    position: relative;
+  }
+
+  .trace-canvas {
+    display: block;
+    width: 100%;
+    height: 82px;
+  }
+
+  /* Primary Action Button */
+  .mic-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    min-height: 46px;
+    border: none;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #13221c;
+    background: linear-gradient(135deg, #f3dca4, #cfa761);
+    box-shadow: 0 6px 18px rgba(230, 198, 132, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .btn-primary.running {
+    color: #fff;
+    background: linear-gradient(135deg, #2a5d4b, #19382d);
+    border: 1px solid rgba(92, 224, 160, 0.5);
+    box-shadow: 0 6px 18px rgba(25, 56, 45, 0.45);
+  }
+
+  .btn-icon {
+    min-height: 46px;
+    padding: 0 13px;
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-icon.active {
+    color: var(--gold);
+    border-color: rgba(230, 198, 132, 0.48);
+    background: rgba(230, 198, 132, 0.14);
+  }
+
+  /* Controls & Chips */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .field-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #d6dfdc;
+  }
+
+  .field-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d4ddd9;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .chip.active {
+    color: #13221c;
+    background: var(--gold);
+    border-color: var(--gold);
+    font-weight: 800;
+  }
+
+  .select-control {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: #101720;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .select-control:focus {
+    border-color: var(--gold);
+  }
+
+  /* String pegs */
+  .strings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+    gap: 7px;
+  }
+
+  .string-btn {
+    appearance: none;
+    border: 1px solid rgba(230, 198, 132, 0.24);
+    background: rgba(25, 56, 45, 0.5);
+    border-radius: 12px;
+    padding: 8px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .string-btn:active {
+    transform: scale(0.95);
+  }
+
+  .string-btn .s-idx {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .string-btn .s-note {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .string-btn .s-hz {
+    font-size: 10px;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .string-btn.active {
+    background: linear-gradient(155deg, rgba(230, 198, 132, 0.28), rgba(25, 56, 45, 0.85));
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(230, 198, 132, 0.35);
+  }
+
+  .string-btn.tuned {
+    border-color: var(--mint);
+    background: rgba(92, 224, 160, 0.18);
+  }
+
+  .string-btn.tuned .s-note {
+    color: var(--mint);
+  }
+
+  .mini-link-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mini-link-btn.active {
+    color: var(--gold);
+    border-color: rgba(230, 198, 132, 0.42);
+    background: rgba(230, 198, 132, 0.12);
+  }
+
+  /* Sliders */
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .stepper-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 40px;
+  }
+
+  .step-btn:active {
+    background: rgba(230, 198, 132, 0.2);
+  }
+
+  .capo-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .capo-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d4ddd9;
+    border-radius: 9px;
+    padding: 7px 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .capo-btn.active {
+    color: #13221c;
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d4ddd9;
+    border-radius: 10px;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    color: var(--gold);
+    border-color: rgba(230, 198, 132, 0.55);
+    background: rgba(25, 56, 45, 0.85);
+  }
+
+  /* Metronome Panel */
+  .metro-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 780px) {
+    .metro-layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: start;
+    }
+  }
+
+  .bpm-display {
+    text-align: center;
+    padding: 8px 0 4px;
+  }
+
+  .bpm-num {
+    font-size: clamp(58px, 15vw, 82px);
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .bpm-sub {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+  }
+
+  .bpm-nudge {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .beats-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 6px 10px;
+  }
+
+  .beat-dot {
+    appearance: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: #dce4e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 14px;
+    transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .beat-dot span {
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0.85;
+  }
+
+  .beat-dot.level-accent {
+    border-color: var(--gold);
+    background: rgba(230, 198, 132, 0.18);
+    color: var(--gold-strong);
+  }
+
+  .beat-dot.level-normal {
+    border-color: rgba(92, 224, 160, 0.42);
+    background: rgba(25, 56, 45, 0.55);
+    color: #fff;
+  }
+
+  .beat-dot.level-mute {
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.18);
+    background: transparent;
+    color: var(--subtle);
+  }
+
+  .beat-dot.now {
+    transform: scale(1.16);
+    background: var(--gold);
+    color: #13221c;
+    box-shadow: 0 0 20px rgba(230, 198, 132, 0.55);
+  }
+
+  .beat-dot.now.level-accent {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #0e241b;
+    box-shadow: 0 0 24px rgba(92, 224, 160, 0.65);
+  }
+
+  .beat-dot.now.level-mute {
+    transform: scale(1.06);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+  }
+
+  .beat-legend {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .metro-actions {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .btn-tap {
+    min-height: 46px;
+    border-radius: 13px;
+    border: 1px solid rgba(230, 198, 132, 0.42);
+    background: rgba(25, 56, 45, 0.68);
+    color: var(--gold-strong);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-tap:active {
+    transform: scale(0.97);
+    background: var(--pine-bright);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .toggle-row-text strong {
+    display: block;
+    font-size: 13px;
+    color: #eef3f1;
+  }
+
+  .toggle-row-text span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .switch-btn {
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.12);
+    padding: 2px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .switch-btn::after {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s ease;
+  }
+
+  .switch-btn[aria-checked="true"] {
+    background: var(--mint);
+    border-color: var(--mint);
+  }
+
+  .switch-btn[aria-checked="true"]::after {
+    transform: translateX(20px);
+    background: #0d2219;
+  }
+
+  .helper-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .error-banner {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(240, 110, 122, 0.45);
+    background: rgba(240, 110, 122, 0.12);
+    color: #ffd6db;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .error-banner.show {
+    display: block;
+  }
+
+  @media (max-width: 420px) {
+    .brand h1 { font-size: 14px; }
+    .wake-pill { display: none; }
+    .beat-dot { width: 42px; height: 42px; }
+    .capo-grid { gap: 3px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="./index.html">‹ 返回工具站</a>
+      <div class="brand">
+        <h1>調音器・節拍器</h1>
+        <span>Pocket Tuner &amp; Metronome</span>
+      </div>
+    </div>
+    <div id="wakePill" class="wake-pill" title="啟用中自動防止螢幕休眠">☀ 螢幕常亮待機</div>
+  </header>
+
+  <div class="tabs-wrap">
+    <nav class="mode-tabs" role="tablist" aria-label="功能切換">
+      <button type="button" id="tabTuner" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panelTuner">🎸 調音器</button>
+      <button type="button" id="tabMetro" class="mode-tab" role="tab" aria-selected="false" aria-controls="panelMetro">⏱️ 節拍器</button>
+    </nav>
+  </div>
+
+  <main class="workspace">
+    <!-- TUNER PANEL -->
+    <section id="panelTuner" class="panel active" role="tabpanel" aria-labelledby="tabTuner">
+      <div id="tunerError" class="error-banner" role="alert"></div>
+
+      <div class="tuner-layout">
+        <!-- Left: Dial & Pitch Display -->
+        <div id="dialCard" class="card">
+          <div class="card-title-row">
+            <span class="card-label" id="targetLabel">自動偵測</span>
+            <span id="tunerStatus" class="status-badge"><span class="dot"></span><span id="tunerStatusText">待機中</span></span>
+          </div>
+
+          <div class="dial-box">
+            <svg class="dial-svg" viewBox="0 0 360 198" aria-label="音準指針錶盤">
+              <defs>
+                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e07b6b"/>
+                  <stop offset="35%" stop-color="#e6c684"/>
+                  <stop offset="50%" stop-color="#5ce0a0"/>
+                  <stop offset="65%" stop-color="#e6c684"/>
+                  <stop offset="100%" stop-color="#e07b6b"/>
+                </linearGradient>
+              </defs>
+              <!-- Outer faint track -->
+              <path d="M 30 176 A 150 150 0 0 1 330 176" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="10" stroke-linecap="round"/>
+              <!-- Colored arc -->
+              <path d="M 30 176 A 150 150 0 0 1 330 176" fill="none" stroke="url(#arcGrad)" stroke-width="5" stroke-linecap="round" opacity="0.88"/>
+              <!-- ±5 cent sweet zone -->
+              <path d="M 160.4 27.3 A 150 150 0 0 1 199.6 27.3" fill="none" stroke="#5ce0a0" stroke-width="11" stroke-linecap="round" opacity="0.9"/>
+              <!-- Ticks generated by JS -->
+              <g id="dialTicks"></g>
+              <!-- Labels -->
+              <text x="26" y="194" fill="#98a6a1" font-size="11" font-weight="700" text-anchor="middle">-50¢</text>
+              <text x="180" y="13" fill="#5ce0a0" font-size="11" font-weight="800" text-anchor="middle">0¢</text>
+              <text x="334" y="194" fill="#98a6a1" font-size="11" font-weight="700" text-anchor="middle">+50¢</text>
+              <!-- Needle -->
+              <g id="dialNeedle" class="dial-needle" style="transform: rotate(0deg);">
+                <line x1="180" y1="176" x2="180" y2="34" stroke="#f3dca4" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="180" cy="34" r="3.2" fill="#f3dca4"/>
+              </g>
+              <circle cx="180" cy="176" r="11" fill="#19382d" stroke="#e6c684" stroke-width="3"/>
+              <circle cx="180" cy="176" r="4" fill="#e6c684"/>
+            </svg>
+          </div>
+
+          <div id="readoutBox" class="readout">
+            <div class="note-row">
+              <span id="noteName" class="note-name">--</span>
+              <span id="noteOctave" class="note-octave"></span>
+            </div>
+            <div class="metrics-row">
+              <span id="freqVal">--.- Hz</span>
+              <span id="centsVal" class="cents-val">0 ¢</span>
+              <span id="targetFreqVal">目標 --.- Hz</span>
+            </div>
+            <div id="hintPill" class="hint-pill">按下下方開始收音，或點擊右側弦鈕試聽參考音</div>
+          </div>
+
+          <div class="meter-wrap">
+            <span>輸入</span>
+            <div class="meter-track"><div id="rmsBar" class="meter-fill"></div></div>
+            <span id="bufLabel">4096</span>
+          </div>
+
+          <div class="trace-wrap">
+            <canvas id="traceCanvas" class="trace-canvas" aria-label="滾動音準軌跡帶"></canvas>
+          </div>
+
+          <div class="mic-actions">
+            <button type="button" id="btnMicToggle" class="btn-primary">🎙 開始調音</button>
+            <button type="button" id="btnChimeToggle" class="btn-icon" aria-pressed="false" title="調準鎖定時播放輕提示音">🔔 提示音關</button>
+          </div>
+        </div>
+
+        <!-- Right: Instrument, Strings, A4, Capo, Sensitivity -->
+        <div class="card">
+          <div class="field-group">
+            <div class="field-row">
+              <span class="field-label">樂器模式</span>
+              <span id="bufferInfo" class="field-val">YIN 4096 緩衝</span>
+            </div>
+            <div class="chip-row" id="instrumentChips">
+              <button type="button" class="chip active" data-inst="guitar">吉他</button>
+              <button type="button" class="chip" data-inst="ukulele">烏克麗麗</button>
+              <button type="button" class="chip" data-inst="bass">貝斯</button>
+              <button type="button" class="chip" data-inst="chromatic">半音</button>
+            </div>
+          </div>
+
+          <div id="tuningGroup" class="field-group">
+            <label class="field-label" for="tuningSelect">調弦法</label>
+            <select id="tuningSelect" class="select-control"></select>
+          </div>
+
+          <div id="stringsGroup" class="field-group">
+            <div class="field-row">
+              <span class="field-label">點擊弦鈕：鎖定並播放撥弦參考音</span>
+              <button type="button" id="btnAutoString" class="mini-link-btn active">自動偵測</button>
+            </div>
+            <div id="stringsGrid" class="strings-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-row">
+              <span class="field-label">A4 基準頻率</span>
+              <span id="a4Label" class="field-val">440 Hz</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-a4-step="-1">-1</button>
+              <input id="a4Slider" type="range" min="415" max="466" step="1" value="440" aria-label="A4 基準頻率滑桿">
+              <button type="button" class="step-btn" data-a4-step="1">+1</button>
+            </div>
+            <div class="chip-row" id="a4Presets">
+              <button type="button" class="chip" data-a4="432">432</button>
+              <button type="button" class="chip active" data-a4="440">440</button>
+              <button type="button" class="chip" data-a4="442">442</button>
+              <button type="button" class="chip" data-a4="444">444</button>
+            </div>
+          </div>
+
+          <div id="capoGroup" class="field-group">
+            <div class="field-row">
+              <span class="field-label">移調夾 Capo</span>
+              <span id="capoLabel" class="field-val">0 格（原調）</span>
+            </div>
+            <div class="capo-grid" id="capoGrid"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-row">
+              <span class="field-label">收音靈敏度（RMS 閘門）</span>
+              <span id="sensLabel" class="field-val">中</span>
+            </div>
+            <div class="seg-row" id="sensGroup">
+              <button type="button" class="seg-btn" data-sens="high">高</button>
+              <button type="button" class="seg-btn active" data-sens="mid">中</button>
+              <button type="button" class="seg-btn" data-sens="low">低</button>
+            </div>
+          </div>
+
+          <p class="helper-note">收音已關閉回音消除、降噪與自動增益，以保留琴弦基頻與低音泛音。±5¢ 持續 650ms 將自動變綠鎖定並震動提醒。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRONOME PANEL -->
+    <section id="panelMetro" class="panel" role="tabpanel" aria-labelledby="tabMetro">
+      <div class="metro-layout">
+        <!-- Left: BPM & Beats -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-label">Web Audio Lookahead 排程</span>
+            <span id="metroStatus" class="status-badge"><span class="dot"></span><span id="metroStatusText">已停止</span></span>
+          </div>
+
+          <div class="bpm-display">
+            <div id="bpmNum" class="bpm-num">120</div>
+            <div id="bpmTempoName" class="bpm-sub">BPM · Moderato</div>
+          </div>
+
+          <input id="bpmSlider" type="range" min="30" max="240" step="1" value="120" aria-label="BPM 速度滑桿">
+
+          <div class="bpm-nudge">
+            <button type="button" class="step-btn" data-bpm-step="-5">−5</button>
+            <button type="button" class="step-btn" data-bpm-step="-1">−1</button>
+            <button type="button" class="step-btn" data-bpm-step="1">+1</button>
+            <button type="button" class="step-btn" data-bpm-step="5">+5</button>
+          </div>
+
+          <div id="beatsStrip" class="beats-strip" aria-label="拍點強弱設定"></div>
+          <div class="beat-legend">點擊圓鈕循環切換：<strong>強拍</strong> → 一般拍 → 靜音拍</div>
+
+          <div class="metro-actions">
+            <button type="button" id="btnMetroToggle" class="btn-primary">▶ 開始節拍器</button>
+            <button type="button" id="btnTapTempo" class="btn-tap">👆 點擊測速 Tap</button>
+          </div>
+        </div>
+
+        <!-- Right: Time Signature, Sound, Visual Flash -->
+        <div class="card">
+          <div class="field-group">
+            <span class="field-label">拍號</span>
+            <div class="chip-row" id="timeSigChips">
+              <button type="button" class="chip" data-sig="2/4">2/4</button>
+              <button type="button" class="chip" data-sig="3/4">3/4</button>
+              <button type="button" class="chip active" data-sig="4/4">4/4</button>
+              <button type="button" class="chip" data-sig="5/4">5/4</button>
+              <button type="button" class="chip" data-sig="6/8">6/8</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">節拍音色</span>
+            <div class="seg-row" id="soundChips">
+              <button type="button" class="seg-btn active" data-sound="wood">木魚</button>
+              <button type="button" class="seg-btn" data-sound="click">電子 Click</button>
+              <button type="button" class="seg-btn" data-sound="hihat">爵士 Hi-hat</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="toggle-row">
+              <div class="toggle-row-text">
+                <strong>靜音練習視覺閃爍</strong>
+                <span>每拍閃爍螢幕邊框，強拍以琥珀綠加強提醒</span>
+              </div>
+              <button type="button" id="btnFlashToggle" class="switch-btn" role="switch" aria-checked="true" aria-label="靜音練習視覺閃爍開關"></button>
+            </div>
+          </div>
+
+          <p class="helper-note">採用 <code>setInterval</code> 搭配 <code>audioCtx.currentTime</code> 120ms 提前排程，即使切換畫面或微幅掉幀也能維持穩定拍點。離開頁面時將自動釋放麥克風與停止節拍器。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * 1. Pure Music Theory & YIN Pitch Detection Core
+   * ========================================================= */
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+  const INSTRUMENTS = {
+    guitar: {
+      label: '吉他',
+      bufferSize: 4096,
+      minFreq: 65,
+      maxFreq: 1200,
+      hasCapo: true,
+      tunings: {
+        standard: { name: 'Standard (標準)', notes: ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'] },
+        dropD:    { name: 'Drop D', notes: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'] },
+        eb:       { name: 'Eb (降半音)', notes: ['D#2', 'G#2', 'C#3', 'F#3', 'A#3', 'D#4'] },
+        dadgad:   { name: 'DADGAD', notes: ['D2', 'A2', 'D3', 'G3', 'A3', 'D4'] },
+        openG:    { name: 'Open G', notes: ['D2', 'G2', 'D3', 'G3', 'B3', 'D4'] },
+      }
+    },
+    ukulele: {
+      label: '烏克麗麗',
+      bufferSize: 4096,
+      minFreq: 120,
+      maxFreq: 1200,
+      hasCapo: true,
+      tunings: {
+        highG:    { name: 'High-G (標準)', notes: ['G4', 'C4', 'E4', 'A4'] },
+        lowG:     { name: 'Low-G', notes: ['G3', 'C4', 'E4', 'A4'] },
+        baritone: { name: 'Baritone', notes: ['D3', 'G3', 'B3', 'E4'] },
+      }
+    },
+    bass: {
+      label: '貝斯',
+      bufferSize: 8192,
+      minFreq: 27,
+      maxFreq: 420,
+      hasCapo: true,
+      tunings: {
+        std4:  { name: '4 弦標準 (EADG)', notes: ['E1', 'A1', 'D2', 'G2'] },
+        dropD: { name: '4 弦 Drop D (DADG)', notes: ['D1', 'A1', 'D2', 'G2'] },
+        std5:  { name: '5 弦標準 (BEADG)', notes: ['B0', 'E1', 'A1', 'D2', 'G2'] },
+      }
+    },
+    chromatic: {
+      label: '半音',
+      bufferSize: 4096,
+      minFreq: 55,
+      maxFreq: 1400,
+      hasCapo: false,
+      tunings: {}
+    }
+  };
+
+  const SENSITIVITY_RMS = {
+    high: { threshold: 0.0045, label: '高' },
+    mid:  { threshold: 0.0100, label: '中' },
+    low:  { threshold: 0.0220, label: '低' },
+  };
+
+  function noteToMidi(noteStr) {
+    const m = /^([A-G])(#|b)?(-?\d+)$/.exec(noteStr.trim());
+    if (!m) return 69;
+    let idx = NOTE_NAMES.indexOf(m[1]);
+    if (m[2] === '#') idx += 1;
+    if (m[2] === 'b') idx -= 1;
+    const octave = parseInt(m[3], 10);
+    return (octave + 1) * 12 + idx;
+  }
+
+  function midiToFreq(midi, a4) {
+    return a4 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function midiToNoteParts(midi) {
+    const rounded = Math.round(midi);
+    const name = NOTE_NAMES[((rounded % 12) + 12) % 12];
+    const octave = Math.floor(rounded / 12) - 1;
+    return { name, octave, label: name + octave, midi: rounded };
+  }
+
+  function freqToMidi(freq, a4) {
+    return 69 + 12 * Math.log2(freq / a4);
+  }
+
+  function computeRms(buffer) {
+    let sum = 0;
+    for (let i = 0; i < buffer.length; i++) {
+      const v = buffer[i];
+      sum += v * v;
+    }
+    return Math.sqrt(sum / buffer.length);
+  }
+
+  /**
+   * YIN pitch detector (CMND + parabolic interpolation).
+   * Pure function for easy testing in Node.js.
+   */
+  function detectPitchYIN(buffer, sampleRate, opts = {}) {
+    const minFreq = opts.minFreq ?? 27;
+    const maxFreq = opts.maxFreq ?? 1400;
+    const rmsThreshold = opts.rmsThreshold ?? 0.008;
+    const yinThreshold = opts.yinThreshold ?? 0.14;
+
+    const rms = computeRms(buffer);
+    if (!Number.isFinite(rms) || rms < rmsThreshold) {
+      return { freq: null, confidence: 0, rms };
+    }
+
+    const maxTau = Math.min(Math.floor(sampleRate / minFreq), Math.floor(buffer.length / 2) - 2);
+    const minTau = Math.max(2, Math.floor(sampleRate / maxFreq));
+    if (maxTau <= minTau + 2) {
+      return { freq: null, confidence: 0, rms };
+    }
+
+    const winLen = Math.min(buffer.length - maxTau - 2, Math.max(maxTau + 1, Math.floor(buffer.length / 2)));
+    const diff = new Float32Array(maxTau + 2);
+    const cmnd = new Float32Array(maxTau + 2);
+    cmnd[0] = 1;
+
+    // Difference function d(tau)
+    let runningSum = 0;
+    for (let tau = 1; tau <= maxTau + 1; tau++) {
+      let sum = 0;
+      for (let i = 0; i < winLen; i++) {
+        const delta = buffer[i] - buffer[i + tau];
+        sum += delta * delta;
+      }
+      diff[tau] = sum;
+      runningSum += sum;
+      cmnd[tau] = runningSum > 0 ? (sum * tau) / runningSum : 1;
+    }
+
+    // Search for the first dip below yinThreshold
+    let tauEstimate = -1;
+    for (let tau = minTau; tau <= maxTau; tau++) {
+      if (cmnd[tau] < yinThreshold) {
+        while (tau + 1 <= maxTau && cmnd[tau + 1] < cmnd[tau]) {
+          tau++;
+        }
+        tauEstimate = tau;
+        break;
+      }
+    }
+
+    // Fallback to global minimum if clear enough
+    if (tauEstimate === -1) {
+      let minVal = Infinity;
+      let minIdx = -1;
+      for (let tau = minTau; tau <= maxTau; tau++) {
+        if (cmnd[tau] < minVal) {
+          minVal = cmnd[tau];
+          minIdx = tau;
+        }
+      }
+      if (minIdx !== -1 && minVal < 0.28) {
+        tauEstimate = minIdx;
+      } else {
+        return { freq: null, confidence: 0, rms };
+      }
+    }
+
+    // Parabolic interpolation around tauEstimate
+    let betterTau = tauEstimate;
+    if (tauEstimate > 1 && tauEstimate < maxTau + 1) {
+      const s0 = cmnd[tauEstimate - 1];
+      const s1 = cmnd[tauEstimate];
+      const s2 = cmnd[tauEstimate + 1];
+      const denom = 2 * (s0 - 2 * s1 + s2);
+      if (Math.abs(denom) > 1e-12) {
+        const shift = (s0 - s2) / denom;
+        if (Math.abs(shift) <= 1) {
+          betterTau = tauEstimate + shift;
+        }
+      }
+    }
+
+    const freq = sampleRate / betterTau;
+    if (!Number.isFinite(freq) || freq < minFreq * 0.96 || freq > maxFreq * 1.04) {
+      return { freq: null, confidence: 0, rms };
+    }
+
+    const confidence = Math.max(0, Math.min(1, 1 - cmnd[tauEstimate]));
+    return { freq, confidence, rms };
+  }
+
+  /* =========================================================
+   * 2. Application State
+   * ========================================================= */
+  const state = {
+    tab: 'tuner',
+    // Tuner
+    inst: 'guitar',
+    tuningKey: 'standard',
+    a4: 440,
+    capo: 0,
+    sensitivity: 'mid',
+    lockedStringIdx: null, // null = auto
+    chimeEnabled: false,
+    micRunning: false,
+    audioCtx: null,
+    micStream: null,
+    analyser: null,
+    micSource: null,
+    sampleBuffer: null,
+    rafId: null,
+    // Smoothing & lock
+    pitchHistory: [], // 5-frame median window
+    smoothedFreq: null,
+    smoothedCents: 0,
+    lastValidAt: 0,
+    inTuneSince: 0,
+    isLocked: false,
+    lastLockedNote: '',
+    tunedStrings: new Set(),
+    tracePoints: [], // { cents, valid, locked }
+    // Metronome
+    bpm: 120,
+    timeSig: '4/4',
+    sound: 'wood',
+    visualFlash: true,
+    beatLevels: [2, 1, 1, 1], // 2=accent, 1=normal, 0=mute
+    metroRunning: false,
+    metroTimerId: null,
+    nextNoteTime: 0,
+    currentBeat: 0,
+    flashTimeoutId: null,
+    tapTimes: [],
+    // Wake Lock
+    wakeLock: null,
+  };
+
+  /* =========================================================
+   * 3. DOM References
+   * ========================================================= */
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    wakePill: $('wakePill'),
+    tabTuner: $('tabTuner'),
+    tabMetro: $('tabMetro'),
+    panelTuner: $('panelTuner'),
+    panelMetro: $('panelMetro'),
+    tunerError: $('tunerError'),
+    dialCard: $('dialCard'),
+    targetLabel: $('targetLabel'),
+    tunerStatus: $('tunerStatus'),
+    tunerStatusText: $('tunerStatusText'),
+    dialTicks: $('dialTicks'),
+    dialNeedle: $('dialNeedle'),
+    readoutBox: $('readoutBox'),
+    noteName: $('noteName'),
+    noteOctave: $('noteOctave'),
+    freqVal: $('freqVal'),
+    centsVal: $('centsVal'),
+    targetFreqVal: $('targetFreqVal'),
+    hintPill: $('hintPill'),
+    rmsBar: $('rmsBar'),
+    bufLabel: $('bufLabel'),
+    bufferInfo: $('bufferInfo'),
+    traceCanvas: $('traceCanvas'),
+    btnMicToggle: $('btnMicToggle'),
+    btnChimeToggle: $('btnChimeToggle'),
+    instrumentChips: $('instrumentChips'),
+    tuningGroup: $('tuningGroup'),
+    tuningSelect: $('tuningSelect'),
+    stringsGroup: $('stringsGroup'),
+    stringsGrid: $('stringsGrid'),
+    btnAutoString: $('btnAutoString'),
+    a4Label: $('a4Label'),
+    a4Slider: $('a4Slider'),
+    a4Presets: $('a4Presets'),
+    capoGroup: $('capoGroup'),
+    capoLabel: $('capoLabel'),
+    capoGrid: $('capoGrid'),
+    sensLabel: $('sensLabel'),
+    sensGroup: $('sensGroup'),
+    // Metronome
+    metroStatus: $('metroStatus'),
+    metroStatusText: $('metroStatusText'),
+    bpmNum: $('bpmNum'),
+    bpmTempoName: $('bpmTempoName'),
+    bpmSlider: $('bpmSlider'),
+    beatsStrip: $('beatsStrip'),
+    btnMetroToggle: $('btnMetroToggle'),
+    btnTapTempo: $('btnTapTempo'),
+    timeSigChips: $('timeSigChips'),
+    soundChips: $('soundChips'),
+    btnFlashToggle: $('btnFlashToggle'),
+  };
+
+  /* =========================================================
+   * 4. AudioContext & Screen Wake Lock Helpers
+   * ========================================================= */
+  function ensureAudioContext() {
+    if (!state.audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      state.audioCtx = new AC();
+    }
+    if (state.audioCtx.state === 'suspended') {
+      state.audioCtx.resume().catch(() => {});
+    }
+    return state.audioCtx;
+  }
+
+  async function updateWakeLock() {
+    const needLock = state.micRunning || state.metroRunning;
+    if (needLock && 'wakeLock' in navigator) {
+      if (!state.wakeLock) {
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener('release', () => {
+            state.wakeLock = null;
+            el.wakePill.classList.remove('active');
+            el.wakePill.textContent = '☀ 螢幕常亮待機';
+          });
+          el.wakePill.classList.add('active');
+          el.wakePill.textContent = '☀ 螢幕常亮中';
+        } catch (_) {
+          // Ignore silently if unsupported or blocked
+        }
+      }
+    } else if (!needLock && state.wakeLock) {
+      try {
+        await state.wakeLock.release();
+      } catch (_) {}
+      state.wakeLock = null;
+      el.wakePill.classList.remove('active');
+      el.wakePill.textContent = '☀ 螢幕常亮待機';
+    }
+  }
+
+  /* =========================================================
+   * 5. Karplus-Strong Plucked String Synthesizer
+   * ========================================================= */
+  function playKarplusStrong(freq, duration = 2.0) {
+    try {
+      const ctx = ensureAudioContext();
+      const sr = ctx.sampleRate;
+      const len = Math.floor(sr * duration);
+      const buffer = ctx.createBuffer(1, len, sr);
+      const data = buffer.getChannelData(0);
+
+      const period = Math.max(2, Math.round(sr / freq));
+      const delayLine = new Float32Array(period);
+      // Warm plucked excitation (smoothed noise burst)
+      let prevNoise = 0;
+      for (let i = 0; i < period; i++) {
+        const n = Math.random() * 2 - 1;
+        delayLine[i] = 0.55 * n + 0.45 * prevNoise;
+        prevNoise = n;
+      }
+
+      const damping = freq < 130 ? 0.9965 : freq < 260 ? 0.995 : 0.992;
+      let idx = 0;
+      for (let i = 0; i < len; i++) {
+        const cur = delayLine[idx];
+        const next = delayLine[(idx + 1) % period];
+        const avg = damping * 0.5 * (cur + next);
+        data[i] = cur * 0.85;
+        delayLine[idx] = avg;
+        idx = (idx + 1) % period;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.55, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+    } catch (_) {}
+  }
+
+  function playLockChime() {
+    if (!state.chimeEnabled) return;
+    try {
+      const ctx = ensureAudioContext();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.09);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (_) {}
+  }
+
+  /* =========================================================
+   * 6. Dial Ticks & Scrolling Pitch Trace Canvas
+   * ========================================================= */
+  function buildDialTicks() {
+    const cx = 180;
+    const cy = 176;
+    const rOuter = 150;
+    const frag = document.createDocumentFragment();
+    for (let c = -50; c <= 50; c += 5) {
+      const deg = (c / 50) * 78;
+      const rad = (deg - 90) * Math.PI / 180;
+      const isMajor = c % 25 === 0 || c === 0;
+      const isTen = c % 10 === 0;
+      const len = isMajor ? 18 : isTen ? 12 : 7;
+      const x1 = cx + Math.cos(rad) * (rOuter - len);
+      const y1 = cy + Math.sin(rad) * (rOuter - len);
+      const x2 = cx + Math.cos(rad) * rOuter;
+      const y2 = cy + Math.sin(rad) * rOuter;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1.toFixed(1));
+      line.setAttribute('y1', y1.toFixed(1));
+      line.setAttribute('x2', x2.toFixed(1));
+      line.setAttribute('y2', y2.toFixed(1));
+      line.setAttribute('stroke', c === 0 ? '#5ce0a0' : Math.abs(c) <= 5 ? '#7fe8b6' : isMajor ? '#e6c684' : 'rgba(255,255,255,0.38)');
+      line.setAttribute('stroke-width', isMajor ? '3' : '1.6');
+      line.setAttribute('stroke-linecap', 'round');
+      frag.appendChild(line);
+    }
+    el.dialTicks.appendChild(frag);
+  }
+
+  function resizeTraceCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = el.traceCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (el.traceCanvas.width !== targetW || el.traceCanvas.height !== targetH) {
+      el.traceCanvas.width = targetW;
+      el.traceCanvas.height = targetH;
+    }
+  }
+
+  function drawTraceCanvas() {
+    resizeTraceCanvas();
+    const c = el.traceCanvas;
+    const ctx = c.getContext('2d');
+    const w = c.width;
+    const h = c.height;
+    if (!w || !h) return;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Center sweet-spot band (±5 cents)
+    const midY = h / 2;
+    const pxPerCent = (h * 0.44) / 50;
+    const bandHalf = 5 * pxPerCent;
+
+    ctx.fillStyle = 'rgba(92, 224, 160, 0.12)';
+    ctx.fillRect(0, midY - bandHalf, w, bandHalf * 2);
+
+    // Center line
+    ctx.strokeStyle = 'rgba(92, 224, 160, 0.55)';
+    ctx.lineWidth = Math.max(1, h / 82);
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, midY);
+    ctx.lineTo(w, midY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ±25 cent guide lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(0, midY - 25 * pxPerCent);
+    ctx.lineTo(w, midY - 25 * pxPerCent);
+    ctx.moveTo(0, midY + 25 * pxPerCent);
+    ctx.lineTo(w, midY + 25 * pxPerCent);
+    ctx.stroke();
+
+    // Draw history curve
+    const pts = state.tracePoints;
+    const maxPts = 140;
+    if (pts.length < 2) return;
+
+    const stepX = w / (maxPts - 1);
+    const startOffset = Math.max(0, maxPts - pts.length);
+
+    ctx.lineWidth = Math.max(2, h / 32);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      if (!p0.valid || !p1.valid) continue;
+      const x0 = (startOffset + i - 1) * stepX;
+      const x1 = (startOffset + i) * stepX;
+      const y0 = midY - Math.max(-50, Math.min(50, p0.cents)) * pxPerCent;
+      const y1 = midY - Math.max(-50, Math.min(50, p1.cents)) * pxPerCent;
+      ctx.strokeStyle = p1.locked || Math.abs(p1.cents) <= 5 ? '#5ce0a0' : '#e6c684';
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+  }
+
+  /* =========================================================
+   * 7. Instrument / Tuning / Strings / Capo Rendering
+   * ========================================================= */
+  function getActiveStrings() {
+    const inst = INSTRUMENTS[state.inst];
+    if (!inst || state.inst === 'chromatic') return [];
+    const tuning = inst.tunings[state.tuningKey];
+    if (!tuning) return [];
+    const capoShift = inst.hasCapo ? state.capo : 0;
+    return tuning.notes.map((n, idx) => {
+      const baseMidi = noteToMidi(n);
+      const midi = baseMidi + capoShift;
+      const parts = midiToNoteParts(midi);
+      const freq = midiToFreq(midi, state.a4);
+      return {
+        index: idx,
+        stringNo: tuning.notes.length - idx,
+        baseNote: n,
+        midi,
+        name: parts.name,
+        octave: parts.octave,
+        label: parts.label,
+        freq,
+      };
+    });
+  }
+
+  function renderInstrumentUI() {
+    const inst = INSTRUMENTS[state.inst];
+
+    // Highlight active chip
+    el.instrumentChips.querySelectorAll('.chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.inst === state.inst);
+    });
+
+    // Buffer indicator
+    el.bufLabel.textContent = String(inst.bufferSize);
+    el.bufferInfo.textContent = `YIN ${inst.bufferSize} 緩衝`;
+
+    // Tuning dropdown
+    const isChromatic = state.inst === 'chromatic';
+    el.tuningGroup.style.display = isChromatic ? 'none' : '';
+    el.stringsGroup.style.display = isChromatic ? 'none' : '';
+    el.capoGroup.style.display = inst.hasCapo ? '' : 'none';
+
+    if (!isChromatic) {
+      const keys = Object.keys(inst.tunings);
+      if (!inst.tunings[state.tuningKey]) {
+        state.tuningKey = keys[0];
+      }
+      el.tuningSelect.innerHTML = keys
+        .map((k) => `<option value="${k}"${k === state.tuningKey ? ' selected' : ''}>${inst.tunings[k].name}</option>`)
+        .join('');
+    } else {
+      state.lockedStringIdx = null;
+    }
+
+    renderStringsGrid();
+    updateTargetLabel();
+  }
+
+  function renderStringsGrid() {
+    const strings = getActiveStrings();
+    if (!strings.length) {
+      el.stringsGrid.innerHTML = '';
+      return;
+    }
+    el.btnAutoString.classList.toggle('active', state.lockedStringIdx === null);
+    el.stringsGrid.innerHTML = strings
+      .map((s) => {
+        const cls = ['string-btn'];
+        if (state.lockedStringIdx === s.index) cls.push('active');
+        if (state.tunedStrings.has(s.index)) cls.push('tuned');
+        return `<button type="button" class="${cls.join(' ')}" data-str-idx="${s.index}">
+          <span class="s-idx">第 ${s.stringNo} 弦</span>
+          <span class="s-note">${s.label}</span>
+          <span class="s-hz">${s.freq.toFixed(1)}</span>
+        </button>`;
+      })
+      .join('');
+  }
+
+  function updateTargetLabel() {
+    if (state.inst === 'chromatic') {
+      el.targetLabel.textContent = '通用半音偵測';
+      return;
+    }
+    const strings = getActiveStrings();
+    if (state.lockedStringIdx !== null && strings[state.lockedStringIdx]) {
+      const s = strings[state.lockedStringIdx];
+      el.targetLabel.textContent = `鎖定第 ${s.stringNo} 弦 · ${s.label} (${s.freq.toFixed(1)} Hz)`;
+    } else {
+      el.targetLabel.textContent = `${INSTRUMENTS[state.inst].label} · 自動偵測`;
+    }
+  }
+
+  function buildCapoGrid() {
+    el.capoGrid.innerHTML = Array.from({ length: 8 }, (_, i) =>
+      `<button type="button" class="capo-btn${i === state.capo ? ' active' : ''}" data-capo="${i}">${i}</button>`
+    ).join('');
+  }
+
+  /* =========================================================
+   * 8. Tuner Live Microphone Loop
+   * ========================================================= */
+  function setTunerError(msg) {
+    if (msg) {
+      el.tunerError.textContent = msg;
+      el.tunerError.classList.add('show');
+    } else {
+      el.tunerError.textContent = '';
+      el.tunerError.classList.remove('show');
+    }
+  }
+
+  function setTunerStatus(mode, text) {
+    el.tunerStatus.className = 'status-badge' + (mode ? ' ' + mode : '');
+    el.tunerStatusText.textContent = text;
+  }
+
+  async function startMic() {
+    if (state.micRunning) return;
+    setTunerError('');
+    try {
+      const ctx = ensureAudioContext();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        }
+      });
+
+      const inst = INSTRUMENTS[state.inst];
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = inst.bufferSize;
+      analyser.smoothingTimeConstant = 0;
+      source.connect(analyser);
+
+      state.micStream = stream;
+      state.micSource = source;
+      state.analyser = analyser;
+      state.sampleBuffer = new Float32Array(analyser.fftSize);
+      state.micRunning = true;
+      state.pitchHistory = [];
+      state.smoothedFreq = null;
+      state.inTuneSince = 0;
+      state.isLocked = false;
+      state.lastValidAt = 0;
+
+      el.btnMicToggle.textContent = '■ 停止調音';
+      el.btnMicToggle.classList.add('running');
+      setTunerStatus('listening', '收音中');
+      updateWakeLock();
+      tickTuner();
+    } catch (err) {
+      const msg = err && err.name === 'NotAllowedError'
+        ? '未取得麥克風權限，請在瀏覽器網址列允許使用麥克風後再試。'
+        : '無法啟動麥克風收音，請確認裝置連接正常且使用 HTTPS 或 localhost 開啟。';
+      setTunerError(msg);
+      setTunerStatus('error', '收音失敗');
+    }
+  }
+
+  function stopMic() {
+    state.micRunning = false;
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    if (state.micSource) {
+      try { state.micSource.disconnect(); } catch (_) {}
+      state.micSource = null;
+    }
+    if (state.analyser) {
+      try { state.analyser.disconnect(); } catch (_) {}
+      state.analyser = null;
+    }
+    if (state.micStream) {
+      state.micStream.getTracks().forEach((t) => t.stop());
+      state.micStream = null;
+    }
+    el.btnMicToggle.textContent = '🎙 開始調音';
+    el.btnMicToggle.classList.remove('running');
+    el.rmsBar.style.width = '0%';
+    el.dialCard.classList.remove('locked');
+    setTunerStatus('', '待機中');
+    updateWakeLock();
+  }
+
+  function applyAnalyserSize() {
+    if (!state.analyser) return;
+    const size = INSTRUMENTS[state.inst].bufferSize;
+    if (state.analyser.fftSize !== size) {
+      state.analyser.fftSize = size;
+      state.sampleBuffer = new Float32Array(size);
+    }
+  }
+
+  function pickTargetForFreq(freq) {
+    if (state.inst === 'chromatic') {
+      const midi = freqToMidi(freq, state.a4);
+      const parts = midiToNoteParts(midi);
+      const targetFreq = midiToFreq(parts.midi, state.a4);
+      const cents = 1200 * Math.log2(freq / targetFreq);
+      return { stringIdx: null, label: parts.label, name: parts.name, octave: parts.octave, targetFreq, cents };
+    }
+
+    const strings = getActiveStrings();
+    if (!strings.length) return null;
+
+    if (state.lockedStringIdx !== null && strings[state.lockedStringIdx]) {
+      const s = strings[state.lockedStringIdx];
+      const cents = 1200 * Math.log2(freq / s.freq);
+      return { stringIdx: s.index, label: s.label, name: s.name, octave: s.octave, targetFreq: s.freq, cents };
+    }
+
+    // Nearest string in semitones
+    let best = strings[0];
+    let bestDiff = Infinity;
+    for (const s of strings) {
+      const diff = Math.abs(Math.log2(freq / s.freq));
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = s;
+      }
+    }
+    const cents = 1200 * Math.log2(freq / best.freq);
+    return { stringIdx: best.index, label: best.label, name: best.name, octave: best.octave, targetFreq: best.freq, cents };
+  }
+
+  function median(arr) {
+    const s = arr.slice().sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m]);
+  }
+
+  function tickTuner() {
+    if (!state.micRunning || !state.analyser) return;
+
+    state.analyser.getFloatTimeDomainData(state.sampleBuffer);
+    const inst = INSTRUMENTS[state.inst];
+    const rmsCfg = SENSITIVITY_RMS[state.sensitivity];
+
+    const res = detectPitchYIN(state.sampleBuffer, state.audioCtx.sampleRate, {
+      minFreq: inst.minFreq,
+      maxFreq: inst.maxFreq,
+      rmsThreshold: rmsCfg.threshold,
+      yinThreshold: 0.14,
+    });
+
+    // RMS visual meter
+    const levelPct = Math.min(100, Math.round(Math.pow(res.rms * 6.5, 0.72) * 100));
+    el.rmsBar.style.width = levelPct + '%';
+
+    const now = performance.now();
+
+    if (res.freq !== null) {
+      state.pitchHistory.push(res.freq);
+      if (state.pitchHistory.length > 5) state.pitchHistory.shift();
+      const medFreq = median(state.pitchHistory);
+
+      // EMA smoothing (faster on big jumps, smoother on subtle wobble)
+      if (state.smoothedFreq === null || Math.abs(Math.log2(medFreq / state.smoothedFreq)) > 0.08) {
+        state.smoothedFreq = medFreq;
+      } else {
+        state.smoothedFreq = state.smoothedFreq * 0.65 + medFreq * 0.35;
+      }
+      state.lastValidAt = now;
+
+      const target = pickTargetForFreq(state.smoothedFreq);
+      if (target) {
+        const clampedCents = Math.max(-50, Math.min(50, target.cents));
+        state.smoothedCents = state.smoothedCents * 0.55 + clampedCents * 0.45;
+        const absCents = Math.abs(target.cents);
+
+        // Update dial needle
+        const angle = (Math.max(-50, Math.min(50, state.smoothedCents)) / 50) * 78;
+        el.dialNeedle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+
+        // Update readout
+        el.noteName.textContent = target.name;
+        el.noteOctave.textContent = String(target.octave);
+        el.freqVal.textContent = `${state.smoothedFreq.toFixed(1)} Hz`;
+        el.centsVal.textContent = `${target.cents >= 0 ? '+' : ''}${target.cents.toFixed(0)} ¢`;
+        el.targetFreqVal.textContent = `目標 ${target.targetFreq.toFixed(1)} Hz`;
+
+        // Check ±5 cents lock for 650ms
+        if (absCents <= 5) {
+          if (state.inTuneSince === 0) state.inTuneSince = now;
+          const held = now - state.inTuneSince;
+          el.readoutBox.classList.add('in-tune');
+          if (held >= 650) {
+            if (!state.isLocked || state.lastLockedNote !== target.label) {
+              state.isLocked = true;
+              state.lastLockedNote = target.label;
+              if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
+              playLockChime();
+              if (target.stringIdx !== null) {
+                state.tunedStrings.add(target.stringIdx);
+                renderStringsGrid();
+              }
+            }
+            el.dialCard.classList.add('locked');
+            el.hintPill.className = 'hint-pill locked';
+            el.hintPill.textContent = `✓ ${target.label} 音準已鎖定`;
+            setTunerStatus('in-tune', '已鎖定');
+          } else {
+            el.dialCard.classList.remove('locked');
+            el.hintPill.className = 'hint-pill flat';
+            el.hintPill.textContent = `穩住… ${Math.round((held / 650) * 100)}%`;
+            setTunerStatus('in-tune', '準確');
+          }
+        } else {
+          state.inTuneSince = 0;
+          state.isLocked = false;
+          el.dialCard.classList.remove('locked');
+          el.readoutBox.classList.remove('in-tune');
+          setTunerStatus('listening', '收音中');
+          if (target.cents < 0) {
+            el.hintPill.className = 'hint-pill flat';
+            el.hintPill.textContent = '♭ 偏低 · 請稍微轉緊弦鈕';
+          } else {
+            el.hintPill.className = 'hint-pill sharp';
+            el.hintPill.textContent = '♯ 偏高 · 請稍微放鬆弦鈕';
+          }
+        }
+
+        state.tracePoints.push({ cents: target.cents, valid: true, locked: state.isLocked });
+        if (state.tracePoints.length > 140) state.tracePoints.shift();
+      }
+    } else {
+      // Decay hold for 900ms so reading doesn't blink instantly
+      const age = now - state.lastValidAt;
+      if (state.lastValidAt > 0 && age < 900) {
+        state.tracePoints.push({ cents: state.smoothedCents, valid: false, locked: false });
+      } else {
+        state.inTuneSince = 0;
+        state.isLocked = false;
+        el.dialCard.classList.remove('locked');
+        el.readoutBox.classList.remove('in-tune');
+        setTunerStatus('listening', '等待撥弦');
+        el.hintPill.className = 'hint-pill';
+        el.hintPill.textContent = '請撥響琴弦，靠近麥克風收音';
+        state.tracePoints.push({ cents: 0, valid: false, locked: false });
+      }
+      if (state.tracePoints.length > 140) state.tracePoints.shift();
+    }
+
+    drawTraceCanvas();
+    state.rafId = requestAnimationFrame(tickTuner);
+  }
+
+  /* =========================================================
+   * 9. Web Audio Precision Metronome (120ms Lookahead)
+   * ========================================================= */
+  function getBeatsForSig(sig) {
+    return parseInt(sig.split('/')[0], 10) || 4;
+  }
+
+  function getTempoLabel(bpm) {
+    if (bpm < 60) return 'Largo';
+    if (bpm < 76) return 'Adagio';
+    if (bpm < 108) return 'Andante';
+    if (bpm < 120) return 'Moderato';
+    if (bpm < 156) return 'Allegro';
+    if (bpm < 176) return 'Vivace';
+    return 'Presto';
+  }
+
+  function setBpm(next) {
+    const val = Math.max(30, Math.min(240, Math.round(next)));
+    state.bpm = val;
+    el.bpmNum.textContent = String(val);
+    el.bpmSlider.value = String(val);
+    el.bpmTempoName.textContent = `BPM · ${getTempoLabel(val)}`;
+  }
+
+  function initBeatsForSig(sig) {
+    state.timeSig = sig;
+    const count = getBeatsForSig(sig);
+    state.beatLevels = Array.from({ length: count }, (_, i) => {
+      if (i === 0) return 2; // Accent
+      if (sig === '6/8' && i === 3) return 2; // Secondary strong beat in 6/8
+      return 1;
+    });
+    state.currentBeat = 0;
+    renderBeatsStrip();
+    el.timeSigChips.querySelectorAll('.chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.sig === sig);
+    });
+  }
+
+  function renderBeatsStrip() {
+    el.beatsStrip.innerHTML = state.beatLevels
+      .map((lvl, idx) => {
+        const cls = lvl === 2 ? 'level-accent' : lvl === 1 ? 'level-normal' : 'level-mute';
+        const tag = lvl === 2 ? '強' : lvl === 1 ? '一般' : '靜音';
+        return `<button type="button" class="beat-dot ${cls}" data-beat-idx="${idx}" aria-label="第 ${idx + 1} 拍 ${tag}">
+          ${idx + 1}<span>${tag}</span>
+        </button>`;
+      })
+      .join('');
+  }
+
+  function scheduleMetronomeSound(beatIdx, time) {
+    const level = state.beatLevels[beatIdx] ?? 1;
+    if (level === 0) return;
+
+    const ctx = ensureAudioContext();
+    const isAccent = level === 2;
+
+    if (state.sound === 'wood') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const f0 = isAccent ? 1250 : 880;
+      osc.frequency.setValueAtTime(f0, time);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 0.45, time + 0.045);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(isAccent ? 0.55 : 0.34, time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.065);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.075);
+    } else if (state.sound === 'click') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isAccent ? 1680 : 1080, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(isAccent ? 0.5 : 0.3, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.05);
+    } else {
+      // Jazz Hi-hat (filtered short noise burst)
+      const len = Math.floor(ctx.sampleRate * (isAccent ? 0.09 : 0.055));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = isAccent ? 6200 : 7400;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(isAccent ? 0.48 : 0.28, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + (isAccent ? 0.09 : 0.055));
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(time);
+    }
+  }
+
+  function triggerBeatVisual(beatIdx) {
+    const dots = el.beatsStrip.querySelectorAll('.beat-dot');
+    dots.forEach((d, i) => d.classList.toggle('now', i === beatIdx));
+
+    if (state.visualFlash) {
+      const level = state.beatLevels[beatIdx] ?? 1;
+      if (level > 0) {
+        document.body.classList.remove('flash-normal', 'flash-accent');
+        void document.body.offsetWidth;
+        document.body.classList.add(level === 2 ? 'flash-accent' : 'flash-normal');
+        if (state.flashTimeoutId) clearTimeout(state.flashTimeoutId);
+        state.flashTimeoutId = setTimeout(() => {
+          document.body.classList.remove('flash-normal', 'flash-accent');
+        }, 110);
+      }
+    }
+  }
+
+  function metronomeScheduler() {
+    const ctx = ensureAudioContext();
+    const lookaheadSec = 0.12; // 120ms lookahead
+    while (state.nextNoteTime < ctx.currentTime + lookaheadSec) {
+      const beatIdx = state.currentBeat;
+      const schedTime = state.nextNoteTime;
+      scheduleMetronomeSound(beatIdx, schedTime);
+
+      const delayMs = Math.max(0, (schedTime - ctx.currentTime) * 1000);
+      setTimeout(() => {
+        if (state.metroRunning) triggerBeatVisual(beatIdx);
+      }, delayMs);
+
+      const isEighth = state.timeSig.endsWith('/8');
+      const secondsPerBeat = (60.0 / state.bpm) * (isEighth ? 0.5 : 1);
+      state.nextNoteTime += secondsPerBeat;
+      state.currentBeat = (state.currentBeat + 1) % state.beatLevels.length;
+    }
+  }
+
+  function startMetronome() {
+    if (state.metroRunning) return;
+    const ctx = ensureAudioContext();
+    state.metroRunning = true;
+    state.currentBeat = 0;
+    state.nextNoteTime = ctx.currentTime + 0.04;
+    state.metroTimerId = setInterval(metronomeScheduler, 25);
+    el.btnMetroToggle.textContent = '■ 停止節拍器';
+    el.btnMetroToggle.classList.add('running');
+    el.metroStatus.className = 'status-badge listening';
+    el.metroStatusText.textContent = '運行中';
+    updateWakeLock();
+  }
+
+  function stopMetronome() {
+    state.metroRunning = false;
+    if (state.metroTimerId) {
+      clearInterval(state.metroTimerId);
+      state.metroTimerId = null;
+    }
+    if (state.flashTimeoutId) {
+      clearTimeout(state.flashTimeoutId);
+      state.flashTimeoutId = null;
+    }
+    document.body.classList.remove('flash-normal', 'flash-accent');
+    el.beatsStrip.querySelectorAll('.beat-dot').forEach((d) => d.classList.remove('now'));
+    el.btnMetroToggle.textContent = '▶ 開始節拍器';
+    el.btnMetroToggle.classList.remove('running');
+    el.metroStatus.className = 'status-badge';
+    el.metroStatusText.textContent = '已停止';
+    updateWakeLock();
+  }
+
+  function handleTapTempo() {
+    const now = performance.now();
+    if (state.tapTimes.length > 0 && now - state.tapTimes[state.tapTimes.length - 1] > 2500) {
+      state.tapTimes = [];
+    }
+    state.tapTimes.push(now);
+    if (state.tapTimes.length > 6) state.tapTimes.shift();
+    if (state.tapTimes.length >= 2) {
+      let sum = 0;
+      for (let i = 1; i < state.tapTimes.length; i++) {
+        sum += state.tapTimes[i] - state.tapTimes[i - 1];
+      }
+      const avgMs = sum / (state.tapTimes.length - 1);
+      if (avgMs > 0) setBpm(60000 / avgMs);
+    }
+  }
+
+  /* =========================================================
+   * 10. Event Bindings & Lifecycle Protection
+   * ========================================================= */
+  function switchTab(tab) {
+    state.tab = tab;
+    const isTuner = tab === 'tuner';
+    el.tabTuner.classList.toggle('active', isTuner);
+    el.tabTuner.setAttribute('aria-selected', String(isTuner));
+    el.tabMetro.classList.toggle('active', !isTuner);
+    el.tabMetro.setAttribute('aria-selected', String(!isTuner));
+    el.panelTuner.classList.toggle('active', isTuner);
+    el.panelMetro.classList.toggle('active', !isTuner);
+    if (isTuner) drawTraceCanvas();
+  }
+
+  el.tabTuner.addEventListener('click', () => switchTab('tuner'));
+  el.tabMetro.addEventListener('click', () => switchTab('metro'));
+
+  el.btnMicToggle.addEventListener('click', () => {
+    if (state.micRunning) stopMic();
+    else startMic();
+  });
+
+  el.btnChimeToggle.addEventListener('click', () => {
+    state.chimeEnabled = !state.chimeEnabled;
+    el.btnChimeToggle.classList.toggle('active', state.chimeEnabled);
+    el.btnChimeToggle.setAttribute('aria-pressed', String(state.chimeEnabled));
+    el.btnChimeToggle.textContent = state.chimeEnabled ? '🔔 提示音開' : '🔔 提示音關';
+    if (state.chimeEnabled) playLockChime();
+  });
+
+  el.instrumentChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-inst]');
+    if (!btn) return;
+    state.inst = btn.dataset.inst;
+    state.lockedStringIdx = null;
+    state.tunedStrings.clear();
+    state.pitchHistory = [];
+    state.smoothedFreq = null;
+    applyAnalyserSize();
+    renderInstrumentUI();
+  });
+
+  el.tuningSelect.addEventListener('change', () => {
+    state.tuningKey = el.tuningSelect.value;
+    state.lockedStringIdx = null;
+    state.tunedStrings.clear();
+    renderStringsGrid();
+    updateTargetLabel();
+  });
+
+  el.btnAutoString.addEventListener('click', () => {
+    state.lockedStringIdx = null;
+    renderStringsGrid();
+    updateTargetLabel();
+  });
+
+  el.stringsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-str-idx]');
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.strIdx, 10);
+    const strings = getActiveStrings();
+    const s = strings[idx];
+    if (!s) return;
+    state.lockedStringIdx = idx;
+    state.inTuneSince = 0;
+    state.isLocked = false;
+    renderStringsGrid();
+    updateTargetLabel();
+    playKarplusStrong(s.freq, 2.0);
+  });
+
+  function setA4(freq) {
+    const v = Math.max(415, Math.min(466, Math.round(freq)));
+    state.a4 = v;
+    el.a4Slider.value = String(v);
+    el.a4Label.textContent = `${v} Hz`;
+    el.a4Presets.querySelectorAll('.chip').forEach((c) => {
+      c.classList.toggle('active', parseInt(c.dataset.a4, 10) === v);
+    });
+    renderStringsGrid();
+    updateTargetLabel();
+  }
+
+  el.a4Slider.addEventListener('input', () => setA4(Number(el.a4Slider.value)));
+  document.querySelectorAll('[data-a4-step]').forEach((btn) => {
+    btn.addEventListener('click', () => setA4(state.a4 + Number(btn.dataset.a4Step)));
+  });
+  el.a4Presets.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-a4]');
+    if (!btn) return;
+    setA4(Number(btn.dataset.a4));
+  });
+
+  el.capoGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-capo]');
+    if (!btn) return;
+    state.capo = parseInt(btn.dataset.capo, 10);
+    state.tunedStrings.clear();
+    el.capoLabel.textContent = state.capo === 0 ? '0 格（原調）' : `${state.capo} 格`;
+    el.capoGrid.querySelectorAll('.capo-btn').forEach((b) => {
+      b.classList.toggle('active', parseInt(b.dataset.capo, 10) === state.capo);
+    });
+    renderStringsGrid();
+    updateTargetLabel();
+  });
+
+  el.sensGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sens]');
+    if (!btn) return;
+    state.sensitivity = btn.dataset.sens;
+    el.sensLabel.textContent = SENSITIVITY_RMS[state.sensitivity].label;
+    el.sensGroup.querySelectorAll('.seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.sens === state.sensitivity);
+    });
+  });
+
+  // Metronome events
+  el.bpmSlider.addEventListener('input', () => setBpm(Number(el.bpmSlider.value)));
+  document.querySelectorAll('[data-bpm-step]').forEach((btn) => {
+    btn.addEventListener('click', () => setBpm(state.bpm + Number(btn.dataset.bpmStep)));
+  });
+
+  el.btnMetroToggle.addEventListener('click', () => {
+    if (state.metroRunning) stopMetronome();
+    else startMetronome();
+  });
+
+  el.btnTapTempo.addEventListener('click', handleTapTempo);
+
+  el.timeSigChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sig]');
+    if (!btn) return;
+    initBeatsForSig(btn.dataset.sig);
+  });
+
+  el.soundChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sound]');
+    if (!btn) return;
+    state.sound = btn.dataset.sound;
+    el.soundChips.querySelectorAll('.seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.sound === state.sound);
+    });
+  });
+
+  el.beatsStrip.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-beat-idx]');
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.beatIdx, 10);
+    // Cycle: 強(2) -> 一般(1) -> 靜音(0) -> 強(2)
+    state.beatLevels[idx] = state.beatLevels[idx] === 2 ? 1 : state.beatLevels[idx] === 1 ? 0 : 2;
+    renderBeatsStrip();
+  });
+
+  el.btnFlashToggle.addEventListener('click', () => {
+    state.visualFlash = !state.visualFlash;
+    el.btnFlashToggle.setAttribute('aria-checked', String(state.visualFlash));
+  });
+
+  window.addEventListener('resize', drawTraceCanvas);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') updateWakeLock();
+  });
+
+  window.addEventListener('pagehide', () => {
+    stopMic();
+    stopMetronome();
+    if (state.wakeLock) {
+      try { state.wakeLock.release(); } catch (_) {}
+      state.wakeLock = null;
+    }
+  });
+
+  // Init
+  buildDialTicks();
+  buildCapoGrid();
+  renderInstrumentUI();
+  initBeatsForSig('4/4');
+  setBpm(120);
+  drawTraceCanvas();
+})();
+</script>
+</body>
+</html>
