@@ -19562,7 +19562,11 @@ body.doodle-fullscreen-active #topNav {
     });
   }
 
+  // 暫時關閉換網址提醒彈窗（保留備份與還原功能，下個月需要換網址時改為 true 即可恢復）
+  const DOMAIN_MIGRATE_REMINDER_ENABLED = false;
+
   async function maybeShowDomainMigrateCard() {
+    if (!DOMAIN_MIGRATE_REMINDER_ENABLED) return;
     if (!el.domainMigrateModal) return;
     try {
       if (localStorage.getItem(V3Vault.MIGRATE_DISMISSED_KEY) === '1') return;

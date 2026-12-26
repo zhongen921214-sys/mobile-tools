@@ -913,6 +913,8 @@
 
     // 拍貼機換網址提醒卡片：共用 localStorage key，收藏庫空的不跳
     (function () {
+      // 暫時關閉換網址提醒彈窗（保留備份功能，下個月需要換網址時改為 true 即可恢復）
+      const DOMAIN_MIGRATE_REMINDER_ENABLED = false;
       const DISMISSED_KEY = 'zn-photobooth-domain-migrate-dismissed';
       const V3_DB_NAME = 'zn-studio-v3-vault';
       const V3_STORE = 'works';
@@ -1015,6 +1017,7 @@
       }
 
       async function checkAndShow() {
+        if (!DOMAIN_MIGRATE_REMINDER_ENABLED) return;
         if (isDismissed()) return;
         const [v3Db, v2Db] = await Promise.all([openExistingDb(V3_DB_NAME), openExistingDb(V2_DB_NAME)]);
         const [c3, c2] = await Promise.all([countStore(v3Db, V3_STORE), countStore(v2Db, 'index')]);
